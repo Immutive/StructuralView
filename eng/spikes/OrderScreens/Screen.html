@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注文の変更を 4 つの形で使う | StructuralView</title>
+<style>
+:root{--ink:#163643;--text:#496270;--line:#d6e2e5;--accent:#00685c;--faint:#e3f4ee;--navy:#123744;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f7f8;font:15px/1.7 system-ui,"Noto Sans CJK JP",sans-serif}
+main{max-width:1110px;margin:auto;padding:28px 30px 44px}
+header,.lead,.money,.leaf,.caption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;font-size:14px}
+header b{letter-spacing:.035em}header b i{color:var(--accent);font-style:normal}
+header span,.caption{color:var(--text);font-size:13px}
+.lead{margin:23px 0 20px;flex-wrap:wrap}
+h1,h2,p{margin:0} h1{font-size:clamp(23px,3vw,32px);line-height:1.45;letter-spacing:.01em}
+h2{font-size:18px;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+h2 b{font:600 14px var(--mono);color:var(--accent)}
+p{color:var(--text);margin-top:6px}
+.switch{display:flex;padding:4px;background:#dfe8eb;border-radius:12px;line-height:1.55}
+label{display:block;padding:8px 14px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600}
+input{position:absolute;opacity:0;width:1px;height:1px}
+#ja:checked~.lead [for=ja],#en:checked~.lead [for=en]{background:var(--navy);color:white}
+#ja:focus-visible~.lead [for=ja],#en:focus-visible~.lead [for=en]{outline:3px solid #cc6900}
+#ja:checked~.grid .en,#en:checked~.grid .ja{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+section{padding:20px 22px;background:white;border:1px solid var(--line);border-radius:15px;min-width:0;display:flex;flex-direction:column}
+section>p{margin:0 0 14px;font-size:14px}
+code,pre{font:13px/1.65 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+pre{padding:13px 15px;color:#ddf5ef;background:var(--navy);border-radius:9px;margin:0}
+.money{font-variant-numeric:tabular-nums;gap:5px;justify-content:start;flex-wrap:wrap;line-height:1.5}
+.money b{font-size:clamp(20px,2.1vw,26px);color:var(--accent)}.money del{font-size:18px;color:#6a7d81;text-decoration:none}
+.money span{padding:0 .4em;color:#6a7d81}
+.caption{margin-bottom:1px}
+.panel{background:#f4f8f8;border-radius:9px;padding:10px 16px;color:var(--ink);flex:1}
+summary{cursor:pointer;font-weight:600}
+.branch{margin:2px 0 3px 6px;padding-left:16px;border-left:1px solid #b9cdd0}
+.branch summary{font-size:14px}.leaf{font-size:14px}.leaf b{color:var(--accent);font:600 15px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:last-child,th:last-child{text-align:left}
+thead th{color:var(--text);font-size:13px;background:#f4f8f8}
+th:first-child{padding-left:10px}
+td span{display:inline-block;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--faint);color:var(--accent);font-weight:600}
+.absent{color:#798991}
+.hint{font-size:13px;margin:12px 0;color:var(--text)}
+.hint strong{color:var(--ink)}
+.source{margin-top:auto;padding-top:14px;font-size:13px;color:var(--accent)}
+.source summary{font:600 13px/1.6 var(--mono)}.source pre{margin-top:9px}
+.more{grid-column:1/-1}
+.more summary{font-size:15px}
+footer{font-size:13px;line-height:1.85;color:var(--text);margin-top:16px}
+@media(max-width:810px){.grid{grid-template-columns:1fr}main{padding:16px}section{padding:16px}.lead{gap:15px}td,th{padding:8px 4px}table{font-size:13px}label{font-size:13px;padding:8px 10px}.source summary{overflow-wrap:anywhere}}
+</style>
+<main>
+<header><b><i>Immutive</i> / StructuralView</b><span>注文管理の実装例</span></header>
+<input id="ja" name="audience" type="radio" checked>
+<input id="en" name="audience" type="radio">
+<div class="lead">
+<div><h1>同じ注文を、4 つの形で使う</h1>
+<p>明細の順番、単価、送料が変わりました。① と ② の表示を切り替えられます。</p></div>
+<div class="switch" role="group" aria-label="表示先"><label for="ja">購入者向け · 日本語</label><label for="en">社内向け · 英語</label></div>
+</div>
+<div class="grid">
+<section>
+<h2><b>01</b>変更後の注文ツリー</h2>
+<p class="ja">明細だけを開いて、単価を整数で確認します。</p>
+<p class="en">送料も表示し、金額を小数第 2 位まで示します。</p>
+<div class="panel ja">{{jaTree}}</div><div class="panel en" lang="en">{{enTree}}</div>
+<details class="source"><summary>After.ForDisplay(style)</summary><pre>var root = comparison.After.ForDisplay(style);
+var nodes = root?.Children
+    .Select(Screens.ToItem).ToArray();</pre></details>
+</section>
+<section>
+<h2><b>02</b>単価の変更一覧</h2>
+<p>変更前は 7 → 8、変更後は 8 → 7。明細番号で結び、変更後の順で並べます。</p>
+<table class="ja"><thead><tr><th>明細</th><th>変更前</th><th>変更後</th><th>判定</th></tr></thead><tbody>{{jaGrid}}</tbody></table>
+<table class="en" lang="en"><thead><tr><th>Line</th><th>Before</th><th>After</th><th>Status</th></tr></thead><tbody>{{enGrid}}</tbody></table>
+<div class="hint ja"><strong>明細 8 はどちらも 25。</strong> 英語表示に切り替えると、25.10 → 25.40 の差が見えます。<br>{{summary}}。並べ替えは 1 件です。</div>
+<div class="hint en"><strong>明細 8 の単価は 0.30 増加。</strong> 表の 2 行に加え、並べ替えと送料の変更が各 1 件あります。</div>
+<details class="source"><summary>comparison.ForDisplay(style)</summary><pre>var screen = comparison.ForDisplay(style);
+var rows = Screens.Rows(screen).ToArray();
+// 変更前の相手は screen.GetCounterpart(line)</pre></details>
+</section>
+<section>
+<h2><b>03</b>配送担当者のカード</h2>
+<p>配送の階層を一段省き、親の名前を見出しに残します。</p>
+<div class="panel"><div class="caption">{{fee}}</div>
+<div class="money"><del>{{previous}}</del><span>→</span><b>{{now}}</b></div></div>
+<details class="source"><summary>GetCounterpart(fee)</summary><pre>var previous = office.GetCounterpart(fee);
+var card = new { fee.Name,
+    Before = previous?.Text, After = fee.Text };</pre></details>
+</section>
+<section>
+<h2><b>04</b>他システムに渡す単価データ</h2>
+<p>小数のまま取り出した単価です。表示を切り替えても JSON は変わりません。</p>
+<pre>{{json}}</pre>
+<details class="source"><summary>comparison.After.Values</summary><pre>var prices = Screens.Prices(comparison.After);
+var json = JsonSerializer.Serialize(prices);
+// Price(int LineId, decimal UnitPrice)</pre></details>
+</section>
+<section class="more">
+<details><summary>明細を追加・削除した場合も見る</summary>
+<p>別の更新で明細 8 を削除し、明細 9 を追加しました。片側だけにある明細も、単価まで確認できます。</p>
+<table><thead><tr><th>明細</th><th>変更前</th><th>変更後</th><th>判定</th></tr></thead><tbody>{{swap}}</tbody></table>
+</details>
+</section>
+</div>
+<footer>①〜③ は ForDisplay の試作に基づくアプリ側の描画例です。④ は現行の API で実行できます。画面で項目を隠しても元データや比較結果には残ります。</footer>
+</main>
+</html>
