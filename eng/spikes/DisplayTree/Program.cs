@@ -25,7 +25,8 @@ void Draw(StructureDisplayNode node, int depth)
 
 var price = screen.After!.Children.Single().Children.Single().Children.Single();
 Check(price is { Name: "単価", DisplayPath: "明細・L7・単価", Text: "50.00", Status: "変更",
-    ChangeKind: StructureChangeKind.Modified, SourcePath: [{ MemberId: "Lines" }, { Key: 7 }, { MemberId: "UnitPrice" }] });
+    ChangeKind: StructureChangeKind.Modified });
+Check(price.GetSourcePath() is [{ MemberId: "Lines" }, { Key: 7 }, { MemberId: "UnitPrice" }]);
 Check(screen.GetCounterpart(price)?.Text == "100.00");
 Check(screen is { ChangeCount: 2, HiddenChangeCount: 1 } && comparison.Changes.Count() == 2);
 Check(comparison.After.Root.Children.Count == 2 && screen.After.Children.Count == 1);
@@ -51,10 +52,10 @@ var office = new StructureStyle { UICulture = en, Culture = en, Layout = new Str
     .WithMember<Order>("Shipping", new() { Order = -1, Flatten = true, FlattenSeparator = " / " });
 var tree = comparison.After;
 var fee = tree.ForDisplay(office)!.Children.First();
-Check(fee is { Name: "Delivery / Shipping fee", Text: "1,500.50", SourcePath.Count: 2 });
+Check(fee is { Name: "Delivery / Shipping fee", Text: "1,500.50" } && fee.GetSourcePath().Count == 2);
 Check(tree.RenderMarkdown(office).Contains(fee.Name) && tree.RenderHtml(office).Contains(fee.Text));
 Check(screen.GetCounterpart(fee) is null);
-Console.WriteLine($"{fee.Name}  {fee.Text}  {fee.SourcePath}");
+Console.WriteLine($"{fee.Name}  {fee.Text}  {fee.GetSourcePath()}");
 
 // 同じ表示名の明細を並べ替える。左右の順序をそれぞれ保持し、追加・削除に相手を作らない。
 var repeated = StructureSchema.From<Order>("orders");
@@ -69,6 +70,18 @@ Check(left.Count == 2 && right.Count == 3 && left[0].Name == "商品" && right[0
 Check(changed.GetCounterpart(left[0]) == right[1] && changed.GetCounterpart(right[0]) == left[1]);
 Check(right[2] is { ChangeKind: StructureChangeKind.Added, Children.Count: 0 } && changed.GetCounterpart(right[2]) is null);
 Check(changed.ChangeCount == reordered.Changes.Count());
+
+// 他のシステムへ表示結果を渡すときに、表示設定で置き換えた元のキーを意図せず含めない。
+Check(left[0].GetSourcePath()[1].Key is 7);
+var data = System.Text.Json.JsonSerializer.Serialize(left[0]);
+Check(!data.Contains("SourcePath") && !data.Contains("\"Key\""));
+
+// 表示文字列を解析せずに null と空文字を区別する。
+var notes = StructureSchema.Define<Note>("notes", b =>
+    b.Scalar<string?>("Note", note => note.Text, format: (_, _) => "—"));
+var empty = notes.Compare(new(null), new("")).ForDisplay(style);
+Check(empty.Before!.Children.Single() is { IsNull: true, IsEmptyString: false });
+Check(empty.After!.Children.Single() is { IsNull: false, IsEmptyString: true });
 
 int visibleReads = 0, hiddenReads = 0, comparisons = 0, formats = 0;
 var tracked = StructureSchema.Define<Order>("totals", b =>
@@ -133,3 +146,5 @@ static void Check(bool passed, [CallerArgumentExpression(nameof(passed))] string
 {
     if (!passed) throw new InvalidOperationException(expression);
 }
+
+sealed record Note(string? Text);

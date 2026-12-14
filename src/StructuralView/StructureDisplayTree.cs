@@ -39,6 +39,8 @@ public sealed class StructureDisplayNode
         DisplayPath = path;
         Kind = cell.Kind is E.RenderCellKind.Group or E.RenderCellKind.EmptyGroup
             ? StructureNodeKind.Group : StructureNodeKind.Scalar;
+        IsNull = cell.Kind is E.RenderCellKind.Null;
+        IsEmptyString = cell.Kind is E.RenderCellKind.EmptyString;
         Text = cell.Text ?? "";
         if (cell.Kind != E.RenderCellKind.Value)
         {
@@ -51,7 +53,7 @@ public sealed class StructureDisplayNode
     }
 
     /// <summary>表示変換前の位置です。実際のキー値が含まれます。</summary>
-    public StructurePath SourcePath => Volatile.Read(ref path)
+    public StructurePath GetSourcePath() => Volatile.Read(ref path)
         ?? LazyInitializer.EnsureInitialized(ref path, () => new(source));
     /// <summary>この階層の表示名です。</summary>
     public string Name { get; }
@@ -59,6 +61,10 @@ public sealed class StructureDisplayNode
     public string DisplayPath { get; }
     /// <summary>画面上の単一値またはグループです。</summary>
     public StructureNodeKind Kind { get; }
+    /// <summary>単一値が null のとき true です。書式が同じでも空文字と区別できます。</summary>
+    public bool IsNull { get; }
+    /// <summary>単一値が空文字のとき true です。</summary>
+    public bool IsEmptyString { get; }
     /// <summary>書式適用後の値と状態の文言です。</summary>
     public string Text { get; }
     /// <summary>この項目自体に発生した変更です。</summary>
