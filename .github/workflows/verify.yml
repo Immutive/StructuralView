@@ -60,3 +60,17 @@ jobs:
             echo '```'
             echo '</details>'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare typed change sequences and callbacks
+        if: matrix.suite == 'performance'
+        shell: bash
+        run: |
+          dotnet build eng/spikes/ChangeEnumeration -c Release -warnaserror
+          dotnet run --project eng/spikes/ChangeEnumeration -c Release --no-build | tee "$RUNNER_TEMP/variants.tsv"
+          {
+            echo '## 変更を受け取る方式の比較'
+            echo '処理時間は µs、割当量は B/op です。direct で始まる行は対応付け済みのデータだけを使います。'
+            echo
+            echo '```text'
+            cat "$RUNNER_TEMP/variants.tsv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
