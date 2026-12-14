@@ -1,0 +1,58 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同じ注文の見せ方を変える</title>
+<style>
+body{font:16px/1.7 system-ui,sans-serif;margin:2rem auto;padding:0 1rem;max-width:64rem;color:#193044;background:#f7fafb}
+h1{font-size:1.65rem}h2{font-size:1.1rem;color:#00655b;margin:0 0 .75rem}
+section{padding:1.3rem;background:white;border:1px solid #d4e1e8;border-radius:12px;margin:1.2rem 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:.38rem .8rem;border-bottom:1px solid #dfe8ef;text-align:right}
+th:first-child{text-align:left}thead{background:#e4f4f1}em{font-style:normal;color:#606e79}
+</style><h1>同じ注文の見せ方を変える</h1>
+<p>明細 7 は単価が半分、数量が倍になりました。小計の 100 は同じです。明細 8 は単価と小計が変わっています。</p><section><h2>変更後の注文をツリーで見る</h2><ul><li>明細 — <em>グループ</em><ul><li>7 — <em>グループ</em><ul><li>単価 — 50</li><li>数量 — 2</li><li>小計 — 100</li></ul></li><li>8 — <em>グループ</em><ul><li>単価 — 40</li><li>数量 — 1</li><li>小計 — 40</li></ul>
+</li></ul>
+</li></ul>
+</section><section><h2>全階層を一つの表で見る</h2><table><thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead><tbody>
+<tr><th scope="row">明細</th><td><em>グループ</em></td></tr>
+<tr><th scope="row">明細・7</th><td><em>グループ</em></td></tr>
+<tr><th scope="row">明細・7・単価</th><td>50</td></tr>
+<tr><th scope="row">明細・7・数量</th><td>2</td></tr>
+<tr><th scope="row">明細・7・小計</th><td>100</td></tr>
+<tr><th scope="row">明細・8</th><td><em>グループ</em></td></tr>
+<tr><th scope="row">明細・8・単価</th><td>40</td></tr>
+<tr><th scope="row">明細・8・数量</th><td>1</td></tr>
+<tr><th scope="row">明細・8・小計</th><td>40</td></tr>
+</tbody></table>
+</section><section><h2>グループごとに見る</h2><h3>明細</h3>
+<table><thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead><tbody>
+<tr><th scope="row">明細</th><td><em>グループ</em></td></tr>
+<tr><th scope="row">7</th><td><em>グループ</em></td></tr>
+<tr><th scope="row">7・単価</th><td>50</td></tr>
+<tr><th scope="row">7・数量</th><td>2</td></tr>
+<tr><th scope="row">7・小計</th><td>100</td></tr>
+<tr><th scope="row">8</th><td><em>グループ</em></td></tr>
+<tr><th scope="row">8・単価</th><td>40</td></tr>
+<tr><th scope="row">8・数量</th><td>1</td></tr>
+<tr><th scope="row">8・小計</th><td>40</td></tr>
+</tbody></table>
+</section><section><h2>明細ごとに項目を横に並べる</h2><table><thead><tr><th scope="col">明細</th><th scope="col">単価</th><th scope="col">数量</th><th scope="col">小計</th></tr></thead><tbody>
+<tr><th scope="row">7</th><td>50</td><td>2</td><td>100</td></tr>
+<tr><th scope="row">8</th><td>40</td><td>1</td><td>40</td></tr>
+</tbody></table>
+</section><section><h2>変更前の値も並べる</h2><table><thead><tr><th scope="col">明細</th><th scope="col">単価</th><th scope="col">数量</th><th scope="col">小計</th></tr></thead><tbody>
+<tr><th scope="row">7</th><td>100 → 50 (変更)</td><td>1 → 2 (変更)</td><td>100 → 100</td></tr>
+<tr><th scope="row">8</th><td>25 → 40 (変更)</td><td>1 → 1</td><td>25 → 40 (変更)</td></tr>
+</tbody></table>
+</section><section><h2>同じ明細を縦持ちで見る</h2><table><thead><tr><th scope="col">明細</th><th scope="col">項目</th><th scope="col">値</th></tr></thead><tbody>
+<tr><th scope="row">7</th><td>単価</td><td>50</td></tr>
+<tr><th scope="row">7</th><td>数量</td><td>2</td></tr>
+<tr><th scope="row">7</th><td>小計</td><td>100</td></tr>
+<tr><th scope="row">8</th><td>単価</td><td>40</td></tr>
+<tr><th scope="row">8</th><td>数量</td><td>1</td></tr>
+<tr><th scope="row">8</th><td>小計</td><td>40</td></tr>
+</tbody></table>
+</section><section><h2>変更箇所を縦に並べる</h2><table><thead><tr><th scope="col">明細</th><th scope="col">項目</th><th scope="col">変更前</th><th scope="col">変更後</th><th scope="col">差分</th></tr></thead><tbody>
+<tr><th scope="row">7</th><td>単価</td><td>100</td><td>50</td><td>変更</td></tr>
+<tr><th scope="row">7</th><td>数量</td><td>1</td><td>2</td><td>変更</td></tr>
+<tr><th scope="row">8</th><td>単価</td><td>25</td><td>40</td><td>変更</td></tr>
+<tr><th scope="row">8</th><td>小計</td><td>25</td><td>40</td><td>変更</td></tr>
+</tbody></table>
+</section></html>

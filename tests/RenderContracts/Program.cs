@@ -29,6 +29,7 @@ CheckMemberIdentity();
 CheckFlatten();
 CheckStates();
 CheckEscaping();
+TreeTables.Check(args);
 Console.WriteLine("注文の表示順、翻訳と書式の優先順位、並行出力、Markdown と HTML のエスケープを確認しました。");
 
 static StructureView<Order> Select(StructureView<Order> view, bool shippingFirst)

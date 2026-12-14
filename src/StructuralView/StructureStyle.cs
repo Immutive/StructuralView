@@ -16,6 +16,17 @@ public enum StructureLayout
     Grouped
 }
 
+/// <summary>表の中で各項目を並べる方向です。</summary>
+public enum StructureTableShape
+{
+    /// <summary>表示する階層に従って項目名またはパスを使います。</summary>
+    Default,
+    /// <summary>キーと項目を分け、項目を縦に並べて値を示します。</summary>
+    Long,
+    /// <summary>繰り返しの各要素を 1 行、項目を列にします。</summary>
+    Wide
+}
+
 /// <summary>表示の言語・書式・配置です。元の値と差分は変えません。</summary>
 /// <remarks>
 /// 書式の優先順位は元の経路、メンバー、宣言型、ビューの項目書式、数値の共通書式です。
@@ -33,6 +44,8 @@ public sealed partial record StructureStyle
     public string? NumberFormat { get; init; }
     /// <summary>項目の配置です。</summary>
     public StructureLayout Layout { get; init; }
+    /// <summary>表の項目の並べ方です。ツリーには影響しません。</summary>
+    public StructureTableShape TableShape { get; init; }
     /// <summary>表の項目名に親の名前を含めます。左右で表示パスが異なる場合は常に両方を表示します。</summary>
     public bool UseFullPath { get; init; } = true;
     /// <summary>親と子の表示名の区切りです。空文字も指定できます。</summary>
@@ -84,9 +97,15 @@ public sealed partial record StructureStyle
             });
         return new()
         {
+            TableShape = TableShape switch
+            {
+                StructureTableShape.Default or StructureTableShape.Long or StructureTableShape.Wide =>
+                    Layout == StructureLayout.Tree ? StructureTableShape.Default : TableShape,
+                _ => throw new ArgumentOutOfRangeException(nameof(TableShape))
+            },
             Layout = Layout switch
             {
-                StructureLayout.Auto when !comparison => null,
+                StructureLayout.Auto when !comparison && TableShape == StructureTableShape.Default => null,
                 StructureLayout.Auto or StructureLayout.Flat => new E.RenderLayout.Flat { UseFullPath = UseFullPath },
                 StructureLayout.Tree => new E.RenderLayout.Tree(),
                 StructureLayout.Grouped => new E.RenderLayout.Grouped(),

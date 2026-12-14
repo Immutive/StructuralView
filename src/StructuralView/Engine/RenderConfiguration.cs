@@ -92,6 +92,7 @@ internal sealed class PathFormatConfiguration
 internal sealed class RenderConfiguration
 {
     /// <summary>既定は単一表示でTree、比較表示でFlatです。</summary>
+    internal StructureTableShape TableShape { get; init; }
     public RenderLayout? Layout { get; init; }
     /// <summary>左右の値の配置。既定はSideBySideです。</summary>
     public ComparisonValueLayout? ValueLayout { get; init; }

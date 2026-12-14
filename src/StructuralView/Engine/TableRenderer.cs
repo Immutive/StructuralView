@@ -1,6 +1,6 @@
 namespace Immutive.StructuralView.Engine;
 
-internal static class TableRenderer
+internal static partial class TableRenderer
 {
     internal static void Write(ProjectedNode? root, ReportWriter writer, PresentationContext context,
         RenderConfiguration? configuration)
@@ -14,10 +14,18 @@ internal static class TableRenderer
         var presentation = configuration?.Presentation;
         var paths = new RenderPaths(context, presentation, output.Labels, output.PathFormat);
         var cursor = new RenderPathIndex.Cursor();
+        var table = configuration is { TableShape: not StructureTableShape.Default }
+            ? new ItemTable(output, writer, configuration.TableShape) : null;
         foreach (var (node, depth) in root.EnumerateRows())
         {
             var entry = cursor.MoveTo(node, depth);
             if (depth == 0 && !node.ChildArray.IsEmpty && node.Origin.Node is StructureNode.Group) continue;
+            if (table is not null)
+            {
+                if (ItemTable.HasCell(node, null))
+                    table.Add(paths, entry, new(null, output.Cell(RenderCell.From(node, node.Origin.Node, context, presentation)), null));
+                continue;
+            }
             string name = output.Name(paths, entry);
             string value = output.Cell(RenderCell.From(node, node.Origin.Node, context, presentation));
             if (output.Layout is RenderLayout.Tree)
@@ -25,6 +33,7 @@ internal static class TableRenderer
             else
                 writer.Row(name, value);
         }
+        table?.Write();
         writer.End();
     }
 
@@ -34,6 +43,8 @@ internal static class TableRenderer
         ArgumentNullException.ThrowIfNull(comparison);
         var output = new Output(writer, context, configuration, comparison: true);
         var labels = output.Labels;
+        var table = configuration is { TableShape: not StructureTableShape.Default }
+            ? new ItemTable(output, writer, configuration.TableShape) : null;
         var before = configuration?.BeforePresentation ?? configuration?.Presentation;
         var after = configuration?.AfterPresentation ?? configuration?.Presentation;
         var order = configuration?.RowOrder ?? ComparisonRowOrder.After;
@@ -85,9 +96,10 @@ internal static class TableRenderer
             if (secondaryOnly && output.Layout is RenderLayout.Tree or RenderLayout.Grouped)
                 pathOverride = string.Format(context.Culture, labels.OtherPathFormat,
                     useLeft ? labels.Before : labels.After, paths.Path(entry));
-            string name = output.Name(paths, entry, pathOverride);
-            var pair = RenderCellPair.From(row, context, before, after);
             var direct = row.After?.DirectChange ?? row.Before?.DirectChange;
+            if (table is not null && !ItemTable.HasCell(entry.Row, direct)) continue;
+            string name = table is null ? output.Name(paths, entry, pathOverride) : "";
+            var pair = RenderCellPair.From(row, context, before, after);
             var source = (row.After ?? row.Before)!;
             string status = direct switch
             {
@@ -103,11 +115,17 @@ internal static class TableRenderer
             if (direct is not null && omitted.Remove(direct)) status += $" ({labels.Collapsed})";
             string oldValue = output.Cell(pair.Before);
             string newValue = output.Cell(pair.After);
-            if (output.Inline)
+            if (table is not null)
+            {
+                table.Add(paths, entry, new(oldValue, newValue, writer.Escape(status), direct is not null),
+                    b is null || a is null ? null : left, b);
+            }
+            else if (output.Inline)
                 writer.Row(name, $"{oldValue} {writer.Escape(labels.InlineSeparator)} {newValue}", writer.Escape(status));
             else
                 writer.Row(name, oldValue, newValue, writer.Escape(status));
         }
+        table?.Write();
         if (!rendered)
             writer.Note(comparison.Changes.Count == 0 ? labels.NoChanges : labels.NoVisibleRows);
         writer.End();
