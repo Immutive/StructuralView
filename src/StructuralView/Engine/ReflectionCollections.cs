@@ -141,7 +141,7 @@ internal sealed partial class ReflectionPlanBuilder
                         standard,null,item.ExplicitScalarPolicy,directMember) is {} optimized) return optimized;
                     return InspectionRuntime.InspectConfiguredKeyedSequence(BclCollectionPolicies.Instance,v,segment,type,key,comparer,policyId,
                         (x,q)=>item.InspectNode(x,s,q),standard,null,item.ExplicitScalarPolicy,s.Deferred);
-                },()=>new(type,CatalogKind.KeyedSequence,KeyType:typeof(K),Element:item.DescribeCatalog));
+                },()=>new(type,CatalogKind.KeyedSequence,KeyType:typeof(K),Element:item.DescribeCatalog,KeyPolicyId:policyId));
             }
     }
 

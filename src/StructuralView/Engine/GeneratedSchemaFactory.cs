@@ -90,7 +90,7 @@ internal static class GeneratedSchemaFactory
                         comparer,policyId,keyFormatter,customKeyFormatter,item.ExplicitScalarPolicy,directMember,declaredGetter) is {} optimized) return optimized;
                     return InspectionRuntime.InspectConfiguredKeyedSequence(BclCollectionPolicies.Instance,values,segment,typeof(C),key,comparer,policyId,
                         (x,q)=>item.InspectNode(x,s,q),keyFormatter,customKeyFormatter,item.ExplicitScalarPolicy,s.Deferred);
-                },()=>new(typeof(C),CatalogKind.KeyedSequence,KeyType:typeof(K),Element:item.DescribeCatalog));
+                },()=>new(typeof(C),CatalogKind.KeyedSequence,KeyType:typeof(K),Element:item.DescribeCatalog,KeyPolicyId:policyId));
     }
 
     /// <summary>生成専用。各軸の下限と長さを保ち、座標で要素を照合する多次元配列のスキーマを作成します。</summary>

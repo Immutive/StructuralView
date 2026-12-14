@@ -33,7 +33,17 @@ StructureField<AotItem, double> doubled = null!;
 var explicitView = StructureView.Define<AotItem>("explicit", builder => doubled = builder.Scalar("doubled", p => p.Price * 2));
 if (!Equals(explicitView.Select(doubled).Read(new(7, 4)).Values.Single().Value, 8d))
     throw new InvalidOperationException("Unexpected explicit definition.");
-Console.WriteLine("Native AOT: generated + explicit + keyed selection + comparison + selected/full visitors PASS");
+var lines = AotInvoice.StructureFields.Lines;
+var keyed = AotInvoice.StructureView.WithKey(lines.Source, lines.Id, policyId: "invoice-line");
+var price = keyed.Repeat(lines.Source).ByKey(7).Get(lines.Price);
+var saved = keyed.Select(price).SaveSelection();
+if (keyed.RestoreSelection(saved).Read(new([new(8, 20), new(7, 11)])).Values.Single().Value is not 11d)
+    throw new InvalidOperationException("Unexpected transformed definition.");
+Console.WriteLine("Native AOT: WithKey generated + explicit + keyed selection + comparison + selected/full visitors PASS");
+
+[GenerateStructureView("aot-invoice")]
+public sealed record AotInvoice(IReadOnlyList<AotLine> Lines);
+public sealed record AotLine(int Id, double Price);
 
 [GenerateStructureView("aot-report")]
 public sealed record AotReport(IReadOnlyList<AotItem> Items);

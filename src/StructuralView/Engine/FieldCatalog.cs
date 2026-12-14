@@ -61,11 +61,17 @@ internal sealed class FieldDefinition
     }
 
     internal string? MemberId => member?.Id;
+    internal PathSegment.Member? Member => member;
 
     internal bool SameDeclaration(FieldDefinition other)
     {
         if (Kind != other.Kind || ValueType != other.ValueType) return false;
         if (ReferenceEquals(member, other.member)) return true;
+        // Two WithKey branches can use different selectors of the same CLR type.
+        // A handle for the original, positional declaration can bind to either.
+        if (member?.KeySource is not null && other.member?.KeySource is not null) return false;
+        if (member?.KeySource is { } source && ReferenceEquals(source, other.member) ||
+            other.member?.KeySource is { } target && ReferenceEquals(target, member)) return true;
         // Reflection may bind the same CLR member in independent parent plans.
         return member?.DeclaringType is { } declaring && other.member is { } candidate &&
             candidate.DeclaringType == declaring && candidate.OriginalName == member.OriginalName &&

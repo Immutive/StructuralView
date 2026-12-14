@@ -93,6 +93,11 @@ internal sealed partial class CatalogStructure
                 throw Invalid();
             if (scalar) Text(node.ValueTypeId);
             if (keyed) Text(node.KeyTypeId);
+            if (node.KeyPolicyId is not null)
+            {
+                if (node.Kind != GroupKind.KeyedSequence) throw Invalid();
+                Text(node.KeyPolicyId);
+            }
             var segments = new HashSet<string>(StringComparer.Ordinal);
             foreach (var edge in node.Children)
             {
