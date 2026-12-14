@@ -467,6 +467,139 @@ public static class Probe
 }
 """));
 
+Run("単一値の列を位置で直接選び、3 通りの定義で経路・順序・差分・保存を共有", () => Execute("""
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureView("orders")]
+public sealed record Order([property: StructureId("discount"), Display(Name = "割引額")] int[]? Discounts,
+    IReadOnlyList<decimal?> Fees, string?[] Codes);
+public static class Probe
+{
+    public static void Run()
+    {
+        var generated = Order.StructureView;
+        var reflection = StructureView.From<Order>("orders");
+        var defined = StructureView.Define<Order>("orders", b =>
+        {
+            b.RepeatValues<int[]?, int>("discount", o => o.Discounts, label: _ => "割引額");
+            b.RepeatValues<IReadOnlyList<decimal?>, decimal?>("Fees", o => o.Fees);
+            b.RepeatValues<string?[], string?>("Codes", o => o.Codes);
+        });
+        var before = new Order([10, 20], [null, 1], ["A", null]);
+        var after = new Order([11, 15, 5], [1, null], ["A"]);
+        var fields = Order.StructureFields;
+        var selected = generated.Select(fields.Discounts.ByIndex(1), fields.Fees.All(), fields.Codes.ByIndex(1));
+        var saved = selected.SaveSelection();
+        var expected = reflection.Compare(before, after);
+        var contract = reflection.ExportStructure(t => t.ToString());
+        foreach (var view in new[] { generated, reflection, defined })
+        {
+            if (contract.Compare(view.ExportStructure(t => t.ToString())).Count != 0) throw new Exception("schema");
+            var read = view.Read(before);
+            if (read.Root.Children.Single(c => c.Path[0].MemberId == "discount").ValueType != typeof(int[])) throw new Exception("collection type");
+            var actual = view.Compare(before, after);
+            if (actual.Changes.Count() != 6 ||
+                !actual.Changes.Select(c => (c.Kind,c.Path)).SequenceEqual(expected.Changes.Select(c => (c.Kind,c.Path))) ||
+                actual.RenderMarkdown() != expected.RenderMarkdown() || !actual.RenderHtml().Contains("割引額"))
+                throw new Exception("whole comparison");
+            var list = view.Repeat<int>("discount");
+            var fromHandle = view.Select(list.ByIndex(1).Get(list.Element.Field<int>()));
+            if (!Equals(fromHandle.Read(before).Values.Single().Value, 20)) throw new Exception("plain handle");
+            var restored = view.RestoreSelection(saved);
+            var a = restored.Read(before).Values.ToArray();
+            var b = restored.Read(after).Values.ToArray();
+            if (a.Length != 4 || a[0].Path.ToString() != "$.discount[1]" || !Equals(a[0].Value, 20) ||
+                a[1].Status != StructureValueStatus.Present || a[1].Value != null || a[1].ValueType != typeof(decimal?) ||
+                a[3].Status != StructureValueStatus.Present || a[3].Value != null ||
+                b[3].Status != StructureValueStatus.Missing || !Equals(b[0].Value, 15)) throw new Exception("saved values");
+            if (restored.Read(before with { Discounts = null }).Values.First().Status != StructureValueStatus.NullAncestor ||
+                restored.Read(before with { Discounts = [] }).Values.First().Status != StructureValueStatus.Missing)
+                throw new Exception("null list / missing position");
+            if (restored.Compare(before, after).Changes.Count() != 4) throw new Exception("selected changes");
+        }
+        var filtered = generated.Select(fields.Discounts.Where(d => d > 17)).Compare(before, after);
+        if (!Equals(filtered.After.Values.Single().Value, 15) || filtered.Changes.Single().Path.ToString() != "$.discount[1]")
+            throw new Exception("either side");
+    }
+}
+"""));
+
+Run("単一値の列で指定位置だけを読み、再利用と停止を保つ", () => Execute("""
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureView("orders")]
+public sealed record Order(Discounts Values);
+public sealed class Discounts(int expected) : IReadOnlyList<int>
+{
+    public int Reads;
+    public int Count => 512;
+    public int this[int i] => i == expected && ++Reads == 1 ? i : throw new Exception("unexpected index");
+    public IEnumerator<int> GetEnumerator() => throw new Exception("enumeration");
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}
+public static class Probe
+{
+    public static void Run()
+    {
+        var generated = Order.StructureView;
+        var input = new Order(new Discounts(511));
+        var selected = generated.Select(Order.StructureFields.Values.ByIndex(511));
+        var read = selected.Read(input);
+        if (input.Values.Reads != 0 || !Equals(read.Values.Single().Value, 511) || read.Root.Children.Single().Children.Single().Path[1].Index != 511)
+            throw new Exception("sparse index");
+        _ = read.RenderMarkdown();
+        if (input.Values.Reads != 1) throw new Exception("reread");
+        var first = new Order(new Discounts(0));
+        var stop = new Stop();
+        if (generated.VisitValues(first, ref stop) || first.Values.Reads != 1) throw new Exception("early stop");
+    }
+    private struct Stop : IStructureValueVisitor
+    {
+        public bool Value<T>(in StructureVisitPath path, T value) => false;
+    }
+}
+"""));
+
+Run("明細・グループ内の単一値列で未選択の取得を避け、列挙値の翻訳を再利用", () => Execute("""
+using System;
+using System.Linq;
+using System.Globalization;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureView("orders")]
+public sealed record Order(Line[] Lines);
+public sealed record Line([property: StructureKey] int Id, Delivery Shipping);
+public sealed class Delivery(Status[] values)
+{
+    public static int Reads;
+    public Status[] Statuses { get { Reads++; return values; } }
+    public int[] Other => throw new Exception("unselected");
+}
+public enum Status { [StructureLabel("配達済み")] Delivered, Open }
+public static class Probe
+{
+    public static void Run()
+    {
+        var style = new StructureStyle { UICulture = CultureInfo.GetCultureInfo("ja-JP") };
+        var statuses = Order.StructureFields.Lines.ByKey(7).Shipping.Statuses;
+        var selected = Order.StructureView.Select(statuses.WhereDisplayValue(style, text => text == "配達済み"));
+        var input = new Order([new(8, new([Status.Delivered])), new(7, new([Status.Open, Status.Delivered]))]);
+        if (Delivery.Reads != 0) throw new Exception("early evaluation");
+        var read = selected.Read(input);
+        if (!Equals(read.Values.Single().Value, Status.Delivered) || !read.RenderMarkdown(style).Contains("配達済み") ||
+            Delivery.Reads != 1) throw new Exception("label, path or getter");
+    }
+}
+"""));
+
 Run("Reflection の enum・Flags・BCL 表示とコレクションを維持", () =>
 {
     var view = StructureView.From<ReflectionDisplay>("reflection-display");
@@ -587,6 +720,19 @@ public record Delivery(decimal Fee);
 DiagnosticCase("相互再帰", "SVGEN002", """
 [GenerateStructureView("x")] public record Model(Child Child);
 public record Child(Model Parent);
+""");
+DiagnosticCase("集合を位置で照合する列に変換しない", "SVGEN002", """
+using System.Collections.Generic;
+public interface Codes : IReadOnlySet<int>, IReadOnlyList<int> { }
+[GenerateStructureView("x")] public record Model(Codes Codes);
+""");
+DiagnosticCase("Flags の配列を暗黙に単一値化しない", "SVGEN002", """
+[System.Flags] public enum Bits { A = 1, B = 2 }
+[GenerateStructureView("x")] public record Model(Bits?[] Values);
+""");
+DiagnosticCase("一覧に要素用の DisplayFormat を適用しない", "SVGEN003", """
+using System.ComponentModel.DataAnnotations;
+[GenerateStructureView("x")] public record Model([property: DisplayFormat(DataFormatString = "{0:N2}")] decimal[] Fees);
 """);
 DiagnosticCase("多次元配列", "SVGEN002", """
 [GenerateStructureView("x")] public record Model(double[,] Values);

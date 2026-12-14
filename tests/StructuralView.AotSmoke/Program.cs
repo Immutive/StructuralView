@@ -39,7 +39,19 @@ var price = keyed.Repeat(lines.Source).ByKey(7).Get(lines.Price);
 var saved = keyed.Select(price).SaveSelection();
 if (keyed.RestoreSelection(saved).Read(new([new(8, 20), new(7, 11)])).Values.Single().Value is not 11d)
     throw new InvalidOperationException("Unexpected transformed definition.");
-Console.WriteLine("Native AOT: WithKey generated + explicit + keyed selection + comparison + selected/full visitors PASS");
+var discounts = AotDiscounts.StructureView;
+var discount = discounts.Select(AotDiscounts.StructureFields.Discounts.ByIndex(1));
+var updated = new AotDiscounts([10, 21]);
+var old = new AotDiscounts([9, 20]);
+if (discounts.Compare(old, updated).Changes.Count() != 2 ||
+    discounts.RestoreSelection(discount.SaveSelection()).Compare(old, updated).Changes.Single().Path[1].Index != 1)
+    throw new InvalidOperationException("Unexpected scalar array selection.");
+var typed = new ChangeCount();
+if (!discounts.VisitChanges(old, updated, ref typed) || typed.Modified != 2)
+    throw new InvalidOperationException("Unexpected scalar array visitor result.");
+
+Console.WriteLine("Native AOT: generated + explicit + keyed selection + comparison + selected/full visitors PASS");
+
 
 [GenerateStructureView("aot-invoice")]
 public sealed record AotInvoice(IReadOnlyList<AotLine> Lines);
@@ -48,6 +60,9 @@ public sealed record AotLine(int Id, double Price);
 [GenerateStructureView("aot-report")]
 public sealed record AotReport(IReadOnlyList<AotItem> Items);
 public sealed record AotItem([property: StructureKey] int Id, double Price);
+
+[GenerateStructureView("aot-discounts")]
+public sealed record AotDiscounts(int[] Discounts);
 
 internal struct Sum : IStructureValueVisitor
 {

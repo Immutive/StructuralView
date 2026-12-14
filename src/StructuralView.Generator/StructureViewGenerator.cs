@@ -100,6 +100,8 @@ public sealed partial class StructureViewGenerator : IIncrementalGenerator
     {
         if (member.Kind == Kind.Scalar) b.Append("Scalar");
         else if (member.Kind == Kind.Group) b.Append("Group");
+        else if (member.ValueElement is { } value)
+            b.Append("RepeatValues<").Append(TypeName(member.Type)).Append(", ").Append(TypeName(value)).Append('>');
         else b.Append(member.Self ? "RepeatSelf" : "Repeat");
         b.Append('(').Append(Literal(member.Id)).Append(", ");
         if (member.Kind == Kind.Scalar && SymbolEqualityComparer.Default.Equals(member.Symbol, node.Key))
@@ -111,7 +113,7 @@ public sealed partial class StructureViewGenerator : IIncrementalGenerator
         }
         if (member.Kind == Kind.Repeat && member.Child!.Key is not null)
             b.Append(", key").Append(member.Child.Index);
-        if (member.Kind != Kind.Scalar && !member.Self)
+        if (member.Child is not null && !member.Self)
             b.Append(", node").Append(member.Child!.Index).Append(".Value.View");
         if (member.Label is not null) b.Append(", label: ").Append(member.Label);
         if (member.Format is not null) b.Append(", format: ").Append(member.Format);
@@ -141,7 +143,7 @@ public sealed partial class StructureViewGenerator : IIncrementalGenerator
         => attribute?.NamedArguments.FirstOrDefault(pair => pair.Key == name).Value.Value;
     private static ITypeSymbol MemberType(ISymbol member) => member is IPropertySymbol p ? p.Type : ((IFieldSymbol)member).Type;
 
-    private enum Kind { Scalar, Group, Repeat }
+    private enum Kind { Scalar, Group, Repeat, Values }
     private sealed class Node(INamedTypeSymbol type, int index)
     {
         internal INamedTypeSymbol Type { get; } = type;
@@ -157,6 +159,7 @@ public sealed partial class StructureViewGenerator : IIncrementalGenerator
         internal ITypeSymbol Type { get; } = type;
         internal Kind Kind { get; } = kind;
         internal Node? Child { get; set; }
+        internal ITypeSymbol? ValueElement { get; set; }
         internal bool Self { get; set; }
         internal string? Label { get; set; }
         internal bool HasResource { get; set; }
@@ -207,7 +210,10 @@ public sealed partial class StructureViewGenerator : IIncrementalGenerator
                     continue;
                 }
                 var valueType = MemberType(symbol);
-                var scalarType = IsNullable(valueType) ? ((INamedTypeSymbol)valueType).TypeArguments[0] : valueType;
+                var knownScalar = IsScalar(valueType);
+                var item = knownScalar ? null : Element(valueType);
+                var scalar = item ?? valueType;
+                var scalarType = IsNullable(scalar) ? ((INamedTypeSymbol)scalar).TypeArguments[0] : scalar;
                 if (scalarType.TypeKind == TypeKind.Enum && scalarType.GetAttributes().Any(a =>
                     a.AttributeClass?.ToDisplayString() == "System.FlagsAttribute"))
                 {
@@ -215,13 +221,15 @@ public sealed partial class StructureViewGenerator : IIncrementalGenerator
                     continue;
                 }
                 Member member;
-                if (IsScalar(valueType)) member = new(symbol, id!, valueType, Kind.Scalar);
-                else if (Element(valueType) is { } element)
+                if (knownScalar) member = new(symbol, id!, valueType, Kind.Scalar);
+                else if (item is not null && IsScalar(item))
+                    member = new(symbol, id!, valueType, Kind.Values) { ValueElement = item };
+                else if (item is { } element)
                 {
-                    if (IsScalar(element) || element is not INamedTypeSymbol elementType ||
+                    if (element is not INamedTypeSymbol elementType ||
                         element.NullableAnnotation == NullableAnnotation.Annotated)
                     {
-                        Error(Unsupported, symbol, "生成する一覧の要素には null 非許容のオブジェクト型を指定してください。単一値の一覧は Reflection または明示定義を使用してください。");
+                        Error(Unsupported, symbol, "生成する一覧の要素には既知の単一値か、null 非許容のオブジェクト型を指定してください。");
                         continue;
                     }
                     member = new(symbol, id!, valueType, Kind.Repeat);
@@ -413,9 +421,15 @@ public sealed partial class StructureViewGenerator : IIncrementalGenerator
         {
             if (type is IArrayTypeSymbol array) return array.Rank == 1 ? array.ElementType : null;
             if (type is not INamedTypeSymbol named) return null;
-            var lists = named.AllInterfaces.Concat(new[] { named }).Where(i => i.OriginalDefinition.ToDisplayString() ==
+            var interfaces = named.AllInterfaces.Concat(new[] { named });
+            var lists = interfaces.Where(i => i.OriginalDefinition.ToDisplayString() ==
                 "System.Collections.Generic.IReadOnlyList<T>").ToArray();
-            return lists.Length == 1 ? lists[0].TypeArguments[0] : null;
+            // A set or map can also implement a list interface. Indexing must never
+            // silently replace its key equality policy.
+            if (lists.Length != 1 || interfaces.Any(i => i.OriginalDefinition.ToDisplayString() is
+                "System.Collections.Generic.IReadOnlySet<T>" or
+                "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")) return null;
+            return lists[0].TypeArguments[0];
         }
         private static bool IsCollection(INamedTypeSymbol type)
             => type.AllInterfaces.Concat(new[] { type }).Any(i => i.SpecialType == SpecialType.System_Collections_IEnumerable);
