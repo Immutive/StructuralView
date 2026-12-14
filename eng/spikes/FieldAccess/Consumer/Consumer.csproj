@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TieredCompilation>false</TieredCompilation>
+    <PublishAot Condition="'$(TrialAot)' == 'true'">true</PublishAot>
+    <DefineConstants Condition="'$(FieldTrial)' == 'true'">$(DefineConstants);SV_TRIAL_FIELDS</DefineConstants>
+    <DefineConstants Condition="'$(PublishAot)' == 'true'">$(DefineConstants);NATIVE_CHECK</DefineConstants>
+    <DefineConstants Condition="'$(NegativeCases)' == 'true'">$(DefineConstants);BAD_CALLS</DefineConstants>
+    <DefineConstants Condition="'$(Pair)' == 'true'">$(DefineConstants);SV_PAIR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Models/Models.csproj" />
+  </ItemGroup>
+</Project>

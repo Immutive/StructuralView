@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OrderExample</RootNamespace>
+    <DefineConstants>$(DefineConstants);STRUCTURAL_VIEW</DefineConstants>
+    <DefineConstants Condition="'$(FieldTrial)' == 'true'">$(DefineConstants);SV_TRIAL_FIELDS</DefineConstants>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <DefineConstants Condition="'$(Pair)' == 'true'">$(DefineConstants);SV_PAIR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../../tests/OrderExample/Order.cs" Link="Order.cs" />
+    <EmbeddedResource Include="../../../../tests/OrderExample/Labels*.resx" Link="%(Filename)%(Extension)" />
+    <ProjectReference Include="../../../../src/StructuralView/StructuralView.csproj" />
+    <ProjectReference Include="../../../../src/StructuralView.Generator/StructuralView.Generator.csproj"
+                      ReferenceOutputAssembly="false" OutputItemType="Analyzer" />
+  </ItemGroup>
+</Project>

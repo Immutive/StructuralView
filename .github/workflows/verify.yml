@@ -60,3 +60,16 @@ jobs:
             echo '```'
             echo '</details>'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the generated accessors across assemblies and Native AOT
+        if: matrix.suite == 'performance'
+        shell: bash
+        run: |
+          python3 -u eng/spikes/FieldAccess/verify.py --aot | tee "$RUNNER_TEMP/selection.log"
+          {
+            echo '## 生成コードの比較'
+            echo 'base は現在の書き方、trial は項目を連ねる書き方。単位は µs と B/回、比率は同じ組の時間比の中央値です。'
+            echo
+            echo '```text'
+            grep -E '^(base |trial |net[0-9]|# Order|action |path |select |read |compare |4 invalid|Native AOT selection)' "$RUNNER_TEMP/selection.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
