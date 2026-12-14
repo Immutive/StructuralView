@@ -4,6 +4,7 @@ using Immutive.StructuralView;
 if (RuntimeFeature.IsDynamicCodeSupported)
     throw new InvalidOperationException("Run the published Native AOT executable.");
 
+OrderDisplay.Run(Cart.StructureView, Cart.StructureFields.Lines.Source);
 var source = AotReport.StructureView;
 var items = AotReport.StructureFields.Items;
 var selected = source.Select(items.ByKey(7).Price);

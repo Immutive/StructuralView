@@ -16,6 +16,9 @@ var reflected = StructureView.From<Order>("orders");
 Check("generated", generated, fields.Lines.Source, saved);
 Check("reflection", reflected, reflected.Repeat<Line>("Lines"), saved);
 CheckPolicyChange();
+var cartSelection = OrderDisplay.Run(Cart.StructureView, Cart.StructureFields.Lines.Source);
+var reflectedCart = StructureView.From<Cart>("cart");
+OrderDisplay.Run(reflectedCart, reflectedCart.Repeat<CartLine>("Lines"), cartSelection);
 if (args.Contains("--measure"))
 {
     Measure("Generated", byId);

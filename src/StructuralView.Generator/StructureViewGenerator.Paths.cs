@@ -98,7 +98,7 @@ public sealed partial class StructureViewGenerator
             {
                 var member = node.Members[j];
                 // 自己参照の未選択の項目をルートの選択として渡させない。
-                if (member.Kind != Kind.Scalar || node == root ||
+                if (member.Kind is not (Kind.Scalar or Kind.Values) || node == root ||
                     member.Symbol.Name is "ByIndex" or "All" or "ByKey" or "Where" or "WhereDisplayValue" or "Source" or "get_Source") continue;
                 Property(Handle(member, value), PropertyName(node, member), Field(node, j));
             }
