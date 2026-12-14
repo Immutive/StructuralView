@@ -158,7 +158,7 @@ internal sealed partial class SharedCatalogGraph
             };
             result.Add(new(kind, kind is null ? typeId(shape.Type) : null,
                 shape.KeyType is { } key ? typeId(key) : null, edges.DrainToImmutable(),
-                kind == GroupKind.Map && shape.Type.IsArray ? shape.Type.GetArrayRank() : null));
+                kind == GroupKind.Map && shape.Type.IsArray ? shape.Type.GetArrayRank() : null, shape.KeyPolicyId));
         }
         return new(id, parent, result.ToImmutable());
     }

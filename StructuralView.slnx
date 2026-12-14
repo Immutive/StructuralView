@@ -17,4 +17,5 @@
   <Project Path="tests/StructuralView.GeneratorTests/StructuralView.GeneratorTests.csproj" />
   <Project Path="tests/StructuralView.GraphRegression/StructuralView.GraphRegression.csproj" />
   <Project Path="tests/StructuralView.MetadataAcceptance/StructuralView.MetadataAcceptance.csproj" />
+  <Project Path="tests/StructuralView.ViewKeys/StructuralView.ViewKeys.csproj" />
 </Solution>

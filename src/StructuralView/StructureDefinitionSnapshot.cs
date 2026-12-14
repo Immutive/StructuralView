@@ -34,6 +34,7 @@ public sealed class StructureDefinitionField
         };
         ValueTypeId = field.ValueTypeId;
         KeyTypeId = field.KeyTypeId;
+        KeyPolicyId = field.KeyPolicyId;
         ArrayRank = field.ArrayRank;
         UnitId = field.UnitId;
         CalculationId = field.CalculationId;
@@ -52,6 +53,8 @@ public sealed class StructureDefinitionField
     public string? ValueTypeId { get; }
     /// <summary>利用側が指定したキー型の安定IDです。</summary>
     public string? KeyTypeId { get; }
+    /// <summary>キー照合に対して利用側が宣言した規則のID。未宣言の場合はnull。</summary>
+    public string? KeyPolicyId { get; }
     /// <summary>多次元配列の場合の次元数です。</summary>
     public int? ArrayRank { get; }
     /// <summary>単位の識別子です。</summary>
@@ -111,7 +114,8 @@ public sealed class StructureDefinitionSnapshot
             if (contract.ComparisonId is null && contract.MeaningId is null)
                 throw new ArgumentException("An empty semantic contract is not required.", nameof(contracts));
         }
-        document = new("StructuralView.Definition", 1, structure, contracts);
+        var withPolicy = structure.Sources.Any(s => s.Nodes.Any(n => n.KeyPolicyId is not null));
+        document = new("StructuralView.Definition", withPolicy ? 2 : 1, structure, contracts);
     }
 
     /// <summary>保存形式の版です。</summary>
@@ -137,9 +141,11 @@ public sealed class StructureDefinitionSnapshot
         {
             throw new ArgumentException("The definition snapshot is not valid JSON data.", nameof(json), error);
         }
-        if (saved.Format != "StructuralView.Definition" || saved.Version != 1 || saved.Structure is null)
+        if (saved.Format != "StructuralView.Definition" || saved.Version is not (1 or 2) || saved.Structure is null)
             throw new ArgumentException("Unsupported definition snapshot format or version.", nameof(json));
-        return new(saved.Structure, saved.Semantics);
+        var snapshot = new StructureDefinitionSnapshot(saved.Structure, saved.Semantics);
+        if (snapshot.Version != saved.Version) throw new ArgumentException("Invalid definition version.", nameof(json));
+        return snapshot;
     }
 
     /// <summary>同じView IDの新旧を照合し、追加・削除・親・型・単位・計算規則などの違いを返します。</summary>

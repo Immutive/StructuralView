@@ -40,14 +40,16 @@ internal sealed partial class CatalogStructure
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<int>? Parents = null);
 
     /// <summary>グループ種別、格納型とキー型の ID、直下の項目を表します。単一値の Kind は null です。</summary>
-    public sealed record Node(GroupKind? Kind, string? ValueTypeId, string? KeyTypeId, ImmutableArray<Edge> Children, int? ArrayRank = null);
+    public sealed record Node(GroupKind? Kind, string? ValueTypeId, string? KeyTypeId, ImmutableArray<Edge> Children,
+        int? ArrayRank = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? KeyPolicyId = null);
 
     /// <summary>自動 ID の一部分、任意の明示 ID、同じ定義内でのノード番号を表します。</summary>
     public sealed record Edge(string Segment, string? FixedId, int Target);
 
     /// <summary>項目を参照する経路の定義と、利用側が指定した単位・計算規則の ID です。</summary>
     public sealed record Field(FieldReference? Parent, FieldKind Kind, GroupKind? RepetitionKind,
-        string? ValueTypeId, string? KeyTypeId, int? ArrayRank, string? UnitId, string? CalculationId);
+        string? ValueTypeId, string? KeyTypeId, int? ArrayRank, string? UnitId, string? CalculationId, string? KeyPolicyId = null);
 
     /// <summary>項目ごとの構造の違いです。追加時の Before、削除時の After は null です。</summary>
     public sealed record Difference(FieldReference Reference, Field? Before, Field? After);
@@ -113,7 +115,7 @@ internal sealed partial class CatalogStructure
             _ => FieldKind.Repeated
         };
         return new(parent, kind, kind == FieldKind.Repeated ? node.Kind : null,
-            node.ValueTypeId, node.KeyTypeId, node.ArrayRank, null, null);
+            node.ValueTypeId, node.KeyTypeId, node.ArrayRank, null, null, node.KeyPolicyId);
     }
 
     private static void Apply(Source? source, Dictionary<FieldReference, Field> fields,
