@@ -10,7 +10,7 @@ internal enum SchemaShape { Scalar, Flags, Nullable, Sequence, Rectangular, Map,
 internal sealed record SchemaMember(MemberInfo Member, Type ValueType)
 {
     internal string Name => Member.Name;
-    internal string Id => Member.GetCustomAttribute<global::Immutive.StructuralView.StructureIdAttribute>() is { } current
+    internal string Id => Member.GetCustomAttribute<global::Immutive.StructuralView.StructureSchemaMemberIdAttribute>() is { } current
         ? current.Id : Name;
 }
 

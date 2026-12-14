@@ -208,7 +208,7 @@ StructureSchema<Invoice> DynamicSchema()
 internal sealed class Invoice(InvoiceShipping? shipping, DateOnly? date, InvoiceLine[] lines)
 {
     internal static int Reads;
-    [StructureId("delivery"), Display(Name = nameof(InvoiceLabels.Shipping), ResourceType = typeof(InvoiceLabels), Order = -1)]
+    [StructureSchemaMemberId("delivery"), Display(Name = nameof(InvoiceLabels.Shipping), ResourceType = typeof(InvoiceLabels), Order = -1)]
     public InvoiceShipping? Shipping { get { Reads++; return shipping; } }
 
     [StructureDisplayName("予定日"), StructureDisplayOrder(1), Display(Name = "別の日付", Order = -10)]
@@ -221,7 +221,7 @@ internal sealed class Invoice(InvoiceShipping? shipping, DateOnly? date, Invoice
 internal sealed class InvoiceShipping(decimal? cost, string? note)
 {
     internal static int Reads;
-    [StructureId("fee"), Display(Name = nameof(Labels.Fee), ResourceType = typeof(Labels), Order = -1)]
+    [StructureSchemaMemberId("fee"), Display(Name = nameof(Labels.Fee), ResourceType = typeof(Labels), Order = -1)]
     [DisplayFormat(DataFormatString = "{0:N2}", NullDisplayText = "送料未定")]
     public decimal? Cost { get { Reads++; return cost; } }
 
@@ -229,7 +229,7 @@ internal sealed class InvoiceShipping(decimal? cost, string? note)
     public string? Note => note;
 }
 
-internal sealed record InvoiceLine([property: StructureKey] int Id,
+internal sealed record InvoiceLine([property: StructureSchemaKey] int Id,
     [property: DisplayFormat(NullDisplayText = "状態なし")] string? Status);
 
 internal static class InvoiceLabels
@@ -250,7 +250,7 @@ internal enum ChargeKind
     [Display(Name = "別名")] Fee = Service
 }
 
-internal sealed record Charge([property: StructureKey] ChargeKind Kind, ChargeKind? Other);
+internal sealed record Charge([property: StructureSchemaKey] ChargeKind Kind, ChargeKind? Other);
 
 internal abstract class BillBase
 {

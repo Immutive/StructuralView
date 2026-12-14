@@ -223,7 +223,7 @@ static void Assert(bool test, string name)
 [GenerateStructureSchema("orders")]
 internal sealed record Order(IReadOnlyList<Line> Lines, int Shipping)
 {
-    [StructureIgnore]
+    [StructureSchemaIgnore]
     public int Secret => throw new InvalidOperationException("Ignored");
 }
 
@@ -244,4 +244,4 @@ internal sealed record Receipt(Line[]? Lines);
 
 [GenerateStructureSchema("shipment")]
 internal sealed record Shipment(IReadOnlyList<Delivery> Lines);
-internal sealed record Delivery([property: StructureKey] int Id, int Count);
+internal sealed record Delivery([property: StructureSchemaKey] int Id, int Count);

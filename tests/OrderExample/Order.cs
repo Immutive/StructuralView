@@ -19,7 +19,7 @@ public sealed record ShippingOptions(
 
 public sealed record Line(
 #if STRUCTURAL_VIEW
-    [property: Immutive.StructuralView.StructureKey]
+    [property: Immutive.StructuralView.StructureSchemaKey]
 #endif
     int Id,
     [property: Display(Name = nameof(Labels.UnitPrice), ResourceType = typeof(Labels))]

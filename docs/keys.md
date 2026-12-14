@@ -4,7 +4,7 @@
 
 ## 一覧の照合方法を決める
 
-- モデルを編集でき、いつも ID を使うなら、明細の ID に [`StructureKey` 属性](../tests/OrderExample/Order.cs) を付けます。
+- モデルを編集でき、いつも ID を使うなら、明細の ID に [`StructureSchemaKey` 属性](../tests/OrderExample/Order.cs) を付けます。
 - すでに位置で照合するスキーマがあり、一部の用途で ID を使いたいなら、`WithKey` で新しいスキーマを作ります。
 - 一覧自体を新しく定義するときは [`Repeat` にキー取得関数を渡します](views.md#属性が一つもないモデルを使う)。
 
@@ -66,4 +66,4 @@ var ignore = source.WithKey(originalRows, code, StringComparer.OrdinalIgnoreCase
 
 定義全体を検査する場合は、`ExportStructure(typeId)` で保存した定義同士を `Compare` し、違いの `Before.KeyPolicyId` と `After.KeyPolicyId` を確認します。各変更は `SchemaId` と `FieldId` で項目を識別します。親項目は `ParentSchemaId` と `ParentId` でたどれます。型を識別する `typeId` には版をまたいで同じ型に同じ名前を返す関数を使います。形式 1 の定義は読み込めますが、規則 ID は未指定として扱われます。
 
-> キーの作り方や等価性の意味が変わったら、アプリ側で `policyId` も更新します。ライブラリは関数同士の等価性を判定しません。`StructureKey` 属性だけを使う場合、規則 ID は未指定です。
+> キーの作り方や等価性の意味が変わったら、アプリ側で `policyId` も更新します。ライブラリは関数同士の等価性を判定しません。`StructureSchemaKey` 属性だけを使う場合、規則 ID は未指定です。

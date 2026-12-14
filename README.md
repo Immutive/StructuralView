@@ -36,7 +36,7 @@ dotnet package add Immutive.StructuralView --version VERSION
 
 ### 比較する項目を決める
 
-[注文モデル](tests/OrderExample/Order.cs) では、`Order` に `[GenerateStructureSchema("orders")]` を、各明細の `Id` に `[StructureKey]` を指定しています。C# 14 の静的拡張プロパティを使うため、モデルに `partial` は不要です。別の名前空間から使うときは `using OrderExample;` でモデルの名前空間を読み込みます。
+[注文モデル](tests/OrderExample/Order.cs) では、`Order` に `[GenerateStructureSchema("orders")]` を、各明細の `Id` に `[StructureSchemaKey]` を指定しています。C# 14 の静的拡張プロパティを使うため、モデルに `partial` は不要です。別の名前空間から使うときは `using OrderExample;` でモデルの名前空間を読み込みます。
 
 `Order.StructureSchema` は、注文をどう読み、どう比べるかを定めた **スキーマ** です。`Order.StructureFields` から項目を選ぶと、対象を絞った別の `StructureSchema<Order>` ができます。注文のデータはまだ必要ありません。
 

@@ -13,7 +13,7 @@
 
 ## 型とメンバー名で選ぶ
 
-モデルを直接編集できないときは、`StructureSchema.From<T>` で公開メンバーと属性を読みます。[注文モデル](../tests/OrderExample/Order.cs) の明細は `[StructureKey]` が付いた `Id` で照合します。Reflection で読むために `[GenerateStructureSchema]` や `partial` を付ける必要はありません。[属性が一つもない場合のキーの指定](views.md#属性が一つもないモデルを使う)もできます。
+モデルを直接編集できないときは、`StructureSchema.From<T>` で公開メンバーと属性を読みます。[注文モデル](../tests/OrderExample/Order.cs) の明細は `[StructureSchemaKey]` が付いた `Id` で照合します。Reflection で読むために `[GenerateStructureSchema]` や `partial` を付ける必要はありません。[属性が一つもない場合のキーの指定](views.md#属性が一つもないモデルを使う)もできます。
 
 ```csharp
 var schema = StructureSchema.From<Order>("orders");
@@ -31,7 +31,7 @@ var comparison = selected.Compare(before, after);
 StructureTree tree = comparison.After;
 ```
 
-`Field<decimal>` は型と項目 ID の組を、注文を読む前に検査します。ここでは ID がプロパティ名と同じなので `nameof` を使えます。`[StructureId]` を指定した場合はその ID を渡します。
+`Field<decimal>` は型と項目 ID の組を、注文を読む前に検査します。ここでは ID がプロパティ名と同じなので `nameof` を使えます。`[StructureSchemaMemberId]` を指定した場合はその ID を渡します。
 
 変更後の値のツリー `StructureTree` は `comparison.After` から再利用できます。一つの注文だけを表示するなら `selected.Read(after)` でも同じ型のツリーが得られます。
 

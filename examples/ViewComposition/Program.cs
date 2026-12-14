@@ -11,7 +11,7 @@ if (comparison.Before.Values.Single().Value is not 100m || comparison.After.Valu
     comparison.Changes.Single().Path[^2].Key is not 7 || schema.Read(after).Values.Single().Value is not 50m)
     throw new InvalidOperationException("明細 7 の単価を確認できません。");
 
-// どちらのスキーマも Line.Id の [StructureKey] を使う。税額は実行時に追加する。
+// どちらのスキーマも Line.Id の [StructureSchemaKey] を使う。税額は実行時に追加する。
 var generated = Order.StructureSchema;
 var items = Order.StructureFields.Lines;
 var generatedSelection = WithTax(generated, items.Source, items.UnitPrice);

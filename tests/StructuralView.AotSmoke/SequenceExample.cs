@@ -4,7 +4,7 @@ namespace OrderArrays;
 
 [GenerateStructureSchema("cart")]
 internal sealed record Cart(int[] Discounts, CartLine[] Lines);
-internal sealed record CartLine([property: StructureKey] int Id, int[] Fees);
+internal sealed record CartLine([property: StructureSchemaKey] int Id, int[] Fees);
 
 internal static class SequenceExample
 {

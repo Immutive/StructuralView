@@ -180,7 +180,7 @@ internal sealed record Detail(int Amount);
 internal sealed class KeyedLine(int id, Detail detail)
 {
     internal int KeyReads;
-    [StructureKey, StructureId("Code")]
+    [StructureSchemaKey, StructureSchemaMemberId("Code")]
     public int Id { get { Interlocked.Increment(ref KeyReads); return id; } }
     public Detail Detail => detail;
 }

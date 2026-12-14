@@ -5,7 +5,7 @@
 ```csharp
 [GenerateStructureSchema("cart")]
 internal sealed record Cart(int[] Discounts, CartLine[] Lines);
-internal sealed record CartLine([property: StructureKey] int Id, int[] Fees);
+internal sealed record CartLine([property: StructureSchemaKey] int Id, int[] Fees);
 ```
 
 値のツリーで `Discounts` の直下にあるのは一つずつの金額です。`Lines` の下には明細があり、それぞれの `Fees` の下に手数料があります。`ByIndex(1)` は元の配列の 2 番目を指します。

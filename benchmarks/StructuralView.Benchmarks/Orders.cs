@@ -3,7 +3,7 @@ using Immutive.StructuralView;
 [GenerateStructureSchema("order")]
 internal sealed record Order(IReadOnlyList<Item> Items);
 
-internal sealed record Item([property: StructureKey] int Id, decimal UnitPrice, int Quantity);
+internal sealed record Item([property: StructureSchemaKey] int Id, decimal UnitPrice, int Quantity);
 
 internal enum Pattern { None, First, Last, Sparse, All }
 

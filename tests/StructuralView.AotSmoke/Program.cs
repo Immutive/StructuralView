@@ -48,7 +48,7 @@ Console.WriteLine("Native AOT: generated + explicit + keyed selection + comparis
 
 [GenerateStructureSchema("aot-report")]
 public sealed record AotReport(IReadOnlyList<AotItem> Items);
-public sealed record AotItem([property: StructureKey] int Id, double Price);
+public sealed record AotItem([property: StructureSchemaKey] int Id, double Price);
 
 internal struct Sum : IStructureValueVisitor
 {

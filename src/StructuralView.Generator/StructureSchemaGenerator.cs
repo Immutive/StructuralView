@@ -188,7 +188,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
             Nodes.Add(node);
             index.Add(type, node);
             var all = Members(type).ToArray();
-            var keys = all.Where(m => Attribute(m, "StructureKey") is not null).ToArray();
+            var keys = all.Where(m => Attribute(m, "StructureSchemaKey") is not null).ToArray();
             if (keys.Length > 1) Error(InvalidContract, type, "要素キーは型ごとに一つだけ指定できます。");
             if (keys.Length == 1)
             {
@@ -201,8 +201,8 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
             foreach (var symbol in all)
             {
                 output.CancellationToken.ThrowIfCancellationRequested();
-                if (Attribute(symbol, "StructureIgnore") is not null) continue;
-                var identity = Attribute(symbol, "StructureId");
+                if (Attribute(symbol, "StructureSchemaIgnore") is not null) continue;
+                var identity = Attribute(symbol, "StructureSchemaMemberId");
                 var id = identity is null ? symbol.Name : identity.ConstructorArguments[0].Value as string;
                 if (string.IsNullOrWhiteSpace(id) || !ids.Add(id!))
                 {
@@ -237,7 +237,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
                     if (member.Child is null) continue;
                     member.Self = SymbolEqualityComparer.Default.Equals(member.Child.Type, type);
                     if (member.Self && member.Child.Key is null)
-                        Error(InvalidContract, symbol, "自己参照する一覧には StructureKey を持つ要素が必要です。");
+                        Error(InvalidContract, symbol, "自己参照する一覧には StructureSchemaKey を持つ要素が必要です。");
                     else if (member.Child.Active && !member.Self)
                         Error(Unsupported, symbol, "相互再帰する生成定義には対応していません。RepeatSelf を使う明示定義を使用してください。");
                 }

@@ -47,10 +47,10 @@ namespace GeneratedSample;
 [GenerateStructureSchema("report")]
 public sealed record Report(string Name, IReadOnlyList<Item> Items)
 {
-    [StructureIgnore] public double Ignored => throw new Exception("must not evaluate");
+    [StructureSchemaIgnore] public double Ignored => throw new Exception("must not evaluate");
 }
-public sealed record Item([property: StructureKey] int Id,
-    [property: StructureId("price"), StructureDisplayName(typeof(Labels), nameof(Labels.Price)), StructureDisplayOrder(-1)] double Price);
+public sealed record Item([property: StructureSchemaKey] int Id,
+    [property: StructureSchemaMemberId("price"), StructureDisplayName(typeof(Labels), nameof(Labels.Price)), StructureDisplayOrder(-1)] double Price);
 public static class Labels
 {
     public static string Price(CultureInfo culture) => culture.TwoLetterISOLanguageName == "ja" ? "単価" : "Price";
@@ -129,8 +129,8 @@ namespace GeneratedSample;
 [GenerateStructureSchema("nested")]
 public sealed record Report(Metadata? Metadata, IReadOnlyList<Batch> Batches);
 public sealed record Metadata(string? Text);
-public sealed record Batch([property: StructureKey] string Id, IReadOnlyList<Reading> Readings);
-public sealed record Reading([property: StructureKey] int Id, double Value);
+public sealed record Batch([property: StructureSchemaKey] string Id, IReadOnlyList<Reading> Readings);
+public sealed record Reading([property: StructureSchemaKey] int Id, double Value);
 public static class Probe
 {
     public static void Run()
@@ -155,7 +155,7 @@ namespace GeneratedSample;
 public sealed record Report(Row[] Rows);
 public sealed class Row(int id, double value)
 {
-    [StructureKey, StructureId("identity")]
+    [StructureSchemaKey, StructureSchemaMemberId("identity")]
     public int Id { get { Counts.Keys++; return id; } }
     public double Value { get { Counts.Values++; return value; } }
 }
@@ -228,7 +228,7 @@ using System.Collections.Generic;
 using Immutive.StructuralView;
 namespace GeneratedSample;
 [GenerateStructureSchema("parts")]
-public sealed record Part([property: StructureKey] int Id, double Weight, IReadOnlyList<Part> Children)
+public sealed record Part([property: StructureSchemaKey] int Id, double Weight, IReadOnlyList<Part> Children)
 {
     public double Squared => Weight * Weight;
 }
@@ -421,7 +421,7 @@ Run("キーの型違い、照合方法の取り違え、一覧の範囲指定漏
 using Immutive.StructuralView;
 [GenerateStructureSchema("keyed")]
 public sealed record Order(Line[] Lines, Other[] Others);
-public sealed record Line([property: StructureKey] int Id, decimal Price);
+public sealed record Line([property: StructureSchemaKey] int Id, decimal Price);
 public sealed record Other(decimal Price);
 public static class Probe
 {
@@ -498,7 +498,7 @@ using System.ComponentModel.DataAnnotations;
 using Immutive.StructuralView;
 namespace GeneratedSample;
 [GenerateStructureSchema("orders")]
-public sealed record Order([property: StructureId("discount"), Display(Name = "割引額")] int[]? Discounts,
+public sealed record Order([property: StructureSchemaMemberId("discount"), Display(Name = "割引額")] int[]? Discounts,
     IReadOnlyList<decimal?> Fees, string?[] Codes);
 public static class Probe
 {
@@ -558,7 +558,7 @@ using Immutive.StructuralView;
 namespace GeneratedSample;
 [GenerateStructureSchema("cart")]
 internal sealed record Cart(CartLine[] Lines);
-internal sealed record CartLine([property: StructureKey] int Id, int[] Fees);
+internal sealed record CartLine([property: StructureSchemaKey] int Id, int[] Fees);
 public static class Probe
 {
     public static void Run()
@@ -659,7 +659,7 @@ using Immutive.StructuralView;
 namespace GeneratedSample;
 [GenerateStructureSchema("orders")]
 public sealed record Order(Line[] Lines);
-public sealed record Line([property: StructureKey] int Id, Delivery Shipping);
+public sealed record Line([property: StructureSchemaKey] int Id, Delivery Shipping);
 public sealed class Delivery(Status[] values)
 {
     public static int Reads;
@@ -760,13 +760,13 @@ Run("差分 Visitor の宣言型・停止・例外時状態", () =>
 });
 
 DiagnosticCase("重複した ID", "SVGEN003", """
-[GenerateStructureSchema("x")] public record Model([property: StructureId("same")] int A, [property: StructureId("same")] int B);
+[GenerateStructureSchema("x")] public record Model([property: StructureSchemaMemberId("same")] int A, [property: StructureSchemaMemberId("same")] int B);
 """);
 DiagnosticCase("重複した要素キー", "SVGEN003", """
-[GenerateStructureSchema("x")] public record Model([property: StructureKey] int A, [property: StructureKey] int B);
+[GenerateStructureSchema("x")] public record Model([property: StructureSchemaKey] int A, [property: StructureSchemaKey] int B);
 """);
 DiagnosticCase("nullable な要素キー", "SVGEN003", """
-[GenerateStructureSchema("x")] public record Model([property: StructureKey] int? A);
+[GenerateStructureSchema("x")] public record Model([property: StructureSchemaKey] int? A);
 """);
 DiagnosticCase("不正なラベル提供先", "SVGEN003", """
 [GenerateStructureSchema("x")] public record Model([property: StructureDisplayName(typeof(Labels), "Bad")] int A);

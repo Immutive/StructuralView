@@ -39,7 +39,7 @@ internal sealed class ObservedLine(Line source)
     internal int PriceReads;
     internal int SubtotalReads;
 
-    [StructureKey]
+    [StructureSchemaKey]
     public int Id { get { Interlocked.Increment(ref KeyReads); return source.Id; } }
     public decimal UnitPrice { get { Interlocked.Increment(ref PriceReads); return source.UnitPrice; } }
     public decimal Subtotal { get { Interlocked.Increment(ref SubtotalReads); return source.Subtotal; } }

@@ -19,16 +19,16 @@ public sealed class GenerateStructureSchemaAttribute(string id) : Attribute
 /// <summary>このメンバーを既定の構造から除外します。</summary>
 /// <remarks>照合キーを兼ねているときは、行の見出しや保存する選択にキーが残ります。</remarks>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, Inherited = false)]
-public sealed class StructureIgnoreAttribute : Attribute;
+public sealed class StructureSchemaIgnoreAttribute : Attribute;
 
 /// <summary>このメンバーを、一覧の要素を照合する一意なキーにします。</summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, Inherited = false)]
-public sealed class StructureKeyAttribute : Attribute;
+public sealed class StructureSchemaKeyAttribute : Attribute;
 
 /// <summary>C# の名前から独立した、同じ親の中で一意の項目 ID を指定します。</summary>
 /// <param name="id">正規化や翻訳を行わない項目 ID。</param>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, Inherited = false)]
-public sealed class StructureIdAttribute(string id) : Attribute
+public sealed class StructureSchemaMemberIdAttribute(string id) : Attribute
 {
     /// <summary>項目の識別子です。</summary>
     public string Id { get; } = id ?? throw new ArgumentNullException(nameof(id));

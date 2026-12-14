@@ -354,7 +354,7 @@ static void Throws<T>(Action action) where T : Exception
 
 internal class OrderAmounts(decimal shippingFee)
 {
-    [StructureId("fee"), StructureDisplayName("送料")]
+    [StructureSchemaMemberId("fee"), StructureDisplayName("送料")]
     public decimal ShippingFee => shippingFee;
 }
 
