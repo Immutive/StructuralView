@@ -59,6 +59,21 @@ public sealed partial class StructureViewGenerator
             }
             storage[node.Index] = field;
         }
+        if (nodes.Any(n => n.Members.Any(m => m.Kind == Kind.Values)))
+        {
+            // Share one typed path across all scalar element types and placements.
+            var raw = $"{Api}StructureRepeat<{model}, TValue>";
+            var selection = $"{Api}StructureSelection<{model}>";
+            b.AppendLine("    /// <summary>位置で単一値を選ぶ列です。</summary>")
+                .AppendLine("    public readonly struct Values<TValue> {");
+            AppendSource(b, root, "Values", raw, "Source");
+            b.AppendLine($"        private {Api}StructureField<TValue, TValue> Item => Source.Element.Field<TValue>();");
+            Method($"{selection} All() => Source.All().Get(Item)");
+            Method($"{selection} ByIndex(int index) => Source.ByIndex(index).Get(Item)");
+            Method($"{selection} Where(global::System.Func<TValue, bool> test) => Source.Where(Item, test).Get(Item)");
+            Method($"{selection} WhereDisplayValue({Api}StructureStyle style, global::System.Func<string, bool> test) => Source.WhereDisplayValue(Item, style, test).Get(Item)");
+            b.AppendLine("    }");
+        }
         Path(root, "Root", null);
         foreach (var node in nodes)
         {
@@ -114,7 +129,9 @@ public sealed partial class StructureViewGenerator
                     var group = member.Kind == Kind.Group;
                     var method = !group ? "Repeat" : role == "Row" ? "Group" : "GroupOf";
                     var next = handle is null ? read : $"{source}.{method}({read})";
-                    Property(PathName(member.Child!, group ? "Group" : "Rows"), target, $"new({next})");
+                    var path = member.ValueElement is { } item ? $"Values<{TypeName(item)}>" :
+                        PathName(member.Child!, group ? "Group" : "Rows");
+                    Property(path, target, $"new({next})");
                 }
             }
             b.AppendLine("    }");
@@ -165,7 +182,7 @@ public sealed partial class StructureViewGenerator
     private static string Handle(Member member, string source)
     {
         var type = member.Kind == Kind.Scalar ? "StructureField" : member.Kind == Kind.Group ? "StructureGroup" : "StructureRepeat";
-        var value = member.Kind == Kind.Scalar ? TypeName(member.Type) : TypeName(member.Child!.Type);
+        var value = TypeName(member.Kind == Kind.Scalar ? member.Type : member.ValueElement ?? member.Child!.Type);
         return $"{Api}{type}<{source}, {value}>";
     }
 }

@@ -215,7 +215,7 @@ internal partial class StructureSelectionJsonContext : JsonSerializerContext;
 
 /// <summary>ビューの一階層へ、型付きの項目を登録します。</summary>
 /// <remarks>ビルダーは定義コールバックの中だけで使用できます。ID は同じ親の中で一意にします。</remarks>
-public sealed class StructureBuilder<T>
+public sealed partial class StructureBuilder<T>
 {
     private readonly E.FieldSchema<T>.Builder builder;
     private readonly DefinitionContext context;

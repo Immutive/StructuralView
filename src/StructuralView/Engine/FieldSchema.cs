@@ -167,6 +167,12 @@ internal sealed class FieldSchema<TSource>
             Add(memberId, getter, schema.AsSequence(), label, order);
         }
 
+        internal void RepeatValues<TCollection, TElement>(MemberId memberId, Func<TSource, TCollection> getter,
+            GeneratedSchema<TElement> element, Func<CultureInfo, string?>? label, int? order)
+            where TCollection : IReadOnlyList<TElement>?
+            => Add(memberId, getter, GeneratedSchemaFactory.Sequence<TCollection, TElement>(static x => x!, () => element),
+                label, order);
+
         /// <summary>一意なキーで照合する列を登録します。</summary>
         public void Repeat<TElement, TKey>(MemberId memberId, Func<TSource, IReadOnlyList<TElement>?> getter,
             Func<TElement, TKey> key, FieldSchema<TElement> schema, IEqualityComparer<TKey>? comparer = null,

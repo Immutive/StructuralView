@@ -33,11 +33,25 @@ StructureField<AotItem, double> doubled = null!;
 var explicitView = StructureView.Define<AotItem>("explicit", builder => doubled = builder.Scalar("doubled", p => p.Price * 2));
 if (!Equals(explicitView.Select(doubled).Read(new(7, 4)).Values.Single().Value, 8d))
     throw new InvalidOperationException("Unexpected explicit definition.");
+var discounts = AotDiscounts.StructureView;
+var discount = discounts.Select(AotDiscounts.StructureFields.Discounts.ByIndex(1));
+var updated = new AotDiscounts([10, 21]);
+var old = new AotDiscounts([9, 20]);
+if (discounts.Compare(old, updated).Changes.Count() != 2 ||
+    discounts.RestoreSelection(discount.SaveSelection()).Compare(old, updated).Changes.Single().Path[1].Index != 1)
+    throw new InvalidOperationException("Unexpected scalar array selection.");
+var typed = new ChangeCount();
+if (!discounts.VisitChanges(old, updated, ref typed) || typed.Modified != 2)
+    throw new InvalidOperationException("Unexpected scalar array visitor result.");
+
 Console.WriteLine("Native AOT: generated + explicit + keyed selection + comparison + selected/full visitors PASS");
 
 [GenerateStructureView("aot-report")]
 public sealed record AotReport(IReadOnlyList<AotItem> Items);
 public sealed record AotItem([property: StructureKey] int Id, double Price);
+
+[GenerateStructureView("aot-discounts")]
+public sealed record AotDiscounts(int[] Discounts);
 
 internal struct Sum : IStructureValueVisitor
 {
