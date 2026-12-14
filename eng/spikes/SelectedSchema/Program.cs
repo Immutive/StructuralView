@@ -56,6 +56,23 @@ Calculations(7);
 Reject<ArgumentException>(() => Selected<Order>.Restore(orders, quote.SaveSelection()));
 Console.WriteLine("Define first: 7 => [100, 200], subtotal 200 -> 400, saved scope restored.");
 
+// 入れ子の定義では全注文に小計を定義し、実行時だけ注文と明細を絞る。
+StructureRepeat<Batch, Order> all = null!;
+var batches = StructureSchema.Define<Batch>("batch", b => all = b.Repeat("Orders", x => x.Orders, orders));
+StructureField<Line, int> amount = null!;
+var invoiced = batches.Extend(all.All().Repeat(lines), "pricing", b => amount = b.Scalar("Subtotal", Subtotal));
+var second = all.ByIndex(1).Repeat(lines).ByKey(7);
+var nested = Selected<Batch>.Create(invoiced, second.Get(price), second.Get(amount));
+var batchBefore = new Batch([after, before]);
+var batchAfter = new Batch([before, after]);
+var restored = Selected<Batch>.Restore(invoiced, nested.SaveSelection());
+Calculations();
+Values(restored.Read(batchBefore), 100, 200);
+Calculations(7);
+SingleChange(restored.Compare(batchBefore, batchAfter));
+Calculations(7, 7);
+Console.WriteLine("Nested: order index 1, key 7, subtotal 200 -> 400 after restore.");
+
 // 同じ繰り返しでも項目ごとに異なる範囲があり得る。全体に共通の条件を推測できない。
 var mixed = priced.Select(seven.Get(price), lines.ByKey(8).Get(subtotal));
 Values(mixed.Read(before), 100, 900);
@@ -118,6 +135,7 @@ static void Reject<TException>(Action run) where TException : Exception
     throw new Exception($"Expected {typeof(TException).Name}");
 }
 
+sealed record Batch(IReadOnlyList<Order> Orders);
 sealed record Order(IReadOnlyList<Line> Lines);
 sealed record Line(int Id, string Name, int Price, int Quantity);
 
