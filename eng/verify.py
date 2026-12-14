@@ -27,6 +27,10 @@ def run(*command, cwd=ROOT):
 
 
 def contracts():
+    probe = ROOT / "eng/spikes/DisplayTree"
+    for target in ("net10.0", "net11.0"):
+        run("dotnet", "run", "--project", probe, "-c", "Release", "-f", target)
+
     for project in PROJECTS:
         if project.parent.parent.name != "tests" or project.stem == AOT_PROJECT:
             continue
