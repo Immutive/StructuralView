@@ -13,6 +13,7 @@ var order = StructureSchema.Define<Order>("order",
     b => b.Repeat("Lines", x => x.Lines, x => x.Id, line, StringComparer.OrdinalIgnoreCase, "line-id"));
 
 Console.WriteLine(System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription);
+Reuse.Check();
 foreach (int size in new[] { 64, 256 }) MeasureSparse(size);
 foreach (int size in new[] { 1000, 10000 }) MeasureLiveBytes(size);
 
