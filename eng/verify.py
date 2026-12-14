@@ -27,6 +27,15 @@ def run(*command, cwd=ROOT):
 
 
 def contracts():
+    probe = ROOT / "eng/spikes/SchemaRestore"
+    for target in ("net10.0", "net11.0"):
+        run("dotnet", "run", "--project", probe, "-c", "Release", "-f", target)
+
+    for source, target in (("net10.0", "net11.0"), ("net11.0", "net10.0")):
+        release = probe / "bin" / "Release"
+        saved = subprocess.check_output(["dotnet", release / source / "SchemaRestore.dll", "save"], cwd=ROOT)
+        subprocess.run(["dotnet", release / target / "SchemaRestore.dll", "restore"], input=saved, cwd=ROOT, check=True)
+
     for project in PROJECTS:
         if project.parent.parent.name != "tests" or project.stem == AOT_PROJECT:
             continue
