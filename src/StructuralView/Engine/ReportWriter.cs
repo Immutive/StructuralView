@@ -14,6 +14,18 @@ internal abstract class ReportWriter
     internal abstract void Heading(string text);
     internal abstract void Note(string text);
     internal abstract void End();
+
+    internal virtual string Indent(string name, int depth) =>
+        string.Concat(Enumerable.Repeat("&#160;&#160;", depth)) + name;
+
+    internal virtual void Single(string name, string text, ProjectedNode node, int depth, RenderCell cell, bool tree)
+    {
+        if (tree) ListItem(Math.Max(0, depth - 1), name, text);
+        else Row(name, text);
+    }
+
+    internal virtual void Pair(string name, string oldValue, string newValue, string status,
+        ComparisonRow row, RenderCellPair pair, Change? direct) => Row(name, oldValue, newValue, status);
 }
 
 internal sealed class MarkdownReportWriter(TextWriter writer) : ReportWriter

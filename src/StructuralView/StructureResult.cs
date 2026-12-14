@@ -112,7 +112,7 @@ public sealed class StructureValue
 }
 
 /// <summary>一つの入力の評価単位です。ツリー・値一覧・出力で評価済みの値を共有します。</summary>
-public sealed class StructureResult
+public sealed partial class StructureResult
 {
     private readonly Lazy<E.StructureNode> root;
     private StructureNode? publicRoot;
@@ -285,7 +285,7 @@ public sealed class StructureChange
 }
 
 /// <summary>左右の評価結果と遅延取得する差分です。同じインスタンスから表示・集計を行います。</summary>
-public sealed class StructureComparison
+public sealed partial class StructureComparison
 {
     private readonly E.Comparison inner;
     private StructureResult? before;

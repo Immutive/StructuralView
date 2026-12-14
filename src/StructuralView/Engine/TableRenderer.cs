@@ -19,11 +19,8 @@ internal static class TableRenderer
             var entry = cursor.MoveTo(node, depth);
             if (depth == 0 && !node.ChildArray.IsEmpty && node.Origin.Node is StructureNode.Group) continue;
             string name = output.Name(paths, entry);
-            string value = output.Cell(RenderCell.From(node, node.Origin.Node, context, presentation));
-            if (output.Layout is RenderLayout.Tree)
-                writer.ListItem(Math.Max(0, depth - 1), name, value);
-            else
-                writer.Row(name, value);
+            var cell = RenderCell.From(node, node.Origin.Node, context, presentation);
+            writer.Single(name, output.Cell(cell), node, depth, cell, output.Layout is RenderLayout.Tree);
         }
         writer.End();
     }
@@ -106,7 +103,7 @@ internal static class TableRenderer
             if (output.Inline)
                 writer.Row(name, $"{oldValue} {writer.Escape(labels.InlineSeparator)} {newValue}", writer.Escape(status));
             else
-                writer.Row(name, oldValue, newValue, writer.Escape(status));
+                writer.Pair(name, oldValue, newValue, writer.Escape(status), row, pair, direct);
         }
         if (!rendered)
             writer.Note(comparison.Changes.Count == 0 ? labels.NoChanges : labels.NoVisibleRows);
@@ -176,7 +173,7 @@ internal static class TableRenderer
             if (Layout is RenderLayout.Tree or RenderLayout.Flat { UseFullPath: false }) skip = entry.Depth;
             string name = writer.Escape(pathOverride ?? paths.Path(entry, skip));
             if (Layout is RenderLayout.Tree && comparison && entry.Depth > 1 && pathOverride is null)
-                return string.Concat(Enumerable.Repeat("&#160;&#160;", entry.Depth - 1)) + name;
+                return writer.Indent(name, entry.Depth - 1);
             return name;
         }
 

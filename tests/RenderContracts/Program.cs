@@ -21,6 +21,7 @@ foreach (var view in new[] { Order.StructureView, StructureView.From<Order>("ord
     CheckOrder(Select(view, shippingFirst: true));
     CheckOrder(Select(view, shippingFirst: false));
     CheckConcurrency(view);
+    CheckDisplay(Select(view, shippingFirst: true));
 }
 CheckConcurrency(DefineOrder(counters), counters);
 CheckSelectionAndVisibility();
@@ -142,10 +143,53 @@ void CheckSelectionAndVisibility()
         Check(Precedes(full.RenderHtml(renamed with { UICulture = english.UICulture }), ">Shipping fee<", ">Lines<"));
         Check(full.RenderMarkdown(flat.WithPath(cost, label with { Hidden = true })) == text);
         Check(full.RenderMarkdown(renamed with { HiddenPaths = [cost] }) == text);
+        var rows = full.Project(renamed with { HiddenPaths = [cost] });
+        Check(rows.Rows.All(r => !cost.Equals(r.Before.Path) && !cost.Equals(r.After.Path)));
         Check(full.Changes.SequenceEqual(changes));
         Check(full.After.Values.Single(v => v.Path.Equals(cost)).Value is 1500.5m);
         Check(before.Shipping.CostReads == 1 && after.Shipping.CostReads == 1);
     }
+}
+
+void CheckDisplay(StructureView<Order> view)
+{
+    var compared = view.Compare(OrderCase.Before(), OrderCase.After());
+    var changes = compared.Changes.ToArray();
+    var pricePath = changes.Single(c => c.Before!.Value is 100m).Path;
+    var costPath = changes.Single(c => c.Before!.Value is 1200m).Path;
+    var screen = compared.Project(japanese);
+    var row = screen.Rows.Single(r => r.Name == "明細・7・単価");
+    Check(row is { Status: "変更", Before: { Depth: 3, Text: "100" }, After: { Depth: 3, Text: "50" },
+        ChangeKind: StructureChangeKind.Modified });
+    Check(row.Before.Path!.Equals(pricePath) && row.After.Path!.Equals(pricePath));
+    Check(screen.Rows.Count == 5 && screen.Notes.Count == 0 && changes.Length == 2);
+    foreach (var style in styles)
+    {
+        var md = compared.RenderMarkdown(style);
+        var html = compared.RenderHtml(style);
+        foreach (var item in compared.Project(style).Rows.Where(x => x.ChangeKind.HasValue))
+        {
+            Check(md.Contains($"| {item.Name} | {item.Before.Text} | {item.After.Text} | {item.Status} |"));
+            Check(html.Contains($">{item.Name}</th><td>{item.Before.Text}</td><td>{item.After.Text}</td><td>{item.Status}</td>"));
+        }
+    }
+    var hidden = japanese with { HiddenPaths = [costPath] };
+    var filtered = compared.Project(hidden);
+    Check(filtered.Notes.Contains("非表示の差分は1件です。"));
+    Check(!filtered.Rows.Any(r => costPath.Equals(r.After.Path)));
+    var tree = compared.Project(japanese with { Layout = StructureLayout.Tree });
+    Check(tree.Rows.Single(r => r.Name == "単価").After.Depth == 3);
+    var grouped = compared.Project(japanese with { Layout = StructureLayout.Grouped });
+    Check(grouped.Rows.Any(r => r.Group == "配送" && r.After.Text == "1,500.50"));
+    var flat = japanese.WithMember<Order>("Shipping", new() { Flatten = true, Order = 1 });
+    var first = compared.Project(flat).Rows[0];
+    Check(first.Name == "送料" && first.After.Depth == 1 && first.After.Path!.Equals(costPath));
+    Check(compared.After.Project(flat).Rows[0].Value.Text == "1,500.50");
+    Check(compared.Changes.SequenceEqual(changes));
+    var partial = compared.Project(japanese.WithPath(pricePath.Parent!, new StructureItemStyle()
+        .WithKeyFormat<int>((k, _) => $"旧{k}", StructureSide.Before)
+        .WithKeyFormat<int>((k, _) => $"新{k}", StructureSide.After)));
+    Check(partial.Rows.Any(r => r.Name.Contains("旧7") && r.Name.Contains("新7") && r.After.Path!.Equals(pricePath)));
 }
 
 void CheckFormats()
@@ -192,6 +236,8 @@ void CheckFormats()
     var rounded = amounts.Compare(1.01m, 1.02m);
     var collision = japanese with { NumberFormat = "F1", Labels = new() { Modified = "更新", DisplayCollision = "丸め後に一致" } };
     Check(rounded.RenderMarkdown(collision).Contains("1.0 | 1.0 | 更新 (丸め後に一致)"));
+    Check(rounded.Project(collision).Rows.Single() is { Before.Text: "1.0", After.Text: "1.0",
+        ChangeKind: StructureChangeKind.Modified, Status: "更新 (丸め後に一致)" });
     Check(rounded.Changes.Single() is { Before.Value: 1.01m, After.Value: 1.02m });
 }
 
@@ -233,6 +279,8 @@ void CheckFlatten()
         .WithPath(nested, new() { Flatten = true });
     Check(pair.RenderMarkdown(flat).Contains("| 金額 | 10 | 20 | 変更 |\n| 金額 | 30 | 40 | 変更 |"));
     // 同名になった 2 件の片方だけに付けた表示規則は、平坦化しても混ざらない。
+    var sameName = pair.Project(flat).Rows.Where(r => r.Name == "金額").ToList();
+    Check(sameName.Count == 2 && !sameName[0].After.Path!.Equals(sameName[1].After.Path));
     var renamed = flat.WithPath(original[1], new() { Label = _ => "単価" });
     Check(pair.RenderMarkdown(renamed).Contains("| 金額 | 10 | 20 | 変更 |\n| 単価 | 30 | 40 | 変更 |"));
     var hidden = flat.WithPath(original[1], new() { Hidden = true });
@@ -266,6 +314,12 @@ void CheckStates()
     var markdown = orders.RenderMarkdown(style);
     Check(markdown.Contains("*存在せず*") && markdown.Contains("新規") && markdown.Contains("取消"));
     Check(orders.RenderHtml(style).Contains("<em>存在せず</em>"));
+    var rows = orders.Project(style).Rows;
+    Check(rows.Any(r => r is { Before: { Kind: StructureCellKind.Missing, Text: "存在せず", Path: null },
+        ChangeKind: StructureChangeKind.Added }));
+    Check(rows.Any(r => r is { After: { Kind: StructureCellKind.Missing, Path: null },
+        ChangeKind: StructureChangeKind.Removed }));
+    Check(states.Read(null).Project(style).Rows.Single().Value is { Kind: StructureCellKind.Null, Text: "(null) (未定)" });
 }
 
 void CheckEscaping()
@@ -279,6 +333,9 @@ void CheckEscaping()
     Check(markdown.Contains("a&#124;b<br>&#60;script&#62;&#38;\"'&#92;&#96;&#42;&#95;&#91;&#93;&#126;&#33;"));
     Check(html.Contains("&lt;項目&gt;|") && html.Contains("&lt;注記&gt;&amp;"));
     Check(html.Contains("a|b<br />&lt;script&gt;&amp;&quot;&#39;") && !html.Contains("<script>"));
+    var row = pair.Project(style).Rows.Single();
+    Check(row is { Name: "<注記>&", Before.Kind: StructureCellKind.EmptyString, After.Kind: StructureCellKind.Value });
+    Check(row.After.Text.Contains("<script>") && !row.After.Text.Contains("&lt;"));
     CheckWriter(pair.WriteHtml, html);
     CheckWriter(pair.WriteMarkdown, markdown);
     CheckWriter(pair.After.WriteHtml, pair.After.RenderHtml(style));
