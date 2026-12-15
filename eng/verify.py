@@ -151,6 +151,8 @@ def main():
             for target, other in zip(targets, reversed(targets)):
                 run("dotnet", formulas / "bin/Release" / target / "FieldFormulas.dll",
                     "--restore", Path(folder) / (other + ".json"))
+        for target in ("net10.0", "net11.0"):
+            run("dotnet", "run", "--project", "eng/spikes/TypedComputation", "-c", "Release", "-f", target)
     consume(args.aot)
 
 
