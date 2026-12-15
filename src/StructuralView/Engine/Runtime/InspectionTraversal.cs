@@ -91,36 +91,13 @@ internal static partial class StructureNodeExtensions
                 result = null;
                 return false;
             }
-            if (group.Kind == GroupKind.Sequence && segment is PathSegment.Index index)
-            {
-                int position=group.FindPosition(index.Position);
-                if (position<0)
-                {
-                    result = null;
-                    return false;
-                }
-                current = group.Children[position];
-                continue;
-            }
-            if (group.Kind is GroupKind.Map or GroupKind.Set or GroupKind.KeyedSequence &&
-                segment is PathSegment.Key key)
-            {
-                if (!group.TryFindKey(key,out int slot))
-                {
-                    result = null;
-                    return false;
-                }
-                current = group.Children[slot];
-                continue;
-            }
-            int memberIndex = group.Kind == GroupKind.Object && segment is PathSegment.Member member
-                ? group.FindMember(member.Id) : -1;
-            if (memberIndex < 0)
+            int index = group.FindChild(segment);
+            if (index < 0)
             {
                 result = null;
                 return false;
             }
-            current = group.Children[memberIndex];
+            current = group.Children[index];
         }
         result = current;
         return true;

@@ -224,6 +224,15 @@ internal abstract record StructureNode
         private readonly ImmutableArray<int> selectedPositions;
         internal bool HasSelectedPositions=>!selectedPositions.IsDefault;
         internal int OriginalPosition(int slot)=>selectedPositions.IsDefault?slot:selectedPositions[slot];
+        internal int FindChild(PathSegment segment) => (Kind, segment) switch
+        {
+            (GroupKind.Sequence, PathSegment.Index index) => FindPosition(index.Position),
+            (GroupKind.KeyedSequence or GroupKind.Map or GroupKind.Set, PathSegment.Key key)
+                when TryFindKey(key, out int slot) => slot,
+            (GroupKind.Object, PathSegment.Member member) => FindMember(member.Id),
+            _ => -1
+        };
+
         internal int FindPosition(int position)
         {
             if(selectedPositions.IsDefault)return position>=0&&position<Children.Count?position:-1;

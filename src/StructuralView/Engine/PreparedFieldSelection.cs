@@ -125,18 +125,24 @@ internal sealed class PreparedFieldSelection<TSource>
 
     // StructuralView exposes tree and selected-value states from one evaluation.
     // Keep both over the same input session so getters and failures are shared.
-    internal (Func<StructureNode> Root, IEnumerable<FieldValue> Values) Evaluate(TSource source)
+    internal sealed class Evaluation(PreparedFieldSelection<TSource> selection, CatalogPlan<TSource>.Session input)
     {
-        var session = plan.Open(source);
-        return (() => batch.InspectStructure(session), ReadSession(session));
+        internal PreparedFieldSelection<TSource> Selection => selection;
+        internal CatalogPlan<TSource>.Session Input => input;
+        internal StructureNode Root() => selection.batch.InspectStructure(input);
+        internal IEnumerable<FieldValue> Values => selection.ReadSession(input);
     }
+
+    internal Evaluation Evaluate(TSource source) => new(this, plan.Open(source));
 
     // ツリーでは欠損した行を作らないため、片側の値一覧は比較に使った
     // セッションから直接求める。左右の条件判定も比較時と共有する。
     internal (Comparison Comparison, Func<bool, IEnumerable<FieldValue>> Values) EvaluateComparison(TSource before, TSource after)
+        => CompareSessions(plan.Open(before), plan.Open(after));
+
+    internal (Comparison Comparison, Func<bool, IEnumerable<FieldValue>> Values) CompareSessions(
+        CatalogPlan<TSource>.Session left, CatalogPlan<TSource>.Session right)
     {
-        var left = plan.Open(before);
-        var right = plan.Open(after);
         return (batch.CompareStructure(left, right),
             isBefore => isBefore ? ReadSession(left, right) : ReadSession(right, left));
     }

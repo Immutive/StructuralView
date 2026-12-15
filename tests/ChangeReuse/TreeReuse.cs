@@ -9,6 +9,7 @@ internal static class TreeReuse
         CompareOnce();
         PriceFilter();
         Failure();
+        Reuse();
     }
 
     private static StructureSchema<Order> Define(Func<Line, decimal> read, bool exact = false)
@@ -116,6 +117,11 @@ internal static class TreeReuse
         ExpectFailure(tree);
         ExpectFailure(tree);
         Assert(attempts == 1 && tree.Values.First().Value is 100m);
+        var retry = schema.CompareTrees(tree, schema.Read(new("order", [new("a", 100), new("b", 50)])));
+        bool failed = false;
+        try { _ = retry.Changes.ToArray(); }
+        catch (InvalidOperationException e) when (ReferenceEquals(e, error)) { failed = true; }
+        Assert(failed && attempts == 1);
         ExpectFailure(schema.Read(order));
         Assert(attempts == 2);
 
@@ -124,6 +130,58 @@ internal static class TreeReuse
             try { _ = result.Values.Last(); }
             catch (InvalidOperationException e) when (ReferenceEquals(e, error)) { return; }
             throw new InvalidOperationException("到達した項目の例外を確認できません。");
+        }
+    }
+
+    private static void Reuse()
+    {
+        int reads = 0;
+        var schema = Define(line => { reads++; return line.UnitPrice; });
+        var before = new Order("before", [new("a", 200), new("b", 100)]);
+        var after = new Order("after", [new("a", 200), new("B", 50)]);
+        var lines = schema.GetRepeat<Line>("Lines");
+        var price = lines.Element.GetField<decimal>("UnitPrice");
+        var target = schema.Select(lines.ByKey("b").Get(price)).Read(before).Values.Single().Path;
+
+        reads = 0;
+        var left = schema.Read(before);
+        var right = schema.Read(after);
+        Assert(!schema.CompareTrees(right, right).HasChanges && reads == 0);
+        var compared = schema.CompareTrees(left, right);
+        Assert(reads == 0);
+        Assert(left.TryGetNode(target, out var x) && x.Value is 100m && reads == 1);
+        Assert(right.TryGetNode(target, out var y) && y.Value is 50m && y.Path[1].Key is "B" && reads == 2);
+        Assert(right.TryGetNode(StructurePath.Root, out var root) && ReferenceEquals(root, right.Root));
+        Assert(compared.Changes.Single() is { Kind: StructureChangeKind.Modified, After.Value: 50m } && reads == 4);
+        Assert(schema.CompareTrees(left, right).After.Values.Count() == 2 && reads == 4);
+        Assert(!schema.Read(new("empty", [])).TryGetNode(target, out var absent) && absent is null);
+        Assert(!Define(l => l.UnitPrice, exact: true).Read(after).TryGetNode(target, out _));
+
+        var selected = schema.Select(lines.Where(price, p => p >= 100m).Get(price));
+        reads = 0;
+        var a = selected.Read(before);
+        var b = selected.Read(after);
+        Assert(a.Values.Count() == 2 && b.Values.Count() == 1 && reads == 4);
+        Assert(!b.TryGetNode(target, out _));
+        var reused = selected.CompareTrees(a, b);
+        Assert(reused.Changes.Single() is { Kind: StructureChangeKind.Modified, Before.Value: 100m, After.Value: 50m });
+        Assert(reused.After.Values.Last() is { SelectionIndex: 0, Value: 50m });
+        Assert(reused.After.TryGetNode(target, out var hit) && hit.Value is 50m && reads == 4);
+        Assert(!b.TryGetNode(target, out _));
+
+        // 不一致は入力を読む前に拒否する。比較の片側は既に相手の絞り込みに依存している。
+        reads = 0;
+        Reject(() => schema.CompareTrees(left, Define(l => l.UnitPrice / 2).Read(after)));
+        Reject(() => schema.CompareTrees(left, selected.Read(after)));
+        Reject(() => selected.CompareTrees(a, schema.Select(lines.All().Get(price)).Read(after)));
+        Reject(() => selected.CompareTrees(a, reused.After));
+        Assert(reads == 0);
+
+        static void Reject(Action compare)
+        {
+            try { compare(); }
+            catch (ArgumentException) { return; }
+            throw new InvalidOperationException("取得元が異なるツリーが混在しました。");
         }
     }
 
