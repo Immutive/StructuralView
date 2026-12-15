@@ -2,19 +2,66 @@
 
 [項目の選択と定義の合成](https://github.com/Immutive/StructuralView/issues/33)と[表示ツリー](https://github.com/Immutive/StructuralView/issues/15)を一緒に試す検証プログラムです。単価と数量だけを確認する画面で、比較に必要な項目と表示する項目を別々に指定します。
 
+## 計測結果
+
+[.NET 10 の全 64 条件](net10.0.tsv) ／ [.NET 11 の全 64 条件](net11.0.tsv) ／ [測定したリビジョン](https://github.com/Immutive/StructuralView/commit/27f5eaa0610c5e7f13f9b22035e6d7fd728780a8a791635fe13d51d9cb40417c)
+
+Debian 13 x64、AMD EPYC 9V45、論理 CPU 1 個に固定、ワークステーション GC、SDK 11.0.101、.NET 10.0.16 と 11.0.1 の Release ビルドで測定しました。表は [各条件](#入力と検算)・[各操作](#測定範囲)の 1 回あたりの時間と割当量です。値や順序の検算は両ランタイムで実行しました。
+
+- **定義の再利用**　既存の定義から `Transform` と `Without` で原価を除くと、構築時の割当量は同じ定義から `Select` する場合の約 2.2～2.3 倍でした。単価と数量しか使わないことが初めから分かる場合には、2 項目だけを定義できます。
+- **比較と表示**　`Transform` と `Without` で原価を除くと、評価・再利用の 5 操作すべてで、割当量の中央値が初めから 2 項目を定義した場合と一致しました。変更した明細が 8 件でも 512 件でも、比較と表示を合わせた割当量は同じ 2 項目を `Select` する場合の約 85% でした。
+- **画面ごとの切り替え**　`Hidden` で原価だけを隠すと、比較で原価を 1,024 回、単独取得で 512 回読みました。取得を避ける用途には `Select` または定義からの除外を使います。8 明細を変更した注文を単独で表示すると、原価を非表示にした場合の割当量は全項目表示の 1.77 倍でした。[表示規則があるときの処理](../../../src/StructuralView/Engine/Runtime/ProjectionEngine.cs)では、配置を再利用する速い経路を通らず、投影用の中間ツリーを組み立てます。
+- **再利用の範囲**　比較を再利用すると `recount` と `redisplay` の取得回数は全項目で 0 回です。全明細が変わると、原価を除いても再表示 1 回で約 2.87 MB を割り当てます。画面が同じなら構築済みの表示ツリーも再利用できます。
+
+| 変更明細 | 操作 | 条件 | .NET 10 µs | .NET 10 B | .NET 11 µs | .NET 11 B |
+|---:|---|---|---:|---:|---:|---:|
+| - | define | full | 15.45 | 35,176 | 14.47 | 33,808 |
+| - | define | minimal | 13.99 | 30,352 | 12.85 | 29,200 |
+| - | scope | select | 8.33 | 12,984 | 8.32 | 12,896 |
+| - | scope | without | 19.10 | 29,840 | 17.76 | 28,776 |
+| 8 | compare | without | 97.17 | 73,920 | 108.06 | 73,704 |
+| 8 | compare-display | full | 191.87 | 206,304 | 239.99 | 205,960 |
+| 8 | compare-display | minimal | 140.28 | 154,928 | 223.16 | 154,624 |
+| 8 | compare-display | select | 154.44 | 182,488 | 191.52 | 181,800 |
+| 8 | compare-display | without | 143.55 | 154,928 | 190.43 | 154,624 |
+| 8 | compare-display | hidden | 200.46 | 198,208 | 247.35 | 197,864 |
+| 8 | compare-display | without-hidden | 137.28 | 147,320 | 187.95 | 147,016 |
+| 8 | read-display | without | 531.48 | 856,328 | 742.92 | 856,240 |
+| 8 | recount | without | 0.13 | 40 | 0.16 | 40 |
+| 8 | redisplay | without | 43.28 | 52,320 | 39.78 | 52,296 |
+| 512 | compare | without | 299.35 | 485,472 | 334.66 | 485,256 |
+| 512 | compare-display | full | 8,604.38 | 5,157,064 | 11,875.59 | 5,152,688 |
+| 512 | compare-display | minimal | 3,098.75 | 4,018,272 | 4,326.44 | 4,013,936 |
+| 512 | compare-display | select | 3,725.12 | 4,739,336 | 5,923.64 | 4,718,488 |
+| 512 | compare-display | without | 2,843.04 | 4,018,272 | 3,919.99 | 4,013,936 |
+| 512 | compare-display | hidden | 4,163.08 | 4,645,104 | 5,181.56 | 4,640,728 |
+| 512 | compare-display | without-hidden | 2,577.36 | 3,509,336 | 4,272.05 | 3,505,000 |
+| 512 | read-display | without | 426.97 | 860,360 | 779.48 | 860,272 |
+| 512 | recount | without | 4.45 | 40 | 6.79 | 40 |
+| 512 | redisplay | without | 2,206.43 | 2,867,200 | 3,884.35 | 2,867,176 |
+
+時間は共有環境の参考値です。全明細変更時の `without` の比較と表示では、.NET 11 の各プロセスの中央値が 3.11～5.36 ms、全 39 標本が 2.26～14.16 ms でした。別のビルドの負荷や GC もあり、小さな時間差から優劣は判断できません。定義構築と処理本体を分けて測っているため、注文ごとにスキーマを作り直す場合は構築費も考慮してください。
+
 ## 再現手順
 
-リポジトリのルートで実行します。.NET SDK 11.0.101 と .NET 10・11 のランタイムを使用します。計測専用の依存パッケージはありません。
+リポジトリのルートから Linux で実行する例です。SDK 11.0.101 と .NET 10・11 のランタイムを使います。測定環境では `taskset -c 4` で論理 CPU 4 に固定しました。環境に合わせて番号を変えるか、この指定を外してください。集計には Python 3 の標準ライブラリを使います。
 
 ```sh
+set -e
+cd eng/spikes/SchemaPerformance
 dotnet --info
-dotnet build eng/spikes/SchemaPerformance -c Release -warnaserror
+dotnet build -c Release -warnaserror
+for run in 1 2 3; do
+  for tfm in net10.0 net11.0; do
+    taskset -c 4 dotnet bin/Release/$tfm/SchemaPerformance.dll > "bin/$tfm-$run.tsv"
+  done
+done
 for tfm in net10.0 net11.0; do
-  dotnet eng/spikes/SchemaPerformance/bin/Release/$tfm/SchemaPerformance.dll > "$tfm.tsv"
+  python3 summarize.py "bin/$tfm-1.tsv" "bin/$tfm-2.tsv" "bin/$tfm-3.tsv" > "bin/$tfm.tsv"
 done
 ```
 
-末尾に `--check` を付けると、計時を省いて検算だけを実行します。CI の Linux と Windows では `eng/verify.py` が両ランタイムで検算します。既存の性能回帰検査は別に実行します。
+検算だけを行う場合は `dotnet bin/Release/net10.0/SchemaPerformance.dll --check` のように指定します。CI の Linux と Windows では `eng/verify.py` が両ランタイムで検算します。既存の性能回帰検査は別に実行します。
 
 ## 入力と検算
 
@@ -47,4 +94,6 @@ done
 
 [測定器](Measure.cs)は単一スレッドで動作し、段階的コンパイルを無効にしています。取得回数を数える呼び出しと 3 回のウォームアップ後、8 回から反復数を倍増して、1 標本が約 8 ms 以上または 16,384 回に達したところで固定します。6 条件のときは、6 標本ごとに実行順と直前の条件の組を一巡させます。計 13 標本を計時し、1 回あたりの経過時間（µs）の中央値・最小・最大、`GC.GetAllocatedBytesForCurrentThread()` の差分から求めた割当量（B）の中央値を出力します。割当量はヒープ保持量とは異なります。
 
-出力の `#` 行には環境と検算結果を記載します。ほかの行は TSV です。時間比と割当比は同じ変更件数・同じ操作の先頭行に対する倍率です。1 操作あたりの取得回数はキー・単価・数量・原価の順です。最後の `gen2` 列は 13 標本の測定区間中に観測した第 2 世代の GC 回数の合計です。バックグラウンド GC も含むため、個別の操作が GC を起こしたことを示す値ではありません。用途により返す結果が違うため、同じ差分と表示を得る条件は `minimal`、`select`、`without` の 3 種類です。
+個別の実行結果の `#` 行には環境と検算結果を記載します。ほかの行は TSV です。時間比と割当比は同じ変更件数・同じ操作の先頭行に対する倍率です。1 操作あたりの取得回数はキー・単価・数量・原価の順です。最後の `gen2` 列は 13 標本の測定区間中に観測した第 2 世代の GC 回数の合計です。バックグラウンド GC も含むため、個別の操作が GC を起こしたことを示す値ではありません。
+
+[集計](summarize.py)では各ランタイムで 3 回プロセスを起動して得た中央値から、さらに中央値を取ります。`run1_us` ～ `run3_us` は各回の中央値、`min_us` と `max_us` は全 39 標本の最小と最大です。`gen2` と `operations` は 3 回の測定区間の合計です。同じ差分と表示を得る条件は `minimal`、`select`、`without` の 3 種類です。
