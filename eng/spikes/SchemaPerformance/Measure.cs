@@ -31,9 +31,8 @@ internal sealed class Measure(string name, Func<int> run)
         foreach (var item in cases)
         {
             calls.Reset();
-            int result = item.operation();
+            item.operation();
             item.counts = calls.ToString();
-            Console.WriteLine($"# {changed}/{method}/{item.label} result={result}, keys/prices/quantities/costs={item.counts}");
             if (checkOnly) continue;
             for (int i = 0; i < 3; i++) item.operation();
             while (item.iterations < 16_384 && item.Run(0) < 4000) item.iterations *= 2;

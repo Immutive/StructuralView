@@ -16,20 +16,27 @@ internal sealed class Input(int changed)
 // ID は照合にだけ使う。Getter の回数は単価・数量・原価と分けて記録する。
 internal sealed class Calls
 {
-    internal int Keys, Prices, Quantities, Costs;
+    private int keys, prices, quantitiesRead, costsRead;
+
+    internal void Require(int rows, int quantities, int costs, string operation)
+    {
+        if (keys != rows || prices != rows || quantitiesRead != quantities || costsRead != costs)
+            throw new InvalidOperationException($"{operation} の取得回数が一致しません。{this}");
+        Reset();
+    }
 
     internal StructureSchema<Order> Define(bool withCost)
     {
         var line = StructureSchema.Define<Line>("line", b =>
         {
-            b.Scalar(nameof(Line.UnitPrice), x => { Prices++; return x.UnitPrice; });
-            b.Scalar(nameof(Line.Quantity), x => { Quantities++; return x.Quantity; });
-            if (withCost) b.Scalar(nameof(Line.Cost), x => { Costs++; return x.Cost; });
+            b.Scalar(nameof(Line.UnitPrice), x => { prices++; return x.UnitPrice; });
+            b.Scalar(nameof(Line.Quantity), x => { quantitiesRead++; return x.Quantity; });
+            if (withCost) b.Scalar(nameof(Line.Cost), x => { costsRead++; return x.Cost; });
         });
         return StructureSchema.Define<Order>("order", b =>
-            b.Repeat(nameof(Order.Lines), x => x.Lines, x => { Keys++; return x.Id; }, line, policyId: "line-id"));
+            b.Repeat(nameof(Order.Lines), x => x.Lines, x => { keys++; return x.Id; }, line, policyId: "line-id"));
     }
 
-    internal void Reset() => Keys = Prices = Quantities = Costs = 0;
-    public override string ToString() => $"{Keys}\t{Prices}\t{Quantities}\t{Costs}";
+    internal void Reset() => keys = prices = quantitiesRead = costsRead = 0;
+    public override string ToString() => $"{keys}\t{prices}\t{quantitiesRead}\t{costsRead}";
 }
