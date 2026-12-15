@@ -44,16 +44,15 @@ internal static partial class InspectionRuntime
     private static Node.Group InspectKeyed<T,K>(IEnumerable<T> values, Segment segment, Type declaredType,
         GroupKind kind, Func<T,K> key, Func<K,Segment.Key> identity, Func<T,Segment,Node> inspect,
         IInspectionEquality keyPolicy, IInspectionEquality? valuePolicy,
-        bool deferChildren=false,Func<IReadOnlyList<T>,object>? createSlots=null) where K:notnull
+        bool deferChildren=false,Func<IReadOnlyList<T>,object>? createSlots=null, int capacityHint=0) where K:notnull
     {
         if(deferChildren)
         {
             // 辞書と集合は照合のために全キーを集める。件数が分かれば途中の再確保を避ける。
-            // キー付きの一覧ではユーザー定義の Count を新たに読まない。
-            int size = kind is GroupKind.Map or GroupKind.Set && values.TryGetNonEnumeratedCount(out int length)
-                ? length : 0;
-            var payloads = new List<T>(size);
-            var keys = size > 0 ? ImmutableArray.CreateBuilder<Segment.Key>(size) : ImmutableArray.CreateBuilder<Segment.Key>();
+            // 派生型で再実装できる ICollection<T>.Count の呼び出しは避ける。
+            var payloads = new List<T>(capacityHint);
+            var keys = capacityHint > 0 ? ImmutableArray.CreateBuilder<Segment.Key>(capacityHint)
+                : ImmutableArray.CreateBuilder<Segment.Key>();
             foreach(var value in values)
             {
                 keys.Add(identity(key(value)));
@@ -103,7 +102,8 @@ internal static partial class InspectionRuntime
         return InspectKeyed(map, segment, declaredType, ordered ? GroupKind.KeyedSequence : GroupKind.Map,
             x => x.Key, k => KeySegment(k, metadata),
             (x,s) => ApplyScalarPolicy(inspect(x.Value,s),vp), kp, explicitPolicy ?? vp,deferChildren,
-            payloads=>new ElementSlots<V>(i=>payloads[i].Value));
+            payloads=>new ElementSlots<V>(i=>payloads[i].Value),
+            capacityHint: map is Dictionary<K,V> dictionary ? dictionary.Count : 0);
     }
 
     internal static Node.Group InspectSet<T>(BclCollectionPolicies policies, IReadOnlySet<T> values, Segment segment, Type declaredType,
@@ -115,7 +115,8 @@ internal static partial class InspectionRuntime
         var policy = InspectionIdentity.CreateTyped(comparer);
         var metadata = new ScalarMetadata(policy, formatter, standard);
         return InspectKeyed(values,segment,declaredType,GroupKind.Set,x=>new SetKey<T>(x),
-            k=>new Segment.Key(k.Value,metadata),inspect,policy,explicitPolicy,deferChildren);
+            k=>new Segment.Key(k.Value,metadata),inspect,policy,explicitPolicy,deferChildren,
+            capacityHint: values is HashSet<T> set ? set.Count : 0);
     }
 
     internal static Node.Group InspectFlags<T>(ulong bits, Func<ulong,T> fromBits,

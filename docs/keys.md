@@ -50,17 +50,38 @@ var ignore = source.WithKey(originalRows, code, StringComparer.OrdinalIgnoreCase
 
 ## 商品コードで価格表と出荷対象を調べる
 
-[在庫の例](../tests/StructuralView.ViewKeys/CollectionKeys.cs) では、`Dictionary<string, decimal?>` に価格を、`HashSet<string>` に出荷対象の商品コードを格納します。Reflection で作ったスキーマでは、価格表の `GetRepeat<decimal?>("Prices")` と出荷対象の `GetRepeat<string>("Codes")` のどちらにも `ByKey("A")` を指定できます。
+[在庫の実行例](../examples/OrderReview/Stock.cs)では、商品 A の定価と販売価格、出荷対象の商品コードを選びます。商品コードが `A` から `a` に変わりました。辞書も集合も `StringComparer.OrdinalIgnoreCase` を使い、同じ商品として照合します。
+
+`var fields = Stock.StructureFields;` として、次の 3 項目を `Stock.StructureSchema.Select(...)` に渡します。
+
+| 調べる項目 | 生成された項目からの選択 | 変更前 | 変更後 | 結果 |
+|---|---|---|---|---|
+| 定価表 `Dictionary<string, decimal>` | `fields.Prices.ByKey("A")` | 100 | 100 | 変更なし |
+| 商品台帳 `Dictionary<string, Product>` の販売価格 | `fields.Products.ByKey("A").Price` | 90 | 80 | 変更 1 件 |
+| 出荷対象 `HashSet<string>` | `fields.Codes.All()` | A | a | 表記の変更 1 件 |
+
+辞書ではキーで商品を対応付けてから、選んだ値を比較します。在庫数も 10 から 9 に変わりましたが、選んでいないので取得しません。集合では商品コード自身が値なので、照合後に表記の違いも検出します。変更前の経路には `A`、変更後には `a` が残ります。
+
+### 選択方法と対応範囲
+
+- 商品の販売価格をすべて選ぶには `fields.Products.All().Price`、出荷対象のうち商品 A だけを選ぶには `fields.Codes.ByKey("A")` を使います。値や表示文字列で絞るには `Where` や `WhereDisplayValue` を使います。辞書と集合には位置で指定する `ByIndex` はありません。
+- 生成器は `Dictionary<TKey, TValue>` と `HashSet<T>` の宣言に対応します。辞書のキーは null 非許容の単一値、値は単一値または null 非許容のオブジェクトです。集合の要素には単一値を使います。オブジェクトの集合、リストやタプルを直接値に持つ辞書、再帰する辞書などは `SVGEN002` で知らせます。
+- 手書きでは、定価表に `DictionaryValues`、商品の定義を渡す台帳に `Dictionary`、出荷対象に `SetValues` を使います。Reflection を使う場合は `StructureSchema.From<Stock>("stock")` から `GetRepeat<Product>("Products")` などで取得できます。
+- `All()` と、文字列・`Guid`・8〜64 ビットの整数のキーを指定した `ByKey` は保存・復元できます。列挙型や null のキー、条件関数を含む選択の保存は `NotSupportedException` になります。辞書や集合の比較器は入力から取得するので、選択の JSON には含まれません。
+
+### キーの有無と照合規則
+
+[比較テスト](../tests/StructuralView.ViewKeys/CollectionKeys.cs)では、値に null を許す価格表も使い、生成・手書き・Reflection の結果を照合しています。
 
 | 操作 | 取得・比較の結果 |
 |---|---|
 | 商品の追加順だけを逆にする | 変更なし |
 | 価格表にコードがあり、単価が未確定 | `Present` で値は `null` |
 | 価格表に指定したコードがない | `Missing` |
-| 大文字小文字を区別しない価格表で、キーが `A` から `a` に変わり、単価が 10 から 11 に変わる | 同じ商品の単価変更 1 件。変更前後の経路には元の表記が残る |
+| 大文字小文字を区別する `Ordinal` で `A` から `a` に変わる | 辞書でも集合でも、全体を比較すると削除 1 件と追加 1 件 |
 | 同じ内容で、左右の照合規則を `Ordinal` と `OrdinalIgnoreCase` にする | それぞれのコレクション全体が変更扱い |
 
-照合には実際の辞書や集合の比較器を使います。独自の比較器で同じ照合規則を使う場合は、左右で同じインスタンスを共有してください。商品オブジェクトの価格を一つだけ選ぶと、ほかの商品の価格は取得しません。キーを照合するために辞書のエントリーは列挙します。
+独自の比較器で同じ照合規則を使う場合は、左右で同じインスタンスを共有してください。キーの照合には辞書の全項目を列挙しますが、商品 A の販売価格だけを選ぶと、ほかの商品の販売価格は取得しません。辞書と集合の列挙順は保証されません。表示順が必要なときはアプリ側で指定してください。
 
 ## 保存した選択を復元する
 

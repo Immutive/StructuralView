@@ -115,6 +115,8 @@ internal static class CollectionKeys
         var padded = new Stock(new(trim) { [" A "] = 10m }, new(trim) { " A " });
         var lookup = schema.Select(Price("A"), Code("A"));
         Check(lookup.Read(padded).Values.ToArray() is [{ Value: 10m }, { Value: " A " }]);
+        var derived = new Stock(new Prices { ["A"] = 10m }, new Codes { "A" });
+        Check(lookup.Read(derived).Values.ToArray() is [{ Value: 10m }, { Value: "A" }]);
         Check(lookup.Compare(upper, renamedCode).Changes.Single().After!.Value is "a");
         Stock Copy(IEqualityComparer<string> comparer) => new(new(comparer) { [" A "] = 10m }, new(comparer) { " A " });
         Check(!lookup.Compare(padded, Copy(trim)).Changes.Any());
@@ -183,6 +185,17 @@ internal static class CollectionKeys
         try { action(); }
         catch (ArgumentException) { return; }
         throw new InvalidOperationException("Expected ArgumentException.");
+    }
+
+    // バッファの事前確保のために派生型の Count を実行しない。
+    private sealed class Prices : Dictionary<string, decimal?>, ICollection<KeyValuePair<string, decimal?>>
+    {
+        int ICollection<KeyValuePair<string, decimal?>>.Count => throw new InvalidOperationException("Prices.Count");
+    }
+
+    private sealed class Codes : HashSet<string>, ICollection<string>
+    {
+        int ICollection<string>.Count => throw new InvalidOperationException("Codes.Count");
     }
 
     private sealed class TrimComparer : IEqualityComparer<string>

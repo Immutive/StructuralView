@@ -49,6 +49,8 @@ var selected = schema.Select(fields.Shipping.Cost, line.UnitPrice, line.Subtotal
 
 `ByKey(7)` を `All()` に変えると全明細が対象になります。位置で照合する一覧では `ByIndex(0)` が先頭です。[スキーマの仕組みと属性を使わない例](docs/views.md)
 
+商品コードをキーにした `Dictionary<string, Product>` なら、`Stock.StructureFields.Products.ByKey("A").Price` で商品 A の販売価格だけを選べます。[価格表と出荷対象の集合を比較する例](docs/keys.md#商品コードで価格表と出荷対象を調べる)では、辞書と `HashSet` の両方を使います。
+
 ### 注文を一つ読む
 
 ```csharp
