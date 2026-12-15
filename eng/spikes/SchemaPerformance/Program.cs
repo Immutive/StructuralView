@@ -11,7 +11,7 @@ var sdk = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAt
 var version = typeof(StructureSchema).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!;
 Console.WriteLine($"# {RuntimeInformation.OSDescription} {RuntimeInformation.ProcessArchitecture}, CPU={Environment.ProcessorCount}, " +
     $"ServerGC={GCSettings.IsServerGC}, SDK={sdk.Value}, Runtime={Environment.Version}, StructuralView={version.InformationalVersion}");
-if (!checkOnly) Console.WriteLine("changed\tmethod\tcase\titerations\tmedian_us\tmin_us\tmax_us\ttime_ratio\tB/op\talloc_ratio\tkeys\tprices\tquantities\tcosts");
+if (!checkOnly) Console.WriteLine("changed\tmethod\tcase\titerations\tmedian_us\tmin_us\tmax_us\ttime_ratio\tB/op\talloc_ratio\tkeys\tprices\tquantities\tcosts\tgen2");
 
 var calls = new Calls();
 var full = calls.Define(true);

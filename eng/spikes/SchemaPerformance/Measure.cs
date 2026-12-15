@@ -8,6 +8,7 @@ internal sealed class Measure(string name, Func<int> run)
     private readonly double[] times = new double[Samples];
     private readonly long[] bytes = new long[Samples];
     private int iterations = 8;
+    private int gen2;
     private string counts = "";
     private static int sink;
 
@@ -37,9 +38,19 @@ internal sealed class Measure(string name, Func<int> run)
             while (item.iterations < 16_384 && item.Run(0) < 8000) item.iterations *= 2;
         }
 
-        // 各標本で先頭をずらし、同じ実行順による偏りを減らす。
+        // 6 条件なら 0,1,5,2,4,3 の順で始め、次の標本では各番号を 1 ずつ進める。
+        // 6 標本ごとにすべての順番と直前の条件を一巡させる。2 条件でも同様。
         for (int round = 0; round < Samples; round++)
-            for (int i = 0; i < cases.Length; i++) cases[(i + round) % cases.Length].Run(round);
+        {
+            for (int i = 0; i < cases.Length; i++)
+            {
+                int offset = i % 2 == 0 ? -i / 2 : (i + 1) / 2;
+                var item = cases[(round + offset + cases.Length) % cases.Length];
+                int before = GC.CollectionCount(2);
+                item.Run(round);
+                item.gen2 += GC.CollectionCount(2) - before;
+            }
+        }
         foreach (var item in cases)
         {
             Array.Sort(item.times);
@@ -48,7 +59,7 @@ internal sealed class Measure(string name, Func<int> run)
             double us = item.times[middle];
             long allocated = item.bytes[middle];
             Console.WriteLine($"{changed}\t{method}\t{item.label}\t{item.iterations}\t{us:F3}\t{item.times[0]:F3}\t{item.times[^1]:F3}" +
-                $"\t{us / cases[0].times[middle]:F4}\t{allocated}\t{(double)allocated / cases[0].bytes[middle]:F4}\t{item.counts}");
+                $"\t{us / cases[0].times[middle]:F4}\t{allocated}\t{(double)allocated / cases[0].bytes[middle]:F4}\t{item.counts}\t{item.gen2}");
         }
     }
 }
