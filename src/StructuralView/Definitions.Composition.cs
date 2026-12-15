@@ -84,6 +84,8 @@ public sealed partial class StructureSchema<T>
         var schema = E.FieldSchema<T>.Define(builder => define(new(builder, extraContext, next, group.Placement.Prefix)));
         var extra = FromSchema(additionId, schema, extraContext);
         RequireDistinctMembers(Catalog.GetChildren(parent.Reference), extra.Catalog.GetChildren());
+        var existing = context.ChildSchema(group.Placement.Prefix, () => group.Definition);
+        existing.Context.RequireAvailable(extraContext);
         next.ImportPlacementMembers(group.Placement.Prefix, extraContext);
         next.ImportRules(group.Placement.Prefix, extraContext);
         return FromCatalog(Catalog.ExtendGroupCatalog(parent.Reference, extra.Catalog), next);
@@ -107,7 +109,7 @@ internal sealed partial class DefinitionContext
 
     internal void IncludeMembers(DefinitionContext extra)
     {
-        foreach (var pair in extra.members) members.Add(pair.Key, pair.Value);
+        foreach (var pair in extra.members) AddMember(pair.Key, pair.Value);
     }
 
     internal void SetChildSchema<T>(DefinitionPath path, StructureSchema<T> child)

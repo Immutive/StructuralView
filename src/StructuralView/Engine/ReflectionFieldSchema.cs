@@ -42,6 +42,13 @@ internal sealed partial class ReflectionPlanBuilder
                 [typeof(T), member.ValueType, typeof(TElement), typeof(TKey)],
                 name, Getter, element, key, comparer, policyId, formatter);
 
+        internal override GeneratedMember<T> WithElement<TElement>(PathSegment.Member name, FieldSchema<TElement> element)
+            => AttributeKey(typeof(TElement)) is { } key
+                ? (GeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(AttributeKeyedMember),
+                    [typeof(T), member.ValueType, typeof(TElement), key.ValueType], name, Getter, element, key.Member)
+                : (GeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(PositionalMember),
+                    [typeof(T), member.ValueType, typeof(TElement)], name, Getter, element);
+
         internal override BoundGeneratedMember<T>? Bind(GeneratedPlanContext context)
         {
             if (context.Rule(member.ValueType, Address, OptionAxis.Inclusion,
@@ -53,6 +60,23 @@ internal sealed partial class ReflectionPlanBuilder
             return (BoundGeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(BindField),
                 [typeof(T), member.ValueType], member, plan, Getter);
         }
+    }
+
+    private static GeneratedMember<T> PositionalMember<T, TCollection, TElement>(PathSegment.Member name,
+        Func<T, TCollection> read, FieldSchema<TElement> element) where TCollection : IReadOnlyCollection<TElement>
+    {
+        var sequence = GeneratedSchemaFactory.Sequence<TCollection, TElement>(static items => items, () => element.Definition);
+        return GeneratedMember<T>.Create(name, read, () => sequence);
+    }
+
+    private static GeneratedMember<T> AttributeKeyedMember<T, TCollection, TElement, TKey>(PathSegment.Member name,
+        Func<T, TCollection> read, FieldSchema<TElement> element, MemberInfo member)
+        where TCollection : IReadOnlyCollection<TElement> where TKey : notnull
+    {
+        // キーを値から外しても、元の宣言と同じ取得関数と表示規則で行を照合する。
+        var source = ObjectDefinition<TElement>.Schema.Value.Definition.KeyAccessors();
+        return KeyedMember(name, read, element, source.Get<TKey>(member),
+            EqualityComparer<TKey>.Default, null, source.GetKeyFormatter(member));
     }
 
     private static GeneratedMember<T> KeyedMember<T, TCollection, TElement, TKey>(

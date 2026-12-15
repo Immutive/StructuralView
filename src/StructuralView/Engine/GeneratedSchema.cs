@@ -72,8 +72,15 @@ internal sealed class GeneratedSchema<T>
         => new(false,(GeneratedMember<T>[])members.Clone());
     /// <summary>生成専用。未対応の構造スキーマを表します。</summary>
     public static GeneratedSchema<T> Unavailable() => new(false,null);
-    internal static GeneratedSchema<T> FromBinder(Func<GeneratedPlanContext,GeneratedAddress,GeneratedPlan<T>> binder)
-        => new(false,null,binder);
+    private Delegate? ReplaceElement { get; init; }
+
+    internal static GeneratedSchema<T> FromBinder(Func<GeneratedPlanContext,GeneratedAddress,GeneratedPlan<T>> binder,
+        Delegate? replaceElement = null)
+        => new(false,null,binder) { ReplaceElement = replaceElement };
+
+    internal GeneratedSchema<T> WithElement<TElement>(FieldSchema<TElement> element)
+        => ReplaceElement is Func<FieldSchema<TElement>, GeneratedSchema<T>> replace
+            ? replace(element) : throw new ArgumentException("Expected a sequence of the declared element type.");
     /// <summary>生成専用。オブジェクトの定義をカタログの別の場所で使えるようにします。</summary>
     /// <exception cref="InvalidOperationException">オブジェクトのメンバー定義がありません。</exception>
     public FieldSchema<T> AsFieldSchema()
@@ -227,6 +234,7 @@ internal abstract class GeneratedMember<T>
     internal abstract bool IgnoredByDefault { get; }
     internal abstract Func<object?,CultureInfo,string?>? KeyFormatter { get; }
     internal abstract BoundGeneratedMember<T>? Bind(GeneratedPlanContext context);
+    internal abstract GeneratedMember<T> WithElement<TElement>(PathSegment.Member name, FieldSchema<TElement> element);
 
     // The generated and explicitly defined object lists have this exact declaration.
     // A reflected member retains its concrete collection type in its own adapter.
@@ -265,6 +273,12 @@ internal sealed class TypedGeneratedMember<T,TValue>(PathSegment.Member name,Fun
     internal override Func<object?,CultureInfo,string?>? KeyFormatter => keyFormatter;
     internal override GeneratedAddress Address => new(typeof(T),name.DeclaringType,name.OriginalName,
         isField?MemberTypes.Field:MemberTypes.Property);
+
+    internal override GeneratedMember<T> WithElement<TElement>(PathSegment.Member name, FieldSchema<TElement> element)
+    {
+        var sequence = schema().WithElement(element);
+        return Create(name, getter, () => sequence);
+    }
 
     internal override BoundGeneratedMember<T>? Bind(GeneratedPlanContext context)
     {
