@@ -14,9 +14,11 @@ python3 eng/spikes/CollectionCosts/measure.py
 - 各プロセスで `VisitValues` を全件と先頭停止の順に実行し、各条件で 3 回予熱後の 7 回の中央値を取る。割り当て量は `GC.GetAllocatedBytesForCurrentThread` の差分で、1 回の走査当たりのバイト数を示す。
 - 金額 1 から 512 を `decimal[]`、`IReadOnlyList<decimal>`（実体は List）、`Dictionary<string, decimal>` に入れ、`Dictionary<string, Product>` では各商品の単価に入れた。両辞書のキーと `HashSet<string>` の要素には各数値の文字列を使った。入力内容は計測外で全件照合する。
 
-## 測定例
+## 測定例と `c02bc6f` での再確認
 
 Debian 13 x64、AMD EPYC 9V45、CPU 3 に固定、SDK 11.0.101、.NET 10.0.16、Release、階層コンパイル無効。プロジェクト参照で測定した。実パッケージと Native AOT の動作確認は別に行う。
+
+派生型が独自に実装した `Count` を呼ばず、`Dictionary` と `HashSet` の標準の件数を読む版でも同じ測定を実行した（製品コード `c02bc6f`、検証用ブランチ `b206137`）。全 15 条件で、初期化と走査の割り当て量、項目の取得回数、生成した C# のサイズと行数は `7dbbdda` と一致した。初期化時間は実行ごとに変動するため、表には最初の比較時の値を残した。
 
 ### 1 回の走査で割り当てたメモリ
 
