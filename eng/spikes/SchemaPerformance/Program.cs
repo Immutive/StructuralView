@@ -18,27 +18,37 @@ var full = calls.Define(true);
 var lines = full.Repeat<Line>(nameof(Order.Lines));
 var price = lines.Element.Field<decimal>(nameof(Line.UnitPrice));
 var quantity = lines.Element.Field<int>(nameof(Line.Quantity));
+var cost = lines.Element.Field<decimal>(nameof(Line.Cost));
 StructureSchema<Order> Select() => full.Select(lines.All().Get(price), lines.All().Get(quantity));
+StructureSchema<Order> Without() => full.Transform(lines, line => line.Without(cost));
+var without = Without();
 Scenario[] cases =
 [
     new("full", full, true),
     new("minimal", calls.Define(false), false),
     new("select", Select(), false),
-    new("hidden", full, true, nameof(Line.Cost))
+    new("without", without, false),
+    new("hidden", full, true, nameof(Line.Cost)),
+    new("without-hidden", without, false, nameof(Line.Quantity))
 ];
 
 // 定義だけを構築する。明細の作成とスタイルの設定は測定に含めない。
 calls.Require(0, 0, 0, "定義中の評価");
-Measure.Group(checkOnly, calls, "-", "define",
-    new("full", () => calls.Define(true).Id.Length), new("minimal", () => calls.Define(false).Id.Length));
-Measure.Group(checkOnly, calls, "-", "scope", new Measure("select", () => Select().IsSelected ? 1 : 0));
+if (!checkOnly)
+{
+    Measure.Group(calls, "-", "define",
+        new("full", () => calls.Define(true).Id.Length), new("minimal", () => calls.Define(false).Id.Length));
+    Measure.Group(calls, "-", "scope",
+        new("select", () => Select().Id.Length), new("without", () => Without().Id.Length));
+}
 
 foreach (int changed in new[] { 8, Input.Size })
 {
     var input = new Input(changed);
     var jobs = cases.Select(s => new Workload(s, input, s.Validate(input, calls, changed))).ToArray();
+    if (checkOnly) continue;
     void Run(string method, Func<Workload, int> operation) =>
-        Measure.Group(checkOnly, calls, changed.ToString(), method,
+        Measure.Group(calls, changed.ToString(), method,
             jobs.Select(job => new Measure(job.Case.Name, () => operation(job))).ToArray());
 
     Run("compare", job => job.Compare().Changes.Count());

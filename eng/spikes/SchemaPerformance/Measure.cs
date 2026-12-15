@@ -2,12 +2,12 @@ using System.Diagnostics;
 
 internal sealed class Measure(string name, Func<int> run)
 {
-    private const int Samples = 9;
+    private const int Samples = 13;
     private readonly string label = name;
     private readonly Func<int> operation = run;
     private readonly double[] times = new double[Samples];
     private readonly long[] bytes = new long[Samples];
-    private int iterations = 1;
+    private int iterations = 8;
     private string counts = "";
     private static int sink;
 
@@ -26,18 +26,16 @@ internal sealed class Measure(string name, Func<int> run)
         return us;
     }
 
-    internal static void Group(bool checkOnly, Calls calls, string changed, string method, params Measure[] cases)
+    internal static void Group(Calls calls, string changed, string method, params Measure[] cases)
     {
         foreach (var item in cases)
         {
             calls.Reset();
             item.operation();
             item.counts = calls.ToString();
-            if (checkOnly) continue;
             for (int i = 0; i < 3; i++) item.operation();
-            while (item.iterations < 16_384 && item.Run(0) < 4000) item.iterations *= 2;
+            while (item.iterations < 16_384 && item.Run(0) < 8000) item.iterations *= 2;
         }
-        if (checkOnly) return;
 
         // 各標本で先頭をずらし、同じ実行順による偏りを減らす。
         for (int round = 0; round < Samples; round++)
