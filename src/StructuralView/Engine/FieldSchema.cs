@@ -201,6 +201,11 @@ internal sealed class FieldSchema<TSource>
             Func<CultureInfo, string?>? label = null)
             => Add(memberId, getter, GeneratedSchema<TValue>.Scalar(null, null, null), label);
 
+        internal void Calculate<TValue>(MemberId id, CalculationInput<TSource, TValue>[] inputs,
+            Func<ReadOnlySpan<TValue>, TValue> evaluate)
+            where TValue : unmanaged
+            => fields.Register(new ComputedMember<TSource, TValue>(id, inputs, evaluate));
+
         internal void ConfiguredScalar<TValue>(MemberId memberId, Func<TSource, TValue> getter,
             Func<CultureInfo, string?>? label, IEqualityComparer<TValue>? comparer,
             Func<TValue, CultureInfo, string?>? format, string? policyId, int? order,

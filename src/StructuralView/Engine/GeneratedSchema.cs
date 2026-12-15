@@ -195,6 +195,16 @@ internal sealed class GeneratedSchema<T>
                 throw new InvalidOperationException("Duplicate member ID.");
             bool trackReference=!typeof(T).IsValueType && !InlineDefinition;
             var layout = new MemberLayout(bound.Select(member => member.Name).ToImmutableArray());
+            BoundCalculation<T>?[]? calculations = null;
+            for (int i = 0; i < bound.Length; i++)
+            {
+                if (bound[i].Calculation is not { } calculate) continue;
+                // MemberNodes uses separate page locks beyond 64 members. Nested reads must share one lock.
+                if (bound.Length > 64) throw new NotSupportedException("At most 64 members with calculations.");
+                calculations ??= new BoundCalculation<T>?[bound.Length];
+                calculations[i] = calculate(layout);
+            }
+
             StructureNode InspectNode(T value, TraversalState state, PathSegment segment)
                 => InspectRow(value, state, segment, -1);
 
@@ -202,19 +212,36 @@ internal sealed class GeneratedSchema<T>
             {
                 if (value is null) return StructureNode.Scalar.Create(segment, value);
                 var ancestry = state.Enter(value, trackReference);
-                if (state.Deferred)
-                    return StructureNode.Group.DeferredObject(segment, layout,
-                        i => i == keySlot
-                            ? new StructureNode.Scalar(bound[i].Name, ((PathSegment.Key)segment).Value, bound[i].Scalar()!)
-                            : bound[i].InspectNode(value, ancestry, bound[i].Name), typeof(T));
+                if (calculations is not null) return Calculate(value, ancestry, segment, keySlot);
+                if (state.Deferred) return Deferred(value, ancestry, segment, keySlot);
 
                 var children = ImmutableArray.CreateBuilder<StructureNode>(bound.Length);
                 foreach (var member in bound)
                     children.Add(member.InspectNode(value, ancestry, member.Name));
                 return new StructureNode.Group(segment, GroupKind.Object, children.MoveToImmutable(), declaredType: typeof(T));
             }
+
+            StructureNode Deferred(T value, TraversalState ancestry, PathSegment segment, int keySlot)
+                => StructureNode.Group.DeferredObject(segment, layout,
+                    i => i == keySlot
+                        ? new StructureNode.Scalar(bound[i].Name, ((PathSegment.Key)segment).Value, bound[i].Scalar()!)
+                        : bound[i].InspectNode(value, ancestry, bound[i].Name), typeof(T));
+
+            StructureNode Calculate(T value, TraversalState ancestry, PathSegment segment, int keySlot)
+            {
+                StructureNode.Group owner = null!;
+                owner = StructureNode.Group.DeferredObject(segment, layout, i =>
+                {
+                    var member = bound[i];
+                    if (i == keySlot) return new StructureNode.Scalar(member.Name, ((PathSegment.Key)segment).Value, member.Scalar()!);
+                    return calculations![i] is { } calculation
+                        ? calculation.Read(owner) : member.InspectNode(value, ancestry, member.Name);
+                }, typeof(T));
+                return owner;
+            }
+
             var rowPlan = new Lazy<TypedRowPlan<T>>(() => new(InspectRow,
-                bound.Select(m=>new TypedRowMember<T>(m.Name,m.Scalar(),m.CreateColumn,m.Getter)).ToArray(),layout));
+                bound.Select(m=>new TypedRowMember<T>(m.Name,m.Scalar(),m.CreateColumn,m.Getter)).ToArray(),layout,calculations));
             return new GeneratedPlan<T>(InspectNode,RowPlan:()=>rowPlan.Value,
                 Catalog:()=>new(typeof(T),CatalogKind.Object,
                     bound.Select(m=>new CatalogMember(m.Name,m.Catalog,m.FieldId)).ToArray()));
@@ -297,7 +324,8 @@ internal sealed class TypedGeneratedMember<T,TValue>(PathSegment.Member name,Fun
 
 internal sealed record BoundGeneratedMember<T>(PathSegment.Member Name,
     Func<T,TraversalState,PathSegment,StructureNode> InspectNode,
-    Func<ScalarMetadata?> Scalar, Func<IReadOnlyList<T>,IVisitColumn<T>> CreateColumn,Delegate Getter,Func<CatalogShape> Catalog,string? FieldId);
+    Func<ScalarMetadata?> Scalar, Func<IReadOnlyList<T>,IVisitColumn<T>> CreateColumn,Delegate Getter,Func<CatalogShape> Catalog,string? FieldId,
+    Func<MemberLayout, BoundCalculation<T>>? Calculation = null);
 
 internal sealed record GeneratedPlan<T>(Func<T,TraversalState,PathSegment,StructureNode> InspectNode,
     Func<ScalarBinding<T>?>? GetScalar=null,
