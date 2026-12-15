@@ -16,6 +16,7 @@ CheckPredicateOwner();
 CheckStates();
 CheckCaching();
 CheckPriceSharing();
+ArrayVisits.Check();
 Console.WriteLine("項目の選択・取得・比較を確認しました。");
 
 static void CheckOrders()
