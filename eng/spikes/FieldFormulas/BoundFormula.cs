@@ -22,8 +22,8 @@ sealed class FormulaScope<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
         foreach (var item in fields)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(item.Id);
-            if (item.Nullable) Add(item.Id, source.Field<TNumber?>(item.Members));
-            else Add(item.Id, source.Field<TNumber>(item.Members));
+            if (item.Nullable) Add(item.Id, source.GetField<TNumber?>(item.Members));
+            else Add(item.Id, source.GetField<TNumber>(item.Members));
         }
 
         void Add<TValue>(string id, StructureField<T, TValue> field)
@@ -106,7 +106,7 @@ sealed class BoundFormula<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
         });
         Contract = new(rule.Unit, rule.Id + "/" + Convert.ToHexString(SHA256.HashData(encoded)));
         Schema = source.Extend(b => b.Scalar(rule.Result, Evaluate, contract: Contract));
-        Selected = Schema.Select(Schema.Field<TNumber>(rule.Result));
+        Selected = Schema.Select(Schema.GetField<TNumber>(rule.Result));
     }
 
     internal string Format(FieldNames names)

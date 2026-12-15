@@ -22,7 +22,7 @@ if (comparison.Changes.Count() != 1 || !comparison.RenderMarkdown().Contains("11
 
 var lines = AotInvoice.StructureFields.Lines;
 var keyed = AotInvoice.StructureSchema.WithKey(lines.Source, lines.Id, policyId: "invoice-line");
-var price = keyed.Repeat(lines.Source).ByKey(7).Get(lines.Price);
+var price = keyed.GetRepeat(lines.Source).ByKey(7).Get(lines.Price);
 var saved = keyed.Select(price).SaveSelection();
 if (keyed.RestoreSelection(saved).Read(new([new(8, 20), new(7, 11)])).Values.Single().Value is not 11d)
     throw new InvalidOperationException("Unexpected transformed definition.");

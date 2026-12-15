@@ -26,7 +26,7 @@ internal static class SequenceExample
         // 元の入力型と各要素の型を保ったまま、位置の指定だけを組み立て直す。
         StructureRepeat<CartLine, int> fees = fields.Lines.Fees;
         var bound = fields.Lines.Source.ByKey(7).Repeat(fees);
-        var second = bound.ByIndex(1).Get(fees.Element.Field<int>());
+        var second = bound.ByIndex(1).Get(fees.Element.GetField<int>());
         var saved = Cart.StructureSchema.Select(second).SaveSelection();
         var restored = Cart.StructureSchema.RestoreSelection(saved);
         var change = restored.Compare(before, after).Changes.Single();

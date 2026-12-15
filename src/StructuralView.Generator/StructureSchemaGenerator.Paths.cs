@@ -67,7 +67,7 @@ public sealed partial class StructureSchemaGenerator
             b.AppendLine("    /// <summary>配列やリストから単一値を選びます。</summary>")
                 .AppendLine("    public readonly struct Values<TValue> {");
             AppendSource(b, root, "Values", raw, "Source");
-            b.AppendLine($"        private {Api}StructureField<TValue, TValue> Item => Source.Element.Field<TValue>();");
+            b.AppendLine($"        private {Api}StructureField<TValue, TValue> Item => Source.Element.GetField<TValue>();");
             Method($"{selection} All() => Source.All().Get(Item)");
             Method($"{selection} ByIndex(int index) => Source.ByIndex(index).Get(Item)");
             Method($"{selection} Where(global::System.Func<TValue, bool> test)",

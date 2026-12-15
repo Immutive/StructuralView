@@ -129,8 +129,8 @@ Run("キーの比較規則を検索と左右照合で共有", () =>
 Run("取得し直した反復ハンドルでも動的な計算列を参照", () =>
 {
     var fixture = ItemFixture.Create("rediscovered");
-    var rows = fixture.StructureSchema.Repeat<Item>("Items");
-    var computed = rows.Element.Field<double>("Adjusted");
+    var rows = fixture.StructureSchema.GetRepeat<Item>("Items");
+    var computed = rows.Element.GetField<double>("Adjusted");
     var selected = fixture.StructureSchema.Select(rows.ByKey(7).Get(computed));
     Equal(100d, (double)selected.Read(new([new Item(7, 50, 2)])).Values.Single().Value!);
     var originalHandle = fixture.StructureSchema.Select(rows.ByKey(7).Get(fixture.Adjusted));
@@ -379,14 +379,14 @@ Run("別の定義のフィールドと誤った型を早期拒否", () =>
     _ = StructureSchema.Define<Item>("foreign-item", b => foreignPrice = b.Scalar("Price", x => x.Price));
     Throws<ArgumentException>(() => fixture.Items.ByKey(7).Get(foreignPrice));
     var reflection = StructureSchema.From<SimpleInvoice>("typed-lookup");
-    Throws<ArgumentException>(() => reflection.Field<string>("Price"));
-    Throws<ArgumentException>(() => reflection.Field<double>("Unknown"));
+    Throws<ArgumentException>(() => reflection.GetField<string>("Price"));
+    Throws<ArgumentException>(() => reflection.GetField<double>("Unknown"));
     Throws<ArgumentException>(() => fixture.StructureSchema.Select(fixture.Items.ByKey("wrong-key-type").Get(fixture.Price)));
     var groups = StructureSchema.From<MetadataReport>("typed-group");
-    Throws<ArgumentException>(() => groups.Group<OtherMetadata>("Metadata"));
-    var firstGroup = groups.Group<OptionalMetadata>("Metadata");
-    var secondGroup = groups.Group<OptionalMetadata>("Metadata");
-    var note = firstGroup.Definition.Field<string?>("Note");
+    Throws<ArgumentException>(() => groups.GetGroup<OtherMetadata>("Metadata"));
+    var firstGroup = groups.GetGroup<OptionalMetadata>("Metadata");
+    var secondGroup = groups.GetGroup<OptionalMetadata>("Metadata");
+    var note = firstGroup.Definition.GetField<string?>("Note");
     Equal("note", (string)groups.Select(secondGroup.Get(note)).Read(new(new("note"))).Values.Single().Value!);
 });
 

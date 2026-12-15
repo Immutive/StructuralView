@@ -64,7 +64,7 @@ Require(slip.Contains("No.") && slip.Contains("送料") && slip.Contains("1,200.
     notice.RenderHtml(english).Contains("Shipping fee"), "配送伝票の表示名と順序");
 
 // 入力を渡さずに選択画面の表示言語を切り替える。
-var cost = schema.Field<decimal>(nameof(Order.Shipping), nameof(ShippingOptions.Cost));
+var cost = schema.GetField<decimal>(nameof(Order.Shipping), nameof(ShippingOptions.Cost));
 var group = schema.GetParent(cost.Info)!;
 Require(group.GetDisplayName(ja) == "配送" && group.GetDisplayName(en) == "Delivery", "親の翻訳");
 var saved = selected.SaveSelection();

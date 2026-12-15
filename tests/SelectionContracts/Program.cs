@@ -51,10 +51,10 @@ static void CheckOrders()
 
     static StructureSchema<ObservedOrder> Select(StructureSchema<ObservedOrder> schema)
     {
-        var lines = schema.Repeat<ObservedLine>("Lines");
+        var lines = schema.GetRepeat<ObservedLine>("Lines");
         var row = lines.ByKey(7);
-        return schema.Select(schema.Field<decimal>("Shipping", "Cost"),
-            row.Get(lines.Element.Field<decimal>("UnitPrice")), row.Get(lines.Element.Field<decimal>("Subtotal")));
+        return schema.Select(schema.GetField<decimal>("Shipping", "Cost"),
+            row.Get(lines.Element.GetField<decimal>("UnitPrice")), row.Get(lines.Element.GetField<decimal>("Subtotal")));
     }
 }
 
@@ -96,8 +96,8 @@ static void CheckSchemaAttributes()
 static void CheckScopes()
 {
     var schema = ObservedOrder.Define();
-    var lines = schema.Repeat<ObservedLine>("Lines");
-    var price = lines.Element.Field<decimal>("UnitPrice");
+    var lines = schema.GetRepeat<ObservedLine>("Lines");
+    var price = lines.Element.GetField<decimal>("UnitPrice");
     var before = new ObservedOrder(OrderCase.Before());
     var after = new ObservedOrder(Reordered());
 
@@ -107,8 +107,8 @@ static void CheckScopes()
     Check(changes.Single(c => c.Kind == StructureChangeKind.Reordered) is { BeforeOrder: [7, 8], AfterOrder: [8, 7] });
 
     var positions = ObservedOrder.Define(keyed: false);
-    var rows = positions.Repeat<ObservedLine>("Lines");
-    var second = positions.Select(rows.ByIndex(1).Get(rows.Element.Field<decimal>("UnitPrice")));
+    var rows = positions.GetRepeat<ObservedLine>("Lines");
+    var second = positions.Select(rows.ByIndex(1).Get(rows.Element.GetField<decimal>("UnitPrice")));
     var change = second.Compare(before, after).Changes.Single();
     Check(change is { Before.Value: 25m, After.Value: 50m, Path: [_, { Index: 1 }, _] });
 
@@ -116,15 +116,15 @@ static void CheckScopes()
     Throws<ArgumentException>(() => schema.Select());
     Throws<ArgumentException>(() => schema.Select(byKey, lines.All().Get(price)));
     Throws<ArgumentException>(() => schema.Select(byKey, lines.ByKey(7).Get(price)));
-    Throws<ArgumentException>(() => schema.Field<decimal>("Lines", "UnitPrice"));
-    Throws<ArgumentException>(() => schema.Field<int>("Shipping", "Cost"));
-    Throws<ArgumentException>(() => schema.Repeat<ObservedShipping>("Lines"));
+    Throws<ArgumentException>(() => schema.GetField<decimal>("Lines", "UnitPrice"));
+    Throws<ArgumentException>(() => schema.GetField<int>("Shipping", "Cost"));
+    Throws<ArgumentException>(() => schema.GetRepeat<ObservedShipping>("Lines"));
     Throws<ArgumentException>(() => lines.ByKey("7"));
     Throws<ArgumentException>(() => lines.ByIndex(0));
     Throws<ArgumentException>(() => rows.ByKey(7));
     Throws<ArgumentOutOfRangeException>(() => rows.ByIndex(-1));
     Throws<ArgumentException>(() => ObservedOrder.Define().Select(byKey));
-    Throws<ArgumentException>(() => lines.ByKey(7).Get(rows.Element.Field<decimal>("UnitPrice")));
+    Throws<ArgumentException>(() => lines.ByKey(7).Get(rows.Element.GetField<decimal>("UnitPrice")));
 
     // 保存データから明細の選択範囲だけを取り除いても、全件には広げない。
     var single = schema.Select(byKey);
@@ -142,8 +142,8 @@ static void CheckScopes()
 static void CheckPredicate()
 {
     var schema = ObservedOrder.Define();
-    var lines = schema.Repeat<ObservedLine>("Lines");
-    var price = lines.Element.Field<decimal>("UnitPrice");
+    var lines = schema.GetRepeat<ObservedLine>("Lines");
+    var price = lines.Element.GetField<decimal>("UnitPrice");
     int tests = 0;
     var selected = schema.Select(lines.Where(price, value =>
     {
@@ -173,15 +173,15 @@ static void CheckPredicateOwner()
     });
     var source = StructureSchema.Define<Order>("orders", b =>
         b.Repeat("Lines", order => order.Lines, l => l.Id, line));
-    var lines = source.Repeat<Line>("Lines");
+    var lines = source.GetRepeat<Line>("Lines");
     var first = source.Extend(lines, "discount", b =>
         b.Scalar("Amount", l => { ++reads; return l.UnitPrice / 2; }));
     var second = source.Extend(lines, "discount", b =>
         b.Scalar("Amount", l => { ++reads; return l.UnitPrice / 3; }));
-    var rows = first.Repeat<Line>("Lines");
-    var amount = rows.Element.Field<decimal>("Amount");
-    var price = line.Field<decimal>("Price");
-    var quantity = line.Field<int>("Quantity");
+    var rows = first.GetRepeat<Line>("Lines");
+    var amount = rows.Element.GetField<decimal>("Amount");
+    var price = line.GetField<decimal>("Price");
+    var quantity = line.GetField<int>("Quantity");
     var raw = rows.Where(amount, x => x == 50m);
     var display = rows.WhereDisplayValue(amount, new StructureStyle
     {
@@ -212,7 +212,7 @@ static void CheckCaching()
         if (x.Quantity == 0) throw new ProbeException();
         return x.UnitPrice;
     }));
-    var price = schema.Field<decimal>("UnitPrice");
+    var price = schema.GetField<decimal>("UnitPrice");
     var before = OrderCase.Before().Lines[0];
     var after = OrderCase.After().Lines[0];
     var exact = schema.WithComparer(price, EqualityComparer<decimal>.Create((a, b) =>
@@ -296,8 +296,8 @@ static void CheckStates()
 {
     var line = StructureSchema.Define<NoteLine>("line", b => b.Scalar("Note", x => x.Note));
     var schema = StructureSchema.Define<Notes>("notes", b => b.Repeat("Lines", x => x.Lines, x => x.Id, line));
-    var lines = schema.Repeat<NoteLine>("Lines");
-    var note = line.Field<string?>("Note");
+    var lines = schema.GetRepeat<NoteLine>("Lines");
+    var note = line.GetField<string?>("Note");
     var all = schema.Select(lines.All().Get(note));
     var selected = schema.Select(lines.ByKey(7).Get(note));
     var empty = new Notes([]);

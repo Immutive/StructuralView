@@ -6,7 +6,7 @@ using OrderFlow;
 var fields = Order.StructureFields;
 var generated = Order.StructureSchema;
 var byId = generated.WithKey(fields.Lines.Source, fields.Lines.Id, policyId: "line-id");
-var lines = byId.Repeat(fields.Lines.Source);
+var lines = byId.GetRepeat(fields.Lines.Source);
 var chosen = byId.Select(fields.Shipping, lines.ByKey(7).Get(fields.Lines.Price));
 var before = new Order([new(7, 100), new(8, 20)], 500);
 var after = new Order([new(8, 20), new(7, 50)], 500);
@@ -15,11 +15,11 @@ var saved = chosen.SaveSelection();
 
 var reflected = StructureSchema.From<Order>("orders");
 Check("generated", generated, fields.Lines.Source, saved);
-Check("reflection", reflected, reflected.Repeat<Line>("Lines"), saved);
+Check("reflection", reflected, reflected.GetRepeat<Line>("Lines"), saved);
 
 var source = StructureSchema.From<Invoice>("invoice");
-var originalRows = source.Repeat<CodeLine>("Lines");
-var code = originalRows.Element.Field<string>("Code");
+var originalRows = source.GetRepeat<CodeLine>("Lines");
+var code = originalRows.Element.GetField<string>("Code");
 var exact = source.WithKey(originalRows, code, StringComparer.Ordinal, "exact");
 var ignore = source.WithKey(originalRows, code, StringComparer.OrdinalIgnoreCase, "ignore-case");
 CheckPolicyChange();
@@ -29,17 +29,17 @@ CheckConcreteCollection();
 CheckOrigins();
 var orderSelection = OrderExample.Run(Cart.StructureSchema, Cart.StructureFields.Lines.Source);
 var cart = StructureSchema.From<Cart>("cart");
-OrderExample.Run(cart, cart.Repeat<CartLine>("Lines"), orderSelection);
+OrderExample.Run(cart, cart.GetRepeat<CartLine>("Lines"), orderSelection);
 
 void Check(string route, StructureSchema<Order> source, StructureRepeat<Order, Line> rows, string json)
 {
     Line.Reset();
-    var id = rows.Element.Field<int>("Id");
-    var price = rows.Element.Field<int>("Price");
+    var id = rows.Element.GetField<int>("Id");
+    var price = rows.Element.GetField<int>("Price");
     var first = rows.ByIndex(0).Get(price);
     var indexed = source.Select(first);
     var keyed = source.WithKey(rows, id, policyId: "line-id");
-    var keyedRows = keyed.Repeat(rows);
+    var keyedRows = keyed.GetRepeat(rows);
     var restored = keyed.RestoreSelection(json);
     Assert(restored.SaveSelection() == json, "common format for generated and reflection");
     Assert(keyed.GetFields().Single(f => f.MemberId == "Lines").KeyType == typeof(int), "keyed");
@@ -55,7 +55,7 @@ void Check(string route, StructureSchema<Order> source, StructureRepeat<Order, L
     Reject<ArgumentException>(() => keyedRows.ByKey("7"));
     Reject<ArgumentException>(() => keyed.WithKey(keyedRows, id));
     Reject<InvalidOperationException>(() => indexed.WithKey(rows, id));
-    Reject<ArgumentException>(() => source.WithKey(rows, StructureSchema.From<Line>("other").Field<int>("Id")));
+    Reject<ArgumentException>(() => source.WithKey(rows, StructureSchema.From<Line>("other").GetField<int>("Id")));
     Assert(Line.Counts == (0, 0), "definition and restore must not touch input");
     Assert(indexed.Read(after).Values.Single().Value is 20, "old schema still positional");
     Assert(restored.Read(after).Values.Select(v => (int)v.Value!).SequenceEqual([500, 50]), "restored selection");
@@ -74,8 +74,8 @@ void Check(string route, StructureSchema<Order> source, StructureRepeat<Order, L
     Line.Reset();
     var row = keyedRows.ByKey(7);
     var extended = keyed.Extend(keyedRows, "extra", b => b.Scalar("Tax", l => l.BasePrice / 10));
-    var extendedRows = extended.Repeat(rows);
-    var tax = extendedRows.Element.Field<int>("Tax");
+    var extendedRows = extended.GetRepeat(rows);
+    var tax = extendedRows.Element.GetField<int>("Tax");
     var schema = extended.Select(row.Get(price), row.Get(id), row.Get(tax));
     var result = extended.RestoreSelection(schema.SaveSelection()).Compare(before, after);
     Assert(result.After.Values.Select(v => (int)v.Value!).SequenceEqual([50, 7, 5]), "extend + select");
@@ -86,7 +86,7 @@ void Check(string route, StructureSchema<Order> source, StructureRepeat<Order, L
     var computed = source.WithKey(rows, l => { calls++; return l.BasePrice / 10; }, policyId: "tens");
     Reject<ArgumentException>(() => computed.Select(row.Get(price)));
     Reject<ArgumentException>(() => computed.RestoreSelection(json));
-    var read = computed.Select(computed.Repeat(rows).ByKey(5).Get(price)).Read(after);
+    var read = computed.Select(computed.GetRepeat(rows).ByKey(5).Get(price)).Read(after);
     Assert(read.Values.Single().Value is 50 && read.Values.Single().Value is 50 && calls == 2, "computed key cache");
     Console.WriteLine($"{route}  reorder + modified, keys/prices {reads}, selected price 50 + tax 5, computed keys {calls}");
 }
@@ -100,16 +100,16 @@ void CheckPolicyChange()
             b.Scalar("Code", i => i.Code);
             b.Repeat("Lines", i => i.Lines, row => row.Code, item, comparer, policyId);
         });
-    var price = originalRows.Element.Field<int>("Price");
-    var exactRow = exact.Repeat(originalRows).ByKey("A").Get(price);
+    var price = originalRows.Element.GetField<int>("Price");
+    var exactRow = exact.GetRepeat(originalRows).ByKey("A").Get(price);
     Reject<ArgumentException>(() => ignore.Select(exactRow));
     var original = Define(StringComparer.Ordinal, "exact");
     var changed = Define(StringComparer.OrdinalIgnoreCase, "ignore-case");
-    var rows = original.Repeat<CodeLine>("Lines");
-    var selected = original.Select(rows.ByKey("A").Get(item.Field<int>("Price")));
+    var rows = original.GetRepeat<CodeLine>("Lines");
+    var selected = original.Select(rows.ByKey("A").Get(item.GetField<int>("Price")));
     var input = new Invoice([new("a", 5)]);
     Assert(selected.Read(input).Values.Single().Status == StructureValueStatus.Missing, "case-sensitive");
-    Assert(ignore.Select(ignore.Repeat(originalRows).ByKey("A").Get(price)).Read(input).Values.Single().Value is 5, "ignore-case");
+    Assert(ignore.Select(ignore.GetRepeat(originalRows).ByKey("A").Get(price)).Read(input).Values.Single().Value is 5, "ignore-case");
     var saved = selected.SaveSelection();
     Assert(saved == exact.Select(exactRow).SaveSelection(), "same policy and selector across definitions");
     Assert(exact.RestoreSelection(saved).SaveSelection() == saved, "same policy roundtrip");
@@ -117,7 +117,7 @@ void CheckPolicyChange()
     Reject<ArgumentException>(() => changed.RestoreSelection(saved));
     var undeclared = Define(StringComparer.Ordinal, null);
     Reject<ArgumentException>(() => undeclared.RestoreSelection(saved));
-    var unspecified = undeclared.Select(undeclared.Repeat<CodeLine>("Lines").ByKey("A").Get(item.Field<int>("Price"))).SaveSelection();
+    var unspecified = undeclared.Select(undeclared.GetRepeat<CodeLine>("Lines").ByKey("A").Get(item.GetField<int>("Price"))).SaveSelection();
     Reject<ArgumentException>(() => original.RestoreSelection(unspecified));
     Assert(undeclared.RestoreSelection(unspecified).SaveSelection() == unspecified, "unspecified rules");
     var oldDefinition = Snapshot(original);
@@ -141,7 +141,7 @@ void CheckPolicyChange()
 static void CheckNestedAndUnrelated()
 {
     var line = StructureSchema.From<CodeLine>("line");
-    var value = line.Field<int>("Price");
+    var value = line.GetField<int>("Price");
     StructureSchema<Batch> Build(string outer, string inner, string extra)
     {
         var invoice = StructureSchema.Define<Invoice>("invoice", b =>
@@ -153,8 +153,8 @@ static void CheckNestedAndUnrelated()
         });
     }
     var source = Build("outer", "inner", "other");
-    var invoices = source.Repeat<Invoice>("Invoices");
-    var nested = invoices.All().Repeat(invoices.Element.Repeat<CodeLine>("Lines"));
+    var invoices = source.GetRepeat<Invoice>("Invoices");
+    var nested = invoices.All().Repeat(invoices.Element.GetRepeat<CodeLine>("Lines"));
     var saved = source.Select(nested.ByKey("A").Get(value)).SaveSelection();
     Reject<ArgumentException>(() => Build("new", "inner", "other").RestoreSelection(saved));
     Reject<ArgumentException>(() => Build("outer", "new", "other").RestoreSelection(saved));
@@ -166,8 +166,8 @@ static void CheckNestedAndUnrelated()
 static void CheckConcreteCollection()
 {
     var source = StructureSchema.From<Receipt>("receipts");
-    var original = source.Repeat<Line>("Lines");
-    var keyed = source.WithKey(original, original.Element.Field<int>("Id"));
+    var original = source.GetRepeat<Line>("Lines");
+    var keyed = source.WithKey(original, original.Element.GetField<int>("Id"));
     var item = keyed.Read(new([new(1, 2)])).Root.Children.Single();
     Assert(item.ValueType == typeof(Line[]) && item.Children[0].Path[^1].Key is 1, "array type retained");
     Assert(keyed.Read(new(null)).Root.Children.Single().ValueType == typeof(Line[]), "null array type retained");

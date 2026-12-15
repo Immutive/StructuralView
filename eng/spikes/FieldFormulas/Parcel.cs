@@ -33,8 +33,8 @@ static class ParcelReport
     internal static FormulaScope<Parcel, double> Scope(StructureSchema<Parcel> source, string unit = "cm",
         string? calculation = null)
     {
-        var schema = source.WithContract(source.Field<double>("width"), new(unit, calculation))
-            .WithContract(source.Field<double>("height"), new("cm"));
+        var schema = source.WithContract(source.GetField<double>("width"), new(unit, calculation))
+            .WithContract(source.GetField<double>("height"), new("cm"));
         return new(schema, new("width", ["width"]), new("height", ["height"]));
     }
 
@@ -68,7 +68,7 @@ static class ParcelReport
 
             var reuse = new Parcel(3, 4);
             var schema = bound.Schema;
-            var both = schema.Select(schema.Field<double>("width"), schema.Field<double>("diagonal"));
+            var both = schema.Select(schema.GetField<double>("width"), schema.GetField<double>("diagonal"));
             Check(both.Read(reuse).Values.Select(x => (double)x.Value!).SequenceEqual([3d, 5d]));
             // 現行 API の制約。計算項目と直接選んだ項目は別々の Read で取得される。
             Check(reuse.WidthReads == 2 && reuse.HeightReads == 1);
@@ -104,7 +104,7 @@ static class ParcelReport
         }
         var restoredSame = FormulaStore.Restore(Change("Formula", "  ([width])* 2.00"), scope, Distance);
         Check(restoredSame.Read(new(3, 4)).Values.Single().Value is 6d);
-        var forbidden = bound.Schema.Select(bound.Schema.Field<double>("cost"));
+        var forbidden = bound.Schema.Select(bound.Schema.GetField<double>("cost"));
         foreach (var invalid in new[]
         {
             "null", "{}", "{", json.Insert(1, "\"Version\":1,"), Change("Unknown", 1),

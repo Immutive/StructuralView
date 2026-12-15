@@ -49,7 +49,7 @@ static class Prices
         Check(renamed.Bind(gross.StableText, Total).Format(renamed.Names(Japanese)) == "ROUND([価格] * [数量] * 1.1, 2)");
 
         var lines = StructureSchema.Define<Order>("orders", b => b.Repeat("lines", o => o.Lines, gross.Schema));
-        var selected = lines.Select(lines.Repeat<Line>("lines").ByIndex(1).Get(gross.Schema.Field<decimal>("gross")));
+        var selected = lines.Select(lines.GetRepeat<Line>("lines").ByIndex(1).Get(gross.Schema.GetField<decimal>("gross")));
         Check(selected.Read(new([new(500, 1), new(10, 2)])).Values.Single().Value is 22m);
         Reject(Fault.UnknownField, () => scope.Bind("[lines/0/unit-price]", Total));
         var optional = StructureSchema.Define<Optional>("optional", b => b.Scalar("price", x => x.Price));

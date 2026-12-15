@@ -26,12 +26,12 @@ static class Timings
     }
 
     private static StructureSchema<Parcel> Choose(StructureSchema<Parcel> source, params string[] ids)
-        => source.Select(ids.Select(id => source.Field<double>(id)).ToArray());
+        => source.Select(ids.Select(id => source.GetField<double>(id)).ToArray());
 
     private static StructureSchema<Batch> Repeat(StructureSchema<Parcel> source)
     {
         var batch = StructureSchema.Define<Batch>("batch", b => b.Repeat("parcels", x => x.Parcels, source));
-        return batch.Select(batch.Repeat<Parcel>("parcels").All().Get(source.Field<double>("diagonal")));
+        return batch.Select(batch.GetRepeat<Parcel>("parcels").All().Get(source.GetField<double>("diagonal")));
     }
 
     internal static void Verify(bool measure)

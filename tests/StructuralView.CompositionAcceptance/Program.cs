@@ -31,8 +31,8 @@ var tests = new (string Name, Action Run)[]
         Values(extended.Select(left.ByKey(7).Get(price), left.ByKey(7).Get(adjusted), right.ByKey(7).Get(price)).Read(input), 50d, 100d, 30d);
         Throws<ArgumentException>(() => extended.Select(right.ByKey(7).Get(adjusted)));
         Values(schema.Read(input), 50d, 30d);
-        var found = extended.Repeat<Item>("Left");
-        Values(extended.Select(found.ByKey(7).Get(found.Element.Field<double>("Adjusted"))).Read(input), 100d);
+        var found = extended.GetRepeat<Item>("Left");
+        Values(extended.Select(found.ByKey(7).Get(found.Element.GetField<double>("Adjusted"))).Read(input), 100d);
     }),
     ("繰り返し追加後も選択保存と左右比較を維持", () =>
     {
@@ -128,7 +128,7 @@ var tests = new (string Name, Action Run)[]
         var input = new Report([new(7, 50, 2)], [new(7, 30, 3)]);
         Values(extended.Select(left.ByKey(7).Get(computed)).Read(input), 100d);
         Throws<ArgumentException>(() => extended.Select(right.ByKey(7).Get(computed)));
-        Values(extended.Select(right.ByKey(7).Get(rightDefinition.Field<double>("Adjusted"))).Read(input), 900d);
+        Values(extended.Select(right.ByKey(7).Get(rightDefinition.GetField<double>("Adjusted"))).Read(input), 900d);
     }),
     ("別の派生枝で追加した同名同型のハンドルを拒否", () =>
     {
@@ -155,11 +155,11 @@ var tests = new (string Name, Action Run)[]
             callbacks++;
             b.Group("Nested", p => p.Item!, child);
         });
-        var found = extended.Group<Item>("Item", "Nested");
-        var field = found.Definition.Field<double>("Calculated");
+        var found = extended.GetGroup<Item>("Item", "Nested");
+        var field = found.Definition.GetField<double>("Calculated");
         Values(extended.Select(found.Get(field)).Read(new(new(7, 50, 2))), 100d);
-        Throws<ArgumentException>(() => extended.Group<Container>("Item", "Nested"));
-        Throws<ArgumentException>(() => schema.Group<Item>("Item", "Nested"));
+        Throws<ArgumentException>(() => extended.GetGroup<Container>("Item", "Nested"));
+        Throws<ArgumentException>(() => schema.GetGroup<Item>("Item", "Nested"));
         Equal(1, callbacks);
     }),
     ("グループへ追加した繰り返しを再探索して明示要素定義を保持", () =>
@@ -170,8 +170,8 @@ var tests = new (string Name, Action Run)[]
         var child = StructureSchema.Define<Item>("repeat-calculation", b => b.Scalar("Calculated", p => p.Price * p.Factor));
         var extended = schema.Extend(group, "nested-repeat", b =>
             b.Repeat("NestedRows", p => new[] { p.Item! }, p => p.Id, child));
-        var found = extended.Repeat<Item>("Item", "NestedRows");
-        var field = found.Element.Field<double>("Calculated");
+        var found = extended.GetRepeat<Item>("Item", "NestedRows");
+        var field = found.Element.GetField<double>("Calculated");
         var selected = extended.Select(found.ByKey(7).Get(field));
         Values(selected.Read(new(new(7, 50, 2))), 100d);
         Values(extended.RestoreSelection(selected.SaveSelection()).Read(new(new(7, 50, 2))), 100d);
@@ -186,8 +186,8 @@ var tests = new (string Name, Action Run)[]
         StructureRepeat<Batch, Report> rows = null!;
         var schema = StructureSchema.Define<Batch>("host", b => rows = b.Repeat("Reports", p => p.Reports, left));
         var input = new Batch([new([new(1, 10, 1)], [new(2, 20, 1)])]);
-        Values(schema.Select(rows.ByIndex(0).Get(left.Field<double>("Choice", "Price"))).Read(input), 10d);
-        Throws<ArgumentException>(() => schema.Select(rows.ByIndex(0).Get(right.Field<double>("Choice", "Price"))));
+        Values(schema.Select(rows.ByIndex(0).Get(left.GetField<double>("Choice", "Price"))).Read(input), 10d);
+        Throws<ArgumentException>(() => schema.Select(rows.ByIndex(0).Get(right.GetField<double>("Choice", "Price"))));
     }),
     ("Whereはleafが共通でも別枝の親宣言を拒否", () =>
     {
@@ -198,9 +198,9 @@ var tests = new (string Name, Action Run)[]
         StructureRepeat<Batch, Report> rows = null!;
         var schema = StructureSchema.Define<Batch>("host", b => rows = b.Repeat("Reports", p => p.Reports, left));
         var calls = 0;
-        Throws<ArgumentException>(() => rows.Where(right.Field<double>("Choice", "Price"), value => { calls++; return value > 0; }));
+        Throws<ArgumentException>(() => rows.Where(right.GetField<double>("Choice", "Price"), value => { calls++; return value > 0; }));
         Equal(0, calls);
-        var own = left.Field<double>("Choice", "Price");
+        var own = left.GetField<double>("Choice", "Price");
         Values(schema.Select(rows.Where(own, value => value >= 10).Get(own))
             .Read(new([new([new(1, 10, 1)], [new(2, 20, 1)])])), 10d);
     }),
@@ -270,9 +270,9 @@ var tests = new (string Name, Action Run)[]
         var once = schema.Extend(rows, "first-addition", b => first = b.Scalar("First", p => p.Price * 2));
         var twice = once.Extend(rows, "second-addition", b => second = b.Scalar("Second", p => p.Price * 3));
         var input = new Report([new(7, 10, 1)], []);
-        var found = twice.Repeat<Item>("Left");
-        Values(twice.Select(found.ByKey(7).Get(found.Element.Field<double>("First")),
-            found.ByKey(7).Get(found.Element.Field<double>("Second"))).Read(input), 20d, 30d);
+        var found = twice.GetRepeat<Item>("Left");
+        Values(twice.Select(found.ByKey(7).Get(found.Element.GetField<double>("First")),
+            found.ByKey(7).Get(found.Element.GetField<double>("Second"))).Read(input), 20d, 30d);
         Values(twice.Select(rows.ByKey(7).Get(first), rows.ByKey(7).Get(second)).Read(input), 20d, 30d);
         Values(once.Select(rows.ByKey(7).Get(first)).Read(input), 20d);
         Throws<ArgumentException>(() => once.Select(rows.ByKey(7).Get(second)));

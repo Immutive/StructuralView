@@ -16,11 +16,11 @@
 var fields = Order.StructureFields;
 var generated = Order.StructureSchema;
 var byId = generated.WithKey(fields.Lines.Source, fields.Lines.Id, policyId: "line-id");
-var lines = byId.Repeat(fields.Lines.Source);
+var lines = byId.GetRepeat(fields.Lines.Source);
 var chosen = byId.Select(fields.Shipping, lines.ByKey(7).Get(fields.Lines.Price));
 ```
 
-`fields.Lines.Source` は元の定義で明細一覧を指します。`byId.Repeat(...)` からは新しい照合方法で同じ一覧を指定できます。送料もそのまま選べます。
+`fields.Lines.Source` は元の定義で明細一覧を指します。`byId.GetRepeat(...)` からは新しい照合方法で同じ一覧を指定できます。送料もそのまま選べます。
 
 | 操作 | 結果 |
 |---|---|
@@ -40,8 +40,8 @@ var chosen = byId.Select(fields.Shipping, lines.ByKey(7).Get(fields.Lines.Price)
 
 ```csharp
 var source = StructureSchema.From<Invoice>("invoice");
-var originalRows = source.Repeat<CodeLine>("Lines");
-var code = originalRows.Element.Field<string>("Code");
+var originalRows = source.GetRepeat<CodeLine>("Lines");
+var code = originalRows.Element.GetField<string>("Code");
 var exact = source.WithKey(originalRows, code, StringComparer.Ordinal, "exact");
 var ignore = source.WithKey(originalRows, code, StringComparer.OrdinalIgnoreCase, "ignore-case");
 ```

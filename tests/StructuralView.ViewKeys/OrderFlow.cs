@@ -13,17 +13,17 @@ internal static class OrderExample
     {
         var before = new Cart(1200, [new(7, 100, [2, 3]), new(8, 25, [5, 6])], [10, 20]);
         var after = new Cart(1500, [new(8, 40, [9, 7]), new(7, 50, [1, 4])], [11, 15, 5]);
-        var byId = source.WithKey(lines, lines.Element.Field<int>("Id"), policyId: "line-id");
-        var keyed = byId.Repeat(lines);
+        var byId = source.WithKey(lines, lines.Element.GetField<int>("Id"), policyId: "line-id");
+        var keyed = byId.GetRepeat(lines);
         var schema = byId.Extend(keyed, "pricing", b => b.Scalar("Tax", line => line.UnitPrice / 10));
         if (saved is null)
         {
             var fields = Cart.StructureFields;
-            var extended = schema.Repeat(lines);
+            var extended = schema.GetRepeat(lines);
             var line = extended.ByKey(7);
-            var tax = extended.Element.Field<int>("Tax");
+            var tax = extended.Element.GetField<int>("Tax");
             var fees = line.Repeat(fields.Lines.Fees);
-            var secondFee = fees.ByIndex(1).Get(fees.Element.Field<int>());
+            var secondFee = fees.ByIndex(1).Get(fees.Element.GetField<int>());
             var chosen = schema.Select(fields.Shipping, fields.Discounts.ByIndex(1),
                 line.Get(fields.Lines.UnitPrice), line.Get(tax), secondFee);
             saved = chosen.SaveSelection();
@@ -59,8 +59,8 @@ internal static class OrderExample
             !comparison.Changes.SequenceEqual(changes) || !comparison.After.Values.Any(v => v.Path.Equals(shipping.Path) && v.Value is 1500))
             throw new InvalidOperationException("Omitting shipping from display must keep the original change.");
 
-        var other = source.WithKey(lines, lines.Element.Field<int>("Id"), policyId: "changed-id");
-        var changed = other.Extend(other.Repeat(lines), "pricing", b => b.Scalar("Tax", line => line.UnitPrice / 10));
+        var other = source.WithKey(lines, lines.Element.GetField<int>("Id"), policyId: "changed-id");
+        var changed = other.Extend(other.GetRepeat(lines), "pricing", b => b.Scalar("Tax", line => line.UnitPrice / 10));
         try { changed.RestoreSelection(saved); }
         catch (ArgumentException ex) when (ex.Message.Contains("matching rule", StringComparison.Ordinal)) { return saved; }
         throw new InvalidOperationException("Changing the matching rule must invalidate the saved selection.");

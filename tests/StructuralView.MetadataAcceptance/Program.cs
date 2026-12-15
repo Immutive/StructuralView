@@ -50,7 +50,7 @@ Run("保存したメタデータの親と派生定義の規則を混同しない
         b.Group("Primary", x => { reads++; return x.Primary; }, element);
         b.Repeat("Rows", x => { reads++; return x.Rows; }, x => x.Name, element);
     });
-    var nested = original.Field<double>("Primary", "Raw");
+    var nested = original.GetField<double>("Primary", "Raw");
     var saved = nested.Info;
     var primary = original.GetParent(saved)!;
     Equal("Primary", primary.MemberId);
@@ -66,7 +66,7 @@ Run("保存したメタデータの親と派生定義の規則を混同しない
 
     var derived = original.WithContract(nested, new(unitId: "USD", calculationId: "derived"))
         .WithComparer(nested, new RoundedDoubleComparer(), "round-1");
-    var changed = derived.Field<double>("Primary", "Raw").Info;
+    var changed = derived.GetField<double>("Primary", "Raw").Info;
     Equal("V", saved.Contract!.UnitId);
     Equal(null, saved.Contract.ComparisonId);
     Equal("USD", changed.Contract!.UnitId);
@@ -244,7 +244,7 @@ Run("帳票の通常値nullと格納値nullを区別", () =>
 Run("Reflectionでも帳票値を一項目として認識", () =>
 {
     var schema = StructureSchema.From<ReportInput>("reflection-report");
-    var field = schema.Field<StructureReportValue<double>?>("Result");
+    var field = schema.GetField<StructureReportValue<double>?>("Result");
     Equal(StructureFieldKind.Scalar, field.Info.Kind);
     Equal(typeof(double), field.Info.BasicType);
     var value = new StructureReportValue<double>.Value(12.5);
@@ -252,7 +252,7 @@ Run("Reflectionでも帳票値を一項目として認識", () =>
     var text = schema.Read(new(value)).RenderMarkdown(new() { Culture = invariant, UICulture = invariant, NumberFormat = "F1" });
     Assert(text.Contains("12.5", StringComparison.Ordinal), "通常値に数値書式を適用すること。");
     var concrete = StructureSchema.From<ConcreteReportInput>("concrete-report");
-    var info = concrete.Field<StructureReportValue<double>.Value>("Result").Info;
+    var info = concrete.GetField<StructureReportValue<double>.Value>("Result").Info;
     Equal(StructureFieldKind.Scalar, info.Kind);
     Equal(typeof(double), info.BasicType);
     Assert(info.IsNumeric, "具象caseの宣言でも基本型を保持すること。");
@@ -499,7 +499,7 @@ Run("所属の異なるメタデータ・項目規則と重複型IDを拒否", (
 {
     var first = StructureSchema.Define<Invoice>("owned", b => b.Scalar("Raw", x => x.Raw));
     var foreign = StructureSchema.Define<Invoice>("owned", b => b.Scalar("Raw", x => x.Raw));
-    var foreignField = foreign.Field<double>("Raw");
+    var foreignField = foreign.GetField<double>("Raw");
     Throws<ArgumentException>(() => first.GetFields(foreignField.Info).ToArray());
     Throws<ArgumentException>(() => first.WithComparer(foreignField, new RoundedDoubleComparer()));
     Throws<ArgumentException>(() => first.WithFormat(foreignField, (value, _) => value.ToString()));
@@ -521,7 +521,7 @@ Run("区切り文字を含むメンバーIDと実際の階層を区別", () =>
         slash = b.Scalar("a/b", x => x.Primary.Raw, contract: new(meaningId: "slash"));
         b.Group("a", x => x.Primary, child);
     });
-    var nested = schema.Field<double>("a", "b");
+    var nested = schema.GetField<double>("a", "b");
     var configured = schema.WithFormat(slash, (_, _) => "literal-slash").WithFormat(nested, (_, _) => "nested-field");
     var data = new Invoice("A", 1, 2);
     var text = configured.Read(new(data, [data])).RenderMarkdown(new() { Culture = invariant, UICulture = invariant });
@@ -554,7 +554,7 @@ Run("同じ派生系列の同名・同型でも別宣言の規則とメタデー
     var right = root.Extend(b => b.Group("Placed", x => x.Rows[0], child));
     var leftLeaf = left.GetDescendants().Single(f => f.MemberId == "Raw");
     Throws<ArgumentException>(() => right.GetParent(leftLeaf));
-    var leftHandleInfo = left.Field<double>("Placed", "Raw").Info;
+    var leftHandleInfo = left.GetField<double>("Placed", "Raw").Info;
     Throws<ArgumentException>(() => right.GetParent(leftHandleInfo));
     Throws<ArgumentException>(() => right.GetFields(left.GetParent(leftHandleInfo)!).ToArray());
 });

@@ -7,7 +7,7 @@ using Immutive.StructuralView;
 // 注文例の定義と期待値を直接利用する。数値書式だけを切り替える場合も比較は一度でよい。
 foreach (var schema in new[] { Order.StructureSchema, StructureSchema.From<Order>("orders") })
 {
-    var cost = schema.Field<decimal>("Shipping", "Cost");
+    var cost = schema.GetField<decimal>("Shipping", "Cost");
     var parent = schema.GetParent(cost.Info)!;
     var comparison = schema.Select(cost).Compare(OrderCase.Before(), OrderCase.After());
     foreach (var row in OrderCase.ShippingExamples)
@@ -24,8 +24,8 @@ foreach (var schema in new[] { Order.StructureSchema, StructureSchema.From<Order
 // 名前と順序は別々に上書きできる。表示順を変えても比較順は変わらない。
 foreach (var notice in new[] { ShippingNotice.StructureSchema, StructureSchema.From<ShippingNotice>("shipping-notice") })
 {
-    var fee = notice.Field<decimal>("Cost");
-    var number = notice.Field<string>("TrackingNumber");
+    var fee = notice.GetField<decimal>("Cost");
+    var number = notice.GetField<string>("TrackingNumber");
     var ja = CultureInfo.GetCultureInfo("ja-JP");
     var en = CultureInfo.GetCultureInfo("en-US");
     Check(fee.GetDisplayName(ja) == "送料" && fee.GetDisplayName(en) == "Shipping fee" &&
@@ -50,7 +50,7 @@ var output = new Dictionary<string, string>();
 foreach (var source in sources)
 {
     Invoice.Reads = InvoiceShipping.Reads = InvoiceLabels.Reads = 0;
-    var fee = source.Field<decimal?>("delivery", "fee");
+    var fee = source.GetField<decimal?>("delivery", "fee");
     var info = fee.Info;
     var shipping = source.GetParent(info)!;
     var selected = source.Select(fee);
@@ -97,11 +97,11 @@ foreach (var source in sources)
     var noParent = selected.Read(new Invoice(null, null, []));
     Check(noParent.Values.Single().Status == StructureValueStatus.NullAncestor &&
         !noParent.RenderMarkdown().Contains("送料未定"), "途中の null");
-    var lines = source.Repeat<InvoiceLine>("Lines");
-    var missing = source.Select(lines.ByKey(8).Get(lines.Element.Field<string?>("Status"))).Read(before);
+    var lines = source.GetRepeat<InvoiceLine>("Lines");
+    var missing = source.Select(lines.ByKey(8).Get(lines.Element.GetField<string?>("Status"))).Read(before);
     Check(missing.Values.Single().Status == StructureValueStatus.Missing &&
         !missing.RenderMarkdown().Contains("状態なし"), "行なし");
-    var date = source.Select(source.Field<DateOnly?>("Date")).Read(new Invoice(null, null, []));
+    var date = source.Select(source.GetField<DateOnly?>("Date")).Read(new Invoice(null, null, []));
     Check(date.RenderMarkdown().Contains("日付未定"), "日付の null");
 }
 
@@ -121,8 +121,8 @@ var defined = StructureSchema.Define<Bill>("bill", builder =>
 });
 foreach (var schema in new[] { Bill.StructureSchema, StructureSchema.From<Bill>("bill"), defined })
 {
-    var chargesField = schema.Repeat<Charge>("Charges");
-    var other = chargesField.Element.Field<ChargeKind?>("Other");
+    var chargesField = schema.GetRepeat<Charge>("Charges");
+    var other = chargesField.Element.GetField<ChargeKind?>("Other");
     var selected = schema.Select(chargesField.ByKey(ChargeKind.Shipping).Get(other));
     var bill = new Bill([new(ChargeKind.Shipping, ChargeKind.Service), new(ChargeKind.Service, ChargeKind.Shipping)]);
     var result = selected.Read(bill);

@@ -56,8 +56,8 @@ var generated = Order.StructureSchema;
 var items = Order.StructureFields.Lines;
 var generatedSelection = WithTax(generated, items.Source, items.UnitPrice);
 var reflected = StructureSchema.From<Order>("orders");
-var lines = reflected.Repeat<Line>(nameof(Order.Lines));
-var reflectedSelection = WithTax(reflected, lines, lines.Element.Field<decimal>(nameof(Line.UnitPrice)));
+var lines = reflected.GetRepeat<Line>(nameof(Order.Lines));
+var reflectedSelection = WithTax(reflected, lines, lines.Element.GetField<decimal>(nameof(Line.UnitPrice)));
 ```
 
 両方とも `StructureSchema<Order>` です。`items.Source` は生成したプロパティから、共通の API で使える明細一覧の定義を取り出します。生成した項目は生成したスキーマに、Reflection から得た項目はそのスキーマに渡します。別々に作ったスキーマの間で選択を渡すには、同じ ID と互換性のある定義を用意し、[保存と復元](display.md#選んだ項目を次回も使う)で検証します。
@@ -94,11 +94,11 @@ sealed record PlainLine(int Id, decimal UnitPrice, int Quantity);
 
 ```csharp
 var positional = StructureSchema.From<PlainOrder>("positional-orders");
-var rows = positional.Repeat<PlainLine>(nameof(PlainOrder.Lines));
-var id = rows.Element.Field<int>(nameof(PlainLine.Id));
+var rows = positional.GetRepeat<PlainLine>(nameof(PlainOrder.Lines));
+var id = rows.Element.GetField<int>(nameof(PlainLine.Id));
 var keyed = positional.WithKey(rows, id, policyId: "order-line-id");
-var line7 = keyed.Repeat(rows).ByKey(7);
-var unit = keyed.Select(line7.Get(rows.Element.Field<decimal>(nameof(PlainLine.UnitPrice))));
+var line7 = keyed.GetRepeat(rows).ByKey(7);
+var unit = keyed.Select(line7.Get(rows.Element.GetField<decimal>(nameof(PlainLine.UnitPrice))));
 ```
 
 `unit.Compare(plainBefore, plainAfter)` は単価 100 から 50 への変更を返します。[照合キーと設定の保存](keys.md)では、生成したスキーマでの指定と、規則を変更したときの扱いを説明します。
@@ -117,9 +117,9 @@ static StructureSchema<PlainOrder> SelectById(StructureSchema<PlainLine> item)
 {
     var schema = StructureSchema.Define<PlainOrder>("plain-orders", b =>
         b.Repeat(nameof(PlainOrder.Lines), order => order.Lines, line => line.Id, item));
-    var row = schema.Repeat<PlainLine>(nameof(PlainOrder.Lines)).ByKey(7);
-    return schema.Select(row.Get(item.Field<decimal>(nameof(PlainLine.UnitPrice))),
-        row.Get(item.Field<decimal>("Tax")));
+    var row = schema.GetRepeat<PlainLine>(nameof(PlainOrder.Lines)).ByKey(7);
+    return schema.Select(row.Get(item.GetField<decimal>(nameof(PlainLine.UnitPrice))),
+        row.Get(item.GetField<decimal>("Tax")));
 }
 ```
 

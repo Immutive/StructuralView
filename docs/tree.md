@@ -17,13 +17,13 @@
 
 ```csharp
 var schema = StructureSchema.From<Order>("orders");
-var cost = schema.Field<decimal>(nameof(Order.Shipping), nameof(ShippingOptions.Cost));
-var lines = schema.Repeat<Line>(nameof(Order.Lines));
+var cost = schema.GetField<decimal>(nameof(Order.Shipping), nameof(ShippingOptions.Cost));
+var lines = schema.GetRepeat<Line>(nameof(Order.Lines));
 var line = lines.ByKey(7);
 var selected = schema.Select(
     cost,
-    line.Get(lines.Element.Field<decimal>(nameof(Line.UnitPrice))),
-    line.Get(lines.Element.Field<decimal>(nameof(Line.Subtotal))));
+    line.Get(lines.Element.GetField<decimal>(nameof(Line.UnitPrice))),
+    line.Get(lines.Element.GetField<decimal>(nameof(Line.Subtotal))));
 
 var before = OrderCase.Before();
 var after = OrderCase.After();
@@ -31,19 +31,19 @@ var comparison = selected.Compare(before, after);
 StructureTree tree = comparison.After;
 ```
 
-`Field<decimal>` はメンバー ID を親から順にたどり、値の型を注文を読む前に検査します。ここではメンバー ID がプロパティ名と同じなので `nameof` を使えます。
+`GetField<decimal>` はメンバー ID を親から順にたどり、値の型を注文を読む前に検査します。ここではメンバー ID がプロパティ名と同じなので `nameof` を使えます。
 
 変更後の値のツリー `StructureTree` は `comparison.After` から再利用できます。一つの注文だけを表示するなら `selected.Read(after)` でも同じ型のツリーが得られます。
 
 ## 明細の識別と項目名を分ける
 
-[別の注文モデル](../examples/OrderReview/StoredOrder.cs) では、単価のプロパティ名に依存せず、同じ項目を再び選べるようにしています。ここでは `var storedLines = StructureSchema.From<StoredOrder>("orders").Repeat<StoredLine>("Lines");` で明細の定義を取得します。
+[別の注文モデル](../examples/OrderReview/StoredOrder.cs) では、単価のプロパティ名に依存せず、同じ項目を再び選べるようにしています。ここでは `var storedLines = StructureSchema.From<StoredOrder>("orders").GetRepeat<StoredLine>("Lines");` で明細の定義を取得します。
 
 | 目的 | モデルに付ける属性 | この例での使い方 |
 |---|---|---|
 | 注文の定義を識別する | `[GenerateStructureSchema("orders")]` | Reflection の場合も `StructureSchema.From<StoredOrder>("orders")` で同じ ID を指定 |
 | 並べ替え後も同じ明細を追う | `Id` に `[StructureSchemaKey]` | `ByKey(7)` で明細 7 を指定 |
-| 同じ親の下で単価を識別する | `UnitPrice` に `[StructureSchemaMemberId("price")]` | `storedLines.Element.Field<decimal>("price")` で参照 |
+| 同じ親の下で単価を識別する | `UnitPrice` に `[StructureSchemaMemberId("price")]` | `storedLines.Element.GetField<decimal>("price")` で参照 |
 | 比較や取得の対象から原価を外す | `InternalCost` に `[StructureSchemaIgnore]` | スキーマから除外され、取得時に原価を計算しない |
 | 画面の項目名を指定する | `UnitPrice` に `[StructureDisplayName("単価")]` | 表示名を変えても同じ選択を復元できる |
 

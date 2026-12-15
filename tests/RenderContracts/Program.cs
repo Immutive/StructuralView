@@ -34,11 +34,11 @@ Console.WriteLine("注文の表示順、翻訳と書式の優先順位、並行�
 
 static StructureSchema<Order> Select(StructureSchema<Order> schema, bool shippingFirst)
 {
-    var cost = schema.Field<decimal>("Shipping", "Cost");
-    var lines = schema.Repeat<Line>("Lines");
+    var cost = schema.GetField<decimal>("Shipping", "Cost");
+    var lines = schema.GetRepeat<Line>("Lines");
     var row = lines.ByKey(7);
-    var price = row.Get(lines.Element.Field<decimal>("UnitPrice"));
-    var subtotal = row.Get(lines.Element.Field<decimal>("Subtotal"));
+    var price = row.Get(lines.Element.GetField<decimal>("UnitPrice"));
+    var subtotal = row.Get(lines.Element.GetField<decimal>("Subtotal"));
     return shippingFirst ? schema.Select(cost, price, subtotal) : schema.Select(price, subtotal, cost);
 }
 
@@ -119,8 +119,8 @@ void CheckSelectionAndVisibility()
     {
         var before = new ObservedOrder(OrderCase.Before());
         var after = new ObservedOrder(OrderCase.After());
-        var lines = schema.Repeat<ObservedLine>("Lines");
-        var price = lines.ByKey(7).Get(lines.Element.Field<decimal>("UnitPrice"));
+        var lines = schema.GetRepeat<ObservedLine>("Lines");
+        var price = lines.ByKey(7).Get(lines.Element.GetField<decimal>("UnitPrice"));
         var selected = schema.Select(price).Compare(before, after);
         Check(selected.Changes.Single() is
             { Path: [{ MemberId: "Lines" }, { Key: 7 }, { MemberId: "UnitPrice" }], Before.Value: 100m, After.Value: 50m });
@@ -152,7 +152,7 @@ void CheckSelectionAndVisibility()
 void CheckFormats()
 {
     var schema = DefineOrder();
-    var cost = schema.Field<decimal>("Shipping", "Cost");
+    var cost = schema.GetField<decimal>("Shipping", "Cost");
     var configured = Select(schema.WithFormat(cost, (v, culture) => "送料 " + v.ToString("N1", culture)), true);
     var comparison = configured.Compare(OrderCase.Before(), OrderCase.After());
     var path = comparison.Changes.Single(x => x.Before!.Value is 1200m).Path;

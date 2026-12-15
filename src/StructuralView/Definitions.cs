@@ -134,8 +134,8 @@ public sealed partial class StructureSchema<T>
         => new(Catalog, context, schema, prepared.InspectStructure, prepared.CompareStructure, prepared, defaultPresentation);
 
     /// <summary>メンバー ID の経路から、単一値の型付きハンドルを取得します。</summary>
-    /// <remarks>表示名は指定しません。繰り返しの内側は Repeat と Row.Get を使います。</remarks>
-    public StructureField<T, TValue> Field<TValue>(params string[] memberIds)
+    /// <remarks>表示名は指定しません。繰り返しの内側は GetRepeat と要素の Get を使います。</remarks>
+    public StructureField<T, TValue> GetField<TValue>(params string[] memberIds)
     {
         var path = DefinitionPath.Members(memberIds);
         var field = context.Find(path);
@@ -147,7 +147,7 @@ public sealed partial class StructureSchema<T>
     /// <summary>グループの型付きハンドルを取得します。</summary>
     [RequiresUnreferencedCode("Reflection schemas require public member and attribute metadata.")]
     [RequiresDynamicCode("Reflection schemas construct generic execution plans at runtime.")]
-    public StructureGroup<T, TGroup> Group<TGroup>(params string[] memberIds)
+    public StructureGroup<T, TGroup> GetGroup<TGroup>(params string[] memberIds)
     {
         var path = DefinitionPath.Members(memberIds);
         if (context.Find(path).Kind != E.FieldKind.Group)
@@ -160,7 +160,7 @@ public sealed partial class StructureSchema<T>
     /// <summary>繰り返しの型付きハンドルを取得します。</summary>
     [RequiresUnreferencedCode("Reflection schemas require public member and attribute metadata.")]
     [RequiresDynamicCode("Reflection schemas construct generic execution plans at runtime.")]
-    public StructureRepeat<T, TElement> Repeat<TElement>(params string[] memberIds)
+    public StructureRepeat<T, TElement> GetRepeat<TElement>(params string[] memberIds)
     {
         var path = DefinitionPath.Members(memberIds);
         var field = context.Find(path);

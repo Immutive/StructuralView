@@ -3,13 +3,13 @@ using OrderExample;
 using Immutive.StructuralView;
 
 var schema = StructureSchema.From<Order>("orders");
-var cost = schema.Field<decimal>(nameof(Order.Shipping), nameof(ShippingOptions.Cost));
-var lines = schema.Repeat<Line>(nameof(Order.Lines));
+var cost = schema.GetField<decimal>(nameof(Order.Shipping), nameof(ShippingOptions.Cost));
+var lines = schema.GetRepeat<Line>(nameof(Order.Lines));
 var line = lines.ByKey(7);
 var selected = schema.Select(
     cost,
-    line.Get(lines.Element.Field<decimal>(nameof(Line.UnitPrice))),
-    line.Get(lines.Element.Field<decimal>(nameof(Line.Subtotal))));
+    line.Get(lines.Element.GetField<decimal>(nameof(Line.UnitPrice))),
+    line.Get(lines.Element.GetField<decimal>(nameof(Line.Subtotal))));
 
 var before = OrderCase.Before();
 var after = OrderCase.After();

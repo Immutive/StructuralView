@@ -62,7 +62,7 @@ public sealed partial class StructureSchema<T>
     }
 
     /// <summary>既存の一覧を、変換後のスキーマの照合方法で指定します。</summary>
-    public StructureRepeat<T, TElement> Repeat<TElement>(StructureRepeat<T, TElement> repeat)
+    public StructureRepeat<T, TElement> GetRepeat<TElement>(StructureRepeat<T, TElement> repeat)
     {
         RequireComplete();
         ArgumentNullException.ThrowIfNull(repeat);

@@ -89,8 +89,8 @@ static void CheckPaths()
     Check(edited.After!.Path is [_, { Key: "ORDER" }, _, { Key: "C" }, _]);
 
     var positions = Orders(x => x.UnitPrice, keyed: false);
-    var lines = positions.Repeat<Line>("Lines");
-    var last = positions.Select(lines.ByIndex(2).Get(lines.Element.Field<decimal>("UnitPrice")));
+    var lines = positions.GetRepeat<Line>("Lines");
+    var last = positions.Select(lines.ByIndex(2).Get(lines.Element.GetField<decimal>("UnitPrice")));
     var change = last.Compare(before, after).Changes.Single();
     Check(change.Before!.Path[1].Index == 2 && change.After!.Path[1].Index == 2);
 }
@@ -121,9 +121,9 @@ static void CheckNestedKeys()
 
     foreach (var schema in new[] { Define(key), StructureSchema.From<KeyedOrder>("order"), KeyedOrder.StructureSchema })
     {
-        var lines = schema.Repeat<KeyedLine>("Lines");
-        var code = lines.Element.Field<int>("Code");
-        var amount = lines.Element.Field<int>("Detail", "Amount");
+        var lines = schema.GetRepeat<KeyedLine>("Lines");
+        var code = lines.Element.GetField<int>("Code");
+        var amount = lines.Element.GetField<int>("Detail", "Amount");
         var filtered = schema.Select(lines.Where(code, value => value == 7).Get(amount));
 
         var line = new KeyedLine(7, new(100));

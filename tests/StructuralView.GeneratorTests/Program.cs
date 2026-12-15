@@ -67,8 +67,8 @@ public static class Probe
         var result = selected.Compare(before, after);
         if (result.Changes.Count() != 1 || !Equals(result.After.Values.Single().Value, 11d)) throw new Exception("generated selection");
         var reflected = StructureSchema.From<Report>("report");
-        var items = reflected.Repeat<Item>("Items");
-        var reflection = reflected.Select(items.ByKey(7).Get(items.Element.Field<double>("price"))).Compare(before, after);
+        var items = reflected.GetRepeat<Item>("Items");
+        var reflection = reflected.Select(items.ByKey(7).Get(items.Element.GetField<double>("price"))).Compare(before, after);
         if (reflection.Changes.Count() != 1) throw new Exception("reflection key/ID");
         var japanese = new StructureStyle { UICulture = CultureInfo.GetCultureInfo("ja-JP") };
         if (!result.RenderMarkdown(japanese).Contains("単価") || !reflection.RenderMarkdown(japanese).Contains("単価")) throw new Exception("label parity");
@@ -107,8 +107,8 @@ public static class Probe
         var original = CultureInfo.CurrentUICulture;
         foreach (var schema in new[] { Model.StructureSchema, StructureSchema.From<Model>("resource") })
         {
-            var fee = schema.Field<decimal>("Fee");
-            var note = schema.Field<string>("Text");
+            var fee = schema.GetField<decimal>("Fee");
+            var note = schema.GetField<string>("Text");
             foreach (var name in new[] { "ja-JP", "en-US", "ja-JP" })
             {
                 var ui = CultureInfo.GetCultureInfo(name);
@@ -529,8 +529,8 @@ public static class Probe
                 !actual.Changes.Select(c => (c.Kind,c.Path)).SequenceEqual(expected.Changes.Select(c => (c.Kind,c.Path))) ||
                 actual.RenderMarkdown() != expected.RenderMarkdown() || !actual.RenderHtml().Contains("割引額"))
                 throw new Exception("whole comparison");
-            var list = schema.Repeat<int>("discount");
-            var fromHandle = schema.Select(list.ByIndex(1).Get(list.Element.Field<int>()));
+            var list = schema.GetRepeat<int>("discount");
+            var fromHandle = schema.Select(list.ByIndex(1).Get(list.Element.GetField<int>()));
             if (!Equals(fromHandle.Read(before).Values.Single().Value, 20)) throw new Exception("plain handle");
             var restored = schema.RestoreSelection(saved);
             var a = restored.Read(before).Values.ToArray();
@@ -568,7 +568,7 @@ public static class Probe
         var lines = Cart.StructureFields.Lines;
         StructureRepeat<CartLine, int> fees = lines.Fees;
         var bound = lines.Source.ByKey(7).Repeat(fees);
-        var typed = generated.Select(bound.ByIndex(1).Get(fees.Element.Field<int>()));
+        var typed = generated.Select(bound.ByIndex(1).Get(fees.Element.GetField<int>()));
         var direct = generated.Select(lines.ByKey(7).Fees.ByIndex(1));
         var saved = typed.SaveSelection();
         if (direct.SaveSelection() != saved) throw new Exception("different nested selection");
