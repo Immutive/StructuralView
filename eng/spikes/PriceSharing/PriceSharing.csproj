@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- #50 の内部 API を既存のテストと同じ条件で呼ぶ。 -->
+    <AssemblyName>StructuralView.CalculationContracts</AssemblyName>
+    <DefineConstants Condition="'$(BaselineRoot)' == ''">$(DefineConstants);CALC</DefineConstants>
+    <LibraryRoot Condition="'$(BaselineRoot)' == ''">../../..</LibraryRoot>
+    <LibraryRoot Condition="'$(BaselineRoot)' != ''">$(BaselineRoot)</LibraryRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(LibraryRoot)/src/StructuralView/StructuralView.csproj" />
+  </ItemGroup>
+</Project>
