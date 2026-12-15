@@ -4,6 +4,10 @@
 
 - `Order.StructureSchema` は、注文を読み、比較するための `StructureSchema<Order>` です。
 - `Order.StructureFields.Lines.ByKey(7).UnitPrice` で明細 7 の単価を指定します。
+- `Dictionary<string, decimal>` の価格表では `Stock.StructureFields.Prices.ByKey("A")` で商品 A の価格を選べます。`HashSet<string>` の出荷対象には `Stock.StructureFields.Codes.All()` を使えます。
+- `Dictionary<string, Product>` なら `var products = Stock.StructureFields.Products;` として、`products.ByKey("A").Price` と `products.ByKey("A").Get(products.Price)` は同じ選択です。照合には辞書のキーを使います。`Product` に一覧用の `[StructureSchemaKey]` があっても変わりません。
+
+生成できる辞書のキーは null 非許容の単一値です。辞書の値には単一値または null 非許容のオブジェクト、集合の要素には単一値を指定します。辞書や集合を位置で選ぶ `ByIndex` は生成しません。
 
 `Order.StructureSchema.Read(order)` で一つの注文の値を `StructureTree` として読み取れます。
 

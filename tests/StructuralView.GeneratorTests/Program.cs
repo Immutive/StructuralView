@@ -609,6 +609,128 @@ public static class Probe
 }
 """));
 
+Run("辞書と集合の単一値をキーや表示名で選び、null の要素と欠損を区別", () => Execute("""
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+public enum Region { [StructureDisplayName("東部")] East, West }
+[GenerateStructureSchema("stock")]
+public sealed record Stock(Dictionary<Region, decimal?>? Prices, Dictionary<int, Region> Shipping,
+    HashSet<Region?>? Regions, HashSet<string?> Codes);
+public static class Probe
+{
+    public static void Run()
+    {
+        var fields = Stock.StructureFields;
+        var schema = Stock.StructureSchema;
+        var style = new StructureStyle();
+        var input = new Stock(new() { [Region.East] = null }, new() { [7] = Region.East },
+            [Region.East, Region.West], [null, "A"]);
+        var selection = schema.Select(fields.Prices.ByKey(Region.East), fields.Prices.ByKey(Region.West),
+            fields.Shipping.Where(r => r == Region.East), fields.Regions.WhereDisplayValue(style, t => t == "東部"),
+            fields.Codes.ByKey(null));
+        if (selection.Read(input).Values.ToArray() is not [
+                { Status: StructureValueStatus.Present, Value: null }, { Status: StructureValueStatus.Missing },
+                { Value: Region.East }, { Value: Region.East }, { Status: StructureValueStatus.Present, Value: null }])
+            throw new Exception("key or label");
+        if (schema.Select(fields.Prices.ByKey(Region.East)).Read(input with { Prices = null })
+            .Values.Single().Status != StructureValueStatus.NullAncestor) throw new Exception("null dictionary");
+        var reflected = StructureSchema.From<Stock>("stock");
+        var markdown = schema.Read(input).RenderMarkdown(style);
+        if (!markdown.Contains("東部") || markdown != reflected.Read(input).RenderMarkdown(style))
+            throw new Exception("enum labels: " + markdown + " vs " + reflected.Read(input).RenderMarkdown(style));
+    }
+}
+""", checkAllWarnings: true));
+
+Run("同じ商品型を位置と二種類の辞書キーで選択し、入れ子の選択を保存して復元", () => Execute("""
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureSchema("stock")]
+public sealed record Stock(Dictionary<string, Product>? ByCode, Dictionary<int, Product> ByNumber, Product[] Browse);
+public sealed record Product(decimal Price, Dictionary<int, decimal> Fees, HashSet<string> Codes, int TKey);
+public static class Probe
+{
+    public static void Run()
+    {
+        var fields = Stock.StructureFields;
+        var products = fields.ByCode;
+        var schema = Stock.StructureSchema;
+        var product = new Product(10m, new() { [2] = 3m }, ["X"], 0);
+        var stock = new Stock(new() { ["A"] = product }, new() { [7] = product with { Price = 20m } },
+            [product with { Price = 30m }]);
+        var selected = schema.Select(products.ByKey("A").Get(products.Price), fields.ByNumber.ByKey(7).Price,
+            fields.Browse.ByIndex(0).Price, products.ByKey("A").Fees.ByKey(2), fields.ByNumber.All().Codes.ByKey("X"));
+        var restored = schema.RestoreSelection(selected.SaveSelection());
+        if (restored.Read(stock).Values.Select(v => v.Value).ToArray() is not [10m, 20m, 30m, 3m, "X"])
+            throw new Exception("key types or nested selection");
+        var filtered = schema.Select(products.Where(products.Price, p => p > 5m).TKey);
+        if (filtered.Read(stock).Values.Single().Value is not 0) throw new Exception("field or key conflict");
+        var revised = schema.Transform(products, child => child.Without(products.Price));
+        if (revised.Read(stock).Values.Any(v => v.Value is 10m) ||
+            revised.Select(fields.ByNumber.ByKey(7).Price).Read(stock).Values.Single().Value is not 20m)
+            throw new Exception("independent placements");
+    }
+}
+""", checkAllWarnings: true));
+
+Run("辞書の値が Get や生成コードの型引数と同名の項目を持つ場合も選べる", () => Execute("""
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureSchema("stock")]
+public sealed record Stock(Dictionary<int, Product> Products);
+public sealed record Product(int Get, int Source, int TKey, int TKey_, int MapRows1);
+public static class Probe
+{
+    public static void Run()
+    {
+        var products = Stock.StructureFields.Products;
+        var product = products.ByKey(7);
+        var selected = Stock.StructureSchema.Select(product.Get, product.Source, product.Get(products.TKey),
+            product.TKey_, product.MapRows1);
+        var stock = new Stock(new() { [7] = new Product(1, 2, 3, 4, 5) });
+        if (selected.Read(stock).Values.Select(v => v.Value).ToArray() is not [1, 2, 3, 4, 5])
+            throw new Exception("name collision");
+    }
+}
+""", checkAllWarnings: true));
+
+Run("辞書と集合でキー型の誤りや位置での指定をコンパイル時に検出", () =>
+{
+    var (compilation, generated) = Generate("""
+using System.Collections.Generic;
+using Immutive.StructuralView;
+[GenerateStructureSchema("stock")]
+public sealed record Stock(Dictionary<string, Product> Products, Dictionary<int, decimal> Prices, HashSet<int> Codes);
+public sealed record Product([property: StructureSchemaKey] int Id, decimal Price);
+public static class Probe
+{
+    public static void Run()
+    {
+        var fields = Stock.StructureFields;
+        _ = fields.Products.ByKey(7);
+        _ = fields.Products.ByIndex(0);
+        _ = fields.Prices.ByKey("7");
+        _ = fields.Prices.ByIndex(0);
+        _ = fields.Codes.ByKey("7");
+        _ = fields.Codes.ByIndex(0);
+    }
+}
+""");
+    Assert(!generated.Diagnostics.Any(), "モデル自体は生成可能");
+    var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
+    Assert(errors.Select(d => d.Id).SequenceEqual(["CS1503", "CS1061", "CS1503", "CS1061", "CS1503", "CS1061"]),
+        string.Join("\n", errors.Select(d => d.ToString())));
+});
+
 Run("繰り返す明細で手数料の定義を再利用し、生成と Reflection で同じ位置を復元", () => Execute("""
 using System;
 using System.Linq;
@@ -871,6 +993,29 @@ DiagnosticCase("集合を位置で照合する列に変換しない", "SVGEN002"
 using System.Collections.Generic;
 public interface Codes : IReadOnlySet<int>, IReadOnlyList<int> { }
 [GenerateStructureSchema("x")] public record Model(Codes Codes);
+""");
+DiagnosticCase("オブジェクトを集合の単一値にしない", "SVGEN002", """
+using System.Collections.Generic;
+public record Item(int Id);
+[GenerateStructureSchema("x")] public record Model(HashSet<Item> Items);
+""");
+DiagnosticCase("Flags を辞書キーとして暗黙に単一値化しない", "SVGEN002", """
+using System.Collections.Generic;
+[System.Flags] public enum Bits { A = 1, B = 2 }
+[GenerateStructureSchema("x")] public record Model(Dictionary<Bits, int> Items);
+""");
+DiagnosticCase("オブジェクトを辞書の単一キーにしない", "SVGEN002", """
+using System.Collections.Generic;
+public record Item(int Id);
+[GenerateStructureSchema("x")] public record Model(Dictionary<Item, int> Items);
+""");
+DiagnosticCase("辞書内の直接のコレクションをオブジェクトに展開しない", "SVGEN002", """
+using System.Collections.Generic;
+[GenerateStructureSchema("x")] public record Model(Dictionary<int, List<int>> Items);
+""");
+DiagnosticCase("再帰する辞書を生成しない", "SVGEN002", """
+using System.Collections.Generic;
+[GenerateStructureSchema("x")] public record Model([property: StructureSchemaKey] int Id, Dictionary<int, Model> Items);
 """);
 DiagnosticCase("Flags の配列を暗黙に単一値化しない", "SVGEN002", """
 [System.Flags] public enum Bits { A = 1, B = 2 }

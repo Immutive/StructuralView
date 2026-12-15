@@ -93,7 +93,14 @@ public sealed partial class StructureSchemaGenerator
             if (!repeats.Contains(node) && !maps.Contains(node)) continue;
             Path(node, "Row", $"{Api}StructureElementSelection<{model}, {value}>");
             if (repeats.Contains(node)) Rows(node, value, map: false);
-            if (maps.Contains(node)) Rows(node, value, map: true);
+            if (maps.Contains(node))
+            {
+                Rows(node, value, map: true);
+                // 値に Get プロパティがあっても、項目選択と Get(field) の両方を使えるようにする。
+                b.AppendLine("    /// <summary>選択した要素から指定の値を取得します。</summary>")
+                    .AppendLine($"    public static {Api}StructureSelection<{model}> Get<TValue>(this {PathName(node, "Row")} row,")
+                    .AppendLine($"        {Api}StructureField<{value}, TValue> field) => row.{AvailableName(node, "Source")}.Get(field);");
+            }
         }
 
         void Rows(Node node, string value, bool map)
@@ -156,11 +163,6 @@ public sealed partial class StructureSchemaGenerator
             b.AppendLine("    /// <summary>この位置で選べる項目です。</summary>")
                 .AppendLine($"    public readonly struct {name} {{");
             if (handle is not null) AppendSource(b, node, name, handle, source);
-            if (role == "Row" && maps.Contains(node) && !node.Members.Any(m => m.Symbol.Name == "Get"))
-            {
-                b.AppendLine("        /// <summary>選択した要素から指定の値を取得します。</summary>")
-                    .AppendLine($"        public {Api}StructureSelection<{model}> Get<TValue>({Api}StructureField<{TypeName(node.Type)}, TValue> field) => {source}.Get(field);");
-            }
             for (int j = 0; j < node.Members.Count; j++)
             {
                 var member = node.Members[j];

@@ -48,8 +48,12 @@ internal static partial class InspectionRuntime
     {
         if(deferChildren)
         {
-            var payloads=new List<T>();
-            var keys=ImmutableArray.CreateBuilder<Segment.Key>();
+            // 辞書と集合は照合のために全キーを集める。件数が分かれば途中の再確保を避ける。
+            // キー付きの一覧ではユーザー定義の Count を新たに読まない。
+            int size = kind is GroupKind.Map or GroupKind.Set && values.TryGetNonEnumeratedCount(out int length)
+                ? length : 0;
+            var payloads = new List<T>(size);
+            var keys = size > 0 ? ImmutableArray.CreateBuilder<Segment.Key>(size) : ImmutableArray.CreateBuilder<Segment.Key>();
             foreach(var value in values)
             {
                 keys.Add(identity(key(value)));
