@@ -49,6 +49,12 @@ StructureTree tree = comparison.After;
 
 この単価の `MemberId` は `price` です。項目の `Id` は親の経路を含む `auto:m:Lines/e/m:price` になります。どの明細を読むかは選択時に指定します。
 
+### レコードの原価を除外する
+
+位置引数からプロパティを生成するレコードでは、[明細の例](../examples/OrderReview/StoredOrder.cs)のように `[property: StructureSchemaIgnore] decimal InternalCost` と書きます。生成したスキーマでも Reflection でも、原価は読み取りや比較の対象から外れます。
+
+`[field: StructureSchemaIgnore]` は値を格納する非公開フィールドに付きます。コンパイルは警告なしで通りますが、公開プロパティ `InternalCost` はどちらのスキーマにも残り、原価を読み取れます。自分で宣言した公開フィールドを除外する場合は、そのフィールドに直接 `[StructureSchemaIgnore]` を付けます。
+
 ## 各ノードを出力する
 
 `RenderTree(tree.Root, ja, ja)` のように、ツリーと項目名の言語、値の書式に使うカルチャを渡します。グループなら子に進み、単一値ならその場で表示します。明細の ID は位置情報から取得します。

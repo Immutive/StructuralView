@@ -229,6 +229,18 @@ internal sealed class FieldSchema<TSource>
             => Add(memberId, getter, GeneratedSchemaFactory.Sequence<TCollection, TElement>(static x => x!, () => element),
                 label, order);
 
+        internal void Map<TCollection, TKey, TValue>(MemberId memberId, Func<TSource, TCollection> getter,
+            GeneratedSchema<TValue> element, Func<CultureInfo, string?>? label, int? order,
+            Func<TKey, CultureInfo, string?>? keyLabel) where TCollection : IReadOnlyDictionary<TKey, TValue>? where TKey : notnull
+            => Add(memberId, getter, GeneratedSchemaFactory.Map<TCollection, TKey, TValue>(static x => x!, () => element,
+                keyLabel is null ? null : (key, culture) => keyLabel((TKey)key!, culture), null), label, order);
+
+        internal void Set<TCollection, TElement>(MemberId memberId, Func<TSource, TCollection> getter,
+            GeneratedSchema<TElement> element, Func<CultureInfo, string?>? label, int? order)
+            where TCollection : IReadOnlySet<TElement>?
+            => Add(memberId, getter, GeneratedSchemaFactory.Set<TCollection, TElement>(static x => x!, () => element,
+                element.ValueLabel, null), label, order);
+
         /// <summary>一意なキーで照合する列を登録します。</summary>
         public void Repeat<TElement, TKey>(MemberId memberId, Func<TSource, IReadOnlyList<TElement>?> getter,
             Func<TElement, TKey> key, FieldSchema<TElement> schema, IEqualityComparer<TKey>? comparer = null,

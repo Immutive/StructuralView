@@ -38,7 +38,7 @@ public sealed partial class StructureSchema<T>
     }
 
     /// <summary>直下の繰り返しの照合規則を維持し、この配置の要素定義だけを変換します。</summary>
-    /// <remarks>対象はオブジェクトの列です。渡されたスキーマから派生させ、Select は後で行います。</remarks>
+    /// <remarks>対象はオブジェクトの列と、値がオブジェクトの辞書です。渡されたスキーマから派生させ、Select は後で行います。</remarks>
     public StructureSchema<T> Transform<TElement>(StructureRepeat<T, TElement> repeat,
         Func<StructureSchema<TElement>, StructureSchema<TElement>> transform)
     {
@@ -47,9 +47,9 @@ public sealed partial class StructureSchema<T>
         var original = TransformableSchema();
         var scope = repeat.Validate(context);
         if (repeat.Path.Steps.Length != 1 || repeat.OuterSelectors.Length != 0 ||
-            scope.Repetition?.Kind is not (E.GroupKind.Sequence or E.GroupKind.KeyedSequence) ||
-            Catalog.GetChildren(scope.Reference).Single().Kind != E.FieldKind.Group)
-            throw new ArgumentException("Use an object sequence directly on this schema.", nameof(repeat));
+            scope.Repetition?.Kind is not (E.GroupKind.Sequence or E.GroupKind.KeyedSequence or E.GroupKind.Map) ||
+            context.Find(repeat.Path.Element()).Kind != E.FieldKind.Group)
+            throw new ArgumentException("Use an object sequence or a dictionary of objects directly on this schema.", nameof(repeat));
         if (context.IsSelf(scope.MemberId!))
             throw new NotSupportedException("Transform the recursive schema itself, not its self-reference.");
         return TransformChild(original, scope, repeat.Path, repeat.Element, transform);

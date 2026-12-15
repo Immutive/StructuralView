@@ -26,6 +26,8 @@ CheckPolicyChange();
 CheckNestedAndUnrelated();
 CheckLegacy(generated, byId, after);
 CheckConcreteCollection();
+CollectionKeys.Run(StructureSchema.From<Stock>("stock"));
+CollectionKeys.CheckSelectedPrice();
 CheckOrigins();
 var orderSelection = OrderExample.Run(Cart.StructureSchema, Cart.StructureFields.Lines.Source);
 var cart = StructureSchema.From<Cart>("cart");

@@ -45,6 +45,12 @@ internal sealed partial class ReflectionPlanBuilder
 
         internal override GeneratedMember<T> WithElement<TElement>(PathSegment.Member name, FieldSchema<TElement> element)
         {
+            // 辞書の値の型を通常の一覧でも使う場合、一覧用のキーは辞書の照合に使わない。
+            var collection = ReflectionDescriptor.Get(member.ValueType);
+            if (collection.Shape == SchemaShape.Map)
+                return (GeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(MapMember),
+                    [typeof(T), member.ValueType, collection.Arguments[0], typeof(TElement)], name, Getter, element);
+
             if (AttributeKey(typeof(TElement)) is { } key)
                 return (GeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(AttributeKeyedMember),
                     [typeof(T), member.ValueType, typeof(TElement), key.ValueType], name, Getter, element, key.Member);
@@ -69,6 +75,15 @@ internal sealed partial class ReflectionPlanBuilder
             return (BoundGeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(BindField),
                 [typeof(T), member.ValueType], member, plan, Getter);
         }
+    }
+
+    private static GeneratedMember<T> MapMember<T, TCollection, TKey, TValue>(PathSegment.Member name,
+        Func<T, TCollection> read, FieldSchema<TValue> element)
+        where TCollection : IReadOnlyDictionary<TKey, TValue> where TKey : notnull
+    {
+        var map = GeneratedSchemaFactory.Map<TCollection, TKey, TValue>(static items => items,
+            () => element.Definition, ReflectionPresentation.EnumFormatter(typeof(TKey)), null);
+        return GeneratedMember<T>.Create(name, read, () => map);
     }
 
     private static GeneratedMember<T> PositionalMember<T, TCollection, TElement>(PathSegment.Member name,

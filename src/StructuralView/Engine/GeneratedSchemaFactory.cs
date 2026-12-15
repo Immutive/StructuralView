@@ -179,7 +179,7 @@ internal static class GeneratedSchemaFactory
                 (v,s,segment)=>InspectionRuntime.InspectMap(BclCollectionPolicies.Instance,convert(v),segment,typeof(C),(x,q)=>item.InspectNode(x,s,q),
                     item.UsesNativeScalarEquality,item.ExplicitScalarPolicy,formatter,customFormatter,s.Deferred),
                 ()=>new(typeof(C),CatalogKind.Map,KeyType:typeof(K),Element:item.DescribeCatalog));
-        });
+        }, (FieldSchema<V> element) => Map(convert, () => element.Definition, formatter, customFormatter));
 
     /// <summary>生成専用。集合のスキーマを構築します。</summary>
     /// <typeparam name="C">集合の宣言型。</typeparam>

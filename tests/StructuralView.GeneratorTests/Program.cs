@@ -77,6 +77,36 @@ public static class Probe
 }
 """));
 
+Run("レコードの field: は公開プロパティを除外せず、property: と公開フィールドへの直接指定は除外する", () => Execute("""
+using System;
+using System.Linq;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureSchema("product")]
+public sealed record Product(
+    [field: StructureSchemaIgnore] decimal UnitPrice,
+    [property: StructureSchemaIgnore] decimal InternalCost)
+{
+    public int Id = 7;
+    [StructureSchemaIgnore] public decimal Margin = 30m;
+}
+public static class Probe
+{
+    public static void Run()
+    {
+        var input = new Product(100m, 70m);
+        foreach (var schema in new[] { Product.StructureSchema, StructureSchema.From<Product>("product") })
+        {
+            var values = schema.Read(input).Values.ToDictionary(v => v.Path[0].MemberId!, v => v.Value);
+            if (values.Count != 2 || values["Id"] is not 7 || values["UnitPrice"] is not 100m)
+                throw new Exception("unexpected members: " + string.Join(", ", values.Keys));
+            if (schema.Compare(input, input with { InternalCost = 75m, Margin = 25m }).Changes.Any())
+                throw new Exception("ignored cost and margin");
+        }
+    }
+}
+""", checkAllWarnings: true));
+
 Run("リソース生成型の検索とキー名の異なるプロパティ", () => Execute("""
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -890,12 +920,12 @@ void Assert(bool condition, string message)
     return (updated, driver.GetRunResult());
 }
 
-void Execute(string source)
+void Execute(string source, bool checkAllWarnings = false)
 {
     var (compilation, result) = Generate(source);
     var errors = result.Diagnostics.Concat(compilation.GetDiagnostics()).Where(d =>
         d.Severity == DiagnosticSeverity.Error || d.Severity == DiagnosticSeverity.Warning &&
-        d.Location.SourceTree is { } tree && result.GeneratedTrees.Contains(tree)).ToArray();
+        (checkAllWarnings || d.Location.SourceTree is { } tree && result.GeneratedTrees.Contains(tree))).ToArray();
     Assert(errors.Length == 0, string.Join("\n", errors.Select(d => d.ToString())));
     Assert(result.GeneratedTrees.Count() > 0, "生成されたコードが必要");
     Assert(result.GeneratedTrees.All(t => !t.ToString().Contains("Immutive.StructuralView.Engine", StringComparison.Ordinal)), "Engine 公開契約への依存禁止");

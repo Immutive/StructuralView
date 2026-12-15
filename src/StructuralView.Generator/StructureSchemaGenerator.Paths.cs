@@ -44,6 +44,7 @@ public sealed partial class StructureSchemaGenerator
         // Each role is generated once per type, even for shared or recursive subtrees.
         var groups = new HashSet<Node>();
         var repeats = new HashSet<Node>();
+        var maps = new HashSet<Node>();
         var storage = new string[nodes.Count];
         foreach (var node in nodes)
         {
@@ -52,6 +53,7 @@ public sealed partial class StructureSchemaGenerator
             {
                 if (member.Kind == Kind.Group) groups.Add(member.Child!);
                 if (member.Kind == Kind.Repeat) repeats.Add(member.Child!);
+                if (member.Kind == Kind.Dictionary) maps.Add(member.Child!);
                 if (member.Symbol.Name != field) continue;
                 var ns = root.Type.ContainingNamespace;
                 var prefix = ns.IsGlobalNamespace ? "" : ns.ToDisplayString() + ".";
@@ -59,17 +61,23 @@ public sealed partial class StructureSchemaGenerator
             }
             storage[node.Index] = field;
         }
-        if (nodes.Any(n => n.Members.Any(m => m.Kind == Kind.Values)))
+        if (nodes.Any(n => n.Members.Any(m => m.Kind == Kind.Values))) Values(keyed: false);
+        if (nodes.Any(n => n.Members.Any(m => m.Kind is Kind.DictionaryValues or Kind.SetValues))) Values(keyed: true);
+        void Values(bool keyed)
         {
             // Share one typed path across all scalar element types and placements.
             var raw = $"{Api}StructureRepeat<{model}, TValue>";
             var selection = $"{Api}StructureSelection<{model}>";
-            b.AppendLine("    /// <summary>配列やリストから単一値を選びます。</summary>")
-                .AppendLine("    public readonly struct Values<TValue> {");
-            AppendSource(b, root, "Values", raw, "Source");
+            var name = keyed ? "KeyedValues" : "Values";
+            var parameters = keyed ? "TKey, TValue" : "TValue";
+            b.AppendLine(keyed ? "    /// <summary>辞書や集合から単一値を選びます。</summary>" :
+                "    /// <summary>配列やリストから単一値を選びます。</summary>")
+                .AppendLine($"    public readonly struct {name}<{parameters}> {{");
+            AppendSource(b, root, name, raw, "Source");
             b.AppendLine($"        private {Api}StructureField<TValue, TValue> Item => Source.Element.GetField<TValue>();");
             Method($"{selection} All() => Source.All().Get(Item)");
-            Method($"{selection} ByIndex(int index) => Source.ByIndex(index).Get(Item)");
+            if (keyed) Method($"{selection} ByKey(TKey key) => Source.ByKey(key).Get(Item)");
+            else Method($"{selection} ByIndex(int index) => Source.ByIndex(index).Get(Item)");
             Method($"{selection} Where(global::System.Func<TValue, bool> test)",
                 "var item = Item; return Source.Where(item, test).Get(item);");
             Method($"{selection} WhereDisplayValue({Api}StructureStyle style, global::System.Func<string, bool> test)",
@@ -82,16 +90,25 @@ public sealed partial class StructureSchemaGenerator
             var value = TypeName(node.Type);
             if (groups.Contains(node))
                 Path(node, "Group", $"{Api}StructureGroup<{model}, {value}>");
-            if (!repeats.Contains(node)) continue;
+            if (!repeats.Contains(node) && !maps.Contains(node)) continue;
             Path(node, "Row", $"{Api}StructureElementSelection<{model}, {value}>");
-            var rows = PathName(node, "Rows");
+            if (repeats.Contains(node)) Rows(node, value, map: false);
+            if (maps.Contains(node)) Rows(node, value, map: true);
+        }
+
+        void Rows(Node node, string value, bool map)
+        {
+            // 辞書のキーは値側の StructureSchemaKey と独立し、同じ値型でも配置ごとに異なり得る。
+            var rows = PathName(node, map ? "MapRows" : "Rows");
+            var keyType = map ? AvailableName(node, "TKey") : null;
             var row = PathName(node, "Row");
             var raw = $"{Api}StructureRepeat<{model}, {value}>";
             b.AppendLine("    /// <summary>繰り返しと要素の範囲指定です。</summary>")
-                .AppendLine($"    public readonly struct {rows} {{");
+                .AppendLine($"    public readonly struct {rows}{(map ? $"<{keyType}>" : "")} {{");
             AppendSource(b, node, rows, raw, "Source");
             Method($"{row} All() => new(Source.All())");
-            if (node.Key is {} key) Method($"{row} ByKey({TypeName(MemberType(key))} key) => new(Source.ByKey(key))");
+            if (map) Method($"{row} ByKey({keyType} key) => new(Source.ByKey(key))");
+            else if (node.Key is {} key) Method($"{row} ByKey({TypeName(MemberType(key))} key) => new(Source.ByKey(key))");
             else Method($"{row} ByIndex(int index) => new(Source.ByIndex(index))");
             var field = $"{Api}StructureField<{value}, TValue> field";
             Method($"{row} Where<TValue>({field}, global::System.Func<TValue, bool> test) => new(Source.Where(field, test))");
@@ -100,7 +117,7 @@ public sealed partial class StructureSchemaGenerator
             {
                 var member = node.Members[j];
                 // 自己参照の未選択の項目をルートの選択として渡させない。
-                if (member.Kind is not (Kind.Scalar or Kind.Values) || node == root ||
+                if ((member.Kind != Kind.Scalar && member.ValueElement is null) || node == root ||
                     member.Symbol.Name is "ByIndex" or "All" or "ByKey" or "Where" or "WhereDisplayValue" or "Source" or "get_Source") continue;
                 Property(Handle(member, value), PropertyName(node, member), Field(node, j));
             }
@@ -117,14 +134,16 @@ public sealed partial class StructureSchemaGenerator
                 Transform(node, "Group", AvailableName(node, "Source"));
             if (root.Members.Any(m => m.Child == node && m.Kind == Kind.Repeat))
                 Transform(node, "Rows", "Source");
+            if (root.Members.Any(m => m.Child == node && m.Kind == Kind.Dictionary))
+                Transform(node, "MapRows", "Source", "<TKey>");
         }
 
-        void Transform(Node node, string role, string source)
+        void Transform(Node node, string role, string source, string generic = "")
         {
             var parent = $"{Api}StructureSchema<{model}>";
             var child = $"{Api}StructureSchema<{TypeName(node.Type)}>";
             b.AppendLine("    /// <summary>指定した位置だけで子のスキーマを変換します。</summary>")
-                .AppendLine($"    public static {parent} Transform(this {parent} schema, {PathName(node, role)} target,")
+                .AppendLine($"    public static {parent} Transform{generic}(this {parent} schema, {PathName(node, role)}{generic} target,")
                 .AppendLine($"        global::System.Func<{child}, {child}> transform) => schema.Transform(target.{source}, transform);");
         }
 
@@ -137,6 +156,11 @@ public sealed partial class StructureSchemaGenerator
             b.AppendLine("    /// <summary>この位置で選べる項目です。</summary>")
                 .AppendLine($"    public readonly struct {name} {{");
             if (handle is not null) AppendSource(b, node, name, handle, source);
+            if (role == "Row" && maps.Contains(node) && !node.Members.Any(m => m.Symbol.Name == "Get"))
+            {
+                b.AppendLine("        /// <summary>選択した要素から指定の値を取得します。</summary>")
+                    .AppendLine($"        public {Api}StructureSelection<{model}> Get<TValue>({Api}StructureField<{TypeName(node.Type)}, TValue> field) => {source}.Get(field);");
+            }
             for (int j = 0; j < node.Members.Count; j++)
             {
                 var member = node.Members[j];
@@ -152,8 +176,13 @@ public sealed partial class StructureSchemaGenerator
                     var group = member.Kind == Kind.Group;
                     var method = !group ? "Repeat" : role == "Row" ? "Group" : "GroupOf";
                     var next = handle is null ? read : $"{source}.{method}({read})";
-                    var path = member.ValueElement is { } item ? $"Values<{TypeName(item)}>" :
-                        PathName(member.Child!, group ? "Group" : "Rows");
+                    var path = member.Kind switch
+                    {
+                        Kind.Values => $"Values<{TypeName(member.ValueElement!)}>",
+                        Kind.DictionaryValues or Kind.SetValues => $"KeyedValues<{TypeName(member.KeyType!)}, {TypeName(member.ValueElement!)}>",
+                        Kind.Dictionary => $"{PathName(member.Child!, "MapRows")}<{TypeName(member.KeyType!)}>",
+                        _ => PathName(member.Child!, group ? "Group" : "Rows")
+                    };
                     Property(path, target, $"new({next})");
                 }
             }

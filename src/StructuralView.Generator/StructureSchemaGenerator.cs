@@ -100,8 +100,12 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
     {
         if (member.Kind == Kind.Scalar) b.Append("Scalar");
         else if (member.Kind == Kind.Group) b.Append("Group");
+        else if (member.Kind is Kind.Dictionary or Kind.DictionaryValues)
+            b.Append(member.Kind == Kind.Dictionary ? "Dictionary<" : "DictionaryValues<").Append(TypeName(member.Type)).Append(", ")
+                .Append(TypeName(member.KeyType!)).Append(", ").Append(TypeName(member.ValueElement ?? member.Child!.Type)).Append('>');
         else if (member.ValueElement is { } value)
-            b.Append("RepeatValues<").Append(TypeName(member.Type)).Append(", ").Append(TypeName(value)).Append('>');
+            b.Append(member.Kind == Kind.SetValues ? "SetValues<" : "RepeatValues<")
+                .Append(TypeName(member.Type)).Append(", ").Append(TypeName(value)).Append('>');
         else b.Append(member.Self ? "RepeatSelf" : "Repeat");
         b.Append('(').Append(Literal(member.Id)).Append(", ");
         if (member.Kind == Kind.Scalar && SymbolEqualityComparer.Default.Equals(member.Symbol, node.Key))
@@ -119,6 +123,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
         if (member.Format is not null) b.Append(", format: ").Append(member.Format);
         if (member.Order is int order) b.Append(", order: ").Append(order.ToString(System.Globalization.CultureInfo.InvariantCulture));
         if (member.ValueLabel is not null) b.Append(", valueLabel: ").Append(member.ValueLabel);
+        if (member.KeyLabel is not null) b.Append(", keyLabel: ").Append(member.KeyLabel);
         b.AppendLine(");");
     }
 
@@ -143,7 +148,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
         => attribute?.NamedArguments.FirstOrDefault(pair => pair.Key == name).Value.Value;
     private static ITypeSymbol MemberType(ISymbol member) => member is IPropertySymbol p ? p.Type : ((IFieldSymbol)member).Type;
 
-    private enum Kind { Scalar, Group, Repeat, Values }
+    private enum Kind { Scalar, Group, Repeat, Values, Dictionary, DictionaryValues, SetValues }
     private sealed class Node(INamedTypeSymbol type, int index)
     {
         internal INamedTypeSymbol Type { get; } = type;
@@ -160,17 +165,21 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
         internal Kind Kind { get; } = kind;
         internal Node? Child { get; set; }
         internal ITypeSymbol? ValueElement { get; set; }
+        internal ITypeSymbol? KeyType { get; set; }
         internal bool Self { get; set; }
         internal string? Label { get; set; }
         internal bool HasResource { get; set; }
         internal string? Format { get; set; }
         internal string? ValueLabel { get; set; }
+        internal string? KeyLabel { get; set; }
         internal int? Order { get; set; }
     }
 
     private sealed class ModelGraph(SourceProductionContext output, Compilation compilation)
     {
         private readonly Dictionary<ITypeSymbol, Node> index = new(SymbolEqualityComparer.Default);
+        private readonly INamedTypeSymbol? dictionary = compilation.GetTypeByMetadataName("System.Collections.Generic.Dictionary`2");
+        private readonly INamedTypeSymbol? set = compilation.GetTypeByMetadataName("System.Collections.Generic.HashSet`1");
         internal List<Node> Nodes { get; } = new();
         internal bool Failed { get; private set; }
 
@@ -211,11 +220,16 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
                 }
                 var valueType = MemberType(symbol);
                 var knownScalar = IsScalar(valueType);
-                var item = knownScalar ? null : Element(valueType);
+                var (item, mapKey, isSet) = knownScalar ? default : Elements(valueType);
+                if (mapKey is not null && (!IsScalar(mapKey) || IsNullable(mapKey) || mapKey.NullableAnnotation == NullableAnnotation.Annotated))
+                {
+                    Error(Unsupported, symbol, "辞書のキーには null 非許容の既知の単一値を指定してください。");
+                    continue;
+                }
+                var isMap = mapKey is not null;
                 var scalar = item ?? valueType;
                 var scalarType = IsNullable(scalar) ? ((INamedTypeSymbol)scalar).TypeArguments[0] : scalar;
-                if (scalarType.TypeKind == TypeKind.Enum && scalarType.GetAttributes().Any(a =>
-                    a.AttributeClass?.ToDisplayString() == "System.FlagsAttribute"))
+                if (IsFlags(scalarType) || mapKey is not null && IsFlags(mapKey))
                 {
                     Error(Unsupported, symbol, "Flags enum のビット展開には Reflection を使用するか、Scalar として扱う明示定義を作成してください。");
                     continue;
@@ -223,20 +237,29 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
                 Member member;
                 if (knownScalar) member = new(symbol, id!, valueType, Kind.Scalar);
                 else if (item is not null && IsScalar(item))
-                    member = new(symbol, id!, valueType, Kind.Values) { ValueElement = item };
+                    member = new(symbol, id!, valueType, isMap ? Kind.DictionaryValues : isSet ? Kind.SetValues : Kind.Values)
+                        { ValueElement = item, KeyType = isSet ? item : mapKey };
+                else if (isSet)
+                {
+                    Error(Unsupported, symbol, "集合の要素には既知の単一値を指定してください。");
+                    continue;
+                }
                 else if (item is { } element)
                 {
                     if (element is not INamedTypeSymbol elementType ||
-                        element.NullableAnnotation == NullableAnnotation.Annotated)
+                        element.NullableAnnotation == NullableAnnotation.Annotated ||
+                        isMap && (IsNullable(element) || IsCollection(elementType) || element.SpecialType == SpecialType.System_Object))
                     {
                         Error(Unsupported, symbol, "生成する一覧の要素には既知の単一値か、null 非許容のオブジェクト型を指定してください。");
                         continue;
                     }
-                    member = new(symbol, id!, valueType, Kind.Repeat);
+                    member = new(symbol, id!, valueType, isMap ? Kind.Dictionary : Kind.Repeat) { KeyType = mapKey };
                     member.Child = Build(elementType, symbol);
                     if (member.Child is null) continue;
                     member.Self = SymbolEqualityComparer.Default.Equals(member.Child.Type, type);
-                    if (member.Self && member.Child.Key is null)
+                    if (isMap && member.Child.Active)
+                        Error(Unsupported, symbol, "辞書を経由する再帰定義には対応していません。");
+                    else if (member.Self && member.Child.Key is null)
                         Error(InvalidContract, symbol, "自己参照する一覧には StructureSchemaKey を持つ要素が必要です。");
                     else if (member.Child.Active && !member.Self)
                         Error(Unsupported, symbol, "相互再帰する生成定義には対応していません。RepeatSelf を使う明示定義を使用してください。");
@@ -250,7 +273,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
                 }
                 else
                 {
-                    Error(Unsupported, symbol, "この項目の形状は生成できません。IReadOnlyList<T>、配列、オブジェクト、既知の単一値を使用してください。");
+                    Error(Unsupported, symbol, "この項目の形状は生成できません。IReadOnlyList<T>、配列、Dictionary<TKey, TValue>、HashSet<T>、オブジェクト、既知の単一値を使用してください。");
                     continue;
                 }
                 var display = Annotation(symbol, "Display");
@@ -266,6 +289,8 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
                 member.Format = Format(member);
                 if (scalarType.TypeKind == TypeKind.Enum)
                     member.ValueLabel = EnumLabels(member, (INamedTypeSymbol)scalarType);
+                if (mapKey is INamedTypeSymbol { TypeKind: TypeKind.Enum } keyEnum)
+                    member.KeyLabel = EnumLabels(member, keyEnum);
                 node.Members.Add(member);
             }
             node.Members.Sort((a, b) => System.StringComparer.Ordinal.Compare(a.Id, b.Id));
@@ -407,6 +432,9 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
 
         private static bool IsNullable(ITypeSymbol type)
             => type is INamedTypeSymbol n && n.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
+        private static bool IsFlags(ITypeSymbol type)
+            => type.TypeKind == TypeKind.Enum && type.GetAttributes().Any(a =>
+                a.AttributeClass?.ToDisplayString() == "System.FlagsAttribute");
         private static bool IsScalar(ITypeSymbol type)
         {
             if (IsNullable(type)) type = ((INamedTypeSymbol)type).TypeArguments[0];
@@ -417,7 +445,18 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
                     return true;
             return KnownScalarTypes.Contains(type.ContainingNamespace + "." + type.MetadataName);
         }
-        private static ITypeSymbol? Element(ITypeSymbol type)
+        private (ITypeSymbol? Item, ITypeSymbol? MapKey, bool IsSet) Elements(ITypeSymbol type)
+        {
+            if (type is INamedTypeSymbol named)
+            {
+                if (SymbolEqualityComparer.Default.Equals(named.OriginalDefinition, dictionary))
+                    return (named.TypeArguments[1], named.TypeArguments[0], false);
+                if (SymbolEqualityComparer.Default.Equals(named.OriginalDefinition, set))
+                    return (named.TypeArguments[0], null, true);
+            }
+            return (ListElement(type), null, false);
+        }
+        private static ITypeSymbol? ListElement(ITypeSymbol type)
         {
             if (type is IArrayTypeSymbol array) return array.Rank == 1 ? array.ElementType : null;
             if (type is not INamedTypeSymbol named) return null;

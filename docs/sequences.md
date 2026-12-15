@@ -42,4 +42,14 @@ var discounts = StructureSchema.Define<Cart>("discounts",
     b => b.RepeatValues<int[], int>("Discounts", cart => cart.Discounts));
 ```
 
+### 配列と読み取り専用リストを同じ設定で読む
+
+[割引額と手数料の例](../examples/OrderReview/Adjustments.cs) では、割引額を `decimal[]`、手数料を `IReadOnlyList<decimal?>` に格納します。2 番目の割引額と先頭の手数料だけを選び、生成した定義で保存した選択を同じ ID の手書き定義と Reflection でも復元します。
+
+| 先頭の手数料 | 取得状態 | 値 |
+|---|---|---|
+| 金額は未確定 | `Present` | `null` |
+| 金額が確定 | `Present` | `7` |
+| 手数料の一覧が空 | `Missing` | なし |
+
 [生成・Reflection・手書きの使い分け](views.md)　｜　[選択と取得](selection.md)

@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../tests/OrderExample/Order.cs" Link="Order.cs" />
+    <Compile Include="../OrderReview/Adjustments.cs" Link="Adjustments.cs" />
+    <Compile Include="../OrderReview/Stock.cs" Link="Stock.cs" />
     <EmbeddedResource Include="../../tests/OrderExample/Labels*.resx" Link="%(Filename)%(Extension)" />
     <None Update="order.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

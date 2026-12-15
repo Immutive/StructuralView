@@ -7,6 +7,8 @@ CheckOrders();
 CheckSchemaAttributes();
 CheckSavedFields();
 CheckRequestedRows();
+SelectionScreen.CheckSavedRows();
+SelectionScreen.CheckOrigins();
 CheckScopes();
 CheckPredicate();
 CheckPredicateOwner();
