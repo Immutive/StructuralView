@@ -10,7 +10,8 @@ internal sealed record TypedRowMember<TSource>(PathSegment.Member Name, ScalarMe
 
 internal sealed record TypedRowPlan<TSource>(
     Func<TSource, TraversalState, PathSegment, int, StructureNode> InspectRow,
-    TypedRowMember<TSource>[] Members, MemberLayout Layout)
+    TypedRowMember<TSource>[] Members, MemberLayout Layout,
+    BoundCalculation<TSource>?[]? Calculations = null)
 {
     internal bool AllScalar { get; } = Members.All(member => member.Scalar is not null);
 
@@ -40,9 +41,16 @@ internal sealed class TypedColumn<TSource,TValue> : IVisitColumn<TSource>
     private readonly int count;
     internal Func<TSource,TValue> Getter { get; }
     private readonly PathSegment.Member field;
-    // Use prevalidated key values where alignment already evaluated the getter.
-    private bool validated;
-    private TValue Read(TSource row, int index) => validated ? values![index] : Getter(row);
+    // Even one-pass visitors must use the cache for keys and calculated dependencies.
+    private bool shared;
+    private TValue Read(TSource row, int index) => shared ? Values[index] : Getter(row);
+    internal TValue ReadSlot(int index) => Values[index];
+
+    internal void ShareValues(Func<int, TValue>? calculation = null)
+    {
+        if (calculation is not null) readValue = calculation;
+        shared = true;
+    }
 
     public bool Visit(TSource row, int index, in VisitPath path, IValueVisitor visitor)
         => visitor.Value(path.Field(field), Read(row, index));
@@ -51,9 +59,7 @@ internal sealed class TypedColumn<TSource,TValue> : IVisitColumn<TSource>
         in VisitPath path, IChangeVisitor visitor)
     {
         var a = Read(x, left);
-        // The two columns come from the same bound member. Only a validated
-        // key needs to read the other side's precomputed value.
-        var b = validated ? ((TypedColumn<TSource,TValue>)rightColumn).values![right] : Getter(y);
+        var b = shared ? ((TypedColumn<TSource,TValue>)rightColumn).Values[right] : Getter(y);
         return ScalarBinding<TValue>.PolicyEquals(a, b, plan.Comparer) ||
             visitor.Modified(path.Field(field), a, b);
     }
@@ -107,7 +113,7 @@ internal sealed class TypedColumn<TSource,TValue> : IVisitColumn<TSource>
     {
         values = keys;
         readValue = null;
-        validated = true;
+        shared = true;
     }
 }
 
@@ -131,6 +137,8 @@ internal sealed class TypedRows<T> : ITypedRows,IElementSlots<T>,IVisitRows
         this.ancestry=ancestry;
         checkReferences=!typeof(T).IsValueType && (typeof(T).IsInterface || ancestry.HasAncestor<T>());
         columns=Members.Select(m=>m.CreateColumn!(rows)).ToArray();
+        if (plan.Calculations is { } calculations)
+            for (int i = 0; i < columns.Length; i++) calculations[i]?.BindColumns(columns, i);
     }
 
     // Validity checks, keys, columns and projections can revisit one position.

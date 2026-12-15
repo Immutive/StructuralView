@@ -106,6 +106,12 @@ internal sealed partial class FieldCatalog<TSource>
             if (closed) throw new InvalidOperationException("Field definition has already completed.");
         }
 
+        internal void Register(GeneratedMember<TSource> calculated)
+        {
+            RequireOpen();
+            members.Add(calculated);
+        }
+
         internal void Register<TValue>(string name, Func<TSource, TValue> getter, GeneratedSchema<TValue> schema,
             Func<CultureInfo, string?>? label, string? fixedId = null, ProjectionOverride? projectionDefaults = null)
         {
