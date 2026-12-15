@@ -4,6 +4,7 @@
   <Project Path="examples/OrderTree/OrderTree.csproj" />
   <Project Path="examples/ViewComposition/ViewComposition.csproj" />
   <Project Path="src/StructuralView/StructuralView.csproj" />
+  <Project Path="src/StructuralView.Formulas/StructuralView.Formulas.csproj" />
   <Project Path="src/StructuralView.Generator/StructuralView.Generator.csproj" />
   <Project Path="tests/ChangeReuse/ChangeReuse.csproj" />
   <Project Path="tests/DisplayContracts/DisplayContracts.csproj" />
@@ -14,6 +15,7 @@
   <Project Path="tests/StructuralView.AotSmoke/StructuralView.AotSmoke.csproj" />
   <Project Path="tests/StructuralView.CompositionAcceptance/StructuralView.CompositionAcceptance.csproj" />
   <Project Path="tests/StructuralView.EngineRegression/StructuralView.EngineRegression.csproj" />
+  <Project Path="tests/StructuralView.FormulaTests/StructuralView.FormulaTests.csproj" />
   <Project Path="tests/StructuralView.GeneratorTests/StructuralView.GeneratorTests.csproj" />
   <Project Path="tests/StructuralView.GraphRegression/StructuralView.GraphRegression.csproj" />
   <Project Path="tests/StructuralView.MetadataAcceptance/StructuralView.MetadataAcceptance.csproj" />

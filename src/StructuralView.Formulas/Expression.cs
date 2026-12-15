@@ -24,6 +24,7 @@ internal readonly record struct Reference(string Name, bool ExplicitId, int Offs
 /// <summary>式の構築時だけ字句を解析し、実行時は数値と演算だけを扱う。</summary>
 internal sealed class Expression<T> where T : unmanaged, IFloatingPoint<T>
 {
+    internal const MidpointRounding Rounding = MidpointRounding.AwayFromZero;
     internal const int MaxLength = 512;
     private const int MaxDepth = 16, MaxSteps = 128;
     private enum Op
@@ -132,7 +133,7 @@ internal sealed class Expression<T> where T : unmanaged, IFloatingPoint<T>
     {
         if (!T.IsInteger(digits) || digits < T.Zero || digits > T.CreateChecked(typeof(T) == typeof(decimal) ? 28 : 15))
             throw new FormulaException(Fault.Domain, offset);
-        return T.Round(value, int.CreateChecked(digits), MidpointRounding.AwayFromZero);
+        return T.Round(value, int.CreateChecked(digits), Rounding);
     }
 
     // decimal はここへ到達させない。暗黙の double への変換を行わない。
