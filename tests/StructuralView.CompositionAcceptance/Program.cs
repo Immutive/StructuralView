@@ -137,6 +137,86 @@ var tests = new (string Name, Action Run)[]
             Throws<InvalidOperationException>(() => result.Select(code).Transform(left, p => p));
         }
     }),
+    ("削除 ID を再追加する例外を捕捉しても、古い選択は復活しない", () =>
+    {
+        var source = StructureSchema.Define<Item>("item", b => b.Scalar("Price", p => p.Price));
+        var price = source.Field<double>("Price");
+        var saved = source.Select(price).SaveSelection();
+        var result = source.Without(price).Extend(b =>
+        {
+            Throws<ArgumentException>(() => b.Scalar("Price", _ => 42d));
+            b.Scalar("Factor", p => p.Factor);
+        });
+        Throws<ArgumentException>(() => result.RestoreSelection(saved));
+        Values(result.Read(new Item(1, 2, 3)), 3);
+    }),
+    ("変換後の入力変換と独立 ID の追加は、項目を落とさず利用できる", () =>
+    {
+        var source = StructureSchema.From<Inventory>("inventory");
+        var rows = source.Repeat<Product>("Products");
+        var price = rows.Element.Field<double>("Price");
+        var revised = source.Transform(rows, p => p.Without(rows.Element.Field<double>("Cost")));
+        var selected = revised.Select(rows.ByIndex(0).Get(price)).SaveSelection();
+        int maps = 0, calls = 0;
+        var mapped = revised.MapSource<Product>(p => { maps++; return new([p]); });
+        var extra = revised.Extend("count", b => b.Scalar("Count", x => x.Products.Length));
+        Throws<NotSupportedException>(() => mapped.Transform(mapped.Repeat<Product>("Products"), p => { calls++; return p; }));
+        Throws<NotSupportedException>(() => extra.Transform(rows, p => { calls++; return p; }));
+        Throws<NotSupportedException>(() => source.Transform(rows, p => p.Extend("addition", b => b.Scalar("Tax", _ => 1d))));
+        var tree = mapped.RestoreSelection(selected).Read(new("A", 10, 5));
+        Equal(0, maps);
+        Equal(0, calls);
+        Values(tree, 10);
+        Values(tree, 10);
+        Equal(1, maps);
+        Values(extra.RestoreSelection(selected).Read(new([new("A", 10, 5)])), 10);
+        Equal(1, extra.GetFields().Count(f => f.MemberId == "Count"));
+    }),
+    ("再帰定義では子孫でも単一値を除外し、自己参照だけの変換は拒否", () =>
+    {
+        StructureRepeat<RecursiveItem, RecursiveItem> children = null!;
+        var source = StructureSchema.Define<RecursiveItem>("tree", b =>
+        {
+            b.Scalar("Price", p => p.Price);
+            b.Scalar("Id", p => p.Id);
+            children = b.RepeatSelf("Children", p => p.Children, p => p.Id);
+        });
+        var price = source.Field<double>("Price");
+        var saved = source.Select(children.ByKey(2).Get(price)).SaveSelection();
+        var reduced = source.Without(price);
+        var input = new RecursiveItem(1, 5, [new(2, 10, [])]);
+        Values(source.RestoreSelection(saved).Read(input), 10);
+        Equal(2, reduced.Read(input).Values.Count());
+        Throws<ArgumentException>(() => reduced.RestoreSelection(saved));
+        int calls = 0;
+        Throws<NotSupportedException>(() => source.Transform(children, child => { calls++; return child; }));
+        var reflected = StructureSchema.From<RecursiveItem>("tree");
+        Throws<NotSupportedException>(() => reflected.Without(reflected.Field<double>("Price")));
+        Equal(0, calls);
+    }),
+    ("入れ子の対象を渡す場合は外側から変換し、無効な指定では利用側を呼ばない", () =>
+    {
+        var source = StructureSchema.From<Batch>("batch");
+        var reports = source.Repeat<Report>("Reports");
+        var left = reports.Element.Repeat<Item>("Left");
+        var cost = left.Element.Field<double>("Factor");
+        var current = source.Transform(reports, r => r.Transform(left, i => i.Without(cost)));
+        var input = new Batch([new([new(1, 10, 2)], [new(1, 20, 3)])]);
+        var removed = reports.All().Repeat(left).All().Get(cost);
+        Values(source.Select(removed).Read(input), 2);
+        Throws<ArgumentException>(() => current.Select(removed));
+        var right = reports.Element.Repeat<Item>("Right");
+        var factor = right.Element.Field<double>("Factor");
+        Values(current.Select(reports.All().Repeat(right).All().Get(factor)).Read(input), 3);
+        var foreign = StructureSchema.From<Batch>("batch").Repeat<Report>("Reports");
+        var amounts = StructureSchema.Define<Item>("amounts", b =>
+            b.RepeatValues<double[], double>("Prices", i => [i.Price]));
+        int calls = 0;
+        Throws<ArgumentException>(() => source.Transform(reports.ByIndex(0).Repeat(left), p => { calls++; return p; }));
+        Throws<ArgumentException>(() => source.Transform(foreign, r => { calls++; return r; }));
+        Throws<ArgumentException>(() => amounts.Transform(amounts.Repeat<double>("Prices"), p => { calls++; return p; }));
+        Equal(0, calls);
+    }),
     ("ルートへの追加は定義関数を一回だけ呼び、元のスキーマを保持", () =>
     {
         var original = StructureSchema.Define<Item>("root", b => b.Scalar("Price", p => p.Price));

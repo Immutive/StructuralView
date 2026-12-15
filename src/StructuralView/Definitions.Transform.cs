@@ -124,10 +124,12 @@ internal sealed partial class DefinitionContext
         removedIds = (removedIds ?? ImmutableHashSet<string>.Empty).Add(id);
     }
 
-    private void AddMember(string id, DefinitionMember member)
+    // 登録後に検査すると、呼び出し元が例外を処理した場合に項目だけが残ってしまう。
+    internal E.MemberId NewMember(string id)
     {
+        var member = new E.MemberId(id);
         RequireAvailable(id);
-        members.Add(id, member);
+        return member;
     }
 
     internal void RequireAvailable(DefinitionContext additions)

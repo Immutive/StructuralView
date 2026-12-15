@@ -344,11 +344,11 @@ internal sealed partial class DefinitionContext
 
     internal void Register(string id, Type type, object? childSchema = null, DefinitionContext? child = null, bool repeated = false)
     {
-        AddMember(id, new(type, childSchema, child, repeated));
+        members.Add(id, new(type, childSchema, child, repeated));
         if (child is not null) ImportRules(id, child, repeated);
     }
 
-    internal void RegisterSelf(string id, Type type) => AddMember(id, new(type, null, this, true, true));
+    internal void RegisterSelf(string id, Type type) => members.Add(id, new(type, null, this, true, true));
     internal void AttachOwner(object owner) => ownerSchema ??= owner;
     internal StructureSchema<T> Owner<T>() => ownerSchema as StructureSchema<T>
         ?? throw new InvalidOperationException("Use the recursive handle after its definition is complete.");

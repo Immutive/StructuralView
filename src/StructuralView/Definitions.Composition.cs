@@ -109,7 +109,8 @@ internal sealed partial class DefinitionContext
 
     internal void IncludeMembers(DefinitionContext extra)
     {
-        foreach (var pair in extra.members) AddMember(pair.Key, pair.Value);
+        RequireAvailable(extra);
+        foreach (var pair in extra.members) members.Add(pair.Key, pair.Value);
     }
 
     internal void SetChildSchema<T>(DefinitionPath path, StructureSchema<T> child)
