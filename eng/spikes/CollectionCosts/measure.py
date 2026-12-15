@@ -6,14 +6,13 @@ from subprocess import check_output, run
 root = Path(__file__).resolve().parent
 run(["dotnet", "build", "-c", "Release", "-warnaserror"], check=True, cwd=root)
 directory = Path("Release/net10.0")
-for model in ("ArrayOrder", "ListOrder"):
+for model in ("ArrayOrder", "ListOrder", "DictionaryOrder", "SetOrder", "ProductOrder"):
     source, = (root / "obj" / directory / "generated").rglob(model + ".StructureSchema.g.cs")
     print(model, source.stat().st_size, "B", len(source.read_text(encoding="utf-8").splitlines()), "lines")
 
-print("input route init_us init_B full_B first_B unselected_calls")
-for shape in ("array", "list", "dictionary", "set"):
-    routes = ("generated", "explicit", "reflection") if shape in ("array", "list") else ("reflection",)
-    for route in routes:
+print("input route init_us init_B full_B first_B items_calls hidden_calls full_price_calls quantity_calls")
+for shape in ("array", "list", "dictionary", "set", "products"):
+    for route in ("generated", "explicit", "reflection"):
         command = ["dotnet", root / "bin" / directory / "CollectionCosts.dll", shape, route]
         samples = [list(map(int, check_output(command, cwd=root).split())) for _ in range(3)]
         print(shape, route, *map(median, zip(*samples)), flush=True)
