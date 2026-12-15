@@ -143,8 +143,14 @@ def main():
         contracts()
         formulas = ROOT / "eng/spikes/FieldFormulas"
         run("dotnet", "build", formulas, "-c", "Release", "-warnaserror")
-        for target in ["net10.0", "net11.0"]:
-            run("dotnet", formulas / "bin/Release" / target / "FieldFormulas.dll")
+        with tempfile.TemporaryDirectory() as folder:
+            targets = ["net10.0", "net11.0"]
+            for target in targets:
+                run("dotnet", formulas / "bin/Release" / target / "FieldFormulas.dll",
+                    "--save", Path(folder) / (target + ".json"))
+            for target, other in zip(targets, reversed(targets)):
+                run("dotnet", formulas / "bin/Release" / target / "FieldFormulas.dll",
+                    "--restore", Path(folder) / (other + ".json"))
     consume(args.aot)
 
 

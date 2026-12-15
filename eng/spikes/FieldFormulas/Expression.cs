@@ -100,6 +100,8 @@ sealed class Expression<T> where T : unmanaged, IFloatingPoint<T>
                     Op.Floor => T.Floor(stack[count]),
                     Op.Ceiling => T.Ceiling(stack[count]),
                     Op.Truncate => T.Truncate(stack[count]),
+                    Op.Pow when T.IsZero(stack[count]) && stack[count + 1] < T.Zero
+                        => throw new FormulaException(Fault.Domain, step.Offset),
                     _ => Transcendental(step.Code, stack[count..])
                 };
             }

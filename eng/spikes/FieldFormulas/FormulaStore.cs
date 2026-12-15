@@ -31,6 +31,8 @@ static class FormulaStore
         var doc = JsonSerializer.Deserialize<Document>(json, Strict);
         if (doc is not { Version: 1 } || doc.RuleId != expected.Id)
             throw new InvalidDataException("Unknown version or rule.");
+        if (doc.Definition.ValueKind != JsonValueKind.Object || doc.Selection.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("Missing definition or selection.");
         var bound = scope.Bind(doc.Formula, expected);
         var saved = StructureDefinitionSnapshot.FromJson(doc.Definition.GetRawText());
         if (saved.Compare(bound.Schema.ExportStructure(TypeId)).Count != 0)

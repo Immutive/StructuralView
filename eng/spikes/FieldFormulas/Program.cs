@@ -5,11 +5,23 @@ static class Program
 {
     public static void Main(string[] args)
     {
+        if (args is ["--restore", var input])
+        {
+            var restored = FormulaStore.Restore(File.ReadAllText(input), ParcelReport.Scope(ParcelReport.Manual()),
+                ParcelReport.Distance);
+            Check(restored.Read(new(6, 8)).Values.Single().Value is 10d);
+            return;
+        }
         Arithmetic();
         Console.WriteLine("29 関数、decimal、入力制限、演算エラーを確認。");
         ParcelReport.Verify();
         Prices.Verify();
         Timings.Verify(args.Contains("--measure"));
+        if (args is ["--save", var output])
+        {
+            var example = ParcelReport.Scope(Parcel.StructureSchema).Bind(ParcelReport.Diagonal, ParcelReport.Distance);
+            File.WriteAllText(output, FormulaStore.Save(example));
+        }
     }
 
     private static void Arithmetic()
@@ -29,6 +41,15 @@ static class Program
         ];
         foreach (var (formula, expected) in cases)
             Check(Math.Abs(Calculate<double>(formula) - expected) < 1e-12);
+        // 符号、項の順序、優先順位を小さな入力の全組合せで直接計算と照合。
+        for (int a = -3; a <= 3; a++)
+        for (int b = -3; b <= 3; b++)
+        for (int c = -3; c <= 3; c++)
+        {
+            string text = FormattableString.Invariant($"({a}+{b})*{c}-{a}*{b}+{c}");
+            Check(Calculate<double>(text) == (a + b) * c - a * b + c);
+            Check(Calculate<decimal>(text) == (a + b) * c - a * b + c);
+        }
         Check(Calculate<decimal>("round(0.1 + 0.2 + 1.005, 2)") == 1.30m);
         Check(Calculate<decimal>("clamp(-4, -3, 2) * abs(-4)") == -12m);
         Reject(Fault.Unsupported, () => Calculate<decimal>("sqrt(4)"));
@@ -37,7 +58,7 @@ static class Program
         Reject(Fault.DivideByZero, () => Calculate<double>("2 / (-0)"));
         Reject(Fault.NonFinite, () => new Expression<double>("x", _ => 0).Evaluate([double.NaN]));
         Reject(Fault.Overflow, () => Calculate<double>("exp(1000)"));
-        foreach (var bad in new[] { "sqrt(-1)", "log(0)", "atanh(1)", "round(1, .1)", "clamp(1, 4, -2)" })
+        foreach (var bad in new[] { "sqrt(-1)", "pow(0, -1)", "log(0)", "atanh(1)", "round(1, .1)", "clamp(1, 4, -2)" })
             Reject(Fault.Domain, () => Calculate<double>(bad));
         foreach (var bad in new[] { "", "1 + ", "1.1.2", "[]", "1 2", "1\0", "[x", "1;2", "(1", "1)" })
             Reject(Fault.Syntax, () => Calculate<double>(bad));

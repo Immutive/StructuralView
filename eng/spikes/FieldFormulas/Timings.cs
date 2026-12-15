@@ -72,20 +72,29 @@ static class Timings
             var h = p.Height;
             return Math.Round(Math.Sqrt(Math.Pow(w, 2) + h * h), 2);
         }));
+        // 比較用に幅と高さの取り出し方だけを手書きする。動的な式の束縛は含めない。
+        var expression = new Expression<double>(Diagonal, field => field.Name switch
+        {
+            "width" => 0, "height" => 1, _ => throw new FormulaException(Fault.UnknownField, field.Offset)
+        });
+        var typed = Parcel.StructureSchema.Extend(x =>
+            x.Scalar("diagonal", p => expression.Evaluate([p.Width, p.Height])));
+        var typedRead = Choose(typed, "diagonal");
         var fixedRead = Choose(fixedCode, "diagonal");
         var formulaRead = Choose(formula, "diagonal");
         var sharedRead = Choose(cached, "diagonal");
         var batch = new Batch(Enumerable.Range(0, 512).Select(_ => new Parcel(3, 4)).ToArray());
         var fixedBatch = Repeat(fixedCode);
+        var typedBatch = Repeat(typed);
         var formulaBatch = Repeat(formula);
-        Check(Sum(fixedBatch.Read(batch)) == 2560 && Sum(formulaBatch.Read(batch)) == 2560);
-        Check(batch.Parcels.All(p => p.WidthReads == 2 && p.HeightReads == 2));
+        foreach (var schema in new[] { fixedBatch, typedBatch, formulaBatch })
+            Check(Sum(schema.Read(batch)) == 2560);
+        Check(batch.Parcels.All(p => p.WidthReads == 3 && p.HeightReads == 3));
         Console.WriteLine("幅・対角線・面積の取得回数は幅 3、高さ 2。MapSource と Lazy で各 1。");
 
         if (!measure) return;
         Console.WriteLine($"{RuntimeInformation.FrameworkDescription} / {RuntimeInformation.OSDescription} / {RuntimeInformation.ProcessArchitecture}");
         Console.WriteLine("処理\t回数/標本\t中央値 ns/回\t割当 B/回");
-        var expression = new Expression<double>(Diagonal, field => field.Name == "width" ? 0 : 1);
         var input = new Parcel(3, 4);
         var scope = Scope(Manual());
         Measure("表示名で完全一致", 100000, 1, () => names.Resolve(token) == "id-9375" ? 1 : 0);
@@ -93,11 +102,13 @@ static class Timings
         Measure("式の解析と定義の構築", 100, 1, () => scope.Bind(Diagonal, Distance).Selected.IsSelected ? 1 : 0);
         Measure("演算列のみ", 100000, 5, () => expression.Evaluate([3, 4]));
         Measure("対角線 C#", 10000, 5, () => Sum(fixedRead.Read(input)));
+        Measure("対角線 式の入力を直読", 10000, 5, () => Sum(typedRead.Read(input)));
         Measure("対角線 式", 10000, 5, () => Sum(formulaRead.Read(input)));
         Measure("対角線 式と共有", 10000, 5, () => Sum(sharedRead.Read(input)));
         Measure("幅・対角線・面積", 5000, 20, () => Sum(direct.Read(input)));
         Measure("幅・対角線・面積と共有", 5000, 20, () => Sum(shared.Read(input)));
         Measure("512件の対角線 C#", 10, 2560, () => Sum(fixedBatch.Read(batch)));
+        Measure("512件の対角線 式の入力を直読", 10, 2560, () => Sum(typedBatch.Read(batch)));
         Measure("512件の対角線 式", 10, 2560, () => Sum(formulaBatch.Read(batch)));
     }
 

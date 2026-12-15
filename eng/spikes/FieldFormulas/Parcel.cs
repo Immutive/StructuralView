@@ -111,7 +111,9 @@ static class ParcelReport
             Change("Version", 2), Change("RuleId", "arbitrary-code"), Change("Formula", null),
             Change("Formula", "[cost]"), Change("Formula", "[height]*2"), Change("Formula", "[width]*3"),
             Change("Selection", JsonNode.Parse(forbidden.SaveSelection())),
-            Change("Selection", new JsonObject()), Change("Definition", new JsonObject())
+            Change("Selection", new JsonObject()), Change("Definition", new JsonObject()),
+            Change("Selection", null), Change("Definition", null),
+            json.Replace("\"version\":2", "\"version\":2,\"version\":2")
         })
             Invalid(() => FormulaStore.Restore(invalid, scope, Distance));
         Invalid(() => FormulaStore.Restore(json, Scope(Manual(), "mm"), Distance));
