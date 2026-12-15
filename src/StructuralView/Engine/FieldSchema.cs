@@ -94,17 +94,17 @@ internal sealed class FieldSchema<TSource>
         Definition = BindDefinition(original.Definition.InlineDefinition);
     }
 
-    private FieldSchema(Action<Builder> define, FieldSchema<TSource>? existing)
+    private FieldSchema(Action<Builder> define, FieldSchema<TSource>? existing, StructureGeneratedRows<TSource>? rows = null)
     {
         ArgumentNullException.ThrowIfNull(define);
         Builder? builder = null;
         members = FieldCatalog<TSource>.Builder.BuildMembers(fields => define(builder = new(fields)), existing?.members);
         selfEdges = builder!.SelfEdges is { } added
             ? [.. existing?.selfEdges ?? [], .. added] : existing?.selfEdges;
-        Definition = BindDefinition(existing?.Definition.InlineDefinition ?? true);
+        Definition = BindDefinition(existing?.Definition.InlineDefinition ?? true, rows);
     }
 
-    private GeneratedSchema<TSource> BindDefinition(bool inline)
+    private GeneratedSchema<TSource> BindDefinition(bool inline, StructureGeneratedRows<TSource>? rows = null)
     {
         var bound = selfEdges is null ? members : members.Concat(selfEdges.Select(bind => bind(this)))
             .OrderBy(member => member.DefinitionName, StringComparer.Ordinal).ToArray();
@@ -117,12 +117,13 @@ internal sealed class FieldSchema<TSource>
                 throw new ArgumentException($"Duplicate field name: {name}", "define");
             previous = name;
         }
-        return selfEdges is null && inline ? GeneratedSchema<TSource>.DefinedObject(bound)
+        return selfEdges is null && inline ? GeneratedSchema<TSource>.DefinedObject(bound, rows)
             : GeneratedSchema<TSource>.Object(bound);
     }
 
     /// <summary>定義を一度だけ構築します。Getter は入力を読むときに実行します。</summary>
-    public static FieldSchema<TSource> Define(Action<Builder> define) => new(define, null);
+    public static FieldSchema<TSource> Define(Action<Builder> define, StructureGeneratedRows<TSource>? rows = null)
+        => new(define, null, rows);
 
     /// <summary>定義に従って一つの入力を遅延評価するツリーを取得します。</summary>
     /// <remarks>取得した値はこの結果の中で共有します。利用を終えるまで入力を変更しないでください。</remarks>

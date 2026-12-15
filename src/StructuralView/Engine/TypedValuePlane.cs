@@ -13,6 +13,7 @@ internal sealed record TypedRowPlan<TSource>(
     TypedRowMember<TSource>[] Members, MemberLayout Layout)
 {
     internal bool AllScalar { get; } = Members.All(member => member.Scalar is not null);
+    internal StructureGeneratedRows<TSource>? Loop { get; init; }
 
     internal int FindKey(MemberInfo? directMember, Delegate? declaredGetter)
     {
@@ -240,10 +241,15 @@ internal sealed class TypedRows<T> : ITypedRows,IElementSlots<T>,IVisitRows
         return cache.Count != 0 && Valid(GetElement(index)) ? cache[index] : null;
     }
 
+    private bool CanUseLoop => keys is null && !checkReferences && ancestry.CanDescend;
+
     public bool Visit(StructureNode.Group group, StructurePath path, IValueVisitor visitor)
     {
         int count = rows.Count;
-        for (int index = 0; index < count; index++)
+        int start = plan.Loop is { } loop && CanUseLoop && rows is T[] array
+            ? visitor.VisitArray(loop, array, path, plan.Layout) : 0;
+        if (start < 0) return false;
+        for (int index = start; index < count; index++)
         {
             var row = GetElement(index);
             if (!Valid(row))
@@ -364,6 +370,14 @@ internal sealed class TypedRows<T> : ITypedRows,IElementSlots<T>,IVisitRows
 
         private readonly StructurePath prefix;
         private readonly int[]? selected;
+
+        public int VisitPrefix(IChangeVisitor visitor)
+        {
+            if (selected is not null || match is not null || before.plan.Loop is not { } loop ||
+                !before.CanUseLoop || !after.CanUseLoop || !ReferenceEquals(after.plan.Loop, loop) ||
+                before.rows is not T[] left || after.rows is not T[] right) return 0;
+            return visitor.VisitArray(loop, left, right, count, prefix, after.plan.Layout);
+        }
 
         public bool? TryVisit(int index, IChangeVisitor visitor)
         {

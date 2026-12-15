@@ -16,8 +16,9 @@ internal sealed class GeneratedSchema<T>
     // A dynamic definition can place a generated child which tracks its own cycles.
     // Dynamic groups themselves may consume the same input without following an object edge.
     internal bool InlineDefinition { get; private init; }
-    internal static GeneratedSchema<T> DefinedObject(GeneratedMember<T>[] members)
-        => new(false, members) { InlineDefinition = true };
+    private StructureGeneratedRows<T>? Rows { get; init; }
+    internal static GeneratedSchema<T> DefinedObject(GeneratedMember<T>[] members, StructureGeneratedRows<T>? rows = null)
+        => new(false, members) { InlineDefinition = true, Rows = rows };
     // A nested reflection plan uses the canonical declaration for its type.
     // An extended definition has its own identity, even for that same type.
     internal bool IsReflectedDefinition { get; private init; }
@@ -213,8 +214,10 @@ internal sealed class GeneratedSchema<T>
                     children.Add(member.InspectNode(value, ancestry, member.Name));
                 return new StructureNode.Group(segment, GroupKind.Object, children.MoveToImmutable(), declaredType: typeof(T));
             }
+            var rows = context.IsDefault && bound.Length == members.Length ? Rows : null;
             var rowPlan = new Lazy<TypedRowPlan<T>>(() => new(InspectRow,
-                bound.Select(m=>new TypedRowMember<T>(m.Name,m.Scalar(),m.CreateColumn,m.Getter)).ToArray(),layout));
+                bound.Select(m=>new TypedRowMember<T>(m.Name,m.Scalar(),m.CreateColumn,m.Getter)).ToArray(),layout)
+                { Loop = rows });
             return new GeneratedPlan<T>(InspectNode,RowPlan:()=>rowPlan.Value,
                 Catalog:()=>new(typeof(T),CatalogKind.Object,
                     bound.Select(m=>new CatalogMember(m.Name,m.Catalog,m.FieldId)).ToArray()));
@@ -339,6 +342,7 @@ internal readonly record struct GeneratedAddress(Type? Owner,Type? Declaring,str
 internal sealed class GeneratedPlanContext(StructureConfiguration options, CatalogAddition[]? additions = null)
 {
     internal CatalogAddition[]? Additions => additions;
+    internal bool IsDefault => options.Rules.Count == 0 && additions is null or { Length: 0 };
     private ReflectionPlanBuilder? reflection;
     internal ReflectionPlanBuilder Reflection => reflection ??= new(options, additions);
     private readonly Dictionary<(object,GeneratedAddress),object> plans=[];

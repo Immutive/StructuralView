@@ -22,23 +22,30 @@ public sealed partial class StructureSchemaGenerator
             "入力を読み取り、比較するための共通のスキーマです。");
         Property(PathName(root, "Root"), "StructureFields", "default", "生成したスキーマの項目を型付きで指定します。");
         if (!conflict) b.AppendLine("    }");
+        var arrays = new HashSet<Node>(nodes.SelectMany(n => n.Members)
+            .Where(m => m.Kind == Kind.Repeat && m.Type is IArrayTypeSymbol { Rank: 1 }).Select(m => m.Child!));
         foreach (var node in nodes)
         {
             var source = TypeName(node.Type);
             var i = node.Index;
             var name = Literal(node == root ? id : id + "::" + node.Type.ToDisplayString());
-            b.AppendLine($"    private sealed class Node{i} {{")
+            bool direct = arrays.Contains(node) && CanEmitRows(node);
+            var baseType = direct ? $" : {Api}StructureGeneratedRows<{source}>" : "";
+            var define = direct ? "Define" : $"{Api}StructureSchema.Define<{source}>";
+            b.AppendLine($"    private sealed class Node{i}{baseType} {{")
                 .AppendLine($"        internal {Api}StructureSchema<{source}> Schema {{ get; }}");
             for (int j = 0; j < node.Members.Count; j++)
                 b.AppendLine($"        internal {Handle(node.Members[j], source)} M{j} = null!;");
             b.AppendLine($"        internal Node{i}() {{")
-                .AppendLine($"            Schema = {Api}StructureSchema.Define<{source}>({name}, builder => {{");
+                .AppendLine($"            Schema = {define}({name}, builder => {{");
             for (int j = 0; j < node.Members.Count; j++)
             {
                 b.Append($"                M{j} = builder.");
                 AppendMember(b, node, node.Members[j]);
             }
-            b.AppendLine("            });\n        }\n    }");
+            b.AppendLine("            });\n        }");
+            if (direct) EmitRows(b, node, source);
+            b.AppendLine("    }");
         }
 
         // Each role is generated once per type, even for shared or recursive subtrees.

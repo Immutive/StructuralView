@@ -30,6 +30,7 @@ internal readonly ref struct VisitPath
 /// <summary>値を構造順に受け取ります。false で直ちに終了し、以後の通知はありません。</summary>
 internal interface IValueVisitor
 {
+    int VisitArray<T>(StructureGeneratedRows<T> loop, T[] rows, StructurePath path, MemberLayout layout) => 0;
     /// <summary>子を読む前に通知します。空のグループも含みます。</summary>
     bool Enter(in VisitPath path, GroupKind kind) => true;
     /// <summary>宣言型の単一値を受け取ります。null も値の一つです。</summary>
@@ -41,6 +42,7 @@ internal interface IValueVisitor
 /// <summary>差分を比較順に受け取ります。false で直ちに終了します。</summary>
 internal interface IChangeVisitor
 {
+    int VisitArray<T>(StructureGeneratedRows<T> loop, T[] before, T[] after, int count, StructurePath path, MemberLayout layout) => 0;
     /// <summary>同じ宣言型の単一値の変更。</summary>
     bool Modified<T>(in VisitPath path, T before, T after);
     /// <summary>追加、削除、並べ替え、構造境界や宣言型の変更。</summary>

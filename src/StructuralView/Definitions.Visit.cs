@@ -93,6 +93,8 @@ internal sealed class ValueVisitorBridge<TVisitor>(TVisitor sink) : E.IValueVisi
     where TVisitor : IStructureValueVisitor
 {
     internal TVisitor Sink = sink;
+    public int VisitArray<T>(StructureGeneratedRows<T> loop, T[] rows, E.StructurePath path, E.MemberLayout layout)
+        => loop.RunValues(rows, path, layout, ref Sink);
     public bool Enter(in E.VisitPath path, E.GroupKind kind) => Sink.Enter(new(path), (StructureGroupKind)kind);
     public bool Leave(in E.VisitPath path, E.GroupKind kind) => Sink.Leave(new(path), (StructureGroupKind)kind);
     public bool Value<TValue>(in E.VisitPath path, TValue value) => Sink.Value(new(path), value);
@@ -102,6 +104,8 @@ internal sealed class ChangeVisitorBridge<TVisitor>(TVisitor sink, E.Comparison 
     where TVisitor : IStructureChangeVisitor
 {
     internal TVisitor Sink = sink;
+    public int VisitArray<T>(StructureGeneratedRows<T> loop, T[] before, T[] after, int count, E.StructurePath path, E.MemberLayout layout)
+        => loop.RunChanges(before, after, count, path, layout, ref Sink);
     public bool Modified<TValue>(in E.VisitPath path, TValue before, TValue after) => Sink.Modified(new(path), before, after);
     public bool Structural(E.Change change) => Sink.Structural(new(change, comparison));
 }

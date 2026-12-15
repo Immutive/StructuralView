@@ -17,11 +17,14 @@ public static class StructureSchema
 
     /// <summary>取得関数、グループ、繰り返しからスキーマを定義します。</summary>
     public static StructureSchema<T> Define<T>(string id, Action<StructureBuilder<T>> define)
+        => Define(id, define, null);
+
+    internal static StructureSchema<T> Define<T>(string id, Action<StructureBuilder<T>> define, StructureGeneratedRows<T>? rows)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(define);
         var context = new DefinitionContext(new object());
-        var schema = E.FieldSchema<T>.Define(builder => define(new(builder, context)));
+        var schema = E.FieldSchema<T>.Define(builder => define(new(builder, context)), rows);
         return StructureSchema<T>.FromSchema(id, schema, context);
     }
 }
