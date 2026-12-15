@@ -59,8 +59,6 @@ internal sealed class FormulaScope<T, TNumber> where TNumber : unmanaged, IFloat
         });
         var ids = fields.Select(field => field.Id).ToArray();
         var stable = expression.Format(i => FieldNames.Brackets(ids[i]));
-        if (stable.Length > Expression<TNumber>.MaxLength)
-            throw new FormulaException(Fault.Limit, Expression<TNumber>.MaxLength);
         var contract = FormulaSignature.Contract(rule, source.Id, expression, fields.ToArray());
         var schema = source.WithCalculation<TNumber>(rule.Result, contract, expression.Evaluate, inputs.ToArray());
         return new(identity, rule, expression, ids, stable, contract, schema);
@@ -80,9 +78,20 @@ internal sealed class BoundFormula<T, TNumber>(
 
     internal string Format(FieldNames names)
     {
+        ArgumentNullException.ThrowIfNull(names);
         names.RequireOwner(identity);
-        return expression.Format(i => names.Token(ids[i]));
+        try { return expression.Format(i => names.Token(ids[i])); }
+        catch (FormulaException e) when (e.Fault == Fault.Limit)
+        {
+            // 翻訳後も同じ画面で入力し直せるようにする。ID も収まらなければ上限を通知する。
+            return expression.Format(i => "@" + FieldNames.Brackets(ids[i]));
+        }
     }
 
-    internal TNumber Evaluate(T input) => (TNumber)Selected.Read(input).Values.Single().Value!;
+    internal TNumber Evaluate(T input)
+    {
+        if (input is null) throw new FormulaException(Fault.Missing, 0);
+        var result = Selected.Read(input).Values.Single();
+        return result.Value is TNumber value ? value : throw new FormulaException(Fault.Missing, 0);
+    }
 }

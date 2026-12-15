@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Immutive.StructuralView;
 using Immutive.StructuralView.Formulas;
-using static StructuralView.FormulaTests.Program;
+using static StructuralView.FormulaTests.Assertions;
 
 namespace StructuralView.FormulaTests;
 
@@ -70,6 +70,15 @@ internal static class Orders
         Restore(saved);
         var scope = Prices(Define("価格"));
         var renamed = scope.Bind(Stable, Gross);
+        Reject(Fault.Missing, () => renamed.Evaluate(null!));
+        Reject(Fault.Missing, () => scope.Bind("1", Gross).Evaluate(null!));
+        Reject(Fault.PrecisionLoss, () => scope.Bind("round(0.49999999999999999999999999999,0)", Gross));
+        var verbose = scope.Names(Ja, f => new string('長', 40) + f.MemberId);
+        var repeated = scope.Bind(string.Join("+", Enumerable.Repeat("[unit-price]", 24)), Gross);
+        var editable = repeated.Format(verbose);
+        Check(editable.Contains("@[unit-price]") && scope.Bind(editable, Gross, verbose).Contract == repeated.Contract);
+        var tooLong = scope.Bind(string.Join("+", Enumerable.Repeat("[unit-price]", 39)), Gross);
+        Reject(Fault.Limit, () => tooLong.Format(verbose));
         Check(renamed.Format(scope.Names(Ja)) == "ROUND([価格] * [数量] * 1.1, 2)");
         Check(scope.Names(Ja).Complete("価").Single().Id == "unit-price");
         Throws<ArgumentException>(() => renamed.Format(Prices(Define()).Names(Ja)));

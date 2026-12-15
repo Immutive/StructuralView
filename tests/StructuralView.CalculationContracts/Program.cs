@@ -147,6 +147,14 @@ static void CheckMixedInputs(StructureSchema<Line> schema)
         if (i % 2 == 0) Check(comparison.Changes.Single() is { Before.Value: 130m, After.Value: 129m });
         else Check(comparison.After.Values.Count() == 65);
     });
+    // 同じ比較の表示ツリーを作り直しても、計算と変換を繰り返さない。
+    var style = new StructureStyle { NumberFormat = "F2", Culture = System.Globalization.CultureInfo.InvariantCulture };
+    foreach (var display in new[] { comparison.ForDisplay(style), comparison.ForDisplay(style) })
+    {
+        var last = display.After.Values.Single();
+        Check(last.Text == "129.00" && display.GetCounterpart(last)?.Text == "130.00");
+        Check(last.GetSourcePath() is [_, { Key: 65 }, { MemberId: "Total" }]);
+    }
     Check(before.Lines.Concat(after.Lines).All(x => x.Reads == 3));
     Check(conversions == 131 && totals == 131);
     Reject<ArgumentException>(() => second.Transform(rows, item => item.Without(price)));

@@ -1,7 +1,7 @@
 using System.Numerics;
 using Immutive.StructuralView;
 using Immutive.StructuralView.Formulas;
-using static StructuralView.FormulaTests.Program;
+using static StructuralView.FormulaTests.Assertions;
 
 namespace StructuralView.FormulaTests;
 

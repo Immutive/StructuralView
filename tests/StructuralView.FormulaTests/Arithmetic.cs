@@ -1,6 +1,6 @@
 using System.Numerics;
 using Immutive.StructuralView.Formulas;
-using static StructuralView.FormulaTests.Program;
+using static StructuralView.FormulaTests.Assertions;
 
 namespace StructuralView.FormulaTests;
 
@@ -83,6 +83,15 @@ internal static class Arithmetic
         }
         Check(Calculate<decimal>("round(0.1 + 0.2 + 1.005, 2)") == 1.31m);
         Check(Calculate<decimal>("round(1.005, 2)") == 1.01m);
+        // double と異なり、decimal の定数は記述した十進数を正確に表現できる必要がある。
+        Check(Calculate<decimal>("79228162514264337593543950335.000") == decimal.MaxValue);
+        Check(Calculate<decimal>("000.5000000000000000000000000000000000000000") == .5m);
+        Check(Calculate<decimal>("round(.4999999999999999999999999999,0)") == 0m);
+        Check(Calculate<decimal>("round(.5000000000000000000000000000,0)") == 1m);
+        foreach (var literal in new[] { "0.49999999999999999999999999999", "0.00000000000000000000000000001",
+                                       "7922816251426433759354395033.55" })
+            Check(Reject(Fault.PrecisionLoss, () => Calculate<decimal>($"round({literal},0)")).Offset == 6);
+        Reject(Fault.PrecisionLoss, () => Calculate<decimal>("round(2.5,0.00000000000000000000000000001)"));
         // double の丸めは 2 進表現の値に対する .NET の結果に合わせる。
         Check(Calculate<double>("round(1.005, 2)") == Math.Round(1.005, 2, MidpointRounding.AwayFromZero));
         Check(Calculate<double>("round(0.000000000000001, 15)") == 1e-15);

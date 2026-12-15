@@ -7,7 +7,7 @@ namespace Immutive.StructuralView.Formulas;
 internal enum Fault
 {
     Syntax, Limit, UnknownFunction, Arity, Unsupported, UnknownField, Ambiguous,
-    Missing, DivideByZero, Domain, NonFinite, Overflow
+    Missing, DivideByZero, Domain, NonFinite, Overflow, PrecisionLoss
 }
 
 internal sealed class FormulaException(Fault fault, int offset, string[]? candidates = null)
@@ -63,9 +63,14 @@ internal sealed class Expression<T> where T : unmanaged, IFloatingPoint<T>
         int from = 0;
         foreach (var (field, slot) in references)
         {
-            output.Append(source, from, field.Offset - from).Append(token(slot));
+            var replacement = token(slot);
+            if (replacement.Length > MaxLength - output.Length - (field.Offset - from))
+                throw new FormulaException(Fault.Limit, field.Offset);
+            output.Append(source, from, field.Offset - from).Append(replacement);
             from = field.Offset + field.Length;
         }
+        if (source.Length - from > MaxLength - output.Length)
+            throw new FormulaException(Fault.Limit, MaxLength);
         return output.Append(source, from, source.Length - from).ToString();
     }
 
@@ -264,10 +269,13 @@ internal sealed class Expression<T> where T : unmanaged, IFloatingPoint<T>
                     while (char.IsAsciiDigit(Current)) index++;
                     if (index == at + 1 || Current == '.') throw new FormulaException(Fault.Syntax, at);
                 }
-                if (!T.TryParse(source.AsSpan(at, index - at), NumberStyles.AllowDecimalPoint,
+                var literal = source.AsSpan(at, index - at);
+                if (!T.TryParse(literal, NumberStyles.AllowDecimalPoint,
                         CultureInfo.InvariantCulture, out T value))
                     throw new FormulaException(Fault.Overflow, at);
                 if (!T.IsFinite(value)) throw new FormulaException(Fault.NonFinite, at);
+                if (typeof(T) == typeof(decimal) && !IsExactDecimal(literal, value))
+                    throw new FormulaException(Fault.PrecisionLoss, at);
                 Emit(Op.Number, at, 0, number: value);
             }
             else if (c is '[' or '@')
@@ -299,6 +307,21 @@ internal sealed class Expression<T> where T : unmanaged, IFloatingPoint<T>
                 }
             }
             else throw new FormulaException(Fault.Syntax, at);
+        }
+
+        // decimal.TryParse は末尾の桁を丸めても成功する。ROUND の直前に中点が
+        // 変わらないよう、符号を除いた十進表記を比較する。無意味なゼロは許可する。
+        private static bool IsExactDecimal(ReadOnlySpan<char> literal, T value)
+        {
+            Span<char> buffer = stackalloc char[32];
+            return value.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture) &&
+                TrimZeros(literal).SequenceEqual(TrimZeros(buffer[..written]));
+
+            static ReadOnlySpan<char> TrimZeros(ReadOnlySpan<char> number)
+            {
+                number = number.TrimStart('0');
+                return number.Contains('.') ? number.TrimEnd('0').TrimEnd('.') : number;
+            }
         }
 
         private string ReadBracket(int at)

@@ -124,6 +124,7 @@ def main():
     guides = {
         "README.md": EXAMPLE,
         "docs/display.md": EXAMPLE,
+        "docs/formulas.md": Path("tests") / FORMULA_PROJECT,
         "docs/selection.md": EXAMPLE,
         "docs/tree.md": TREE,
         "docs/views.md": COMPOSITION,
