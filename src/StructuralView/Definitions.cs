@@ -184,31 +184,55 @@ public sealed partial class StructureSchema<T>
     /// 双方で規則 ID が未指定の場合、関数の意味は検査できません。
     /// 形式 1 の ByKey と All は元の規則を確認できないため、項目を選び直してください。
     /// </remarks>
+    /// <exception cref="StructureSelectionRestoreException">保存データ全体または一つ以上の指定を復元できません。</exception>
     public StructureSchema<T> RestoreSelection(string json)
     {
         RequireComplete();
         ArgumentNullException.ThrowIfNull(json);
-        StructureSelectionDocument document;
+        StructureSelectionDocument? document;
         try
         {
-            document = JsonSerializer.Deserialize(json, StructureSelectionJsonContext.Default.StructureSelectionDocument)
-                ?? throw new ArgumentException("The saved selection is null.", nameof(json));
+            document = JsonSerializer.Deserialize(json, StructureSelectionJsonContext.Default.StructureSelectionDocument);
         }
-        catch (JsonException error)
+        catch (Exception error) when (error is JsonException or ArgumentException)
         {
-            throw new ArgumentException("The saved selection is not a valid selection document.", nameof(json), error);
+            throw new StructureSelectionRestoreException("The saved selection is not a valid selection document.", nameof(json), error);
         }
+        if (document is null) throw new StructureSelectionRestoreException("The saved selection is null.", nameof(json));
         if (document.Format != "StructuralView.Selection" || document.Selection is null ||
             document.Version != document.Selection.Version || document.ViewId != Id)
-            throw new ArgumentException("The selection format, version, or schema ID does not match.", nameof(json));
+            throw new StructureSelectionRestoreException("The selection format, version, or schema ID does not match.", nameof(json));
         try { return Selected(Catalog.Restore(document.Selection)); }
         catch (E.FieldSelectionRestoreException error)
         {
-            throw new ArgumentException("The saved selection could not be restored: " +
-                string.Join("; ", error.Errors.Select(e => e.Message)), nameof(json), error);
+            throw new StructureSelectionRestoreException(error, nameof(json));
         }
     }
 
+}
+
+/// <summary>保存した選択の復元を妨げた不備です。</summary>
+/// <param name="SelectionIndex">保存した指定の 0 始まりの位置です。設定全体の不備では null です。</param>
+/// <param name="SchemaId">保存時の対象項目が属するスキーマの ID です。特定できない場合は null です。</param>
+/// <param name="FieldId">保存時の対象項目の ID です。特定できない場合は null です。</param>
+/// <param name="Message">表示用の説明です。プログラムでの識別には使用しません。</param>
+public sealed record StructureSelectionError(int? SelectionIndex, string? SchemaId, string? FieldId, string Message);
+
+/// <summary>保存した選択を復元できませんでした。有効な指定だけを返すことはありません。</summary>
+public sealed class StructureSelectionRestoreException : ArgumentException
+{
+    internal StructureSelectionRestoreException(string message, string paramName, Exception? inner = null)
+        : base(message, paramName, inner)
+        => Errors = Array.AsReadOnly<StructureSelectionError>([new(null, null, null, message)]);
+
+    internal StructureSelectionRestoreException(E.FieldSelectionRestoreException error, string paramName)
+        : base("The saved selection could not be restored: " +
+            string.Join("; ", error.Errors.Select(e => e.Message)), paramName, error)
+        => Errors = Array.AsReadOnly(error.Errors.Select(e => new StructureSelectionError(
+            e.SelectionIndex, e.Reference?.CatalogId.Value, e.Reference?.FieldId.Value, e.Message)).ToArray());
+
+    /// <summary>設定全体の不備、または各指定で最初に見つかった不備を保存順に返します。</summary>
+    public IReadOnlyList<StructureSelectionError> Errors { get; }
 }
 
 // 保存形式ではスキーマ ID を viewId として読み書きする。

@@ -8,6 +8,7 @@ CheckSchemaAttributes();
 CheckSavedFields();
 CheckRuleMigration();
 CheckRequestedRows();
+CheckSelectionFeedback();
 SelectionScreen.CheckSavedRows();
 SelectionScreen.CheckOrigins();
 CheckScopes();
@@ -238,6 +239,63 @@ static void CheckRequestedRows()
         Check(present is [{ Path: [_, { Key: 10 }, _], Value: 100m },
             { Status: StructureValueStatus.Missing }, { Path: [_, { Key: 9 }, _], Value: 90m }]);
     }
+}
+
+static void CheckSelectionFeedback()
+{
+    int reads = 0;
+    var line = StructureSchema.Define<Line>("line", b =>
+    {
+        b.Scalar("Price", x => x.UnitPrice);
+        b.Scalar("Quantity", x => x.Quantity);
+    });
+    var orders = StructureSchema.Define<Order>("orders", b =>
+        b.Repeat("Lines", x => { reads++; return x.Lines; }, x => x.Id, line, policyId: "line/v1"));
+
+    // 単価の廃止 ID、正常、同じ明細の重複、数量の旧親 ID、整数の範囲外のキー。
+    var saved = Fixture("invalid-selection");
+    var errors = Throws<StructureSelectionRestoreException>(() => orders.RestoreSelection(saved)).Errors;
+    Check(errors.Select(e => e.SelectionIndex + 1).SequenceEqual([1, 3, 4, 5]));
+    Check(errors.Select(e => e.FieldId).SequenceEqual([
+        "retired-price", "auto:m:Lines/e/m:Price", "auto:m:Lines/e/m:Quantity", "auto:m:Lines/e/m:Price"]));
+    Check(errors.All(e => e.SchemaId == "orders" && !string.IsNullOrWhiteSpace(e.Message)));
+    foreach (var broken in new[]
+    {
+        "{", "{}", "null", """{"selection":{}}""",
+        """{"format":"StructuralView.Selection","version":2,"viewId":"orders","selection":{"version":2,"selections":[]}}"""
+    })
+    {
+        var failure = Throws<ArgumentException>(() => orders.RestoreSelection(broken));
+        Check(failure is StructureSelectionRestoreException
+            { Errors: [{ SelectionIndex: null, SchemaId: null, FieldId: null }] });
+    }
+
+    // 利用者の訂正を一括で保存し、次回の読み取りに使う。
+    var lines = orders.GetRepeat<Line>("Lines");
+    var price = line.GetField<decimal>("Price");
+    StructureSelection<Order> Price(int id) => lines.ByKey(id).Get(price);
+    var corrected = orders.Select(Price(9), Price(7), Price(10),
+        lines.All().Get(line.GetField<int>("Quantity")), Price(8)).SaveSelection();
+    var selected = orders.RestoreSelection(corrected);
+    Check(reads == 0);
+
+    var order = new Order(new(0m), [new(7, 100m, 3), new(8, 200m, 1)]);
+    var empty = order with { Lines = [] };
+    var values = selected.Read(order).Values.ToArray();
+    Check(reads == 1 && values is [
+        { SelectionIndex: 0, Status: StructureValueStatus.Missing }, { SelectionIndex: 1, Value: 100m },
+        { SelectionIndex: 2, Status: StructureValueStatus.Missing }, { SelectionIndex: 3, Value: 3 },
+        { SelectionIndex: 3, Value: 1 }, { SelectionIndex: 4, Value: 200m }]);
+    Check(values[0].Path.Equals(values[2].Path));
+
+    // 全件指定が 0 件でも、後ろの単価は同じ指定位置に対応する。
+    Check(selected.Read(empty).Values.Select(v => v.SelectionIndex).SequenceEqual([0, 1, 2, 4]));
+    reads = 0;
+    var comparison = selected.Compare(order, empty);
+    Check(comparison.Before.Values.Select(v => v.SelectionIndex).SequenceEqual([0, 1, 2, 3, 3, 4]));
+    Check(comparison.After.Values.Select(v => v.SelectionIndex).SequenceEqual([0, 1, 2, 4]));
+    Check(reads == 2);
+    Check(orders.Read(order).Values.All(v => v.SelectionIndex is null));
 }
 
 static void CheckScopes()
@@ -560,7 +618,7 @@ static void CheckStates()
     }
     static void NullParent(StructureTree result)
     {
-        Check(result.Values.Single() is { Status: StructureValueStatus.NullAncestor, Node: null, Path: [{ MemberId: "Lines" }] });
+        Check(result.Values.Single() is { SelectionIndex: 0, Status: StructureValueStatus.NullAncestor, Node: null, Path: [{ MemberId: "Lines" }] });
         Check(result.Root.Children.Single() is { Kind: StructureNodeKind.Scalar, Value: null });
     }
     static void NullValue(StructureTree result)

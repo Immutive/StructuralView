@@ -117,7 +117,8 @@ internal static class SelectionScreen
         if (reads != 1 || values is not [
             { Status: StructureValueStatus.Missing, Path: [_, { Key: 1 }, { MemberId: "Lines" }] },
             { Value: 2 }, { Value: 3 }, { Status: StructureValueStatus.Missing }, { Value: 200m }, { Value: 450m }]
-            || !values[0].Path.Equals(values[3].Path))
+            || !values[0].Path.Equals(values[3].Path)
+            || !values.Select(v => v.SelectionIndex).SequenceEqual([0, 1, 1, 2, 3, 3]))
             throw new InvalidOperationException("指定順の取得結果または欠損の位置が異なります。");
 
         // 指定ごとに結果を束ねると、空の結果にも指定位置が残る。読み取りは独立する。

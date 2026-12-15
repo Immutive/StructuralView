@@ -144,14 +144,13 @@ internal sealed class PreparedFieldSelection<TSource>
     private IEnumerable<FieldValue> ReadSession(CatalogPlan<TSource>.Session session, CatalogPlan<TSource>.Session? other = null)
         => batch.Read(session, other).Select(entry =>
         {
-            var selection = selections[entry.SelectionIndex];
             var result = entry.Result;
             return result.Status switch
             {
                 CatalogPlan<TSource>.Status.Present when result.Node is StructureNode.Scalar scalar =>
-                    (FieldValue)new FieldValue.Present(selection, result.Path, scalar, result.IsMapKey),
-                CatalogPlan<TSource>.Status.Missing => new FieldValue.Missing(selection, result.Path),
-                CatalogPlan<TSource>.Status.NullAncestor => new FieldValue.NullAncestor(selection, result.Path),
+                    (FieldValue)new FieldValue.Present(entry.SelectionIndex, result.Path, scalar, result.IsMapKey),
+                CatalogPlan<TSource>.Status.Missing => new FieldValue.Missing(entry.SelectionIndex, result.Path),
+                CatalogPlan<TSource>.Status.NullAncestor => new FieldValue.NullAncestor(entry.SelectionIndex, result.Path),
                 _ => throw new InvalidOperationException("Invalid field result.")
             };
         });
@@ -169,14 +168,14 @@ internal sealed class PreparedFieldSelection<TSource>
 /// <summary>選択した単一値への到達結果です。</summary>
 internal abstract class FieldValue
 {
-    private FieldValue(FieldSelection selection, StructurePath path)
+    private FieldValue(int selectionIndex, StructurePath path)
     {
-        Selection = selection;
+        SelectionIndex = selectionIndex;
         Path = path;
     }
 
-    /// <summary>この結果に対応する元の選択です。</summary>
-    public FieldSelection Selection { get; }
+    /// <summary>この結果に対応する元の指定の 0 始まりの位置です。</summary>
+    public int SelectionIndex { get; }
 
     /// <summary>実際に到達したパスです。欠損時は親のコレクションまでを示します。</summary>
     public StructurePath Path { get; }
@@ -184,8 +183,8 @@ internal abstract class FieldValue
     /// <summary>目的の項目に到達しました。値自体が null の場合も含みます。</summary>
     public sealed class Present : FieldValue
     {
-        internal Present(FieldSelection selection, StructurePath path, StructureNode.Scalar scalar, bool isMapKey)
-            : base(selection, path)
+        internal Present(int selectionIndex, StructurePath path, StructureNode.Scalar scalar, bool isMapKey)
+            : base(selectionIndex, path)
         {
             Scalar = scalar;
             IsMapKey = isMapKey;
@@ -208,12 +207,12 @@ internal abstract class FieldValue
     /// <summary>指定した位置またはキーに対応する要素がありません。</summary>
     public sealed class Missing : FieldValue
     {
-        internal Missing(FieldSelection selection, StructurePath path) : base(selection, path) { }
+        internal Missing(int selectionIndex, StructurePath path) : base(selectionIndex, path) { }
     }
 
     /// <summary>途中のオブジェクトやコレクションが null のため項目に到達できません。</summary>
     public sealed class NullAncestor : FieldValue
     {
-        internal NullAncestor(FieldSelection selection, StructurePath path) : base(selection, path) { }
+        internal NullAncestor(int selectionIndex, StructurePath path) : base(selectionIndex, path) { }
     }
 }

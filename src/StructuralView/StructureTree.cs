@@ -95,12 +95,15 @@ public sealed class StructureValue
 {
     private readonly E.StructurePath location;
     private readonly E.StructureNode.Scalar? scalar;
+    private readonly int selectionIndex;
     private StructurePath? path;
     private StructureNode? node;
-    internal StructureValue(StructureValueStatus status, E.StructurePath path, E.StructureNode.Scalar? scalar)
-        => (Status, location, this.scalar) = (status, path, scalar);
+    internal StructureValue(StructureValueStatus status, E.StructurePath path, E.StructureNode.Scalar? scalar, int selectionIndex = -1)
+        => (Status, location, this.scalar, this.selectionIndex) = (status, path, scalar, selectionIndex);
     /// <summary>到達状態です。</summary>
     public StructureValueStatus Status { get; }
+    /// <summary>この値に対応する指定の 0 始まりの位置です。選択せずに全体を取得した場合は null です。</summary>
+    public int? SelectionIndex => selectionIndex < 0 ? null : selectionIndex;
     /// <summary>到達した位置です。行が欠損した場合は親までの位置です。</summary>
     public StructurePath Path => LazyInitializer.EnsureInitialized(ref path, () => new(location));
     /// <summary>取得成功時のノードです。</summary>
@@ -126,9 +129,9 @@ public sealed partial class StructureTree
         root = new(evaluate);
         selectedValues = values?.Select(value => value switch
         {
-            E.FieldValue.Present present => new StructureValue(StructureValueStatus.Present, present.Path, present.Scalar),
-            E.FieldValue.Missing missing => new StructureValue(StructureValueStatus.Missing, missing.Path, null),
-            E.FieldValue.NullAncestor missing => new StructureValue(StructureValueStatus.NullAncestor, missing.Path, null),
+            E.FieldValue.Present present => new StructureValue(StructureValueStatus.Present, present.Path, present.Scalar, present.SelectionIndex),
+            E.FieldValue.Missing missing => new StructureValue(StructureValueStatus.Missing, missing.Path, null, missing.SelectionIndex),
+            E.FieldValue.NullAncestor missing => new StructureValue(StructureValueStatus.NullAncestor, missing.Path, null, missing.SelectionIndex),
             _ => throw new InvalidOperationException("Unknown value state.")
         });
     }

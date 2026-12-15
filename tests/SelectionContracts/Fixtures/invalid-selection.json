@@ -1,0 +1,30 @@
+{
+  "format": "StructuralView.Selection",
+  "version": 2,
+  "viewId": "orders",
+  "selection": {
+    "version": 2,
+    "selections": [
+      {
+        "reference": {"catalogId":{"value":"orders"},"fieldId":{"value":"retired-price"}},
+        "elementSelectors": [{"scope":{"catalogId":{"value":"orders"},"fieldId":{"value":"auto:m:Lines"}},"kind":3,"match":{"kind":2,"keyPolicyId":"line/v1"},"key":{"codecId":"int32","version":1,"payload":"9"}}]
+      },
+      {
+        "reference": {"catalogId":{"value":"orders"},"fieldId":{"value":"auto:m:Lines/e/m:Price"}},
+        "elementSelectors": [{"scope":{"catalogId":{"value":"orders"},"fieldId":{"value":"auto:m:Lines"}},"kind":3,"match":{"kind":2,"keyPolicyId":"line/v1"},"key":{"codecId":"int32","version":1,"payload":"7"}}]
+      },
+      {
+        "reference": {"catalogId":{"value":"orders"},"fieldId":{"value":"auto:m:Lines/e/m:Price"}},
+        "elementSelectors": [{"scope":{"catalogId":{"value":"orders"},"fieldId":{"value":"auto:m:Lines"}},"kind":3,"match":{"kind":2,"keyPolicyId":"line/v1"},"key":{"codecId":"int32","version":1,"payload":"7"}}]
+      },
+      {
+        "reference": {"catalogId":{"value":"orders"},"fieldId":{"value":"auto:m:Lines/e/m:Quantity"}},
+        "elementSelectors": [{"scope":{"catalogId":{"value":"orders"},"fieldId":{"value":"retired-lines"}},"kind":1,"match":{"kind":2,"keyPolicyId":"line/v1"}}]
+      },
+      {
+        "reference": {"catalogId":{"value":"orders"},"fieldId":{"value":"auto:m:Lines/e/m:Price"}},
+        "elementSelectors": [{"scope":{"catalogId":{"value":"orders"},"fieldId":{"value":"auto:m:Lines"}},"kind":3,"match":{"kind":2,"keyPolicyId":"line/v1"},"key":{"codecId":"int32","version":1,"payload":"2147483648"}}]
+      }
+    ]
+  }
+}
