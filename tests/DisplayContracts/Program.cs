@@ -18,6 +18,12 @@ foreach (var schema in new[] { Order.StructureSchema, StructureSchema.From<Order
         Check(parent.GetDisplayName(ui) + row.Separator + cost.GetDisplayName(ui) == row.Path &&
             text.Contains(row.Path), "注文例の項目名");
         Check(text.Contains(row.Before) && text.Contains(row.After), "注文例の表示値");
+        var screen = comparison.ForDisplay(style);
+        var current = screen.After.Values.Single();
+        var previous = screen.GetCounterpart(current);
+        Check(current.DisplayPath == row.Path && current.Text == row.After &&
+            previous == screen.Before.Values.Single() && previous?.Text == row.Before, "表示ツリーの経路と左右の対応");
+        Check(comparison.After.ForDisplay(style).Values.Single().Text == current.Text, "単一入力と比較の表示値");
     }
 }
 
@@ -78,6 +84,12 @@ foreach (var source in sources)
         Compare(key + ".html", html);
         Check(markdown.Contains(row.Before) && markdown.Contains(row.After), "数値書式と項目の優先順位");
         Check(markdown.Contains(before.Date!.Value.ToString("yyyy MMMM dd", format)), "日付の書式");
+        var screen = comparison.ForDisplay(style);
+        var note = screen.Before.Values.Single(n => n.Name == "備考");
+        Check(note is { IsNull: true, IsEmptyString: false } &&
+            screen.GetCounterpart(note) is { IsNull: false, IsEmptyString: true }, "表示後の null と空文字");
+        Check(screen.After.Values.Take(2).Select(n => n.Name).SequenceEqual([info.GetDisplayName(ui), "備考"]),
+            "表示順に単一値を列挙");
         Check(markdown.Contains("未記入") && markdown.Contains("note()") && markdown.Contains("状態なし"), "null と空文字");
         Check(markdown.Contains("予定日") && !markdown.Contains("別の日付"), "表示名の優先順位");
         Check(Precedes(markdown, info.GetDisplayName(ui), "備考") && Precedes(markdown, "備考", "予定日"), "親と子の表示順");
