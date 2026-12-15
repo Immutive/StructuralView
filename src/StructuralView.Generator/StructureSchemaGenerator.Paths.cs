@@ -107,6 +107,27 @@ public sealed partial class StructureSchemaGenerator
             b.AppendLine("    }");
         }
 
+        // The generated path is a struct. An implicit conversion to the underlying
+        // handle would not let C# infer the element type in an untyped lambda.
+        // Emit a single forwarder per direct child type and role, not per property.
+        foreach (var node in nodes)
+        {
+            if (node == root) continue;
+            if (root.Members.Any(m => m.Child == node && m.Kind == Kind.Group))
+                Transform(node, "Group", AvailableName(node, "Source"));
+            if (root.Members.Any(m => m.Child == node && m.Kind == Kind.Repeat))
+                Transform(node, "Rows", "Source");
+        }
+
+        void Transform(Node node, string role, string source)
+        {
+            var parent = $"{Api}StructureSchema<{model}>";
+            var child = $"{Api}StructureSchema<{TypeName(node.Type)}>";
+            b.AppendLine("    /// <summary>指定した位置だけで子のスキーマを変換します。</summary>")
+                .AppendLine($"    public static {parent} Transform(this {parent} schema, {PathName(node, role)} target,")
+                .AppendLine($"        global::System.Func<{child}, {child}> transform) => schema.Transform(target.{source}, transform);");
+        }
+
         string Field(Node node, int index) => $"{storage[node.Index]}.Value.M{index}";
 
         void Path(Node node, string role, string? handle)

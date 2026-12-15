@@ -250,7 +250,7 @@ public sealed partial class StructureBuilder<T>
         Func<TValue, CultureInfo, string?>? format = null, StructureFieldContract? contract = null,
         int? order = null, Func<TValue, CultureInfo, string?>? valueLabel = null)
     {
-        builder.ConfiguredScalar(new(id), read, label, comparer, format, contract?.ComparisonId, order, valueLabel);
+        builder.ConfiguredScalar(context.NewMember(id), read, label, comparer, format, contract?.ComparisonId, order, valueLabel);
         context.Register(id, typeof(TValue));
         context.RegisterScalar(id, comparer, format, contract);
         return new(HandleContext, HandlePath(id));
@@ -261,7 +261,7 @@ public sealed partial class StructureBuilder<T>
         Func<CultureInfo, string?>? label = null, int? order = null)
     {
         ArgumentNullException.ThrowIfNull(schema);
-        builder.Group(new(id), read, schema.ReusableSchema(), label, order);
+        builder.Group(context.NewMember(id), read, schema.ReusableSchema(), label, order);
         context.Register(id, typeof(TGroup), schema, schema.Context);
         return new(new(HandleContext, HandlePath(id), [], schema));
     }
@@ -271,7 +271,7 @@ public sealed partial class StructureBuilder<T>
         StructureSchema<TElement> element, Func<CultureInfo, string?>? label = null, int? order = null)
     {
         ArgumentNullException.ThrowIfNull(element);
-        builder.Repeat(new(id), read, element.ReusableSchema(), label, order);
+        builder.Repeat(context.NewMember(id), read, element.ReusableSchema(), label, order);
         context.Register(id, typeof(IReadOnlyList<TElement>), element, element.Context, repeated: true);
         return new(HandleContext, HandlePath(id), [], element);
     }
@@ -282,7 +282,7 @@ public sealed partial class StructureBuilder<T>
         string? policyId = null, Func<CultureInfo, string?>? label = null, int? order = null) where TKey : notnull
     {
         ArgumentNullException.ThrowIfNull(element);
-        builder.Repeat(new(id), read, key, element.ReusableSchema(), comparer, policyId, label, order);
+        builder.Repeat(context.NewMember(id), read, key, element.ReusableSchema(), comparer, policyId, label, order);
         context.Register(id, typeof(IReadOnlyList<TElement>), element, element.Context, repeated: true);
         return new(HandleContext, HandlePath(id), [], element);
     }
@@ -292,7 +292,7 @@ public sealed partial class StructureBuilder<T>
         IEqualityComparer<TKey>? comparer = null, string? policyId = null,
         Func<CultureInfo, string?>? label = null, int? order = null) where TKey : notnull
     {
-        builder.RepeatSelf(new(id), read, key, comparer, policyId, label, order);
+        builder.RepeatSelf(context.NewMember(id), read, key, comparer, policyId, label, order);
         context.RegisterSelf(id, typeof(IReadOnlyList<T>));
         return new(HandleContext, HandlePath(id), [], () => context.Owner<T>());
     }

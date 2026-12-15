@@ -15,3 +15,10 @@ var selected = schema.Select(Order.StructureFields.Lines.ByKey(7).UnitPrice);
 StructureTree tree = selected.Read(order);
 if (tree.Values.Single().Value is not 50m)
     throw new InvalidOperationException("明細 7 の単価が一致しません。");
+
+// モデルのアセンブリで生成した Transform を利用側から型引数なしで呼ぶ。
+var lines = Order.StructureFields.Lines;
+var quote = schema.Transform(lines, line => line.Without(lines.Subtotal)
+    .Extend(b => b.Scalar("Tax", item => item.UnitPrice / 10)));
+if (quote.Read(order).Values.Single(v => v.Path is [_, { Key: 7 }, { MemberId: "Tax" }]).Value is not 5m)
+    throw new InvalidOperationException("明細 7 の税額が一致しません。");

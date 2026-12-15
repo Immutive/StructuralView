@@ -3,6 +3,244 @@ using Immutive.StructuralView;
 
 var tests = new (string Name, Action Run)[]
 {
+    ("単一値の除外は定義と規則を取り除き、元の選択は維持", () =>
+    {
+        foreach (var source in new[]
+        {
+            StructureSchema.From<Item>("item"),
+            StructureSchema.Define<Item>("item", b =>
+            {
+                b.Scalar("Price", p => p.Price);
+                b.Scalar("Factor", p => p.Factor);
+            })
+        })
+        {
+            var price = source.GetField<double>("Price");
+            var factor = source.GetField<double>("Factor");
+            var original = source.WithFormat(factor, (_, _) => throw new Exception("removed formatter"))
+                .WithContract(factor, new(unitId: "factor"));
+            var saved = original.Select(factor).SaveSelection();
+            var reduced = original.Without(factor);
+            var input = new Item(1, 20, 3);
+            Values(original.RestoreSelection(saved).Read(input), 3d);
+            Values(reduced.RestoreSelection(original.Select(price).SaveSelection()).Read(input), 20d);
+            _ = reduced.Read(input).RenderMarkdown();
+            Equal(1, original.GetFields().Count(f => f.MemberId == "Factor"));
+            Equal(0, reduced.GetFields().Count(f => f.MemberId == "Factor"));
+            Throws<ArgumentException>(() => reduced.Select(factor));
+            Throws<ArgumentException>(() => reduced.RestoreSelection(saved));
+            Throws<ArgumentException>(() => reduced.Extend(b => b.Scalar("Factor", _ => 42d)));
+            Throws<ArgumentException>(() => reduced.Extend("new", b => b.Scalar("Factor", _ => 42d)));
+            Throws<InvalidOperationException>(() => original.Select(price).Without(factor));
+        }
+    }),
+    ("要素を連続して変換しても、元のキー取得・照合・保存・遅延評価を維持", () =>
+    {
+        var manualItem = StructureSchema.Define<Part>("part", b =>
+        {
+            b.Scalar("Code", p => p.Code);
+            b.Scalar("Price", p => p.Price);
+            b.Scalar("Cost", p => p.Cost);
+        });
+        var manual = StructureSchema.Define<Stock>("stock", b =>
+            b.Repeat("Parts", s => s.Parts, p => p.Code, manualItem, StringComparer.OrdinalIgnoreCase, "code"));
+        foreach (var source in new[] { manual, StructureSchema.From<Stock>("stock") })
+        {
+            var rows = source.GetRepeat<Part>("Parts");
+            var cost = rows.Element.GetField<double>("Cost");
+            var price = rows.Element.GetField<double>("Price");
+            var code = rows.Element.GetField<string>("Code");
+            var old = source.Select(rows.ByKey("A").Get(cost)).SaveSelection();
+            int transforms = 0, taxes = 0;
+            var updated = source.Transform(rows, item =>
+            {
+                transforms++;
+                return item.Without(cost).Extend(b => b.Scalar("Tax", p => { taxes++; return p.Price / 10; }));
+            });
+            var tax = updated.GetRepeat(rows).Element.GetField<double>("Tax");
+            var priced = updated.Transform(rows, item => item.Without(code));
+            var key = source == manual ? "a" : "A";
+            var selected = priced.Select(rows.ByKey(key).Get(price), rows.ByKey(key).Get(tax));
+            var restored = priced.RestoreSelection(selected.SaveSelection());
+            Equal(1, transforms);
+            Equal(0, taxes);
+            Throws<ArgumentException>(() => priced.Select(rows.All().Get(code)));
+            Throws<ArgumentException>(() => priced.RestoreSelection(old));
+            Throws<ArgumentException>(() => priced.Extend(rows, "again", b => b.Scalar("Code", _ => "wrong")));
+            var before = new Stock([new("A", 100), new("B", 200)]);
+            var after = new Stock([new("B", 200), new("A", 150)]);
+            var tree = restored.Read(before);
+            Values(tree, 100, 10);
+            Values(tree, 100, 10);
+            Equal(1, taxes);
+            Equal(3, priced.Compare(before, after).Changes.Count());
+            Equal(1, transforms);
+            Equal(typeof(string), priced.GetFields().Single().KeyType);
+            Equal(3, source.GetDescendants().Count(f => f.Kind == StructureFieldKind.Scalar));
+            if (source != manual)
+            {
+                var stock = new Stock([new("C", 50)]);
+                _ = updated.Read(stock).Values.ToArray();
+                Equal(1, stock.Parts[0].Reads);
+                Equal(typeof(Part[]), updated.Read(stock).Root.Children.Single().ValueType);
+            }
+        }
+    }),
+    ("位置と WithKey の変換順に依存せず、独自の比較器と照合規則 ID を維持", () =>
+    {
+        var source = StructureSchema.From<Inventory>("inventory");
+        var rows = source.GetRepeat<Product>("Products");
+        var code = rows.Element.GetField<string>("Code");
+        var price = rows.Element.GetField<double>("Price");
+        var reduced = source.Transform(rows, item => item.Without(item.GetField<double>("Cost")));
+        var stock = new Inventory([new("a", 20, 10)]);
+        Values(reduced.Select(rows.ByIndex(0).Get(price)).Read(stock), 20);
+        var first = source.WithKey(rows, code, StringComparer.OrdinalIgnoreCase, "code");
+        var second = reduced.WithKey(rows, code, StringComparer.OrdinalIgnoreCase, "code");
+        var json = first.Select(first.GetRepeat(rows).ByKey("A").Get(price)).SaveSelection();
+        var transformed = first.Transform(rows, item => item.Without(item.GetField<double>("Cost")));
+        Values(second.RestoreSelection(json).Read(stock), 20);
+        Values(transformed.RestoreSelection(json).Read(stock), 20);
+        Equal(typeof(Product[]), transformed.Read(stock).Root.Children.Single().ValueType);
+        Equal(typeof(Product[]), second.Read(stock).Root.Children.Single().ValueType);
+        Throws<ArgumentException>(() => reduced.RestoreSelection(json));
+        var other = source.WithKey(rows, code, StringComparer.Ordinal, "other");
+        Throws<ArgumentException>(() => other.RestoreSelection(json));
+        Throws<ArgumentException>(() => transformed.Select(other.GetRepeat(rows).ByKey("A").Get(price)));
+    }),
+    ("Reflection の IReadOnlyCollection は Transform と WithKey の両順序で宣言型を維持", () =>
+    {
+        var stock = new ProductCollection([new("a", 20, 10)]);
+        var source = StructureSchema.From<ProductCollection>("inventory");
+        var rows = source.GetRepeat<Product>("Products");
+        var price = rows.Element.GetField<double>("Price");
+        StructureSchema<ProductCollection> ByCode(StructureSchema<ProductCollection> schema)
+            => schema.WithKey(rows, p => p.Code, StringComparer.OrdinalIgnoreCase, "code");
+        StructureSchema<ProductCollection> Reduce(StructureSchema<ProductCollection> schema)
+            => schema.Transform(rows, p => p.Without(rows.Element.GetField<double>("Cost")))
+                .Transform(rows, p => p.Extend(b => b.Scalar("Tax", x => x.Price / 10)));
+        var first = Reduce(ByCode(source));
+        var second = ByCode(Reduce(source));
+        var json = first.Select(first.GetRepeat(rows).ByKey("A").Get(price)).SaveSelection();
+        foreach (var result in new[] { first, second })
+        {
+            Equal(typeof(IReadOnlyCollection<Product>), result.Read(stock).Root.Children.Single().ValueType);
+            Values(result.RestoreSelection(json).Read(stock), 20d);
+            Equal(1, result.GetDescendants().Count(f => f.MemberId == "Tax"));
+            Equal(0, result.GetDescendants().Count(f => f.MemberId == "Cost"));
+        }
+    }),
+    ("共有したグループの片側を変換し、親の比較規則・書式・契約を引き継ぐ", () =>
+    {
+        var item = StructureSchema.From<Product>("product");
+        var manual = StructureSchema.Define<Pair>("pair", b =>
+        {
+            b.Group("Left", p => p.Left, item);
+            b.Group("Right", p => p.Right, item);
+        });
+        foreach (var source in new[] { manual, StructureSchema.From<Pair>("pair") })
+        {
+            var left = source.GetGroup<Product>("Left");
+            var code = source.GetField<string>("Left", "Code");
+            var cost = source.GetField<double>("Left", "Cost");
+            var original = source.WithComparer(code, StringComparer.OrdinalIgnoreCase, "ignore-case")
+                .WithFormat(code, (s, _) => "custom-" + s)
+                .WithFormat(cost, (_, _) => throw new Exception("removed format"));
+            var result = original.Transform(left, p => p.Without(left.Definition.GetField<double>("Cost")));
+            var before = new Pair(new("A", 10, 5), new("A", 20, 10));
+            var after = new Pair(new("a", 10, 6), new("a", 20, 11));
+            Equal(2, result.Compare(before, after).Changes.Count());
+            Equal(true, result.Read(before).RenderMarkdown().Contains("custom-A"));
+            Equal("ignore-case", result.GetField<string>("Left", "Code").Info.Contract?.ComparisonId);
+            Equal(1, result.GetDescendants().Count(f => f.MemberId == "Cost"));
+            Equal(2, original.GetDescendants().Count(f => f.MemberId == "Cost"));
+            Throws<ArgumentException>(() => result.Extend(left, "again", b => b.Scalar("Cost", _ => 42d)));
+            Throws<ArgumentException>(() => result.Transform(left, _ => left.Definition));
+            Throws<ArgumentException>(() => result.Transform(left, _ => null!));
+            Throws<InvalidOperationException>(() => result.Transform(left, p => p.Select(p.GetField<string>("Code"))));
+            Throws<InvalidOperationException>(() => result.Select(code).Transform(left, p => p));
+        }
+    }),
+    ("削除 ID を再追加する例外を捕捉しても、古い選択は復活しない", () =>
+    {
+        var source = StructureSchema.Define<Item>("item", b => b.Scalar("Price", p => p.Price));
+        var price = source.GetField<double>("Price");
+        var saved = source.Select(price).SaveSelection();
+        var result = source.Without(price).Extend(b =>
+        {
+            Throws<ArgumentException>(() => b.Scalar("Price", _ => 42d));
+            b.Scalar("Factor", p => p.Factor);
+        });
+        Throws<ArgumentException>(() => result.RestoreSelection(saved));
+        Values(result.Read(new Item(1, 2, 3)), 3);
+    }),
+    ("変換後の入力変換と独立 ID の追加は、項目を落とさず利用できる", () =>
+    {
+        var source = StructureSchema.From<Inventory>("inventory");
+        var rows = source.GetRepeat<Product>("Products");
+        var price = rows.Element.GetField<double>("Price");
+        var revised = source.Transform(rows, p => p.Without(rows.Element.GetField<double>("Cost")));
+        var selected = revised.Select(rows.ByIndex(0).Get(price)).SaveSelection();
+        int maps = 0, calls = 0;
+        var mapped = revised.MapSource<Product>(p => { maps++; return new([p]); });
+        var extra = revised.Extend("count", b => b.Scalar("Count", x => x.Products.Length));
+        Throws<NotSupportedException>(() => mapped.Transform(mapped.GetRepeat<Product>("Products"), p => { calls++; return p; }));
+        Throws<NotSupportedException>(() => extra.Transform(rows, p => { calls++; return p; }));
+        Throws<NotSupportedException>(() => source.Transform(rows, p => p.Extend("addition", b => b.Scalar("Tax", _ => 1d))));
+        var tree = mapped.RestoreSelection(selected).Read(new("A", 10, 5));
+        Equal(0, maps);
+        Equal(0, calls);
+        Values(tree, 10);
+        Values(tree, 10);
+        Equal(1, maps);
+        Values(extra.RestoreSelection(selected).Read(new([new("A", 10, 5)])), 10);
+        Equal(1, extra.GetFields().Count(f => f.MemberId == "Count"));
+    }),
+    ("再帰定義では子孫でも単一値を除外し、自己参照だけの変換は拒否", () =>
+    {
+        StructureRepeat<RecursiveItem, RecursiveItem> children = null!;
+        var source = StructureSchema.Define<RecursiveItem>("tree", b =>
+        {
+            b.Scalar("Price", p => p.Price);
+            b.Scalar("Id", p => p.Id);
+            children = b.RepeatSelf("Children", p => p.Children, p => p.Id);
+        });
+        var price = source.GetField<double>("Price");
+        var saved = source.Select(children.ByKey(2).Get(price)).SaveSelection();
+        var reduced = source.Without(price);
+        var input = new RecursiveItem(1, 5, [new(2, 10, [])]);
+        Values(source.RestoreSelection(saved).Read(input), 10);
+        Equal(2, reduced.Read(input).Values.Count());
+        Throws<ArgumentException>(() => reduced.RestoreSelection(saved));
+        int calls = 0;
+        Throws<NotSupportedException>(() => source.Transform(children, child => { calls++; return child; }));
+        var reflected = StructureSchema.From<RecursiveItem>("tree");
+        Throws<NotSupportedException>(() => reflected.Without(reflected.GetField<double>("Price")));
+        Equal(0, calls);
+    }),
+    ("入れ子の対象を渡す場合は外側から変換し、無効な指定では利用側を呼ばない", () =>
+    {
+        var source = StructureSchema.From<Batch>("batch");
+        var reports = source.GetRepeat<Report>("Reports");
+        var left = reports.Element.GetRepeat<Item>("Left");
+        var cost = left.Element.GetField<double>("Factor");
+        var current = source.Transform(reports, r => r.Transform(left, i => i.Without(cost)));
+        var input = new Batch([new([new(1, 10, 2)], [new(1, 20, 3)])]);
+        var removed = reports.All().Repeat(left).All().Get(cost);
+        Values(source.Select(removed).Read(input), 2);
+        Throws<ArgumentException>(() => current.Select(removed));
+        var right = reports.Element.GetRepeat<Item>("Right");
+        var factor = right.Element.GetField<double>("Factor");
+        Values(current.Select(reports.All().Repeat(right).All().Get(factor)).Read(input), 3);
+        var foreign = StructureSchema.From<Batch>("batch").GetRepeat<Report>("Reports");
+        var amounts = StructureSchema.Define<Item>("amounts", b =>
+            b.RepeatValues<double[], double>("Prices", i => [i.Price]));
+        int calls = 0;
+        Throws<ArgumentException>(() => source.Transform(reports.ByIndex(0).Repeat(left), p => { calls++; return p; }));
+        Throws<ArgumentException>(() => source.Transform(foreign, r => { calls++; return r; }));
+        Throws<ArgumentException>(() => amounts.Transform(amounts.GetRepeat<double>("Prices"), p => { calls++; return p; }));
+        Equal(0, calls);
+    }),
     ("ルートへの追加は定義関数を一回だけ呼び、元のスキーマを保持", () =>
     {
         var original = StructureSchema.Define<Item>("root", b => b.Scalar("Price", p => p.Price));
@@ -81,6 +319,24 @@ var tests = new (string Name, Action Run)[]
         Equal(1, calls);
         Equal(1, mapped.Compare(new(new(7, 50, 2)), new(new(7, 51, 2))).Changes.Count());
         Equal(3, calls);
+    }),
+    ("別の階層から古い一覧を指定しても、除外した計算項目の ID は再登録できない", () =>
+    {
+        var source = StructureSchema.From<Batch>("batch");
+        var reports = source.GetRepeat<Report>("Reports");
+        var left = reports.Element.GetRepeat<Item>("Left");
+        var nested = reports.All().Repeat(left);
+        StructureField<Item, double> tax = null!;
+        var added = source.Transform(reports, report => report.Transform(left,
+            item => item.Extend(b => tax = b.Scalar("Tax", x => x.Price / 10))));
+        var saved = added.Select(nested.All().Get(tax)).SaveSelection();
+        var reduced = added.Transform(reports, report => report.Transform(left, item => item.Without(tax)));
+        Throws<ArgumentException>(() => reduced.RestoreSelection(saved));
+        Throws<ArgumentException>(() => reduced.Extend(nested, "again", b => b.Scalar("Tax", _ => 999d)));
+        StructureField<Item, double> fee = null!;
+        var extended = reduced.Extend(nested, "fee", b => fee = b.Scalar("Fee", x => x.Price / 20));
+        Values(extended.Select(nested.All().Get(fee)).Read(new([new([new(1, 100, 1)], [])])), 5d);
+        Throws<ArgumentException>(() => extended.RestoreSelection(saved));
     }),
     ("入れ子は外側Allで各内側行へ追加", () =>
     {
@@ -335,6 +591,18 @@ static void Throws<TException>(Action run) where TException : Exception
 }
 
 sealed record Item(int Id, double Price, double Factor);
+sealed record Inventory(Product[] Products);
+sealed record ProductCollection(IReadOnlyCollection<Product> Products);
+sealed record Product(string Code, double Price, double Cost);
+sealed record Pair(Product Left, Product Right);
+sealed record Stock(Part[] Parts);
+sealed class Part(string code, double price)
+{
+    [StructureSchemaIgnore] public int Reads { get; private set; }
+    [StructureSchemaKey] public string Code { get { Reads++; return code; } }
+    public double Price => price;
+    public double Cost => throw new Exception("removed getter");
+}
 sealed record Report(IReadOnlyList<Item> Left, IReadOnlyList<Item> Right);
 sealed record Container(Item? Item);
 sealed record Batch(IReadOnlyList<Report> Reports);

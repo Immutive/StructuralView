@@ -22,6 +22,20 @@ var reflectedSelection = WithTax(reflected, lines, lines.Element.GetField<decima
 Check("生成 + Extend", generatedSelection.Compare(before, after));
 Check("Reflection + Extend", reflectedSelection.Compare(before, after));
 
+// 見積書では明細の小計を使わず、1 個あたりの税額を表示する。
+var quote = Order.StructureSchema.Transform(items, line => line
+    .Without(items.Subtotal)
+    .Extend(b => b.Scalar("Tax", x => x.UnitPrice / 10)));
+var quoteLines = quote.GetRepeat(items.Source);
+var tax = quoteLines.Element.GetField<decimal>("Tax");
+var tax8 = quote.Select(quoteLines.ByKey(8).Get(tax));
+var saved = tax8.SaveSelection();
+var revised = quote.RestoreSelection(saved).Compare(before, after);
+var difference = revised.Changes.Single();
+if (difference is not { Before.Value: 2.5m, After.Value: 4m })
+    throw new InvalidOperationException("明細 8 の税額を確認できません。");
+Console.WriteLine($"見積書  明細 8 の 1 個あたりの税額 {difference.Before.Value} → {difference.After.Value}");
+
 // 属性のない型を Reflection で読むと、Id という項目があっても位置で照合する。
 var plainBefore = new PlainOrder([new(7, 100m, 1), new(8, 25m, 1)]);
 var plainAfter = new PlainOrder([new(8, 40m, 1), new(7, 50m, 2)]);

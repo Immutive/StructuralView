@@ -307,6 +307,8 @@ internal sealed partial class DefinitionContext
         this.family = family;
         this.reflection = source?.reflection ?? reflection;
         sourceType = source?.sourceType;
+        removedIds = source?.removedIds;
+        transformScope = source?.transformScope;
         members = source is null ? new(StringComparer.Ordinal) : new(source.members, StringComparer.Ordinal);
         if (source is null) childSchemas = [];
         else lock (source.childSchemas) childSchemas = new(source.childSchemas);
@@ -370,12 +372,15 @@ internal sealed partial class DefinitionContext
             }
             if (i + 1 < path.Steps.Length)
             {
-                if (registered.Repeated || registered.Context is null)
+                // The null step enters a row. Follow the current placement so a
+                // handle created before Transform cannot restore a removed ID.
+                if (registered.Repeated && path.Steps[i + 1] is null) i++;
+                if (registered.Context is null)
                 {
                     registered = null;
                     break;
                 }
-                current = registered.Context;
+                if (!registered.Self) current = registered.Context;
             }
         }
         if (registered?.Self == true)

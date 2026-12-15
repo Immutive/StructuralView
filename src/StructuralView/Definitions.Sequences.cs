@@ -19,7 +19,7 @@ public sealed partial class StructureBuilder<T>
         Func<TElement, CultureInfo, string?>? valueLabel = null) where TCollection : IReadOnlyList<TElement>?
     {
         var scalar = GeneratedSchema<TElement>.ConfiguredScalar(null, null, null, valueLabel);
-        builder.RepeatValues(new(id), read, scalar, label, order);
+        builder.RepeatValues(context.NewMember(id), read, scalar, label, order);
         var element = StructureSchema<TElement>.FromCatalog(scalar.CreateFieldCatalog(new(id)), new(new object()));
         context.Register(id, typeof(TCollection), element, element.Context, repeated: true);
         return new(HandleContext, HandlePath(id), [], element);

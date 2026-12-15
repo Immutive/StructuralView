@@ -81,6 +81,37 @@ static StructureSchema<Order> WithTax(StructureSchema<Order> source, StructureRe
 
 `Extend` の定義処理はその場で実行され、税額を指す `tax` を受け取れます。計算式は必要な明細の税額を読むまで実行されません。元のスキーマでも使う単価と、追加した税額を一度に選べます。
 
+### 小計を除いた見積書を作る
+
+同じ注文を見積書にも使います。見積書では、明細に小計を載せず、単価の 10% を 1 個あたりの税額とします。上の例で定義した `items` は `Order.StructureFields.Lines` です。
+
+```csharp
+var quote = Order.StructureSchema.Transform(items, line => line
+    .Without(items.Subtotal)
+    .Extend(b => b.Scalar("Tax", x => x.UnitPrice / 10)));
+var quoteLines = quote.GetRepeat(items.Source);
+var tax = quoteLines.Element.GetField<decimal>("Tax");
+var tax8 = quote.Select(quoteLines.ByKey(8).Get(tax));
+var saved = tax8.SaveSelection();
+var revised = quote.RestoreSelection(saved).Compare(before, after);
+var difference = revised.Changes.Single();
+```
+
+明細 8 の単価が 25 から 40 になり、1 個あたりの税額が 2.5 から 4 に変わります。明細 7 の税額は計算しません。
+
+| 目的 | 操作 | 見積書での結果 |
+|---|---|---|
+| 定義自体を変える | `Transform` で明細の定義を受け取り、`Without` と `Extend` を適用 | 元の注文には小計が残り、見積書だけに税額がある |
+| 読み取る範囲を決める | 合成が終わってから `Select` | 明細 8 の税額だけを取得・比較する。定義には他の項目も残る |
+| 表示だけを変える | [表示設定](display.md)の `Hidden` | 元の値や差分は残る。機密情報を取得対象から外すには使えない |
+
+`GetRepeat(items.Source)` は変換後の一覧を取得します。Reflection なら `quote.GetRepeat<Line>("Lines")` で取得できます。既存のグループを探すときは `GetGroup<TGroup>`、単一値を探すときは `GetField<TValue>` を使います。登録する側はビルダーの `Group`、`Repeat`、`Scalar` です。
+
+`Transform` は直下のグループまたはオブジェクトの一覧を対象に、指定した配置の定義だけを変えます。渡された定義から新しい定義を作って返します。変換関数は定義を作るときに一度だけ実行されます。複数の配置で同じ定義を共有しても、ほかの配置には影響しません。
+
+- `Without` で除外できるのは直下の単一値です。キーを値の一覧から除外しても、照合や経路で引き続きキーを使います。除外した ID は派生先の同じ階層には再登録できません。小計を選んで保存した設定は、見積書への復元時に拒否されます。
+- `Without` と `Transform` は、独立した追加 ID を渡す `Extend` や `MapSource` より先に使います。例のように追加 ID を渡さない `Extend` なら、追加後も変換できます。再帰する Reflection 定義の変換や、自己参照の枝自体の置き換えには対応していません。
+
 ### 属性が一つもないモデルを使う
 
 ```csharp

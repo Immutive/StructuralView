@@ -70,6 +70,24 @@ static class ParcelReport
 
             var reuse = new Parcel(3, 4);
             var schema = bound.Schema;
+            var width = schema.GetField<double>("width");
+            var diagonal = schema.GetField<double>("diagonal");
+            var onlyHeight = schema.Without(diagonal).Without(width);
+            Invalid(() => onlyHeight.RestoreSelection(bound.Selected.SaveSelection()));
+            var reduced = schema.Without(schema.GetField<double>("cost"));
+            Check(reduced.RestoreSelection(bound.Selected.SaveSelection()).Read(new(3, 4)).Values.Single().Value is 5d);
+            if (mode == Evaluation.Shared)
+            {
+                Invalid(() => schema.Without(width));
+            }
+            else
+            {
+                // 比較用の再取得方式は元の入力定義を保持する。暗黙にこの方式へ切り替えない。
+                var detached = schema.Without(width);
+                var input = new Parcel(3, 4);
+                Check(detached.Select(diagonal).Read(input).Values.Single().Value is 5d);
+                Check(input.WidthReads == 1);
+            }
             var both = schema.Select(schema.GetField<double>("width"), schema.GetField<double>("diagonal"));
             Check(both.Read(reuse).Values.Select(x => (double)x.Value!).SequenceEqual([3d, 5d]));
             Check(reuse.WidthReads == (mode == Evaluation.Shared ? 1 : 2) && reuse.HeightReads == 1);

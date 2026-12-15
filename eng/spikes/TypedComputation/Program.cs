@@ -27,6 +27,13 @@ foreach (var schema in new[] { generated, reflected, manual })
         return values[0] + values[1];
     }, diagonal, width);
     var allowance = final.GetField<double>("Allowance");
+    // 依存する項目があれば定義の変更時に失敗し、元の計算と選択は有効なまま残る。
+    Reject<ArgumentException>(() => final.Without(width));
+    Reject<ArgumentException>(() => final.Without(diagonal));
+    var trimmed = final.Without(allowance).Without(diagonal).Without(width);
+    Check(trimmed.GetFields().Single().MemberId == "Height");
+    Reject<ArgumentException>(() => trimmed.WithCalculation("Width", new(calculationId: "copy"), v => v[0], height));
+    Check(calls == 0 && derivedCalls == 0);
     Check(diagonal.Info.Contract is { UnitId: "cm", CalculationId: "diagonal/v1" });
     saved ??= final.Select(allowance, diagonal, width).SaveSelection();
     var projected = final.RestoreSelection(saved);
@@ -98,6 +105,12 @@ static void CheckRows(StructureSchema<Parcel> schema, bool keyed)
     var allowance = schema.GetField<double>("Allowance");
     var width = schema.GetField<double>("Width");
     if (!keyed) Reject<NotSupportedException>(() => shipments.WithKey(rows, diagonal));
+    Reject<ArgumentException>(() => shipments.Transform(rows, row => row.Without(diagonal)));
+    var kept = shipments.Transform(rows, row => row.Without(allowance));
+    var saved = shipments.Select(rows.All().Get(diagonal)).SaveSelection();
+    var parcels = new Shipment([new(3, 4, 7), new(6, 8, 8)]);
+    Values(kept.RestoreSelection(saved).Read(parcels), 5, 10);
+    Check(parcels.Items.All(p => p.Reads == 2));
     var before = new Shipment([new(3, 4, 7), new(6, 8, 8)]);
     var after = new Shipment([new(6, 8, 7), new(6, 8, 8)]);
     var row = keyed ? rows.ByKey(7) : rows.ByIndex(0);

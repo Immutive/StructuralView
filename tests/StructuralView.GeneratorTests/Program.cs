@@ -415,6 +415,34 @@ public static class Probe
 }
 """));
 
+Run("同じ型を複数箇所に配置したとき、生成したグループと一覧を別々に変換できる", () => Execute("""
+using System;
+using System.Linq;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureSchema("orders")]
+public sealed record Order(Line Sample, Line Backup, Line[] Lines, Line[] Others);
+public sealed record Line(int Source, decimal Price);
+public static class Probe
+{
+    public static void Run()
+    {
+        var fields = Order.StructureFields;
+        var input = new Line(7, 100m);
+        var order = new Order(input, input, [input], [input]);
+        var quote = Order.StructureSchema
+            .Transform(fields.Sample, item => item.Extend(b => b.Scalar("Tax", x => x.Price / 10)))
+            .Transform(fields.Lines, line => line.Without(fields.Lines.Price));
+        var values = quote.Read(order).Values.ToArray();
+        if (values.Length != 8 || values.Count(x => x.Value is 100m) != 3 ||
+            values.Single(x => x.Value is 10m).Path is not [{ MemberId: "Sample" }, { MemberId: "Tax" }])
+            throw new Exception("同じ要素型の別の配置も変わっています。");
+        if (Order.StructureSchema.Read(order).Values.Count(x => x.Value is 100m) != 4)
+            throw new Exception("変換元の単価が失われました。");
+    }
+}
+"""));
+
 Run("キーの型違い、照合方法の取り違え、一覧の範囲指定漏れをコンパイル時に検出", () =>
 {
     var (compilation, generated) = Generate("""

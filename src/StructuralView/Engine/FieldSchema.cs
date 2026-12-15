@@ -64,10 +64,32 @@ internal sealed class FieldSchema<TSource>
         return new(this, index, revised);
     }
 
-    private FieldSchema(FieldSchema<TSource> original, int index, GeneratedMember<TSource> replacement)
+    internal FieldSchema<TSource> WithChild<TChild>(FieldDefinition scope, FieldSchema<TChild> child, out Type declaredType)
     {
-        members = (GeneratedMember<TSource>[])original.members.Clone();
-        members[index] = replacement;
+        var name = scope.Member!;
+        var index = MemberIndex(name.Id);
+        var original = members[index];
+        declaredType = original.DeclaredType;
+        var revised = scope.Repetition is null
+            ? GeneratedMember<TSource>.Create(name, (Func<TSource, TChild>)original.Getter, () => child.Definition)
+            : original.WithElement(name, child);
+        return new(this, index, revised);
+    }
+
+    internal FieldSchema<TSource> Without(string id) => new(this, MemberIndex(id), null);
+
+    private FieldSchema(FieldSchema<TSource> original, int index, GeneratedMember<TSource>? replacement)
+    {
+        if (replacement is null)
+        {
+            var source = original.members.AsSpan();
+            members = [.. source[..index], .. source[(index + 1)..]];
+        }
+        else
+        {
+            members = (GeneratedMember<TSource>[])original.members.Clone();
+            members[index] = replacement;
+        }
         selfEdges = original.selfEdges;
         Definition = BindDefinition(original.Definition.InlineDefinition);
     }

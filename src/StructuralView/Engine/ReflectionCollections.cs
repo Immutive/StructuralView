@@ -65,16 +65,9 @@ internal sealed partial class ReflectionPlanBuilder
                 if(rule is not null)
                     return (ReflectionPlan)Create(nameof(ConfiguredSequencePlan),[element],
                         type,nullNode,itemPlan,rule);
-                if(rule is null)
-                {
-                    var keys=ReflectionDescriptor.Get(element).Members
-                        .Where(x=>x.Member.IsDefined(typeof(global::Immutive.StructuralView.StructureSchemaKeyAttribute),false)).ToArray();
-                    if(keys.Length>1)
-                        throw new NotSupportedException("Multiple attribute key components are not implemented yet.");
-                    if(keys.Length==1)
-                        return (ReflectionPlan)Create(nameof(AttributeKeyedPlan),[element,keys[0].ValueType],
-                            type,nullNode,itemPlan,keys[0].Member);
-                }
+                if (AttributeKey(element) is { } key)
+                    return (ReflectionPlan)Create(nameof(AttributeKeyedPlan), [element, key.ValueType],
+                        type, nullNode, itemPlan, key.Member);
                 return (ReflectionPlan)Create(nameof(SequencePlan),args,type,nullNode,itemPlan);
             }
             case SchemaShape.Map:
@@ -84,6 +77,18 @@ internal sealed partial class ReflectionPlanBuilder
             default:
                 throw new NotSupportedException($"Unsupported collection shape: {schema.Shape}.");
         }
+    }
+
+    private static SchemaMember? AttributeKey(Type element)
+    {
+        var keys = ReflectionDescriptor.Get(element).Members
+            .Where(x => x.Member.IsDefined(typeof(global::Immutive.StructuralView.StructureSchemaKeyAttribute), false)).ToArray();
+        return keys.Length switch
+        {
+            0 => null,
+            1 => keys[0],
+            _ => throw new NotSupportedException("Multiple attribute key components are not implemented yet.")
+        };
     }
 
     private static ReflectionPlan FlagsPlan<T>() where T:struct,Enum => new ReflectionFlagsPlan<T>();

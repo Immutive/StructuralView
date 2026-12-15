@@ -31,7 +31,7 @@ public sealed partial class StructureSchema<T>
             return member;
         });
         var next = new DefinitionContext(context.Family, source: context);
-        var result = source.Extend(b => b.Calculate(new(id), names, evaluate));
+        var result = source.Extend(b => b.Calculate(next.NewMember(id), names, evaluate));
         next.Register(id, typeof(TValue));
         next.RegisterScalar<TValue>(id, null, null, contract);
         return FromSchema(Id, result, next);

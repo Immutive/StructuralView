@@ -15,6 +15,9 @@ internal sealed class ComputedMember<T, TValue>(MemberId id, string[] inputs,
 {
     private readonly PathSegment.Member name = new(id.Value, presentationOwner: typeof(T));
     internal override string DefinitionName => name.Id;
+    internal override Type DeclaredType => typeof(TValue);
+    internal override GeneratedMember<T> WithElement<TElement>(PathSegment.Member name, FieldSchema<TElement> element)
+        => throw new NotSupportedException("A scalar calculation has no element schema.");
     internal override GeneratedAddress Address => new(typeof(T), null, name.Id, MemberTypes.Property);
     internal override bool IgnoredByDefault => false;
     internal override Func<object?, CultureInfo, string?>? KeyFormatter => null;

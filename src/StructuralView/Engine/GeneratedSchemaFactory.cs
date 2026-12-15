@@ -158,7 +158,8 @@ internal static class GeneratedSchemaFactory
             return rule is null?defaultPlan(factory):
                 rule is IKeyRule<T> typed?typed.Bind(descriptor.KeyAccessors(),factory):
                 throw new InvalidOperationException("Sequence identity rule has an incompatible element domain.");
-        });
+        }, (FieldSchema<T> element) => SequenceCore(convert, () => element.Definition, defaultPlan,
+            declaredKeyType, declaredKeyFormatter));
 
     /// <summary>生成専用。辞書のスキーマを構築します。</summary>
     /// <typeparam name="C">辞書の宣言型。</typeparam>
