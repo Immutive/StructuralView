@@ -7,6 +7,8 @@ static class Program
     {
         Arithmetic();
         Console.WriteLine("29 関数、decimal、入力制限、演算エラーを確認。");
+        ParcelReport.Verify();
+        Prices.Verify();
     }
 
     private static void Arithmetic()

@@ -141,6 +141,10 @@ def main():
         run(ROOT / "artifacts/aot" / AOT_PROJECT)
     else:
         contracts()
+        formulas = ROOT / "eng/spikes/FieldFormulas"
+        run("dotnet", "build", formulas, "-c", "Release", "-warnaserror")
+        for target in ["net10.0", "net11.0"]:
+            run("dotnet", formulas / "bin/Release" / target / "FieldFormulas.dll")
     consume(args.aot)
 
 
