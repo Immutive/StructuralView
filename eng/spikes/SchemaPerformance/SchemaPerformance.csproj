@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/StructuralView/StructuralView.csproj" />
+    <AssemblyMetadata Include="SDK" Value="$(NETCoreSdkVersion)" />
+  </ItemGroup>
+</Project>

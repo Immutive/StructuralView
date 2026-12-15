@@ -141,6 +141,9 @@ def main():
         run(ROOT / "artifacts/aot" / AOT_PROJECT)
     else:
         contracts()
+        for target in ("net10.0", "net11.0"):
+            run("dotnet", "run", "--project", "eng/spikes/SchemaPerformance", "-c", "Release", "-f", target,
+                "--", "--check")
     consume(args.aot)
 
 
