@@ -96,6 +96,36 @@ internal sealed record RenderLabelSet
     /// <summary>非優先側だけにある行の側ラベルと表示パスを引数0、1とする書式です。</summary>
     public string OtherPathFormat { get; init; } = "{0}: {1}";
 
+    internal string Status(ComparisonRow row, RenderCellPair pair, bool collapsed)
+    {
+        var direct = row.After?.DirectChange ?? row.Before?.DirectChange;
+        var source = (row.After ?? row.Before)!;
+        string status = direct switch
+        {
+            Engine.Change.Added => Added,
+            Engine.Change.Removed => Removed,
+            Engine.Change.Modified => Modified,
+            Engine.Change.Reordered => Reordered,
+            _ when source.Source.RelatedChange is null && source.Role == ProjectionRole.Node
+                => Unchanged,
+            _ => ""
+        };
+        if (pair.HasDisplayCollision) status += $" ({DisplayCollision})";
+        if (collapsed) status += $" ({Collapsed})";
+        return status;
+    }
+
+    internal string StateLabel(RenderCellKind kind) => kind switch
+    {
+        RenderCellKind.Null => Null,
+        RenderCellKind.EmptyString => EmptyString,
+        RenderCellKind.Group => Group,
+        RenderCellKind.EmptyGroup => EmptyGroup,
+        RenderCellKind.Missing => Missing,
+        RenderCellKind.NotProjected => NotProjected,
+        _ => throw new InvalidOperationException("Unknown render state.")
+    };
+
     /// <summary>RenderLabels.プロパティ名のキーとUIカルチャで解決し、未指定は日本語または英語で補います。</summary>
     public static RenderLabelSet FromCulture(CultureInfo uiCulture, Func<string, CultureInfo, string?>? resourceResolver = null)
     {

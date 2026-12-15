@@ -21,6 +21,17 @@ var english = new StructureStyle { UICulture = en, Culture = en };
 var markdown = comparison.RenderMarkdown(japanese);
 var html = comparison.RenderHtml(english);
 
+StructureDisplayTree current = tree.ForDisplay(japanese);
+var customer = japanese.WithMember<Order>(nameof(Order.Shipping), new() { Hidden = true });
+var screen = comparison.ForDisplay(customer);
+var price = screen.After.Values.Single();
+var previous = screen.GetCounterpart(price);
+Console.WriteLine($"{price.DisplayPath}  {previous?.Text} → {price.Text}  {price.Status}");
+Require(current.Root!.Children.Count == 2 && current.Values.Count() == 3, "表示用ツリーの探索");
+Require(screen.ChangeCount == 2 && screen.HiddenChangeCount == 1 &&
+    price.DisplayPath == "明細・7・単価" && previous?.Text == "100" && price.Text == "50" &&
+    price.Status == "変更", "購入者に表示する差分");
+
 var treeMarkdown = comparison.RenderMarkdown(japanese with { Layout = new StructureLayout.Tree() });
 var grouped = comparison.RenderHtml(japanese with { Layout = new StructureLayout.Grouped() });
 var wide = japanese with { Layout = new StructureLayout.Flat(StructureTableShape.Wide) };

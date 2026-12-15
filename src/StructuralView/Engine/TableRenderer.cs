@@ -106,19 +106,7 @@ internal static partial class TableRenderer
             rendered = true;
             string name = table is null ? output.Name(paths, entry, pathOverride) : "";
             var pair = RenderCellPair.From(row, context, before, after);
-            var source = (row.After ?? row.Before)!;
-            string status = direct switch
-            {
-                Change.Added => labels.Added,
-                Change.Removed => labels.Removed,
-                Change.Modified => labels.Modified,
-                Change.Reordered => labels.Reordered,
-                _ when source.Source.RelatedChange is null && source.Role == ProjectionRole.Node
-                    => labels.Unchanged,
-                _ => ""
-            };
-            if (pair.HasDisplayCollision) status += $" ({labels.DisplayCollision})";
-            if (direct is not null && omitted.Remove(direct)) status += $" ({labels.Collapsed})";
+            string status = labels.Status(row, pair, direct is not null && omitted.Remove(direct));
             string oldValue = output.Cell(pair.Before);
             string newValue = output.Cell(pair.After);
             if (table is not null)
@@ -167,18 +155,7 @@ internal static partial class TableRenderer
             this.comparison = comparison;
             Layout = configuration?.Layout ?? (comparison ? DefaultComparison : DefaultTree);
             Inline = comparison && configuration?.ValueLayout is ComparisonValueLayout.Inline;
-            if (configuration?.Labels is { } labels)
-            {
-                Labels = labels(context.UICulture) ?? throw new ArgumentException("Missing render labels.", nameof(configuration));
-                Labels.Validate();
-            }
-            else Labels = RenderLabelSet.FromCulture(context.UICulture);
-            PathFormat = configuration?.PathFormat is { } pathFormat
-                ? pathFormat(context.UICulture) ?? throw new ArgumentException("Missing path format.", nameof(configuration))
-                : new PathFormatConfiguration();
-            ArgumentNullException.ThrowIfNull(PathFormat.Separator);
-            ArgumentNullException.ThrowIfNull(PathFormat.SegmentPrefix);
-            ArgumentNullException.ThrowIfNull(PathFormat.SegmentSuffix);
+            (Labels, PathFormat) = RenderConfiguration.Resolve(configuration, context);
         }
 
         internal string Name(RenderPaths paths, RenderPathIndex.Entry entry, string? pathOverride = null)
@@ -224,16 +201,7 @@ internal static partial class TableRenderer
                 return groupState ??= writer.State(Labels.Group);
             string text = writer.Escape(cell.Text ?? "");
             if (cell.Kind == RenderCellKind.Value) return text;
-            var label = cell.Kind switch
-            {
-                RenderCellKind.Null => Labels.Null,
-                RenderCellKind.EmptyString => Labels.EmptyString,
-                RenderCellKind.Group => Labels.Group,
-                RenderCellKind.EmptyGroup => Labels.EmptyGroup,
-                RenderCellKind.Missing => Labels.Missing,
-                RenderCellKind.NotProjected => Labels.NotProjected,
-                _ => throw new InvalidOperationException("Unknown render state.")
-            };
+            var label = Labels.StateLabel(cell.Kind);
             var state = writer.State(label);
             return text.Length == 0 ? state : $"{text} ({state})";
         }

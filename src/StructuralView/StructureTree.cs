@@ -112,7 +112,7 @@ public sealed class StructureValue
 }
 
 /// <summary>一つの入力から読み取る値のツリーです。ノードの探索、値の列挙、出力で取得済みの値を共有します。</summary>
-public sealed class StructureTree
+public sealed partial class StructureTree
 {
     private readonly Lazy<E.StructureNode> root;
     private StructureNode? publicRoot;
@@ -203,17 +203,19 @@ public sealed class StructureChange
     private StructureNode? before;
     private StructureNode? after;
 
+    internal static StructureChangeKind KindOf(E.Change change) => change switch
+    {
+        E.Change.Added => StructureChangeKind.Added,
+        E.Change.Removed => StructureChangeKind.Removed,
+        E.Change.Modified => StructureChangeKind.Modified,
+        E.Change.Reordered => StructureChangeKind.Reordered,
+        _ => throw new InvalidOperationException("Unknown change kind.")
+    };
+
     internal StructureChange(E.Change change, E.Comparison owner)
     {
         location = change.Path;
-        Kind = change switch
-        {
-            E.Change.Added => StructureChangeKind.Added,
-            E.Change.Removed => StructureChangeKind.Removed,
-            E.Change.Modified => StructureChangeKind.Modified,
-            E.Change.Reordered => StructureChangeKind.Reordered,
-            _ => throw new InvalidOperationException("Unknown change kind.")
-        };
+        Kind = KindOf(change);
         left = change switch { E.Change.Removed c => c.Before, E.Change.Modified c => c.Before, _ => null };
         right = change switch { E.Change.Added c => c.After, E.Change.Modified c => c.After, _ => null };
         // 論理位置は削除時には変更前、それ以外は変更後の実際の位置。
@@ -286,7 +288,7 @@ public sealed class StructureChange
 }
 
 /// <summary>左右の評価結果と遅延取得する差分です。同じインスタンスから表示・集計を行います。</summary>
-public sealed class StructureComparison
+public sealed partial class StructureComparison
 {
     private readonly E.Comparison inner;
     private StructureTree? before;

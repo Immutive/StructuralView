@@ -7,6 +7,9 @@ internal static class Program
 {
     public static void Main(string[] args)
     {
+        if (args is ["--save", var output]) { File.WriteAllText(output, Orders.Save()); return; }
+        if (args is ["--restore", var input]) { Orders.Restore(File.ReadAllText(input)); return; }
+        Orders.Verify();
         Arithmetic.Verify();
         Conversions.Verify();
         Console.WriteLine("PASS 四則演算、関数、丸め、演算エラーと入力制限");
