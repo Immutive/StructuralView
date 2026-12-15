@@ -14,6 +14,23 @@ dotnet run --project benchmarks/StructuralView.Benchmarks -c Release --no-build 
 
 標準出力を保存すると、`#` で始まる環境や判定の行を除いて TSV として読めます。実行時間を追うときは、同じランナーでほかの負荷を避けて複数回実行し、SDK、ランタイム、CPU、GC 設定も記録してください。
 
+## 表示用ツリーを使い回す費用
+
+自作画面で左右の単価の表示文字列を走査する場合を [別に計測できます](StructuralView.Benchmarks/Display.cs)。
+
+```sh
+dotnet run --project benchmarks/StructuralView.Benchmarks -c Release -- --display
+```
+
+512 明細から単価を選び、8 件の変更、全件の変更、全件の追加、全件の削除を比べます。表示言語は日本語、数値書式はドイツ語です。追加・削除に伴う子項目の読み取りを含め、初回の表示を済ませてから測ります。
+
+| 操作 | 計測に含む処理 |
+|---|---|
+| `display` | 比較結果から `ForDisplay` で表示ツリーを作り、両側の `Values` で `Text` の長さを合計 |
+| `display-reuse` | 表示ツリーを保持し、同じ合計値を再計算 |
+
+両行の `live_B` は比較結果を保持したまま表示用の比較結果を追加した場合の推定保持量です。入力値の再取得や再比較は 0 回です。これは画面の描画処理を含まない参考計測です。`--verify` の対象は次の節以降の条件です。
+
 ## 入力と事前検査
 
 [入力](StructuralView.Benchmarks/Orders.cs) の行番号を 0 から数えます。ID は行番号 + 7、単価は 1,200 + 行番号、数量は 1 です。左右に別の配列と行を作り、変更行の単価だけを 0.50 増やします。順序とキー集合は同一です。

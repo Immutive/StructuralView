@@ -175,6 +175,7 @@ foreach (var schema in new[] { ErrorCase.StructureSchema, StructureSchema.From<E
         Check(CultureInfo.CurrentUICulture == ambient, "例外後の言語");
     }
 }
+DisplayTree.Verify();
 Console.WriteLine("表示属性の照合に成功しました。生成・Reflection・実行時定義、3 通りの言語と書式");
 
 static void Check(bool condition, string subject)

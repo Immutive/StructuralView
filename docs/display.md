@@ -13,6 +13,32 @@
 
 送料を隠した表には「非表示の差分は1件です。」と表示されます。表示言語や項目の順序を変えても、送料の変更は `Changes` に残り、元のツリーから金額を参照できます。取得を避けたい項目は、最初に選択から外してください。
 
+## 自作の画面に表示する
+
+[注文の実行例](../examples/OrderReview/Program.cs) の `tree` は変更後の入力を読んだ結果、`comparison` は二つの注文の比較結果です。購入者向けの画面では送料を隠し、変更のあった単価を表示します。
+
+```csharp
+StructureDisplayTree current = tree.ForDisplay(japanese);
+var customer = japanese.WithMember<Order>(nameof(Order.Shipping), new() { Hidden = true });
+var screen = comparison.ForDisplay(customer);
+var price = screen.After.Values.Single();
+var previous = screen.GetCounterpart(price);
+Console.WriteLine($"{price.DisplayPath}  {previous?.Text} → {price.Text}  {price.Status}");
+```
+
+```text
+明細・7・単価  100 → 50  変更
+```
+
+- **親子をたどる**　`current.Root` から `Children` をたどり、`Name` と `Text` を使います。ルートを隠すと `Root` は null です。子だけをすべて隠したときはルートが残ります。表示用の文字列はプレーンテキストです。HTML に埋め込む際はエスケープしてください。
+- **値を並べる**　`current.Values` は表示順に単一値のノードを返します。空文字と null は `IsEmptyString` と `IsNull` で区別できます。小数の単価を別システムに渡す場合は、丸める前の値を `tree.Values` から取得します。
+- **左右を対応付ける**　`screen.Before` と `screen.After` はそれぞれ `StructureDisplayTree` です。明細を並べ替えても、`GetCounterpart` は比較時の対応に従います。相手が表示されていないときは null を返します。追加と削除は該当する側で子までたどれます。
+- **変更を数える**　この例の `ChangeCount` は 2、`HiddenChangeCount` は 1 です。追加した明細の一部を隠すと、明細の追加 1 件を `PartiallyVisibleChangeCount` に数えます。平坦化で変更箇所のノードがなくなり、変更全体が表示されている場合は `UnrepresentedChangeCount` に数えます。
+
+`ForDisplay` は表示対象をまとめて書式化します。同じ画面を描き直すときは結果を使い回せます。比較では既定で差分に関連する項目に絞ります。全項目を表示する場合は `DifferencesOnly = false` にします。表の配置を指定する `Layout` はツリーの形に影響しません。
+
+> `GetSourcePath()` は元の位置と実際のキーを返します。非表示にしてもアクセス制御はできません。画面を共有する前に渡すデータとキーを確認してください。
+
 ## 表示言語と数値書式
 
 項目名には .NET の `Display`、送料の金額には `DisplayFormat` を付けます。[モデル](../tests/OrderExample/Order.cs) と [日本語](../tests/OrderExample/Labels.ja.resx)・[既定言語](../tests/OrderExample/Labels.resx) のリソースを参照してください。
