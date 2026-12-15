@@ -10,6 +10,7 @@ CheckRuleMigration();
 CheckRequestedRows();
 SelectionScreen.CheckSavedRows();
 SelectionScreen.CheckOrigins();
+StoredColumns.Check();
 CheckScopes();
 CheckPredicate();
 CheckPredicateOwner();
