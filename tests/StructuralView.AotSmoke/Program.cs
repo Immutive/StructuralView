@@ -57,6 +57,15 @@ var changes = new ChangeCount();
 if (!source.VisitChanges(before, after, ref changes) || changes.Modified != 1 || changes.Reordered != 1)
     throw new InvalidOperationException("Unexpected full change visitor result.");
 
+// 位置で照合する配列のループを、利用側のアセンブリに生成したコードから実行する。
+var batch = AotBatch.StructureSchema;
+var current = new AotBatch([new(7, 11), new(8, 20)]);
+var total = new Sum();
+var changedRows = new ChangeCount();
+if (!batch.VisitValues(current, ref total) || total.Value != 31 ||
+    !batch.VisitChanges(new([new(7, 10), new(8, 20)]), current, ref changedRows) || changedRows.Modified != 1)
+    throw new InvalidOperationException("Unexpected array visitor result.");
+
 StructureField<AotItem, double> doubled = null!;
 var explicitSchema = StructureSchema.Define<AotItem>("explicit", builder => doubled = builder.Scalar("doubled", p => p.Price * 2));
 if (!Equals(explicitSchema.Select(doubled).Read(new(7, 4)).Values.Single().Value, 8d))

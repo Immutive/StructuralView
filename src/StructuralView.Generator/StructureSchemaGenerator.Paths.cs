@@ -22,14 +22,12 @@ public sealed partial class StructureSchemaGenerator
             "入力を読み取り、比較するための共通のスキーマです。");
         Property(PathName(root, "Root"), "StructureFields", "default", "生成したスキーマの項目を型付きで指定します。");
         if (!conflict) b.AppendLine("    }");
-        var arrays = new HashSet<Node>(nodes.SelectMany(n => n.Members)
-            .Where(m => m.Kind == Kind.Repeat && m.Type is IArrayTypeSymbol { Rank: 1 }).Select(m => m.Child!));
         foreach (var node in nodes)
         {
             var source = TypeName(node.Type);
             var i = node.Index;
             var name = Literal(node == root ? id : id + "::" + node.Type.ToDisplayString());
-            bool direct = arrays.Contains(node) && CanEmitRows(node);
+            bool direct = node.ArrayElement && CanEmitRows(node);
             var baseType = direct ? $" : {Api}StructureGeneratedRows<{source}>" : "";
             var define = direct ? "Define" : $"{Api}StructureSchema.Define<{source}>";
             b.AppendLine($"    private sealed class Node{i}{baseType} {{")

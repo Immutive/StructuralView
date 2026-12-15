@@ -9,7 +9,7 @@ using Immutive.StructuralView.Engine;
 
 namespace Immutive.StructuralView.Generator;
 
-/// <summary>公開 Builder の呼び出しだけを生成する増分生成器です。</summary>
+/// <summary>公開 Builder を使ってスキーマを定義し、対応する配列では訪問処理も生成します。</summary>
 [Generator(LanguageNames.CSharp)]
 public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
 {
@@ -155,6 +155,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
         internal int Index { get; } = index;
         internal List<Member> Members { get; } = new();
         internal ISymbol? Key { get; set; }
+        internal bool ArrayElement { get; set; }
         internal bool Active { get; set; }
     }
     private sealed class Member(ISymbol symbol, string id, ITypeSymbol type, Kind kind)
@@ -181,6 +182,9 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
         private readonly Dictionary<ITypeSymbol, Node> index = new(SymbolEqualityComparer.IncludeNullability);
         private readonly INamedTypeSymbol? dictionary = compilation.GetTypeByMetadataName("System.Collections.Generic.Dictionary`2");
         private readonly INamedTypeSymbol? set = compilation.GetTypeByMetadataName("System.Collections.Generic.HashSet`1");
+        // 生成器だけを更新しても、参照先が対応していなければ従来どおり Builder だけを使う。
+        private readonly bool supportsRows = compilation.GetTypeByMetadataName(
+            "Immutive.StructuralView.StructureGeneratedRows`1") is { DeclaredAccessibility: Accessibility.Public };
         internal List<Node> Nodes { get; } = new();
         internal bool Failed { get; private set; }
 
@@ -262,6 +266,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
                     member = new(symbol, id!, valueType, isMap ? Kind.Dictionary : Kind.Repeat) { KeyType = mapKey };
                     member.Child = Build(elementType, symbol);
                     if (member.Child is null) continue;
+                    if (supportsRows && valueType is IArrayTypeSymbol { Rank: 1 }) member.Child.ArrayElement = true;
                     member.Self = member.Child == node;
                     if (isMap && member.Child.Active)
                         Error(Unsupported, symbol, "辞書を経由する再帰定義には対応していません。");

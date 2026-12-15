@@ -37,6 +37,29 @@ public static class Example
         string.Join("\n", errors.Select(d => d.ToString())));
 });
 
+Run("位置で照合する配列だけに、行の型ごとに一組の訪問処理を生成", () =>
+{
+    var (compilation, generated) = Generate("""
+using System.Collections.Generic;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureSchema("invoice")]
+public record Invoice(Row[] Lines, Row[] Returns, Keyed[] ById, Other[] Nested, List<Note> Notes, Extra[] Mapped);
+public record Row(double? Z, int @class, string? A);
+public record Keyed([property: StructureSchemaKey] int Id);
+public record Other(Row Row);
+public record Note(string Text);
+public record Extra([property: StructureSchemaMemberId("other")] int Id);
+""");
+    var errors = generated.Diagnostics.Concat(compilation.GetDiagnostics())
+        .Where(d => d.Severity is DiagnosticSeverity.Warning or DiagnosticSeverity.Error).ToArray();
+    Assert(errors.Length == 0, string.Join("\n", errors.Select(d => d.ToString())));
+    var source = generated.GeneratedTrees.Single().ToString();
+    Assert(source.Split("StructureGeneratedRows<").Length == 2 &&
+        source.Contains("StructureGeneratedRows<global::GeneratedSample.Row>", StringComparison.Ordinal),
+        "単純な配列の型だけを一度生成する");
+});
+
 Run("型付きハンドル・キー・属性と Reflection の意味が一致", () => Execute("""
 using System;
 using System.Linq;
