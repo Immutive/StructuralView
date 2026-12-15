@@ -87,4 +87,23 @@ internal sealed class RenderConfiguration
     public Func<CultureInfo, PathFormatConfiguration>? PathFormat { get; init; }
     /// <summary>UIカルチャから出力ごとに一度だけ見出しや状態のラベルを解決します。</summary>
     public Func<CultureInfo, RenderLabelSet>? Labels { get; init; }
+
+    internal static (RenderLabelSet, PathFormatConfiguration) Resolve(
+        RenderConfiguration? configuration, PresentationContext context)
+    {
+        RenderLabelSet labelsForOutput;
+        if (configuration?.Labels is { } labels)
+        {
+            labelsForOutput = labels(context.UICulture) ?? throw new ArgumentException("Missing render labels.", nameof(configuration));
+            labelsForOutput.Validate();
+        }
+        else labelsForOutput = RenderLabelSet.FromCulture(context.UICulture);
+        var format = configuration?.PathFormat is { } pathFormat
+            ? pathFormat(context.UICulture) ?? throw new ArgumentException("Missing path format.", nameof(configuration))
+            : new PathFormatConfiguration();
+        ArgumentNullException.ThrowIfNull(format.Separator);
+        ArgumentNullException.ThrowIfNull(format.SegmentPrefix);
+        ArgumentNullException.ThrowIfNull(format.SegmentSuffix);
+        return (labelsForOutput, format);
+    }
 }

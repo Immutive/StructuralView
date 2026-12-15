@@ -20,6 +20,14 @@ var comparison = selected.Compare(before, after);
 if (comparison.Changes.Count() != 1 || !comparison.RenderMarkdown().Contains("11", StringComparison.Ordinal))
     throw new InvalidOperationException("Unexpected generated comparison.");
 
+var style = new StructureStyle { Culture = System.Globalization.CultureInfo.InvariantCulture, NumberFormat = "F1" };
+StructureDisplayTree display = restored.Read(after).ForDisplay(style);
+var screen = comparison.ForDisplay(style);
+var amount = screen.After.Values.Single();
+if (display.Values.Single().Text != "11.0" || amount.Text != "11.0" ||
+    screen.GetCounterpart(amount)?.Text != "10.0" || amount.GetSourcePath() is not [_, { Key: 7 }, _])
+    throw new InvalidOperationException("Unexpected Native AOT display tree.");
+
 var lines = AotInvoice.StructureFields.Lines;
 var keyed = AotInvoice.StructureSchema.WithKey(lines.Source, lines.Id, policyId: "invoice-line");
 var price = keyed.GetRepeat(lines.Source).ByKey(7).Get(lines.Price);

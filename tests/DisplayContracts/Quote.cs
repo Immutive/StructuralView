@@ -55,6 +55,12 @@ internal static class Quote
             var customer = new StructureStyle { UICulture = new("ja-JP") }
                 .WithMember<Line>("Quantity", new() { Hidden = true });
             Check(comparison.RenderMarkdown(customer).Contains("非表示の差分は1件"));
+            var screen = comparison.ForDisplay(customer);
+            Check(screen is { ChangeCount: 4, HiddenChangeCount: 1 });
+            Check(!screen.After.Values.Any(n => n.GetSourcePath() is [_, _, { MemberId: "Quantity" }]));
+            var changedTax = screen.After.Values.Single(n => n.GetSourcePath() is [_, { Key: 8 }, { MemberId: "Tax" }]);
+            Check(changedTax.ChangeKind == StructureChangeKind.Modified);
+            Check(screen.GetCounterpart(changedTax)?.GetSourcePath().Equals(changedTax.GetSourcePath()) == true);
             Check(comparison.Changes.SequenceEqual(changes) && calculated.Count == 6);
         }
     }
