@@ -14,20 +14,20 @@ foreach (var schema in new[] { generated, reflected, manual })
     int calls = 0, derivedCalls = 0;
     var width = schema.Field<double>("Width");
     var height = schema.Field<double>("Height");
-    var withDiagonal = schema.WithCalculation("Diagonal", "diagonal/v1",
+    var withDiagonal = schema.WithCalculation("Diagonal", new("cm", "diagonal/v1"),
         values =>
         {
             Interlocked.Increment(ref calls);
             return Math.Sqrt(values[0] * values[0] + values[1] * values[2]);
         }, width, height, height);
     var diagonal = withDiagonal.Field<double>("Diagonal");
-    var final = withDiagonal.WithCalculation("Allowance", "allowance/v1", values =>
+    var final = withDiagonal.WithCalculation("Allowance", new(calculationId: "allowance/v1"), values =>
     {
         Interlocked.Increment(ref derivedCalls);
         return values[0] + values[1];
     }, diagonal, width);
     var allowance = final.Field<double>("Allowance");
-    Check(diagonal.Info.Contract?.CalculationId == "diagonal/v1");
+    Check(diagonal.Info.Contract is { UnitId: "cm", CalculationId: "diagonal/v1" });
     saved ??= final.Select(allowance, diagonal, width).SaveSelection();
     var projected = final.RestoreSelection(saved);
     var before = new Parcel(3, 4);
@@ -49,22 +49,28 @@ foreach (var schema in new[] { generated, reflected, manual })
     Values(final.Select(allowance).Read(before), 8);
     Check(before.Reads == 5 && calls == 3 && derivedCalls == 3);
     Check(schema.GetFields().Count() == 2);
-    Reject<InvalidOperationException>(() => projected.WithCalculation("New", "v1", v => v[0], width));
-    Reject<ArgumentException>(() => final.WithCalculation("New", "v1", v => v[0],
+    Reject<InvalidOperationException>(() => projected.WithCalculation("New", new(calculationId: "v1"), v => v[0], width));
+    Reject<ArgumentException>(() => final.WithCalculation("New", new(calculationId: "v1"), v => v[0],
         StructureSchema.From<Parcel>("parcel").Field<double>("Width")));
-    Reject<ArgumentOutOfRangeException>(() => final.WithCalculation("New", "v1", v => v[0],
+    Reject<ArgumentOutOfRangeException>(() => final.WithCalculation("New", new(calculationId: "v1"), v => v[0],
         Enumerable.Repeat(width, 33).ToArray()));
     CheckRows(final, keyed: true);
     CheckRows(final, keyed: false);
     CheckFailures(schema);
 }
 
+var literal = generated.WithCalculation<double>("Default", new(calculationId: "constant"), _ => 7d);
+var constantInput = new Parcel(3, 4);
+Values(literal.Select(literal.Field<double>("Default")).Read(constantInput), 7);
+Check(constantInput.Reads == 0);
+Reject<ArgumentException>(() => generated.WithCalculation<double>("Wrong", new(), _ => 7d));
+
 // Keep sibling dependency reads on the same memoization page.
 var wide = generated.Extend(b =>
 {
     for (int i = 0; i < 61; i++) b.Scalar($"Item{i}", p => p.Width);
 });
-var limit = wide.WithCalculation("Copy", "copy", v => v[0], Parcel.StructureFields.Width);
+var limit = wide.WithCalculation("Copy", new(calculationId: "copy"), v => v[0], Parcel.StructureFields.Width);
 Values(limit.Select(limit.Field<double>("Copy")).Read(new(3, 4)), 3);
 Reject<NotSupportedException>(() => limit.Extend(b => b.Scalar("More", p => p.Height)));
 
@@ -73,9 +79,10 @@ var money = StructureSchema.Define<Line>("line", b =>
     b.Scalar("UnitPrice", x => x.UnitPrice);
     b.Scalar("Quantity", x => x.Quantity);
 });
-var orders = money.WithCalculation("Total", "line-total/v1", v => v[0] * v[1],
+var orders = money.WithCalculation("Total", new(calculationId: "line-total/v1"), v => v[0] * v[1],
     money.Field<decimal>("UnitPrice"), money.Field<decimal>("Quantity"));
 Check(orders.Select(orders.Field<decimal>("Total")).Read(new(2.55m, 3m)).Values.Single().Value is 7.65m);
+Timings.Run(args is ["--measure"]);
 Console.WriteLine("PASS TypedComputation: shared scalar and column slots, independent results, errors, selection and visitors.");
 
 static void CheckRows(StructureSchema<Parcel> schema, bool keyed)
@@ -135,7 +142,7 @@ static void CheckFailures(StructureSchema<Parcel> schema)
     {
         int attempts = 0;
         var failure = new ArithmeticException("Test error");
-        var broken = schema.WithCalculation("Broken", "fail", v =>
+        var broken = schema.WithCalculation("Broken", new(calculationId: "fail"), v =>
         {
             Interlocked.Increment(ref attempts);
             throw failure;

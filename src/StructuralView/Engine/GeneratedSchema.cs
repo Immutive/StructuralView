@@ -206,17 +206,20 @@ internal sealed class GeneratedSchema<T>
                 if (value is null) return StructureNode.Scalar.Create(segment, value);
                 var ancestry = state.Enter(value, trackReference);
                 if (calculations is not null) return Calculate(value, ancestry, segment, keySlot);
-                if (state.Deferred)
-                    return StructureNode.Group.DeferredObject(segment, layout,
-                        i => i == keySlot
-                            ? new StructureNode.Scalar(bound[i].Name, ((PathSegment.Key)segment).Value, bound[i].Scalar()!)
-                            : bound[i].InspectNode(value, ancestry, bound[i].Name), typeof(T));
+                if (state.Deferred) return Deferred(value, ancestry, segment, keySlot);
 
                 var children = ImmutableArray.CreateBuilder<StructureNode>(bound.Length);
                 foreach (var member in bound)
                     children.Add(member.InspectNode(value, ancestry, member.Name));
                 return new StructureNode.Group(segment, GroupKind.Object, children.MoveToImmutable(), declaredType: typeof(T));
             }
+
+            StructureNode Deferred(T value, TraversalState ancestry, PathSegment segment, int keySlot)
+                => StructureNode.Group.DeferredObject(segment, layout,
+                    i => i == keySlot
+                        ? new StructureNode.Scalar(bound[i].Name, ((PathSegment.Key)segment).Value, bound[i].Scalar()!)
+                        : bound[i].InspectNode(value, ancestry, bound[i].Name), typeof(T));
+
             StructureNode Calculate(T value, TraversalState ancestry, PathSegment segment, int keySlot)
             {
                 StructureNode.Group owner = null!;
