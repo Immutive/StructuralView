@@ -13,6 +13,7 @@
   <Project Path="tests/SelectionContracts/SelectionContracts.csproj" />
   <Project Path="tests/StructuralView.Acceptance/StructuralView.Acceptance.csproj" />
   <Project Path="tests/StructuralView.AotSmoke/StructuralView.AotSmoke.csproj" />
+  <Project Path="tests/StructuralView.CalculationContracts/StructuralView.CalculationContracts.csproj" />
   <Project Path="tests/StructuralView.CompositionAcceptance/StructuralView.CompositionAcceptance.csproj" />
   <Project Path="tests/StructuralView.EngineRegression/StructuralView.EngineRegression.csproj" />
   <Project Path="tests/StructuralView.FormulaTests/StructuralView.FormulaTests.csproj" />
