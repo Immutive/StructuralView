@@ -3,12 +3,13 @@ using System.Runtime.CompilerServices;
 
 static class Program
 {
-    public static void Main()
+    public static void Main(string[] args)
     {
         Arithmetic();
         Console.WriteLine("29 関数、decimal、入力制限、演算エラーを確認。");
         ParcelReport.Verify();
         Prices.Verify();
+        Timings.Verify(args.Contains("--measure"));
     }
 
     private static void Arithmetic()
