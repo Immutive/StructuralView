@@ -42,14 +42,16 @@ static class ParcelReport
     {
         var scopes = new[] { Scope(Parcel.StructureSchema), Scope(StructureSchema.From<Parcel>("parcels")), Scope(Manual()) };
         foreach (var scope in scopes)
+        foreach (var mode in new[] { Evaluation.SeparateRead, Evaluation.Shared })
         {
             var before = new Parcel(3, 4);
             var after = new Parcel(6, 8);
-            var bound = scope.Bind(Diagonal, Distance);
+            var bound = scope.Bind(Diagonal, Distance, mode: mode);
             var saved = FormulaStore.Save(bound);
             foreach (var target in scopes)
+            foreach (var restoreMode in new[] { Evaluation.SeparateRead, Evaluation.Shared })
             {
-                var result = FormulaStore.Restore(saved, target, Distance);
+                var result = FormulaStore.Restore(saved, target, Distance, restoreMode);
                 var input = new Parcel(3, 4);
                 var tree = result.Read(input);
                 Check(input.WidthReads == 0 && input.HeightReads == 0);
@@ -64,19 +66,18 @@ static class ParcelReport
             _ = comparison.RenderHtml();
             _ = comparison.RenderMarkdown();
             Check(before.WidthReads == 1 && after.WidthReads == 1 && before.HeightReads == 1 && after.HeightReads == 1);
-            Check(scope.Bind("5", Distance).Evaluate(before) == 5 && before.WidthReads == 1);
+            Check(scope.Bind("5", Distance, mode: mode).Evaluate(before) == 5 && before.WidthReads == 1);
 
             var reuse = new Parcel(3, 4);
             var schema = bound.Schema;
             var both = schema.Select(schema.GetField<double>("width"), schema.GetField<double>("diagonal"));
             Check(both.Read(reuse).Values.Select(x => (double)x.Value!).SequenceEqual([3d, 5d]));
-            // 現行 API の制約。計算項目と直接選んだ項目は別々の Read で取得される。
-            Check(reuse.WidthReads == 2 && reuse.HeightReads == 1);
+            Check(reuse.WidthReads == (mode == Evaluation.Shared ? 1 : 2) && reuse.HeightReads == 1);
             Reject(Fault.UnknownField, () => scope.Bind("2 * [cost]", Distance));
             Reject(Fault.UnknownField, () => scope.Bind("2 * @[cost]", Distance, scope.Names(CultureInfo.InvariantCulture)));
         }
         Persistence(scopes[0]);
-        Console.WriteLine("対角線 5 → 10。生成・Reflection・手書きの 3 × 3 通りで設定を復元。");
+        Console.WriteLine("対角線 5 → 10。生成・Reflection・手書きの 3 × 3 通りで、再取得・共有の両方式の間でも設定を復元。");
     }
 
     private static void Persistence(FormulaScope<Parcel, double> scope)

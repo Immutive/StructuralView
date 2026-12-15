@@ -24,7 +24,7 @@ static class FormulaStore
             JsonElement.Parse(bound.Selected.SaveSelection())), Strict);
 
     internal static StructureSchema<T> Restore<T, TNumber>(string json,
-        FormulaScope<T, TNumber> scope, Rule expected)
+        FormulaScope<T, TNumber> scope, Rule expected, Evaluation mode = Evaluation.SeparateRead)
         where TNumber : unmanaged, IFloatingPoint<TNumber>
     {
         if (json.Length > 1_048_576) throw new InvalidDataException("Document is too large.");
@@ -33,7 +33,7 @@ static class FormulaStore
             throw new InvalidDataException("Unknown version or rule.");
         if (doc.Definition.ValueKind != JsonValueKind.Object || doc.Selection.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("Missing definition or selection.");
-        var bound = scope.Bind(doc.Formula, expected);
+        var bound = scope.Bind(doc.Formula, expected, mode: mode);
         var saved = StructureDefinitionSnapshot.FromJson(doc.Definition.GetRawText());
         if (saved.Compare(bound.Schema.ExportStructure(TypeId)).Count != 0)
             throw new InvalidDataException("Formula or schema has changed.");

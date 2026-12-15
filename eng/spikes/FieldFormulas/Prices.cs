@@ -27,7 +27,7 @@ static class Prices
         var scope = Scope();
         var ja = scope.Names(Japanese);
         const string input = "ROUND([単価] * [数量] * 1.1, 2)";
-        var gross = scope.Bind(input, Total, ja);
+        var gross = scope.Bind(input, Total, ja, Evaluation.Shared);
         Check(gross.StableText == "ROUND([unit-price] * [quantity] * 1.1, 2)");
         Check(gross.Format(scope.Names(English)) == "ROUND([Unit Price] * [Quantity] * 1.1, 2)");
         Check(gross.Evaluate(new(123.45m, 2)) == 271.59m);
@@ -45,7 +45,8 @@ static class Prices
             new("also-price", ["unit-price"])));
         var saved = FormulaStore.Save(gross);
         Check(!saved.Contains("単価"));
-        Check(FormulaStore.Restore(saved, renamed, Total).Read(new(123.45m, 2)).Values.Single().Value is 271.59m);
+        foreach (var mode in new[] { Evaluation.SeparateRead, Evaluation.Shared })
+            Check(FormulaStore.Restore(saved, renamed, Total, mode).Read(new(123.45m, 2)).Values.Single().Value is 271.59m);
         Check(renamed.Bind(gross.StableText, Total).Format(renamed.Names(Japanese)) == "ROUND([価格] * [数量] * 1.1, 2)");
 
         var lines = StructureSchema.Define<Order>("orders", b => b.Repeat("lines", o => o.Lines, gross.Schema));

@@ -8,7 +8,7 @@ static class Program
         if (args is ["--restore", var input])
         {
             var restored = FormulaStore.Restore(File.ReadAllText(input), ParcelReport.Scope(ParcelReport.Manual()),
-                ParcelReport.Distance);
+                ParcelReport.Distance, Evaluation.Shared);
             Check(restored.Read(new(6, 8)).Values.Single().Value is 10d);
             return;
         }

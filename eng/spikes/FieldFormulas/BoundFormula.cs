@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Immutive.StructuralView;
 
+enum Evaluation { SeparateRead, Shared }
 readonly record struct Allowed(string Id, string[] Members, bool Nullable = false);
 sealed record Rule(string Id, string Result, string Unit, int FunctionsVersion = 1);
 
@@ -47,7 +48,8 @@ sealed class FormulaScope<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
         }));
     }
 
-    internal BoundFormula<T, TNumber> Bind(string text, Rule rule, FieldNames? names = null)
+    internal BoundFormula<T, TNumber> Bind(string text, Rule rule, FieldNames? names = null,
+        Evaluation mode = Evaluation.SeparateRead)
     {
         names?.RequireOwner(identity);
         var slots = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -65,7 +67,7 @@ sealed class FormulaScope<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
             }
             return index;
         });
-        return new(identity, Source, expression, rule, dependencies.ToArray(), offsets.ToArray());
+        return new(identity, Source, expression, rule, dependencies.ToArray(), offsets.ToArray(), mode);
     }
 }
 
@@ -74,8 +76,6 @@ sealed class BoundFormula<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
     private readonly object identity;
     private readonly Expression<TNumber> expression;
     private readonly string[] ids;
-    private readonly int[] offsets;
-    private readonly StructureSchema<T>? inputs;
     internal string StableText { get; }
     internal Rule Rule { get; }
     internal StructureFieldContract Contract { get; }
@@ -83,17 +83,15 @@ sealed class BoundFormula<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
     internal StructureSchema<T> Selected { get; }
 
     internal BoundFormula(object identity, StructureSchema<T> source, Expression<TNumber> expression, Rule rule,
-        FormulaScope<T, TNumber>.Input[] dependencies, int[] offsets)
+        FormulaScope<T, TNumber>.Input[] dependencies, int[] offsets, Evaluation mode)
     {
         this.identity = identity;
         this.expression = expression;
-        this.offsets = offsets;
         Rule = rule;
         ids = dependencies.Select(x => x.Id).ToArray();
         StableText = expression.Format(i => FieldNames.Brackets(ids[i]));
         if (StableText.Length > Expression<TNumber>.MaxLength)
             throw new FormulaException(Fault.Limit, Expression<TNumber>.MaxLength);
-        if (dependencies.Length != 0) inputs = source.Select(dependencies.Select(x => x.Field).ToArray());
 
         // ID の境界、型、バージョンも含めて符号化する。ゲッターの実装は推測しない。
         var encoded = JsonSerializer.SerializeToUtf8Bytes(new
@@ -105,7 +103,18 @@ sealed class BoundFormula<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
             })
         });
         Contract = new(rule.Unit, rule.Id + "/" + Convert.ToHexString(SHA256.HashData(encoded)));
-        Schema = source.Extend(b => b.Scalar(rule.Result, Evaluate, contract: Contract));
+        if (mode == Evaluation.Shared)
+        {
+            // 同一階層の数値型だけを許可する。共有できない式の再取得は明示的に選ぶ。
+            var inputs = Array.ConvertAll(dependencies, d => d.Field as StructureField<T, TNumber>
+                ?? throw new NotSupportedException("Nullable inputs require a separate Read."));
+            Schema = source.WithCalculation(rule.Result, Contract, expression.Evaluate, inputs);
+        }
+        else
+        {
+            var inputs = dependencies.Length == 0 ? null : source.Select(dependencies.Select(x => x.Field).ToArray());
+            Schema = source.Extend(b => b.Scalar(rule.Result, x => ReadInputs(x, inputs, expression, offsets), contract: Contract));
+        }
         Selected = Schema.Select(Schema.GetField<TNumber>(rule.Result));
     }
 
@@ -115,9 +124,11 @@ sealed class BoundFormula<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
         return expression.Format(i => names.Token(ids[i]));
     }
 
-    internal TNumber Evaluate(T input)
+    internal TNumber Evaluate(T input) => (TNumber)Selected.Read(input).Values.Single().Value!;
+
+    private static TNumber ReadInputs(T input, StructureSchema<T>? inputs, Expression<TNumber> expression, int[] offsets)
     {
-        Span<TNumber> values = stackalloc TNumber[ids.Length];
+        Span<TNumber> values = stackalloc TNumber[offsets.Length];
         if (inputs is not null)
         {
             int i = 0;
@@ -127,7 +138,7 @@ sealed class BoundFormula<T, TNumber> where TNumber : unmanaged, IFloatingPoint<
                     throw new FormulaException(Fault.Missing, offsets[i]);
                 values[i++] = value;
             }
-            if (i != ids.Length) throw new FormulaException(Fault.Missing, offsets[i]);
+            if (i != offsets.Length) throw new FormulaException(Fault.Missing, offsets[i]);
         }
         return expression.Evaluate(values);
     }
