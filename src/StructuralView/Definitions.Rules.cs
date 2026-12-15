@@ -23,6 +23,7 @@ internal sealed record DefinitionFieldRule<TValue> : DefinitionFieldRule
     internal Func<TValue, CultureInfo, string?>? Format { get; init; }
     internal bool ApplyComparer { get; init; }
     internal bool ApplyFormat { get; init; }
+    internal bool RequiresCalculationId { get; init; }
     internal override Type ValueType => typeof(TValue);
     internal override bool HasFormat => ApplyFormat && Format is not null;
     internal override DefinitionFieldRule At(DefinitionPath path) => this with { Path = path };
@@ -73,7 +74,8 @@ internal sealed partial class DefinitionContext
     }
 
     internal void RegisterScalar<TValue>(string id, IEqualityComparer<TValue>? comparer,
-        Func<TValue, CultureInfo, string?>? format, StructureFieldContract? contract)
+        Func<TValue, CultureInfo, string?>? format, StructureFieldContract? contract,
+        bool requiresCalculationId = false)
     {
         if (comparer is null && format is null && contract is null) return;
         var path = DefinitionPath.Members([id]);
@@ -82,7 +84,8 @@ internal sealed partial class DefinitionContext
             Path = path,
             Comparer = comparer,
             Format = format,
-            Contract = contract
+            Contract = contract,
+            RequiresCalculationId = requiresCalculationId
         });
     }
 
@@ -100,7 +103,12 @@ internal sealed partial class DefinitionContext
         => fieldRules[RuleKey(path)] = Rule<TValue>(path) with { Format = format, ApplyFormat = true };
 
     internal void SetContract<TValue>(DefinitionPath path, StructureFieldContract contract)
-        => fieldRules[RuleKey(path)] = Rule<TValue>(path) with { Contract = contract };
+    {
+        var previous = Rule<TValue>(path);
+        if (previous.RequiresCalculationId && contract.CalculationId is null)
+            throw new ArgumentException("A calculated field requires a calculation ID.", nameof(contract));
+        fieldRules[RuleKey(path)] = previous with { Contract = contract };
+    }
 
     private DefinitionFieldRule<TValue> Rule<TValue>(DefinitionPath path)
     {

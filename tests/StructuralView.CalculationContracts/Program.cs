@@ -116,6 +116,16 @@ static void CheckMixedInputs(StructureSchema<Line> schema)
 
     var calculated = AddTotal(schema);
     var total = calculated.GetField<decimal>("Total");
+    // 計算項目に必須の規則 ID を外せない。通常の単一値では従来どおり任意。
+    Reject<ArgumentException>(() => calculated.WithContract(total, new(unitId: "USD")));
+    var annotated = calculated.WithContract(total, new("USD", "line-total/v1", meaningId: "net"));
+    Check(annotated.GetField<decimal>("Total").Info.Contract is { CalculationId: "line-total/v1", MeaningId: "net" });
+    var plain = schema.WithContract(price, new(calculationId: "source/v1")).WithContract(price, new(unitId: "USD"));
+    Check(plain.GetField<decimal?>("UnitPrice").Info.Contract is { UnitId: "USD", CalculationId: null });
+    var grouped = StructureSchema.Define<Order>("order", b => b.Group("First", o => o.Lines[0], annotated));
+    var nested = grouped.GetField<decimal>("First", "Total");
+    Reject<ArgumentException>(() => grouped.WithContract(nested, new(unitId: "USD")));
+
     var input = new Line(3, 2.55m, 1);
     var single = calculated.Select(total, quantity).Read(input);
     Check(input.Reads == 0 && conversions == 0 && totals == 0);
@@ -140,6 +150,8 @@ static void CheckMixedInputs(StructureSchema<Line> schema)
     Check(before.Lines.Concat(after.Lines).All(x => x.Reads == 3));
     Check(conversions == 131 && totals == 131);
     Reject<ArgumentException>(() => second.Transform(rows, item => item.Without(price)));
+    Reject<ArgumentException>(() => second.Transform(rows, item =>
+        item.WithContract(item.GetField<decimal>("Total"), new(unitId: "USD"))));
 
     // 変換処理が欠損で失敗した場合も、計算結果と同じ単位で例外を共有する。
     foreach (bool repeated in new[] { false, true })

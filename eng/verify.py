@@ -19,6 +19,7 @@ EXAMPLE = Path("examples/OrderReview")
 TREE = Path("examples/OrderTree")
 COMPOSITION = Path("examples/ViewComposition")
 AOT_PROJECT = "StructuralView.AotSmoke"
+FORMULA_PROJECT = "StructuralView.FormulaTests"
 
 
 def run(*command, cwd=ROOT):
@@ -35,6 +36,14 @@ def contracts():
         for target in frameworks.split(";"):
             args = ["README.md"] if project.stem == "OrderExample" else []
             run("dotnet", project.parent / "bin/Release" / target / (project.stem + ".dll"), *args)
+
+    # 一方のランタイムで作った設定を、もう一方で同じ規則として復元できるか検査する。
+    binaries = ROOT / "tests" / FORMULA_PROJECT / "bin/Release"
+    with tempfile.TemporaryDirectory() as folder:
+        saved = Path(folder) / "gross.json"
+        for writer, reader in [("net10.0", "net11.0"), ("net11.0", "net10.0")]:
+            run("dotnet", binaries / writer / (FORMULA_PROJECT + ".dll"), "--save", saved)
+            run("dotnet", binaries / reader / (FORMULA_PROJECT + ".dll"), "--restore", saved)
 
 
 def verify_package(feed, source=ROOT):
@@ -139,6 +148,9 @@ def main():
         run("dotnet", "publish", "tests/" + AOT_PROJECT, "-c", "Release", "-r", "linux-x64",
             "-warnaserror", "-m:1", "-o", "artifacts/aot")
         run(ROOT / "artifacts/aot" / AOT_PROJECT)
+        run("dotnet", "publish", "tests/" + FORMULA_PROJECT, "-c", "Release", "-f", "net10.0",
+            "-r", "linux-x64", "-p:VerifyFormulaAot=true", "-warnaserror", "-m:1", "-o", "artifacts/formulas-aot")
+        run(ROOT / "artifacts/formulas-aot" / FORMULA_PROJECT)
     else:
         contracts()
     consume(args.aot)
