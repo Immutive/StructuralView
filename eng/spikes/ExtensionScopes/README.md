@@ -2,6 +2,13 @@
 
 [#63](https://github.com/Immutive/StructuralView/issues/63) の検討用ブランチです。ここで試す `ExtendAll`、`ExtendShared`、`ExtendRoot` は未採用です。配布済みの機能については [v0.2.0 の利用ガイド](https://github.com/Immutive/StructuralView/blob/v0.2.0/docs/views.md) を参照してください。
 
+[宣言から生成した部品の経路と金額](../TypedQuote/Program.cs) と [住所の共有定義から料金を選ぶ例](../TypedAddress/Program.cs) は、モデルの属性を使います。
+
+```sh
+dotnet run --project eng/spikes/TypedQuote -c Release -f net10.0
+dotnet run --project eng/spikes/TypedAddress -c Release -f net10.0
+```
+
 ## 最初に読むサンプル
 
 [住所への追加範囲を比べる](../AddressQuote/Program.cs) と [孫部品の金額を比較する](../PartQuote/Program.cs) は、それぞれモデル定義から出力までを含む独立したプログラムです。試作ブランチのルートから実行できます。
