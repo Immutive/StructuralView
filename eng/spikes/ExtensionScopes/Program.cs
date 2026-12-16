@@ -1,5 +1,8 @@
 using Immutive.StructuralView;
 
+if (args.Contains("--measure")) { Measurements.Run(); return; }
+
+Boundaries.Check();
 Metadata.Check();
 ScopeRegressions.Check();
 Addresses();

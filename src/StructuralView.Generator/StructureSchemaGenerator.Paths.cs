@@ -91,9 +91,13 @@ public sealed partial class StructureSchemaGenerator
         {
             var value = TypeName(node.Type);
             if (groups.Contains(node))
+            {
                 Path(node, PathRole.Group, $"{Api}StructureGroup<{model}, {value}>");
+                AddedField(node, value, PathRole.Group);
+            }
             if (!repeats.Contains(node) && !maps.Contains(node)) continue;
             Path(node, PathRole.Element, $"{Api}StructureElementSelection<{model}, {value}>");
+            AddedField(node, value, PathRole.Element);
             if (repeats.Contains(node)) Repeat(node, value, PathRole.Sequence);
             if (maps.Contains(node))
             {
@@ -103,6 +107,13 @@ public sealed partial class StructureSchemaGenerator
                     .AppendLine($"    public static {Api}StructureSelection<{model}> Get<TValue>(this {PathName(node, PathRole.Element)} element,")
                     .AppendLine($"        {Api}StructureField<{value}, TValue> field) => element.{AvailableName(node, "Source")}.Get(field);");
             }
+        }
+
+        void AddedField(Node node, string value, PathRole role)
+        {
+            b.AppendLine("    /// <summary>この位置に一括追加した値を選びます。</summary>")
+                .AppendLine($"    public static {Api}StructureSelection<{model}> Get<TValue>(this {PathName(node, role)} placement,")
+                .AppendLine($"        {Api}StructureAddedField<{value}, TValue> field) => placement.{AvailableName(node, "Source")}.Get(field);");
         }
 
         void Repeat(Node node, string value, PathRole role)

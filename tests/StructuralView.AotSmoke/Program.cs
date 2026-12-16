@@ -13,6 +13,18 @@ var items = AotReport.StructureFields.Items;
 var selected = source.Select(items.ByKey(7).Price);
 var before = new AotReport([new AotItem(7, 10), new AotItem(8, 20)]);
 var after = new AotReport([new AotItem(8, 20), new AotItem(7, 11)]);
+var adjusted = source.ExtendShared(items.Source.Element, "quote", "Cost", x => x.Price * 2, out var cost);
+var projected = adjusted.Select(items.ByKey(7).Get(cost));
+if (adjusted.RestoreSelection(projected.SaveSelection()).Compare(before, after).Changes.Single()
+    is not { Before.Value: 20d, After.Value: 22d })
+    throw new InvalidOperationException("Unexpected placement of the shared amount.");
+
+var zone = AotShipment.StructureSchema.ExtendAll("quote", "Cost", (AotZone x) => x.Number * 100, out var fee);
+var shipping = zone.Select(AotShipment.StructureFields.Destination.Get(fee));
+if (shipping.Read(new(null)).Values.Single().Status != StructureValueStatus.NullAncestor ||
+    shipping.Read(new(new(3))).Values.Single().Value is not 300)
+    throw new InvalidOperationException("Unexpected optional destination.");
+
 var restored = source.RestoreSelection(selected.SaveSelection());
 var currentReport = restored.Read(after);
 if (currentReport.Values.Single() is not { SelectionIndex: 0, Value: 11d })
@@ -116,3 +128,7 @@ internal struct ChangeCount : IStructureChangeVisitor
         return true;
     }
 }
+
+public readonly record struct AotZone(int Number);
+[GenerateStructureSchema("shipment")]
+public sealed record AotShipment(AotZone? Destination);

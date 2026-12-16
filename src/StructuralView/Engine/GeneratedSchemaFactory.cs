@@ -57,7 +57,7 @@ internal static class GeneratedSchemaFactory
                     ? InspectionIdentity.LiftNullable(plan.InspectNode(v.Value, state, segment), InspectionEquality<T?>.Default)
                     : StructureNode.Scalar.Create(segment, v);
             return new(InspectNode,Catalog:()=>plan.DescribeCatalog() with { Type=typeof(T?) });
-        });
+        }, (Func<FieldSchema<T>, GeneratedSchema<T?>>)(child => Nullable(() => child.Definition)));
 
     private sealed class SequenceFactory<C,T>(Func<C,IReadOnlyCollection<T>> convert,GeneratedPlan<T> item,
         Type? declaredKeyType,Func<object?,CultureInfo,string?>? declaredKeyFormatter)

@@ -270,7 +270,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
                     else if (member.Child.Active && !member.Self)
                         Error(Unsupported, symbol, "相互再帰する生成定義には対応していません。RepeatSelf を使う明示定義を使用してください。");
                 }
-                else if (valueType is INamedTypeSymbol group && !IsNullable(group) && !IsCollection(group))
+                else if (scalarType is INamedTypeSymbol group && !IsCollection(group) && !(IsNullable(valueType) && group.IsTupleType))
                 {
                     member = new(symbol, id!, valueType, Kind.Group) { Child = Build(group, symbol) };
                     if (member.Child is null) continue;

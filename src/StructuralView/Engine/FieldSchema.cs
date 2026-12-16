@@ -70,7 +70,7 @@ internal sealed class FieldSchema<TSource>
         var index = MemberIndex(name.Id);
         var original = members[index];
         declaredType = original.DeclaredType;
-        var revised = scope.Repetition is null
+        var revised = scope.Repetition is null && Nullable.GetUnderlyingType(declaredType) is null
             ? GeneratedMember<TSource>.Create(name, (Func<TSource, TChild>)original.Getter, () => child.Definition)
             : original.WithElement(name, child);
         return new(this, index, revised);
@@ -223,6 +223,10 @@ internal sealed class FieldSchema<TSource>
             ArgumentNullException.ThrowIfNull(schema);
             Add(memberId, getter, schema.Definition, label, order);
         }
+
+        internal void NullableGroup<TGroup>(MemberId id, Func<TSource, TGroup?> read, FieldSchema<TGroup> schema,
+            Func<CultureInfo, string?>? label, int? order) where TGroup : struct
+            => Add(id, read, GeneratedSchemaFactory.Nullable(() => schema.Definition), label, order);
 
         /// <summary>元の位置で照合する繰り返しを登録します。</summary>
         public void Repeat<TElement>(MemberId memberId, Func<TSource, IReadOnlyList<TElement>?> getter,

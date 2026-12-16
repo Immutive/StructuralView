@@ -152,7 +152,8 @@ public sealed partial class StructureSchema<T>
         var path = DefinitionPath.Members(memberIds);
         if (context.Find(path).Kind != E.FieldKind.Group)
             throw new ArgumentException("Expected an object group.", nameof(memberIds));
-        if (context.DeclaredType(path) != typeof(TGroup))
+        var declared = context.DeclaredType(path);
+        if ((Nullable.GetUnderlyingType(declared) ?? declared) != typeof(TGroup))
             throw new ArgumentException($"Expected a group of declared type {typeof(TGroup)}.", nameof(memberIds));
         return new(new(context, path, [], context.ChildSchema<TGroup>(path, () => StructureSchema.From<TGroup>(Id + ":group"))));
     }
@@ -287,6 +288,16 @@ public sealed partial class StructureBuilder<T>
         ArgumentNullException.ThrowIfNull(schema);
         builder.Group(context.NewMember(id), read, schema.ReusableSchema(), label, order);
         context.Register(id, typeof(TGroup), schema, schema.Context);
+        return new(new(HandleContext, HandlePath(id), [], schema));
+    }
+
+    /// <summary>値型のグループを配置します。null のときは子の値を評価しません。</summary>
+    public StructureGroup<T, TGroup> Group<TGroup>(string id, Func<T, TGroup?> read, StructureSchema<TGroup> schema,
+        Func<CultureInfo, string?>? label = null, int? order = null) where TGroup : struct
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        builder.NullableGroup(context.NewMember(id), read, schema.ReusableSchema(), label, order);
+        context.Register(id, typeof(TGroup?), schema, schema.Context);
         return new(new(HandleContext, HandlePath(id), [], schema));
     }
 

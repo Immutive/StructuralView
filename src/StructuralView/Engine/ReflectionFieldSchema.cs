@@ -46,6 +46,9 @@ internal sealed partial class ReflectionPlanBuilder
         internal override GeneratedMember<T> WithElement<TElement>(PathSegment.Member name, FieldSchema<TElement> element)
         {
             // 辞書の値の型を通常の一覧でも使う場合、一覧用のキーは辞書の照合に使わない。
+            if (Nullable.GetUnderlyingType(member.ValueType) == typeof(TElement))
+                return (GeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(NullableMember),
+                    [typeof(T), typeof(TElement)], name, Getter, element);
             var collection = ReflectionDescriptor.Get(member.ValueType);
             if (collection.Shape == SchemaShape.Map)
                 return (GeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(MapMember),
@@ -76,6 +79,10 @@ internal sealed partial class ReflectionPlanBuilder
                 [typeof(T), member.ValueType], member, plan, Getter);
         }
     }
+
+    private static GeneratedMember<T> NullableMember<T, TValue>(PathSegment.Member name,
+        Func<T, TValue?> read, FieldSchema<TValue> child) where TValue : struct
+        => GeneratedMember<T>.Create(name, read, () => GeneratedSchemaFactory.Nullable(() => child.Definition));
 
     private static GeneratedMember<T> MapMember<T, TCollection, TKey, TValue>(PathSegment.Member name,
         Func<T, TCollection> read, FieldSchema<TValue> element)
