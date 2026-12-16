@@ -104,7 +104,7 @@ internal sealed class CatalogPlan<TSource>
         policyFields = template.policyFields;
     }
 
-    private CatalogPlan(Dictionary<string,Definition> fields,Dictionary<string,GroupDefinition> groups,
+    internal CatalogPlan(Dictionary<string,Definition> fields,Dictionary<string,GroupDefinition> groups,
         Func<TSource,StructureNode> inspect)
     {
         this.fields=fields;
@@ -168,32 +168,49 @@ internal sealed class CatalogPlan<TSource>
         if(fields.Keys.Concat(groups.Keys).Any(id=>id.StartsWith(prefix,StringComparison.Ordinal)))
             throw new ArgumentException("Duplicate catalog namespace.",nameof(catalogId));
 
-        return new(definitions,groupDefinitions,input=>Attach(inspect(input),0,input));
-
-        StructureNode Attach(StructureNode node,int depth,TSource input)
-        {
-            // The extension is absent under a null ancestor; do not evaluate
-            // its mapper to resurrect a missing base group.
-            if(node is StructureNode.Scalar {Value:null})return node;
-            if(node is not StructureNode.Group {Kind:GroupKind.Object} group)
-                throw new InvalidOperationException("Expected object for catalog placement.");
-            var members=group.MemberIdentities();
-            if(depth==parent.Steps.Length)
-            {
-                return StructureNode.Group.DeferredObject(group.Segment,members.Add(member),
-                    i=>i==members.Length?extension.inspect(input).MountCatalogRoot(member):group.Children[i],
-                    group.DeclaredType!);
-            }
-            int slot=-1;
-            for(int i=0;i<members.Length;i++)
-                if(members[i].Id==parent.Steps[depth].Member){slot=i;break;}
-            if(slot<0)throw new InvalidOperationException("Catalog parent missing from bound inspection.");
-            return StructureNode.Group.DeferredObject(group.Segment,members,
-                i=>i==slot?Attach(group.Children[i],depth+1,input):group.Children[i],group.DeclaredType!);
-        }
+        return new(definitions, groupDefinitions, GroupEvaluation(inspect, parent.Steps, member, extension.inspect));
 
         static bool StartsWith(ImmutableArray<Step> candidate,ImmutableArray<Step> prefix)
             =>candidate.Length>=prefix.Length&&candidate.Take(prefix.Length).SequenceEqual(prefix);
+    }
+
+    // A mounted object adds a single namespace member. Reuse only a layout
+    // derived from the identical declaration, never any input or computed node.
+    private sealed class MountLayout(PathSegment.Member member)
+    {
+        private sealed record LayoutPair(MemberLayout Source, MemberLayout Mounted);
+        private LayoutPair? cache;
+
+        internal MemberLayout For(StructureNode.Group group)
+        {
+            if (group.Layout is not { } source) return new(group.MemberIdentities().Add(member));
+            var current = Volatile.Read(ref cache);
+            if (ReferenceEquals(current?.Source, source)) return current.Mounted;
+            var created = new LayoutPair(source, new(source.Members.Add(member)));
+            var found = Interlocked.CompareExchange(ref cache, created, null);
+            return ReferenceEquals(found?.Source, source) ? found.Mounted : created.Mounted;
+        }
+    }
+
+    internal static Func<TSource, StructureNode> GroupEvaluation(Func<TSource, StructureNode> inspect,
+        ImmutableArray<Step> steps, PathSegment.Member member, Func<TSource, StructureNode> extra)
+    {
+        var mounted = new MountLayout(member);
+        return input => Attach(inspect(input), 0, input);
+
+        StructureNode Attach(StructureNode node, int depth, TSource input)
+        {
+            if (node is StructureNode.Scalar { Value: null }) return node;
+            if (node is not StructureNode.Group { Kind: GroupKind.Object } group)
+                throw new InvalidOperationException("Expected object for catalog placement.");
+            if (depth == steps.Length)
+                return StructureNode.Group.DeferredObject(group.Segment, mounted.For(group),
+                    i => i == group.Children.Count ? extra(input).MountCatalogRoot(member) : group.Children[i],
+                    group.DeclaredType!);
+            int slot = MemberSlot(group, steps[depth].Member!);
+            return StructureNode.Group.DeferredObject(group.Segment, group.Layout ?? new(group.MemberIdentities()),
+                i => i == slot ? Attach(group.Children[i], depth + 1, input) : group.Children[i], group.DeclaredType!);
+        }
     }
 
     // Element views use the collection producer's existing source slots.
@@ -237,41 +254,43 @@ internal sealed class CatalogPlan<TSource>
                 MountSteps(g.Steps),g.Repetition)))
                 throw new ArgumentException("Duplicate group identity.");
         }
-        return new(definitions,groupDefinitions,input=>Attach(inspect(input),0));
+        return new(definitions, groupDefinitions, ElementEvaluation(inspect, scope.Steps, member, extension.inspect));
+    }
 
-        StructureNode Attach(StructureNode node,int depth)
+    internal static Func<TSource, StructureNode> ElementEvaluation<TElement>(Func<TSource, StructureNode> inspect,
+        ImmutableArray<Step> steps, PathSegment.Member member, Func<TElement, StructureNode> extra)
+    {
+        var mounted = new MountLayout(member);
+        return input => Attach(inspect(input), 0);
+
+        StructureNode Attach(StructureNode node, int depth)
         {
-            if(node is StructureNode.Scalar {Value:null})return node;
-            if(node is not StructureNode.Group group)throw new InvalidOperationException("Catalog shape mismatch.");
-            if(depth==scope.Steps.Length)
+            if (node is StructureNode.Scalar { Value: null }) return node;
+            if (node is not StructureNode.Group group) throw new InvalidOperationException("Catalog shape mismatch.");
+            if (depth == steps.Length)
             {
-                if(group.GetElementSlots<TElement>() is not {} slots)
+                if (group.GetElementSlots<TElement>() is not { } slots)
                     throw new NotSupportedException("Element source slots are unavailable for this collection plan.");
-                return group.AppendElementView(i=>
+                return group.AppendElementView(i =>
                 {
-                    var element=group.Children[i];
-                    if(element is StructureNode.Scalar {Value:null})return element;
-                    if(element is not StructureNode.Group {Kind:GroupKind.Object} obj)
+                    var element = group.Children[i];
+                    if (element is StructureNode.Scalar { Value: null }) return element;
+                    if (element is not StructureNode.Group { Kind: GroupKind.Object } obj)
                         throw new InvalidOperationException("Expected an object element.");
-                    var members=obj.MemberIdentities();
-                    return StructureNode.Group.DeferredObject(obj.Segment,members.Add(member),
-                        j=>j==members.Length?extension.inspect(slots.GetElement(i)).MountCatalogRoot(member):obj.Children[j],
+                    return StructureNode.Group.DeferredObject(obj.Segment, mounted.For(obj),
+                        j => j == obj.Children.Count ? extra(slots.GetElement(i)).MountCatalogRoot(member) : obj.Children[j],
                         obj.DeclaredType!);
                 });
             }
-            if(scope.Steps[depth].Scope is not null)
+            if (steps[depth].Scope is not null)
             {
-                PreparedSelection.ValidateCollection(group,scope.Steps[depth]);
-                return group.MapElementViews(i=>Attach(group.Children[i],depth+1));
+                PreparedSelection.ValidateCollection(group, steps[depth]);
+                return group.MapElementViews(i => Attach(group.Children[i], depth + 1));
             }
-            if(group.Kind!=GroupKind.Object)throw new InvalidOperationException("Expected object parent.");
-            var identities=group.MemberIdentities();
-            int index=-1;
-            for(int i=0;i<identities.Length;i++)
-                if(identities[i].Id==scope.Steps[depth].Member){index=i;break;}
-            if(index<0)throw new InvalidOperationException("Catalog scope missing.");
-            return StructureNode.Group.DeferredObject(group.Segment,identities,
-                i=>i==index?Attach(group.Children[i],depth+1):group.Children[i],group.DeclaredType!);
+            if (group.Kind != GroupKind.Object) throw new InvalidOperationException("Expected object parent.");
+            int slot = MemberSlot(group, steps[depth].Member!);
+            return StructureNode.Group.DeferredObject(group.Segment, group.Layout ?? new(group.MemberIdentities()),
+                i => i == slot ? Attach(group.Children[i], depth + 1) : group.Children[i], group.DeclaredType!);
         }
     }
 
@@ -503,10 +522,16 @@ internal sealed class CatalogPlan<TSource>
             ArgumentNullException.ThrowIfNull(selections);
             if (selections.Count == 0) throw new ArgumentException("No selected fields.", nameof(selections));
             this.owner = owner;
-            this.selections = selections.ToArray();
-            cursors = this.selections.Select(s => s.CreateCursor(owner)).ToArray();
+            this.selections = new PreparedSelection[selections.Count];
+            cursors = new Cursor[selections.Count];
+            for (int i = 0; i < cursors.Length; i++)
+            {
+                this.selections[i] = selections[i];
+                cursors[i] = selections[i].CreateCursor(owner);
+                foreach (var binding in cursors[i].Bindings)
+                    if (binding is Binding.Filter) hasFilter = true;
+            }
             restriction = new(cursors);
-            hasFilter = cursors.Any(c => c.Bindings.Any(b => b is Binding.Filter));
             if (cursors.Length == 1) return;
             foreach (var group in cursors.Index().GroupBy(c => c.Item.Definition.Id, StringComparer.Ordinal))
             {

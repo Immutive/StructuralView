@@ -18,6 +18,7 @@ internal sealed class FieldRepetition
 {
     internal FieldRepetition(CatalogKind kind, Type elementType, Type? keyType, string? keyPolicyId)
     {
+        CatalogKind = kind;
         Kind = kind switch
         {
             CatalogKind.Sequence => GroupKind.Sequence,
@@ -33,6 +34,7 @@ internal sealed class FieldRepetition
 
     /// <summary>実効スキーマの繰り返しの種類です。</summary>
     public GroupKind Kind { get; }
+    internal CatalogKind CatalogKind { get; }
 
     /// <summary>要素の宣言型です。辞書では値の型です。</summary>
     public Type ElementType { get; }

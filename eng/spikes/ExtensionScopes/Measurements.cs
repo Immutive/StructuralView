@@ -44,6 +44,15 @@ internal static class Measurements
         var selected = quote.Select([.. ids.Select(id => quote.GetField<int>(id, "Cost"))]);
         Evaluate(name, selected, new(new(1), new(2), new(3)), new(new(2), new(3), new(4)),
             ids.Length, ids.Length, 0);
+        if (shared) return;
+        var shipping = source.GetGroup<Address>("Shipping");
+        StructureField<Order, int> fee = null!;
+        StructureSchema<Order> Ship() => source.Extend(shipping, "pricing",
+            b => fee = b.Scalar("Cost", o => Price(o.Shipping)));
+        var before = new Order(new(1), new(2), new(3));
+        Measure("shipping/extend", () => { GC.KeepAlive(Ship()); return 1; }, 1, 0, 0);
+        Measure("shipping/cold", () => (int)Ship().Select(fee).Read(before).Values.Single().Value!, 100, 1, 0);
+        Evaluate("shipping", Ship().Select(fee), before, new(new(2), new(3), new(4)), 1, 1, 0);
     }
 
     private static void Parts(bool shared, int stride)
@@ -70,6 +79,16 @@ internal static class Measurements
         var after = Input(true);
         Evaluate(name + "/one256", quote.Select(grandchildren.ByKey(3).Get(cost)), before, after, 1, 1, 258);
         Evaluate(name + "/all256", quote.Select(grandchildren.All().Get(cost)), before, after, 256, 16, 258);
+        if (shared || stride != 1) return;
+        var level = children.All().Repeat(children.Element.GetRepeat<Part>("Children"));
+        StructureField<Part, int> amount = null!;
+        StructureSchema<Part> AddLevel() => source.Extend(level, "pricing", b => amount = b.Scalar("Cost", Amount));
+        Measure("grandchildren/extend", () => { GC.KeepAlive(AddLevel()); return 1; }, 1, 0, 0);
+        Measure("grandchildren/cold", () =>
+            (int)AddLevel().Select(grandchildren.ByKey(3).Get(amount)).Read(before).Values.Single().Value!, 100, 1, 258);
+        var placed = AddLevel();
+        Evaluate("grandchildren/one256", placed.Select(grandchildren.ByKey(3).Get(amount)), before, after, 1, 1, 258);
+        Evaluate("grandchildren/all256", placed.Select(grandchildren.All().Get(amount)), before, after, 256, 16, 258);
     }
 
     private static void Evaluate<T>(string name, StructureSchema<T> selected, T before, T after,

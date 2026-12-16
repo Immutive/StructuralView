@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 
 namespace Immutive.StructuralView.Engine;
@@ -136,8 +137,68 @@ internal sealed partial class FieldCatalog<TSource>
             changesEvaluation ? input => configured.Plan.ApplyPoliciesTo(InspectStructure(input)) : InspectStructure), structure);
     }
 
+    // A validated placement on an uncomposed schema already describes the
+    // route for a complete read. Avoid compiling a second, throwaway selection.
+    // Chained namespaces and replay after a bulk addition use the general binder.
+    private bool CanAttach<TView>(FieldCatalog<TView> extra) =>
+        declaration is not null && extra.declaration is not null && structure.SingleSource && extra.structure.SingleSource;
+
+    private PathSegment.Member MountMember(CatalogId owner, FieldReference? parent)
+    {
+        if (owner == Id) throw new ArgumentException("Duplicate catalog namespace.");
+        var name = "catalog:" + FieldPathEncoding.Encode(owner.Value);
+        if (Children(parent).Any(f => f.MemberId == name))
+            throw new ArgumentException("Occupied extension placement.");
+        return new(name, owner.Value);
+    }
+
+    private ImmutableArray<CatalogPlan<TSource>.Step> MountRoute(FieldDefinition? scope)
+    {
+        if (scope is null) return [];
+        if (scope.Parent is null) return [new(scope.MemberId, null, CatalogKind.Object, null)];
+        var route = ImmutableArray.CreateBuilder<CatalogPlan<TSource>.Step>();
+        FieldRepetition? previous = null;
+        foreach (var field in Ancestors(scope).Reverse().Append(scope))
+        {
+            if (previous is not null)
+                route.Add(new(null, field.Reference.FieldId.Value, previous.CatalogKind, previous.KeyType));
+            else
+                route.Add(new(field.MemberId, null, CatalogKind.Object, null));
+            previous = field.Repetition;
+        }
+        return route.DrainToImmutable();
+    }
+
+    internal FieldCatalog<TSource> AttachObject(FieldDefinition? parent, FieldCatalog<TSource> extra)
+    {
+        FieldCatalog<TSource> Mount(FieldCatalog<TSource> host, FieldCatalog<TSource> addition)
+            => parent is null ? host.Extend(addition, static x => x)
+                : host.ExtendGroupCatalog(parent.Reference, addition);
+        if (!CanAttach(extra)) return Mount(this, extra);
+        var member = MountMember(extra.Id, parent?.Reference);
+        var path = MountRoute(parent);
+        var inspect = CatalogPlan<TSource>.GroupEvaluation(InspectStructure, path, member, extra.InspectStructure);
+        var attached = ExtendDeclaration(parent?.Reference, extra, Mount, group: true, evaluation: inspect);
+        attached.objectMount = new(extra.Id, parent?.Reference, path, member);
+        return Then(attached, c => Mount(c, extra));
+    }
+
+    internal FieldCatalog<TSource> AttachElements<TElement>(FieldDefinition scope, FieldDefinition element,
+        FieldCatalog<TElement> extra)
+    {
+        FieldCatalog<TSource> Mount(FieldCatalog<TSource> host, FieldCatalog<TElement> addition)
+            => host.Extend<TElement, TElement>(scope.Reference, addition, static x => x);
+        if (!CanAttach(extra)) return Mount(this, extra);
+        var member = MountMember(extra.Id, element.Reference);
+        var inspect = CatalogPlan<TSource>.ElementEvaluation<TElement>(InspectStructure, MountRoute(scope), member,
+            extra.InspectStructure);
+        return Then(ExtendDeclaration(scope.Reference, extra, Mount, evaluation: inspect, element: element.Reference),
+            c => Mount(c, extra));
+    }
+
     private FieldCatalog<TSource> ExtendDeclaration<TView>(FieldReference? scope, FieldCatalog<TView> extension,
-        Func<FieldCatalog<TSource>, FieldCatalog<TView>, FieldCatalog<TSource>> mount, bool direct = false, bool group = false)
+        Func<FieldCatalog<TSource>, FieldCatalog<TView>, FieldCatalog<TSource>> mount, bool direct = false, bool group = false,
+        Func<TSource, StructureNode>? evaluation = null, FieldReference? element = null)
     {
         FieldCatalog<TSource> Combine(HashSet<FieldReference> paths)
         {
@@ -147,9 +208,9 @@ internal sealed partial class FieldCatalog<TSource>
         // Compile only mount routes. Evaluation still includes the entire base
         // and extension, including every previously bound comparison policy.
         // Direct placement needs each top-level identity, not its descendants.
-        var complete = mount(ForEvaluation(scope is null ? [] : [scope]),
-            extension.ForEvaluation(direct ? extension.Children(null).Select(f => f.Reference).ToHashSet() : []));
-        var parent = scope is null || direct || group ? scope : Reduce([scope]).Fields.Single(f =>
+        evaluation ??= mount(ForEvaluation(scope is null ? [] : [scope]),
+            extension.ForEvaluation(direct ? extension.Children(null).Select(f => f.Reference).ToHashSet() : [])).Plan.Evaluator;
+        var parent = scope is null || direct || group ? scope : element ?? Reduce([scope]).Fields.Single(f =>
             f.Parent == scope && f.Kind == FieldKind.Group).Reference;
         FieldDefinition Under(FieldDefinition f) => parent is null ? f : f.Under(parent);
         FieldDefinition? Find(FieldReference reference)
@@ -175,7 +236,7 @@ internal sealed partial class FieldCatalog<TSource>
         bool MountedRecursion(FieldReference? start) => recursive && (start is null ||
             ancestors?.Contains(start) == true || ReachesCycle(start) || extension.ReachesCycle(start));
         var combined = new CatalogIndex(MountedRecursion, Find, MountedChildren);
-        return new(Id, new Declaration(combined, Combine, complete.Plan.Evaluator),
+        return new(Id, new Declaration(combined, Combine, evaluation),
             structure.Attach(extension.structure, parent));
     }
 }

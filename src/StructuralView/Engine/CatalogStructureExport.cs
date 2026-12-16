@@ -47,6 +47,8 @@ internal sealed class DefinitionSource
     private DefinitionSource(DefinitionSource source, CatalogAddition[] additions)
         : this(source.id!, source.graph!) => this.additions = additions;
 
+    internal bool SingleSource => original is null && additions is null;
+
     internal DefinitionSource Annotate(CatalogAddition[] added) => new(this, added);
 
     internal void RequireApplied(CatalogAddition[] batch, Func<FieldReference?, IEnumerable<FieldDefinition>> children)

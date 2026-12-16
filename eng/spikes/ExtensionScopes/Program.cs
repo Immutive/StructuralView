@@ -68,6 +68,14 @@ static void Addresses()
     int[] Amounts(StructureSchema<Order> schema) => schema.Read(before).Values
         .Where(v => v.Path[^1].MemberId == "Cost").Select(v => (int)v.Value!).ToArray();
 
+    var direct = one.GetField<int>("Shipping", "Cost");
+    var single = one.Select(direct);
+    var recovered = one.RestoreSelection(single.SaveSelection());
+    var delta = single.Compare(before, after).Changes.Single();
+    Check(delta is { Before.Value: 100, After.Value: 200 });
+    Check(delta.Path.Equals(recovered.Compare(before, after).Changes.Single().Path));
+    Check(single.Read(before with { Shipping = null! }).Values.Single().Status == StructureValueStatus.NullAncestor);
+    Reject(() => one.Select(direct, direct));
     var selected = pair.Select(shipping.Get(cost), billing.Get(cost));
     Check(selected.Compare(before, after).Changes.Count() == 2);
     var restored = all.RestoreSelection(selected.SaveSelection());

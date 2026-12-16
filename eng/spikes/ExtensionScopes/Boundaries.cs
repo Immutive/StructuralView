@@ -97,6 +97,23 @@ internal static class Boundaries
         var input = new Destinations(new(new(1), new(2)), new(new(3), new(4)));
         Require(homes.Select(primary.GroupOf(home).Get(cost)).Read(input).Values.Single().Value is 100);
         Require(homes.Read(input).Values.Count(v => v.Path[^1].MemberId == "Cost") == 2);
+
+        StructureField<Destinations, int> postage = null!, tax = null!;
+        var extras = destinations.Extend(primary.GroupOf(home), "post", b =>
+        {
+            postage = b.Scalar("Postage", x => x.Primary.Home.Zone * 200);
+            tax = b.Scalar("Tax", x => x.Primary.Home.Zone * 20);
+        });
+        var direct = extras.Select(tax, postage);
+        var restored = extras.RestoreSelection(direct.SaveSelection());
+        Require(direct.Read(input).Values.Select(v => v.Value).SequenceEqual([20, 200]));
+        var original = direct.Read(input);
+        var updated = direct.Read(input with { Primary = new(new(2), new(2)) });
+        var changes = direct.CompareTrees(original, updated).Changes.ToArray();
+        Require(changes.Length == 2 && changes.All(c => original.TryGetNode(c.Path, out _)));
+        Require(original.Values.Select(v => v.Path).SequenceEqual(restored.Read(input).Values.Select(v => v.Path)));
+        var zone = extras.GetField<int>("Primary", "Home", "Zone");
+        Require(extras.Select(postage, zone).Read(input).Values.Select(v => v.Value).SequenceEqual([200, 1]));
     }
 
     private static void Require(bool ok, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(ok))] string? test = null)

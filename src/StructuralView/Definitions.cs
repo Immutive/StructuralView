@@ -127,7 +127,7 @@ public sealed partial class StructureSchema<T>
             ArgumentNullException.ThrowIfNull(selections[i]);
             bound[i] = selections[i].Bind(context);
         }
-        return Selected(Catalog.Prepare(bound));
+        return Selected(Catalog.PrepareView(bound));
     }
 
     private StructureSchema<T> Selected(E.PreparedFieldSelection<T> prepared)

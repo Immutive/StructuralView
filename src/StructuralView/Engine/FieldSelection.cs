@@ -141,13 +141,20 @@ internal sealed class FieldSelection
     /// <summary>外側から順に並べた繰り返しの選択です。</summary>
     public IReadOnlyList<ElementSelector> ElementSelectors { get; }
 
-    internal CatalogPlan<TSource>.PreparedSelection Bind<TSource>(FieldCatalog<TSource> catalog)
+    internal FieldDefinition RequireScalar<TSource>(FieldCatalog<TSource> catalog)
     {
         if (!catalog.TryGetField(Reference, out var definition) || definition.Kind != FieldKind.Scalar)
             throw new ArgumentException("Expected a known scalar field: " + Reference.FieldId.Value);
         if (expectedType is not null && definition.ValueType != expectedType)
             throw new ArgumentException($"Field '{Reference.FieldId.Value}' expects {expectedType}, found {definition.ValueType}.");
-        return catalog.Plan.Prepare(catalog.Resolve(Reference),
-            ElementSelectors.Select(b => b.Bind(catalog)).ToArray());
+        return definition;
+    }
+
+    internal CatalogPlan<TSource>.PreparedSelection Bind<TSource>(FieldCatalog<TSource> catalog)
+    {
+        RequireScalar(catalog);
+        var id = catalog.Resolve(Reference);
+        if (ElementSelectors.Count == 0) return catalog.Plan.Prepare(id);
+        return catalog.Plan.Prepare(id, ElementSelectors.Select(b => b.Bind(catalog)).ToArray());
     }
 }

@@ -5,6 +5,7 @@ namespace Immutive.StructuralView.Engine;
 internal sealed partial class FieldCatalog<TSource>
 {
     private CatalogPlan<TSource>.PathIndex<FieldDefinition>? origins;
+    private Action<CatalogPlan<TSource>.PathIndex<FieldDefinition>>? mountedParents;
 
     /// <summary>このカタログの選択から投影した行を、表示上の位置やラベルに依存せずに解決します。</summary>
     /// <remarks>同じインスタンスの選択を使ってください。ルート、合成用の親、辞書の見出し、
@@ -65,6 +66,7 @@ internal sealed partial class FieldCatalog<TSource>
             if (definitions.TryGetValue(field.Id, out var definition)) index.Add(field.Steps, definition);
         foreach (var group in Plan.Groups)
             if (definitions.TryGetValue(group.Id, out var definition)) index.Add(group.Steps, definition);
+        mountedParents?.Invoke(index);
         return index;
     }
 }

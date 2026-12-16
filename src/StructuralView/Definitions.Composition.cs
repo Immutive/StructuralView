@@ -29,10 +29,10 @@ public sealed partial class StructureSchema<T>
         var extraContext = new DefinitionContext(context.Family);
         var schema = E.FieldSchema<T>.Define(builder => define(new(builder, extraContext, next)));
         var extra = FromSchema(additionId, schema, extraContext);
-        RequireDistinctMembers(Catalog.GetChildren(), extra.Catalog.GetChildren());
+        extraContext.RequireDistinctMembers(Catalog.GetChildren());
         next.IncludeMembers(extraContext);
         next.ImportRules(DefinitionPath.Members([]), extraContext);
-        return FromCatalog(Catalog.Extend(extra.Catalog, static value => value), next);
+        return FromCatalog(Catalog.AttachObject(null, extra.Catalog), next);
     }
 
     /// <summary>指定した繰り返しの各要素へ、計算項目や子グループを追加します。</summary>
@@ -54,16 +54,16 @@ public sealed partial class StructureSchema<T>
         var extraContext = new DefinitionContext(existing.Context.Family);
         var schema = E.FieldSchema<TElement>.Define(builder => define(new(builder, extraContext)));
         var extra = StructureSchema<TElement>.FromSchema(additionId, schema, extraContext);
-        RequireDistinctMembers(Catalog.GetChildren(element.Reference), extra.Catalog.GetChildren());
+        extraContext.RequireDistinctMembers(Catalog.GetChildren(element.Reference));
         var next = new DefinitionContext(context.Family, source: context);
         next.ImportRules(repeat.Path.Element(), extraContext);
         var childContext = new DefinitionContext(existing.Context.Family, source: existing.Context);
         childContext.IncludeMembers(extraContext);
         childContext.ImportRules(DefinitionPath.Members([]), extraContext);
         var child = StructureSchema<TElement>.FromCatalog(
-            existing.Catalog.Extend(extra.Catalog, static value => value), childContext);
+            existing.Catalog.AttachObject(null, extra.Catalog), childContext);
         next.SetChildSchema(repeat.Path, child);
-        return FromCatalog(Catalog.Extend<TElement, TElement>(scope.Reference, extra.Catalog, static value => value), next);
+        return FromCatalog(Catalog.AttachElements(scope, element, extra.Catalog), next);
     }
 
     /// <summary>繰り返しの外にあるグループへ、入力ルートから計算する項目を追加します。</summary>
@@ -83,27 +83,28 @@ public sealed partial class StructureSchema<T>
         var extraContext = new DefinitionContext(context.Family);
         var schema = E.FieldSchema<T>.Define(builder => define(new(builder, extraContext, next, group.Placement.Prefix)));
         var extra = FromSchema(additionId, schema, extraContext);
-        RequireDistinctMembers(Catalog.GetChildren(parent.Reference), extra.Catalog.GetChildren());
+        extraContext.RequireDistinctMembers(Catalog.GetChildren(parent.Reference));
         var existing = context.ChildSchema(group.Placement.Prefix, () => group.Definition);
         existing.Context.RequireAvailable(extraContext);
         next.ImportPlacementMembers(group.Placement.Prefix, extraContext);
         next.ImportRules(group.Placement.Prefix, extraContext);
-        return FromCatalog(Catalog.ExtendGroupCatalog(parent.Reference, extra.Catalog), next);
+        return FromCatalog(Catalog.AttachObject(parent, extra.Catalog), next);
     }
 
-    private static void RequireDistinctMembers(IEnumerable<E.FieldDefinition> existing,
-        IEnumerable<E.FieldDefinition> additions)
-    {
-        var names = existing.Select(field => field.MemberId).ToHashSet(StringComparer.Ordinal);
-        var added = additions.ToArray();
-        if (added.Length == 0) throw new ArgumentException("Add at least one field.");
-        foreach (var field in added)
-            if (!names.Add(field.MemberId)) throw new ArgumentException("Duplicate member at this placement: " + field.MemberId);
-    }
 }
 
 internal sealed partial class DefinitionContext
 {
+    // Every builder operation registers its local ID before returning a handle.
+    // Reuse those keys instead of rebuilding both sides of the sibling set.
+    internal void RequireDistinctMembers(IEnumerable<E.FieldDefinition> existing)
+    {
+        if (members.Count == 0) throw new ArgumentException("Add at least one field.");
+        foreach (var field in existing)
+            if (field.MemberId is { } id && members.ContainsKey(id))
+                throw new ArgumentException("Duplicate member at this placement: " + id);
+    }
+
     private readonly Dictionary<string, object> placedChildren = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DefinitionMember> placedMembers = new(StringComparer.Ordinal);
 
