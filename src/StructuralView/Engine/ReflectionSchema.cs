@@ -83,7 +83,7 @@ internal sealed class TraversalState
         Deferred = parent.Deferred;
     }
 
-    // A row can only reference an ancestor assignable to its declared type.
+    // An element can only reference an ancestor assignable to its declared type.
     internal bool HasAncestor<T>()
     {
         for (var frame = this; frame is not null; frame = frame.parent)
@@ -115,7 +115,7 @@ internal abstract class ReflectionPlan
 {
     internal virtual bool UsesNativeScalarEquality => false;
     internal virtual CatalogShape DescribeCatalog()=>new(typeof(void),CatalogKind.Unsupported);
-    internal virtual TypedRowPlan<TSource>? CreateRowPlan<TSource>() => null;
+    internal virtual ElementPlan<TSource>? CreateElementPlan<TSource>() => null;
     internal virtual IInspectionEquality? ExplicitScalarPolicy => null;
     internal virtual StructureNode InspectNode(object? value, TraversalState state, PathSegment segment)
         => throw new NotSupportedException("This structure is not supported by reflection.");
@@ -127,7 +127,7 @@ internal sealed class DeferredReflectionPlan : ReflectionPlan
     internal ReflectionPlan Target { get; set; } = null!;
     internal override bool UsesNativeScalarEquality => Target.UsesNativeScalarEquality;
     internal override CatalogShape DescribeCatalog()=>Target.DescribeCatalog();
-    internal override TypedRowPlan<TSource>? CreateRowPlan<TSource>() => Target.CreateRowPlan<TSource>();
+    internal override ElementPlan<TSource>? CreateElementPlan<TSource>() => Target.CreateElementPlan<TSource>();
     internal override IInspectionEquality? ExplicitScalarPolicy => Target.ExplicitScalarPolicy;
     internal override StructureNode InspectNode(object? value, TraversalState state, PathSegment segment)
         => Target.InspectNode(value, state, segment);
@@ -148,7 +148,7 @@ internal sealed class ReflectionScalarPlan<T>(ScalarBinding<T> binding) : Reflec
 }
 
 internal sealed record BoundReflectionMember(PathSegment.Member Name,Func<object,object?> Read,ReflectionPlan Plan,
-    MemberInfo? Member, object? Column = null);
+    MemberInfo? Member, object? ElementMember = null);
 
 internal sealed class ReflectionObjectPlan(Type type,Func<PathSegment,StructureNode> nullNode,
     ImmutableArray<BoundReflectionMember> members) : ReflectionPlan
@@ -162,42 +162,42 @@ internal sealed class ReflectionObjectPlan(Type type,Func<PathSegment,StructureN
     internal override CatalogShape DescribeCatalog()=>new(type,CatalogKind.Object,
         boundMembers.Select(m=>new CatalogMember(m.Segment,m.Member.Plan.DescribeCatalog)).ToArray());
 
-    internal override TypedRowPlan<TSource>? CreateRowPlan<TSource>()
+    internal override ElementPlan<TSource>? CreateElementPlan<TSource>()
     {
         if (typeof(TSource) != type || boundMembers.Length == 0) return null;
-        var columns = new TypedRowMember<TSource>[boundMembers.Length];
-        for (int i=0;i<columns.Length;i++)
+        var elementMembers = new ElementMember<TSource>[boundMembers.Length];
+        for (int i = 0; i < elementMembers.Length; i++)
         {
             var member=boundMembers[i].Member;
             if (member.Member is null)
             {
-                columns[i] = (TypedRowMember<TSource>)member.Column!;
+                elementMembers[i] = (ElementMember<TSource>)member.ElementMember!;
                 continue;
             }
             var valueType=member.Member is PropertyInfo property ? property.PropertyType : ((FieldInfo)member.Member).FieldType;
             var scalar=member.Plan is DeferredReflectionPlan deferred ? deferred.Target : member.Plan;
             if (scalar.GetType()!=typeof(ReflectionScalarPlan<>).MakeGenericType(valueType))
             {
-                columns[i] = new(member.Name);
+                elementMembers[i] = new(member.Name);
                 continue;
             }
-            var factory=typeof(ReflectionObjectPlan).GetMethod(nameof(CreateColumn),BindingFlags.Static|BindingFlags.NonPublic)!;
-            columns[i]=(TypedRowMember<TSource>)factory.MakeGenericMethod(typeof(TSource),valueType).Invoke(null,[member,scalar])!;
+            var factory=typeof(ReflectionObjectPlan).GetMethod(nameof(CreateElementMember),BindingFlags.Static|BindingFlags.NonPublic)!;
+            elementMembers[i] = (ElementMember<TSource>)factory.MakeGenericMethod(typeof(TSource), valueType).Invoke(null, [member, scalar])!;
         }
-        return new((value,state,segment,keySlot)=>InspectRow(value,state,segment,keySlot),columns,layout);
+        return new((value, state, segment, keySlot) => InspectElement(value, state, segment, keySlot), elementMembers, layout);
     }
 
-    private static TypedRowMember<TSource> CreateColumn<TSource,TValue>(BoundReflectionMember member,ReflectionScalarPlan<TValue> plan)
+    private static ElementMember<TSource> CreateElementMember<TSource,TValue>(BoundReflectionMember member,ReflectionScalarPlan<TValue> plan)
     {
         var getter=ReflectionAccessors.CreateTyped<TSource,TValue>(member.Member!);
         return new(member.Name, plan.Scalar,
-            rows=>new TypedColumn<TSource,TValue>(getter,plan.Scalar,member.Name,rows));
+            elements=>new TypedMember<TSource,TValue>(getter,plan.Scalar,member.Name,elements));
     }
 
     internal override StructureNode InspectNode(object? value, TraversalState state, PathSegment segment)
-        => InspectRow(value, state, segment, -1);
+        => InspectElement(value, state, segment, -1);
 
-    private StructureNode InspectRow(object? value, TraversalState state, PathSegment segment, int keySlot)
+    private StructureNode InspectElement(object? value, TraversalState state, PathSegment segment, int keySlot)
     {
         if (value is null) return nullNode(segment);
         var ancestry = state.Enter(value, trackReference);

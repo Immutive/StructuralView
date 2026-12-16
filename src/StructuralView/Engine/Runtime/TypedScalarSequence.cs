@@ -1,8 +1,7 @@
 namespace Immutive.StructuralView.Engine;
 
-// Scalar sequences share the same comparison slot contract as flat rows,
-// with one event per matched position and no member alignment.
-internal sealed class TypedScalarSequence<T> : ITypedRows, IVisitRows
+// A scalar element has one value at its own path and no member alignment.
+internal sealed class TypedScalarSequence<T> : ITypedElements, IVisitElements
 {
     private readonly ScalarBinding<T> plan;
     private readonly IEqualityComparer<T> comparer;
@@ -52,12 +51,12 @@ internal sealed class TypedScalarSequence<T> : ITypedRows, IVisitRows
            typeof(T)==typeof(byte)||typeof(T)==typeof(sbyte)||typeof(T)==typeof(char)||
            typeof(T)==typeof(bool)||typeof(T)==typeof(float)||typeof(T)==typeof(double);
 
-    public ITypedRowComparison? BindComparison(ITypedRows other,StructurePath path,int count,
+    public IElementComparison? BindComparison(ITypedElements other,StructurePath path,int count,
         Func<int,(int Before,int After)>? match=null)
         => match is null && other is TypedScalarSequence<T> typed && ReferenceEquals(plan,typed.plan)
             ? new ScalarComparison(this,typed,path,count) : null;
 
-    private sealed class ScalarComparison : ITypedRowComparison,IScalarRangeComparison,IVisitChanges
+    private sealed class ScalarComparison : IScalarRangeComparison
     {
         private readonly TypedScalarSequence<T> left,right;
         private readonly StructurePath prefix;
@@ -84,8 +83,6 @@ internal sealed class TypedScalarSequence<T> : ITypedRows, IVisitRows
             return MatchedCount;
         }
 
-        public bool? TryVisit(int index, IChangeVisitor visitor) => null;
-
         private const int BlockSize=256;
         private readonly DeferredInspectionList<Change?> changes;
         private readonly DeferredInspectionList<bool>? equalBlocks;
@@ -110,11 +107,7 @@ internal sealed class TypedScalarSequence<T> : ITypedRows, IVisitRows
                 return same ? null : new Change.Modified(path.Append(after.Nodes[i].Segment),before.Nodes[i],after.Nodes[i]);
             });
         }
-        public bool IsScalarElement=>true;
-        public int MemberCount=>1;
-        public bool SupportsRow(int index)=>index<changes.Count;
-        public int MemberIndex(int orderedMember)=>throw new InvalidOperationException("Scalar elements have no member slot.");
-        public Change? GetChange(int index,int orderedMember)
+        public Change? GetChange(int index)
             => equalBlocks is not null && equalBlocks[index/BlockSize]?null:changes[index];
 
         public IEnumerable<Change> EnumerateMatchedChanges()

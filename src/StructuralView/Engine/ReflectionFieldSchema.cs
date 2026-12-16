@@ -55,8 +55,8 @@ internal sealed partial class ReflectionPlanBuilder
                 return (GeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(AttributeKeyedMember),
                     [typeof(T), member.ValueType, typeof(TElement), key.ValueType], name, Getter, element, key.Member);
 
-            // 後から WithKey を適用できる位置照合の列では、宣言されたコレクション型と
-            // その型を使う上記の WithKey を残し、実行計画だけを差し替える。
+            // 位置で照合する繰り返しには後から WithKey を適用できる。
+            // 宣言されたコレクション型とその型を使う WithKey を残し、実行計画だけを差し替える。
             var revised = positional?.WithElement(name, element)
                 ?? (GeneratedMember<T>)ReflectionPlanBuilder.Create(nameof(PositionalMember),
                     [typeof(T), member.ValueType, typeof(TElement)], name, Getter, element);
@@ -97,7 +97,7 @@ internal sealed partial class ReflectionPlanBuilder
         Func<T, TCollection> read, FieldSchema<TElement> element, MemberInfo member)
         where TCollection : IReadOnlyCollection<TElement> where TKey : notnull
     {
-        // キーを値から外しても、元の宣言と同じ取得関数と表示規則で行を照合する。
+        // キーを値から外しても、元の宣言と同じ取得関数と表示規則で要素を照合する。
         var source = ObjectDefinition<TElement>.Schema.Value.Definition.KeyAccessors();
         return KeyedMember(name, read, element, source.Get<TKey>(member),
             EqualityComparer<TKey>.Default, null, source.GetKeyFormatter(member));
@@ -123,7 +123,7 @@ internal sealed partial class ReflectionPlanBuilder
         var name = DescribeMember(member, typeof(T));
         var scalar = (plan.Target as ReflectionScalarPlan<TValue>)?.Scalar;
         return new(name, (value, state, segment) => plan.InspectNode(getter(value), state, segment),
-            () => scalar, rows => new TypedColumn<T, TValue>(getter, scalar!, name, rows),
+            () => scalar, elements => new TypedMember<T, TValue>(getter, scalar!, name, elements),
             getter, plan.DescribeCatalog, null);
     }
 }

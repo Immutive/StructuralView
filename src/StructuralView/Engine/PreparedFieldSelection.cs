@@ -131,7 +131,7 @@ internal sealed class PreparedFieldSelection<TSource>
         return (() => batch.InspectStructure(session), ReadSession(session));
     }
 
-    // ツリーでは欠損した行を作らないため、片側の値一覧は比較に使った
+    // ツリーでは欠損した要素を作らないため、片側の値一覧は比較に使った
     // セッションから直接求める。左右の条件判定も比較時と共有する。
     internal (Comparison Comparison, Func<bool, IEnumerable<FieldValue>> Values) EvaluateComparison(TSource before, TSource after)
     {
@@ -156,11 +156,11 @@ internal sealed class PreparedFieldSelection<TSource>
         });
 
     /// <summary>単一の入力から選択した項目を元の階層と位置を保ったツリーとして取得します。</summary>
-    /// <remarks>条件はこの入力だけで判定し、欠損した行は作成しません。項目ごとの欠損の確認には Read を使用します。</remarks>
+    /// <remarks>条件はこの入力だけで判定し、欠損した要素は作成しません。項目ごとの欠損の確認には Read を使用します。</remarks>
     public StructureNode InspectStructure(TSource source) => batch.InspectStructure(plan.Open(source));
 
     /// <summary>選択した項目だけを対象に左右の入力を遅延比較します。</summary>
-    /// <remarks>辞書のキーだけを選ぶと実効キーの増減を比較します。条件を指定すると対応する左右の一方でも一致した行を比較します。</remarks>
+    /// <remarks>辞書のキーだけを選ぶと実効キーの増減を比較します。条件を指定すると左右の少なくとも一方が条件に一致した要素を比較します。</remarks>
     public Comparison CompareStructure(TSource before, TSource after)
         => batch.CompareStructure(plan.Open(before), plan.Open(after));
 }

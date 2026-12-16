@@ -67,7 +67,7 @@ internal static class GeneratedSchemaFactory
             (v,s,segment)=>
             {
                 var values=convert(v);
-                if (s.Deferred && TypedRows<T>.TryCreate(item.RowPlan?.Invoke(),values,s,segment,typeof(C)) is {} optimized)
+                if (s.Deferred && TypedElements<T>.TryCreate(item.GetElementPlan?.Invoke(),values,s,segment,typeof(C)) is {} optimized)
                     return optimized;
                 return InspectionRuntime.InspectSequence(BclCollectionPolicies.Instance,values,segment,typeof(C),
                     (x,p)=>item.InspectNode(x,s,p),item.Scalar,s.Deferred);
@@ -86,7 +86,7 @@ internal static class GeneratedSchemaFactory
                 (v,s,segment)=>
                 {
                     var values=convert(v);
-                    if(s.Deferred && TypedRows<T>.TryCreateKeyed(item.RowPlan?.Invoke(),values,s,segment,typeof(C),key,
+                    if(s.Deferred && TypedElements<T>.TryCreateKeyed(item.GetElementPlan?.Invoke(),values,s,segment,typeof(C),key,
                         comparer,policyId,keyFormatter,customKeyFormatter,item.ExplicitScalarPolicy,directMember,declaredGetter) is {} optimized) return optimized;
                     return InspectionRuntime.InspectConfiguredKeyedSequence(BclCollectionPolicies.Instance,values,segment,typeof(C),key,comparer,policyId,
                         (x,q)=>item.InspectNode(x,s,q),keyFormatter,customKeyFormatter,item.ExplicitScalarPolicy,s.Deferred);

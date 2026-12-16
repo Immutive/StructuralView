@@ -9,17 +9,18 @@ var cases = new (string Name, Action Run)[]
     ("Reflection: 最初の差分で停止し、評価済みの例外を共有", () => LazyFailure(true)),
     ("動的定義: 並行列挙と描画で値と変更イベントを共有", () => ConcurrentReuse(false)),
     ("Reflection: 並行列挙と描画で値と変更イベントを共有", () => ConcurrentReuse(true)),
-    ("型付き列: 並行ReadとCompareで値・比較・変更を共有", TypedConcurrentReuse),
-    ("型付き列: 並行ReadとCompareでGetter例外を共有", TypedConcurrentFailure),
-    ("型付き列: 並行比較でComparer例外を一度だけ評価し成功Getterを共有", TypedConcurrentComparerFailure),
-    ("動的定義: 型付き行でも独自比較器と遅延評価を維持", () => TypedComparer(false)),
-    ("Reflection: 型付き行でも独自比較器と遅延評価を維持", () => TypedComparer(true)),
+    ("型付きメンバーの並行取得と比較で値・比較結果・差分を共有", TypedConcurrentReuse),
+    ("型付きメンバーの並行取得と比較でGetter例外を共有", TypedConcurrentFailure),
+    ("メンバーの並行比較でComparer例外を一度だけ評価し成功Getterを共有", TypedConcurrentComparerFailure),
+    ("動的定義で繰り返し要素の独自比較器と遅延評価を維持", () => TypedComparer(false)),
+    ("Reflectionで繰り返し要素の独自比較器と遅延評価を維持", () => TypedComparer(true)),
     ("動的定義: キー照合と値取得でキーGetterを共有", () => KeyGetterReuse(false)),
     ("Reflection: キー照合と値取得でキーGetterを共有", () => KeyGetterReuse(true)),
-    ("単一値列: NaNと符号付きゼロの値等価性を維持", ScalarEquality),
-    ("Visit: 共有する型付き列で集計し、停止時に構造体を返す", TypedValueVisit),
-    ("Visit: 型付き列の例外時も構造体を返す", TypedChangeFailure),
-    ("Visit: 型付き列でも独自比較器を使う", TypedCustomPolicy),
+    ("単一値の繰り返しでNaNと符号付きゼロの値等価性を維持", ScalarEquality),
+    ("繰り返しが入れ子でも単一値とメンバーが一つのグループを区別", ElementShapes),
+    ("Visitで型付きメンバーを集計し、停止時に構造体を返す", TypedValueVisit),
+    ("Visitでメンバーの取得中に例外が発生しても構造体を返す", TypedChangeFailure),
+    ("Visitで型付きメンバーにも独自比較器を使う", TypedCustomPolicy),
 };
 
 int failures = 0;
@@ -114,10 +115,10 @@ static void TypedComparer(bool reflection)
         ? ReflectionSchema.CompareStructure(new RowBatch(left), new RowBatch(right), options)
         : RowSchema().CompareStructure(new(left), new(right), options);
     Check.True(comparison.HasChanges);
-    Check.Equal(2, counter.Calls, "行0は独自比較で等価、行1のAで停止");
+    Check.Equal(2, counter.Calls, "要素0は独自比較で等価、要素1のAで停止");
     Check.Equal(0, left[1].BReads() + left[2].AReads() + left[2].BReads());
     var rows = Check.Is<StructureNode.Group>(comparison.Before.GetChildren().Single());
-    Check.True(rows.TypedRows is not null, "型付きの値保持経路を維持");
+    Check.True(rows.TypedElements is not null, "型付きの値保持経路を維持");
     var first = comparison.Changes.First();
     var changes = comparison.Changes.ToArray();
     Check.Equal(2, changes.Length);
@@ -144,7 +145,7 @@ static void TypedConcurrentReuse()
     var options = StructureConfiguration.CreateBuilder();
     options.For<int>().Equality(comparer);
     var comparison = RowSchema().CompareStructure(new(left), new(right), options.Build());
-    Check.True(Check.Is<StructureNode.Group>(comparison.Before.GetChildren().Single()).TypedRows is not null);
+    Check.True(Check.Is<StructureNode.Group>(comparison.Before.GetChildren().Single()).TypedElements is not null);
     var observed = new Change[16][];
     Parallel.For(0, observed.Length, index =>
     {
@@ -180,7 +181,7 @@ static void TypedConcurrentReuse()
             {
                 int value => value,
                 double value => value,
-                _ => throw new InvalidOperationException("Expected an int or double row field.")
+                _ => throw new InvalidOperationException("Expected an int or double member.")
             };
         return result;
     }
@@ -225,7 +226,7 @@ static void TypedConcurrentComparerFailure()
     var options = StructureConfiguration.CreateBuilder();
     options.For<int>().Equality(comparer);
     var comparison = RowSchema().CompareStructure(new(left), new(right), options.Build());
-    Check.True(Check.Is<StructureNode.Group>(comparison.Before.GetChildren().Single()).TypedRows is not null);
+    Check.True(Check.Is<StructureNode.Group>(comparison.Before.GetChildren().Single()).TypedElements is not null);
     Check.Equal(0, comparer.Calls);
 
     var failures = new InvalidOperationException[16];
@@ -294,7 +295,7 @@ static void KeyGetterReuse(bool reflection)
     Check.Equal("b", Check.Is<StructureNode.Scalar>(identityChange.Before).Value);
     Check.Equal("B", Check.Is<StructureNode.Scalar>(identityChange.After).Value);
     var rows = Check.Is<StructureNode.Group>(comparison.Before.GetChildren().Single());
-    Check.True(rows.TypedRows is not null);
+    Check.True(rows.TypedElements is not null);
     _ = comparison.Before.EnumerateNodes().ToArray();
     _ = comparison.After.EnumerateNodes().ToArray();
     _ = new Result(comparison).RenderMarkdown();
@@ -319,6 +320,38 @@ static void ScalarEquality()
     Check.Equal(double.PositiveInfinity, Check.Is<StructureNode.Scalar>(change.After).Value);
     Check.True(comparison.Before.TryGetNode(change.Path, out var original));
     Check.Same(change.Before, original);
+}
+
+static void ElementShapes()
+{
+    var comparison = ReflectionSchema.CompareStructure(
+        new Invoice([new([10, 20], [new(10), new(20), new(30)])]),
+        new Invoice([new([10, 21, 30], [new(10), new(21)])]));
+    var order = comparison.Root.Children.Single().Children.Single();
+    var amounts = order.Children[0];
+    var charges = order.Children[1];
+    foreach (var sequence in order.Children)
+    {
+        Check.True(Check.Is<StructureNode.Group>(sequence.Before).TypedElements is not null);
+        Check.False(sequence.ChildHasChanges(0));
+        Check.True(sequence.ChildHasChanges(1));
+        Check.True(sequence.ChildHasChanges(2));
+    }
+
+    var changes = comparison.Changes.ToArray();
+    Check.Equal(4, changes.Length);
+    var leaf = amounts.Children[1];
+    Check.Equal(0, leaf.Children.Count);
+    Check.Same(changes[0], leaf.DirectChange);
+    Check.Equal(1, Check.Is<PathSegment.Index>(changes[0].Path.LastSegment).Position);
+    Check.Same(Check.Is<Change.Added>(changes[1]), amounts.Children[2].DirectChange);
+
+    var group = charges.Children[1];
+    Check.True(group.DirectChange is null);
+    Check.True(group.ChildHasChanges(0));
+    Check.Same(changes[2], group.Children.Single().DirectChange);
+    Check.Equal(nameof(Charge.Amount), Check.Is<PathSegment.Member>(changes[2].Path.LastSegment).Id);
+    Check.Same(Check.Is<Change.Removed>(changes[3]), charges.Children[2].DirectChange);
 }
 
 static FieldSchema<FastBatch> FastSchema()
@@ -435,6 +468,9 @@ internal sealed class KeyRow(string id, int price)
 }
 internal sealed record KeyBatch(IReadOnlyList<KeyRow> Rows);
 internal sealed record Amount(IReadOnlyList<double> Values);
+internal sealed record Invoice(Order[] Orders);
+internal sealed record Order(int[] Amounts, Charge[] Charges);
+internal sealed record Charge(int Amount);
 internal sealed class FastRow(int amount)
 {
     internal int Reads;

@@ -32,7 +32,7 @@ internal static partial class StructureNodeExtensions
             else yield return (b++, a++);
         }
         if (b != left || a != right)
-            throw new InvalidOperationException("Position matching did not consume all rows.");
+            throw new InvalidOperationException("Position matching did not consume all elements.");
     }
 
     private static bool RectangularShapeChanged(StructureNode.Group before, StructureNode.Group after)
@@ -86,13 +86,13 @@ internal static partial class StructureNodeExtensions
             return new(old, current, left, right, oldIndex, currentIndex);
         }
 
-        if(parent.RowComparison is {} row)
+        if(parent.MemberComparison is {} members)
         {
-            return new(false,null,new DeferredInspectionList<AlignmentNode>(row.MemberCount,member=>
+            return new(false,null,new DeferredInspectionList<AlignmentNode>(members.MemberCount,member=>
             {
-                int slot=row.MemberIndex(member);
+                int slot=members.MemberIndex(member);
                 var child=Child(b.Children[slot],a.Children[slot]);
-                child.BindScalarChange(row.GetChange(parent.RowIndex,member));
+                child.BindScalarChange(members.GetChange(parent.ElementIndex,member));
                 return child;
             }));
         }
@@ -110,18 +110,14 @@ internal static partial class StructureNodeExtensions
                 }));
             }
             int count = Math.Max(b.Children.Count, a.Children.Count);
-            var typed=b.TypedRows is {} left && a.TypedRows is {} right
+            var typed=b.TypedElements is {} left && a.TypedElements is {} right
                 ? left.BindComparison(right,path,Math.Min(b.Children.Count,a.Children.Count)) : null;
             return new(false, null, new DeferredInspectionList<AlignmentNode>(count, i =>
             {
                 bool hasBefore = i < b.Children.Count, hasAfter = i < a.Children.Count;
                 var child=Child(hasBefore ? b.Children[i] : null, hasAfter ? a.Children[i] : null,
                     hasBefore ? i : null, hasAfter ? i : null);
-                if(typed is not null && typed.SupportsRow(i))
-                {
-                    if(typed.IsScalarElement) child.BindScalarChange(typed.GetChange(i,0));
-                    else child.BindRow(typed,i);
-                }
+                child.BindElement(typed, i);
                 return child;
             }),typed);
         }
@@ -168,8 +164,8 @@ internal static partial class StructureNodeExtensions
                 if(oldSlots[i])oldKeys.Add(b.KeyIdentity(i));
             reorder=new Change.Reordered(path,oldKeys.MoveToImmutable(),currentKeys.ToImmutable());
         }
-        var keyedTyped=b.TypedRows is {} oldRows && a.TypedRows is {} newRows
-            ? oldRows.BindComparison(newRows,path,pairs.Count,
+        var keyedTyped=b.TypedElements is {} oldElements && a.TypedElements is {} newElements
+            ? oldElements.BindComparison(newElements,path,pairs.Count,
                 pairs.IsIdentity?null:i=>pairs[i]) : null;
         return new(false,reorder,new DeferredInspectionList<AlignmentNode>(pairs.Count,i=>
         {
@@ -178,11 +174,7 @@ internal static partial class StructureNodeExtensions
                 current>=0?a.Children[current]:null,
                 ordered && old>=0 ? b.OriginalPosition(old) : null,
                 ordered && current>=0 ? a.OriginalPosition(current) : null);
-            if(keyedTyped is not null && keyedTyped.SupportsRow(i))
-            {
-                if (keyedTyped.IsScalarElement) child.BindScalarChange(keyedTyped.GetChange(i,0));
-                else child.BindRow(keyedTyped,i);
-            }
+            child.BindElement(keyedTyped, i);
             return child;
         }),keyedTyped);
     }

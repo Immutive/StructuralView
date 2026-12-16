@@ -106,15 +106,20 @@ internal sealed class AlignmentNode(StructureNode? before, StructureNode? after,
     internal int? AfterIndex { get; } = afterIndex;
 
     internal sealed record Expansion(bool IsBoundary, Change? DirectChange, IReadOnlyList<AlignmentNode> Children,
-        ITypedRowComparison? TypedRows = null);
+        IElementComparison? Elements = null);
 
     // Installed only while constructing an unpublished alignment slot.
-    internal ITypedRowComparison? RowComparison { get; private set; }
-    internal int RowIndex { get; private set; }
-    internal void BindRow(ITypedRowComparison comparison,int index)
+    internal IMemberComparison? MemberComparison { get; private set; }
+    internal int ElementIndex { get; private set; }
+    internal void BindElement(IElementComparison? comparison, int index)
     {
-        RowComparison=comparison;
-        RowIndex=index;
+        if (comparison is IScalarRangeComparison range && index < range.MatchedCount)
+            BindScalarChange(range.GetChange(index));
+        else if (comparison is IMemberComparison members && members.SupportsElement(index))
+        {
+            MemberComparison = members;
+            ElementIndex = index;
+        }
     }
     internal void BindScalarChange(Change? change)
         => expansion=new(false,change,[]);
@@ -127,15 +132,17 @@ internal sealed class AlignmentNode(StructureNode? before, StructureNode? after,
     internal IReadOnlyList<AlignmentNode> Children => GetExpansion().Children;
 
     // Probe the same memoized slots as EnumerateChanges before allocating
-    // a row, its paths and its member alignments for a filtered projection.
+    // an element, its paths and its member alignments for a filtered projection.
     internal bool ChildHasChanges(int index)
     {
         if (ReferenceEquals(Before, After)) return false;
-        if (RowComparison is { } row)
-            return row.GetChange(RowIndex, index) is not null;
+        if (MemberComparison is { } members)
+            return members.GetChange(ElementIndex, index) is not null;
 
         var state = GetExpansion();
-        if (state.TypedRows is not { } typed || !typed.SupportsRow(index))
+        if (state.Elements is IScalarRangeComparison range && index < range.MatchedCount)
+            return range.GetChange(index) is not null;
+        if (state.Elements is not IMemberComparison typed || !typed.SupportsElement(index))
             return state.Children[index].HasChanges;
         for (int member = 0; member < typed.MemberCount; member++)
             if (typed.GetChange(index, member) is not null) return true;
@@ -181,12 +188,12 @@ internal sealed class AlignmentNode(StructureNode? before, StructureNode? after,
     {
         if (Before is not null && ReferenceEquals(Before, After)) return true;
         var state = GetExpansion();
-        var rows = state.TypedRows as IVisitChanges;
-        int start = rows?.VisitPrefix(visitor) ?? 0;
+        var elements = state.Elements;
+        int start = elements?.VisitPrefix(visitor) ?? 0;
         if (start < 0) return false;
         int count = state.Children.Count;
         for (int i = start; i < count; i++)
-            if (!(rows?.TryVisit(i, visitor) ?? state.Children[i].Visit(visitor))) return false;
+            if (!(elements?.TryVisit(i, visitor) ?? state.Children[i].Visit(visitor))) return false;
         return state.DirectChange is null || StructureVisits.Notify(state.DirectChange, visitor);
     }
 
@@ -197,17 +204,18 @@ internal sealed class AlignmentNode(StructureNode? before, StructureNode? after,
         if (Before is not null && ReferenceEquals(Before, After)) yield break;
         var state = GetExpansion();
         int start=0;
-        if(state.TypedRows is IScalarRangeComparison range)
+        if(state.Elements is IScalarRangeComparison range)
         {
             foreach(var change in range.EnumerateMatchedChanges())yield return change;
             start=range.MatchedCount;
         }
+        var members = state.Elements as IMemberComparison;
         for (int i=start; i<state.Children.Count; i++)
         {
-            if(state.TypedRows is {} typed && typed.SupportsRow(i))
+            if (members is not null && members.SupportsElement(i))
             {
-                for(int member=0;member<typed.MemberCount;member++)
-                    if(typed.GetChange(i,member) is {} change) yield return change;
+                for (int member = 0; member < members.MemberCount; member++)
+                    if (members.GetChange(i, member) is { } change) yield return change;
             }
             else
             {

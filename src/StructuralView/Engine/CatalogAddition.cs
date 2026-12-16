@@ -79,16 +79,16 @@ internal abstract class CatalogAddition(CatalogId owner, MemberId name, Func<Cul
         internal override BoundGeneratedMember<T> Generated()
         {
             return new(Member, (value, _, segment) => binding.CreateNode(getter(value), segment),
-                () => binding, rows => new TypedColumn<T, TValue>(getter, binding, Member, rows),
+                () => binding, elements => new TypedMember<T, TValue>(getter, binding, Member, elements),
                 getter, static () => new(typeof(TValue), CatalogKind.Scalar), null);
         }
 
         protected override BoundReflectionMember BindReflection()
         {
             var plan = new ReflectionScalarPlan<TValue>(binding);
-            var column = new TypedRowMember<T>(Member, binding,
-                rows => new TypedColumn<T, TValue>(getter, plan.Scalar, Member, rows));
-            return new(Member, value => getter((T)value), plan, null, column);
+            var elementMember = new ElementMember<T>(Member, binding,
+                elements => new TypedMember<T, TValue>(getter, plan.Scalar, Member, elements));
+            return new(Member, value => getter((T)value), plan, null, elementMember);
         }
     }
 }

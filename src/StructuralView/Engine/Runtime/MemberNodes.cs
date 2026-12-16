@@ -2,31 +2,31 @@ using System.Runtime.ExceptionServices;
 
 namespace Immutive.StructuralView.Engine;
 
-// Object members already have a shared layout. A row can use the same column
-// slots as Read and Compare without a pair of per-row closures and page tables.
+// Object members already have a shared layout. Each element shares the member
+// slots used by Read and Compare, avoiding per-element closures and page tables.
 internal sealed class MemberNodes : DeferredItems<StructureNode>
 {
     private readonly MemberLayout layout;
-    private readonly int row;
-    private ITypedColumn[]? columns;
+    private readonly int elementIndex;
+    private ITypedMember[]? members;
     private Func<int, StructureNode>? read;
     private object?[]? slots;
     private int remaining;
     private static readonly object Evaluating = new();
 
-    private MemberNodes(MemberLayout layout, int row = 0) : base(layout.Members.Length)
+    private MemberNodes(MemberLayout layout, int elementIndex = 0) : base(layout.Members.Length)
     {
         this.layout = layout;
         remaining = layout.Members.Length;
-        this.row = row;
+        this.elementIndex = elementIndex;
     }
 
-    internal static DeferredItems<StructureNode> CreateRow(MemberLayout layout, ITypedColumn[] columns, int row)
-        => columns.Length <= 64 ? new MemberNodes(layout,row) { columns = columns.Length == 0 ? null : columns }
-            : WideRow(layout,columns,row);
+    internal static DeferredItems<StructureNode> Create(MemberLayout layout, ITypedMember[] members, int elementIndex)
+        => members.Length <= 64 ? new MemberNodes(layout,elementIndex) { members = members.Length == 0 ? null : members }
+            : WideElement(layout,members,elementIndex);
 
-    private static DeferredInspectionList<StructureNode> WideRow(MemberLayout layout, ITypedColumn[] columns, int row)
-        => Wide(layout, i => columns[i].Node(row));
+    private static DeferredInspectionList<StructureNode> WideElement(MemberLayout layout, ITypedMember[] members, int elementIndex)
+        => Wide(layout, i => members[i].Node(elementIndex));
 
     internal static DeferredItems<StructureNode> Create(MemberLayout layout, Func<int, StructureNode> read)
     {
@@ -67,7 +67,7 @@ internal sealed class MemberNodes : DeferredItems<StructureNode>
             slot = Evaluating;
             try
             {
-                var child = columns is null ? read!(index) : columns[index].Node(row);
+                var child = members is null ? read!(index) : members[index].Node(elementIndex);
                 var result = Validate(layout,index,child);
                 Volatile.Write(ref slot,result);
                 return result;
@@ -79,10 +79,10 @@ internal sealed class MemberNodes : DeferredItems<StructureNode>
             }
             finally
             {
-                // A completed row must not keep the entire source alive.
+                // A completed element must not keep the entire source alive.
                 if (--remaining == 0)
                 {
-                    columns = null;
+                    members = null;
                     read = null;
                 }
             }

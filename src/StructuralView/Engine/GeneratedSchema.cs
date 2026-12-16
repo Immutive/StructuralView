@@ -196,9 +196,9 @@ internal sealed class GeneratedSchema<T>
             bool trackReference=!typeof(T).IsValueType && !InlineDefinition;
             var layout = new MemberLayout(bound.Select(member => member.Name).ToImmutableArray());
             StructureNode InspectNode(T value, TraversalState state, PathSegment segment)
-                => InspectRow(value, state, segment, -1);
+                => InspectElement(value, state, segment, -1);
 
-            StructureNode InspectRow(T value, TraversalState state, PathSegment segment, int keySlot)
+            StructureNode InspectElement(T value, TraversalState state, PathSegment segment, int keySlot)
             {
                 if (value is null) return StructureNode.Scalar.Create(segment, value);
                 var ancestry = state.Enter(value, trackReference);
@@ -213,9 +213,9 @@ internal sealed class GeneratedSchema<T>
                     children.Add(member.InspectNode(value, ancestry, member.Name));
                 return new StructureNode.Group(segment, GroupKind.Object, children.MoveToImmutable(), declaredType: typeof(T));
             }
-            var rowPlan = new Lazy<TypedRowPlan<T>>(() => new(InspectRow,
-                bound.Select(m=>new TypedRowMember<T>(m.Name,m.Scalar(),m.CreateColumn,m.Getter)).ToArray(),layout));
-            return new GeneratedPlan<T>(InspectNode,RowPlan:()=>rowPlan.Value,
+            var elementPlan = new Lazy<ElementPlan<T>>(() => new(InspectElement,
+                bound.Select(m=>new ElementMember<T>(m.Name,m.Scalar(),m.BindMember,m.Getter)).ToArray(),layout));
+            return new GeneratedPlan<T>(InspectNode,GetElementPlan:()=>elementPlan.Value,
                 Catalog:()=>new(typeof(T),CatalogKind.Object,
                     bound.Select(m=>new CatalogMember(m.Name,m.Catalog,m.FieldId)).ToArray()));
         });
@@ -291,17 +291,17 @@ internal sealed class TypedGeneratedMember<T,TValue>(PathSegment.Member name,Fun
         var resolved=name;
         return new(resolved,(value,state,segment)=>plan.InspectNode(getter(value),state,segment),
             ()=>plan.Scalar,
-            rows=>new TypedColumn<T,TValue>(getter,plan.Scalar!,resolved,rows),getter,plan.DescribeCatalog,fieldId);
+            elements=>new TypedMember<T,TValue>(getter,plan.Scalar!,resolved,elements),getter,plan.DescribeCatalog,fieldId);
     }
 }
 
 internal sealed record BoundGeneratedMember<T>(PathSegment.Member Name,
     Func<T,TraversalState,PathSegment,StructureNode> InspectNode,
-    Func<ScalarMetadata?> Scalar, Func<IReadOnlyList<T>,IVisitColumn<T>> CreateColumn,Delegate Getter,Func<CatalogShape> Catalog,string? FieldId);
+    Func<ScalarMetadata?> Scalar, Func<IReadOnlyList<T>,IVisitMember<T>> BindMember,Delegate Getter,Func<CatalogShape> Catalog,string? FieldId);
 
 internal sealed record GeneratedPlan<T>(Func<T,TraversalState,PathSegment,StructureNode> InspectNode,
     Func<ScalarBinding<T>?>? GetScalar=null,
-    Func<TypedRowPlan<T>?>? RowPlan=null,Func<CatalogShape>? Catalog=null)
+    Func<ElementPlan<T>?>? GetElementPlan=null,Func<CatalogShape>? Catalog=null)
 {
     internal CatalogShape DescribeCatalog()=>Catalog?.Invoke()??new(typeof(T),CatalogKind.Unsupported);
     internal ScalarBinding<T>? Scalar => GetScalar?.Invoke();
@@ -376,7 +376,7 @@ internal sealed class GeneratedPlanContext(StructureConfiguration options, Catal
         if(plans.Count>=4096||depth>=512)throw new NotSupportedException("Generated plan complexity limit exceeded.");
         GeneratedPlan<T>? target=null;
         var slot=new GeneratedPlan<T>((v,s,segment)=>target!.InspectNode(v,s,segment),
-            ()=>target!.Scalar,()=>target!.RowPlan?.Invoke(),()=>target!.DescribeCatalog());
+            ()=>target!.Scalar,()=>target!.GetElementPlan?.Invoke(),()=>target!.DescribeCatalog());
         plans.Add(key,slot);
         depth++;
         try { target=build();return slot; }

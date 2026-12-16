@@ -293,11 +293,11 @@ internal abstract record StructureNode
 
         // Known positional identity and count. Validate each slot
         // on demand rather than evaluating the entire sequence in the ctor.
-        internal ITypedRows? TypedRows { get; }
+        internal ITypedElements? TypedElements { get; }
         private readonly object? sourceSlots;
-        // Selected views can share comparison columns but change the public nodes.
-        internal ITypedRows? OriginalRows => sourceSlots is null ? TypedRows : null;
-        internal IElementSlots<T>? GetElementSlots<T>()=> (sourceSlots??TypedRows) as IElementSlots<T>;
+        // A selection can reuse member comparisons while exposing different nodes.
+        internal ITypedElements? OriginalElements => sourceSlots is null ? TypedElements : null;
+        internal IElementSlots<T>? GetElementSlots<T>()=> (sourceSlots??TypedElements) as IElementSlots<T>;
 
         // Both the tree and comparison share the same value, failure and node,
         // whether the segment is an index or a coordinate key.
@@ -306,28 +306,28 @@ internal abstract record StructureNode
             => new(segment,sequence.Nodes,declaredType,policy,sequence,keys,slots);
 
         private Group(PathSegment segment, DeferredInspectionList<StructureNode> nodes,
-            Type declaredType, IInspectionEquality? policy, ITypedRows sequence, IKeySlots? keys, object? slots) : base(segment)
+            Type declaredType, IInspectionEquality? policy, ITypedElements sequence, IKeySlots? keys, object? slots) : base(segment)
         {
             sourceSlots=slots;
             typedKeys=keys;
             Kind=keys is null ? GroupKind.Sequence : GroupKind.Map;
             DeclaredType=declaredType;
             metadata=policy is null && keys is null?null:new(keys?.Policy,policy,null);
-            TypedRows=sequence;
+            TypedElements=sequence;
             Children=new(nodes);
         }
 
         internal static Group DeferredSequence(PathSegment segment, int count,
             Func<int,StructureNode> getChild, Type declaredType,IInspectionEquality? valuePolicy=null,
-            ITypedRows? typedRows=null,object? elementSlots=null)
-            => new Group(segment,count,getChild,declaredType,valuePolicy,typedRows,elementSlots:elementSlots);
+            ITypedElements? typedElements=null,object? elementSlots=null)
+            => new Group(segment,count,getChild,declaredType,valuePolicy,typedElements,elementSlots:elementSlots);
 
         private Group(PathSegment segment, int count, Func<int,StructureNode> getChild,
-            Type declaredType,IInspectionEquality? valuePolicy,ITypedRows? typedRows,ImmutableArray<int> positions=default,object? elementSlots=null) : base(segment)
+            Type declaredType,IInspectionEquality? valuePolicy,ITypedElements? typedElements,ImmutableArray<int> positions=default,object? elementSlots=null) : base(segment)
         {
             selectedPositions=positions;
             sourceSlots=elementSlots;
-            TypedRows=typedRows;
+            TypedElements=typedElements;
             Kind = GroupKind.Sequence;
             DeclaredType = declaredType;
             metadata=valuePolicy is null?null:new(null,valuePolicy,null);
@@ -349,8 +349,8 @@ internal abstract record StructureNode
             MemberLayout layout,Func<int,StructureNode> getChild,Type declaredType)
             => new(segment,layout,getChild,declaredType);
 
-        internal static Group ColumnRow(ScalarRow row, MemberLayout layout, Type declaredType)
-            => new(row.Segment, layout, row.Members, declaredType);
+        internal static Group DeferredObject(ElementMembers element, MemberLayout layout, Type declaredType)
+            => new(element.Segment, layout, element.Members, declaredType);
 
         private Group(PathSegment segment, MemberLayout layout,
             Func<int, StructureNode> getChild, Type declaredType)
@@ -367,9 +367,9 @@ internal abstract record StructureNode
 
         internal static Group DeferredKeyed(PathSegment segment,GroupKind kind,
             ImmutableArray<PathSegment.Key> keys,IInspectionEquality policy,
-            Func<int,StructureNode> getChild,Type declaredType,IInspectionEquality? valuePolicy,ITypedRows? typedRows=null,
+            Func<int,StructureNode> getChild,Type declaredType,IInspectionEquality? valuePolicy,ITypedElements? typedElements=null,
             object? elementSlots=null)
-            => new Group(segment,kind,keys,policy,getChild,declaredType,valuePolicy,typedRows,elementSlots:elementSlots);
+            => new Group(segment,kind,keys,policy,getChild,declaredType,valuePolicy,typedElements,elementSlots:elementSlots);
 
         internal PathSegment.Member MemberIdentity(int index)
             => Layout is { } layout ? layout.Members[index] : (PathSegment.Member)Children[index].Segment;
@@ -390,19 +390,19 @@ internal abstract record StructureNode
                 deferredKeys.IsDefault?(PathSegment.Key)Children[index].Segment:deferredKeys[index];
 
         internal static Group DeferredKeyed(PathSegment segment,IKeySlots keys,
-            Func<int,StructureNode> getChild,Type declaredType,IInspectionEquality? valuePolicy,ITypedRows typedRows)
-            =>new(segment,keys,getChild,declaredType,valuePolicy,typedRows);
+            Func<int,StructureNode> getChild,Type declaredType,IInspectionEquality? valuePolicy,ITypedElements typedElements)
+            =>new(segment,keys,getChild,declaredType,valuePolicy,typedElements);
 
         internal static Group DeferredCells(PathSegment segment,IKeySlots keys,
             Func<int,StructureNode> getChild,Type declaredType,object slots)
             => new(segment,keys,getChild,declaredType,null,null,slots);
 
         private Group(PathSegment segment,IKeySlots keys,Func<int,StructureNode> getChild,
-            Type declaredType,IInspectionEquality? valuePolicy,ITypedRows? typedRows,object? slots=null):base(segment)
+            Type declaredType,IInspectionEquality? valuePolicy,ITypedElements? typedElements,object? slots=null):base(segment)
         {
             sourceSlots=slots;
             typedKeys=keys;
-            TypedRows=typedRows;
+            TypedElements=typedElements;
             Kind=slots is null ? GroupKind.KeyedSequence : GroupKind.Map;
             DeclaredType=declaredType;
             metadata=new(keys.Policy,valuePolicy,null);
@@ -461,17 +461,17 @@ internal abstract record StructureNode
             }
         }
 
-        // Appending a view preserves all original scalar columns. Re-enable
-        // the shortcut only when a selection consists entirely of those columns.
+        // Appending a view preserves all original scalar members. Re-enable
+        // the shortcut only when a selection consists entirely of those members.
         internal Group AppendElementView(Func<int, StructureNode> select)
-            => new(this, select, metadata?.Value, TypedRows is null or SourceColumns
-                ? TypedRows : new SourceColumns(TypedRows));
+            => new(this, select, metadata?.Value, TypedElements is null or OriginalMembers
+                ? TypedElements : new OriginalMembers(TypedElements));
 
-        private sealed class SourceColumns(ITypedRows source) : ITypedRows
+        private sealed class OriginalMembers(ITypedElements source) : ITypedElements
         {
-            public ITypedRows? SelectMembers(string[] ids) => source.SelectMembers(ids);
+            public ITypedElements? SelectMembers(string[] ids) => source.SelectMembers(ids);
 
-            public ITypedRowComparison? BindComparison(ITypedRows other, StructurePath path,
+            public IElementComparison? BindComparison(ITypedElements other, StructurePath path,
                 int count, Func<int, (int Before, int After)>? match = null) => null;
         }
 
@@ -481,7 +481,7 @@ internal abstract record StructureNode
             => new(this, select, valueOverride is { Kind: EqualityPolicyKind.Default } ? null : valueOverride ?? metadata?.Value);
 
         private Group(Group original,Func<int,StructureNode> select, IInspectionEquality? valuePolicy,
-            ITypedRows? selectedRows = null):base(original.Segment)
+            ITypedElements? selectedElements = null):base(original.Segment)
         {
             if(original.Kind is not (GroupKind.Sequence or GroupKind.KeyedSequence or GroupKind.Map or GroupKind.Set))
                 throw new NotSupportedException("Expected repeated group.");
@@ -494,8 +494,8 @@ internal abstract record StructureNode
             typedKeys=original.typedKeys;
             deferredKeys=original.deferredKeys;
             keyIndex=typedKeys is null&&Kind!=GroupKind.Sequence?original.KeyIndex():null;
-            sourceSlots=original.sourceSlots??original.TypedRows;
-            TypedRows=selectedRows;
+            sourceSlots=original.sourceSlots??original.TypedElements;
+            TypedElements=selectedElements;
             selectedPositions=original.selectedPositions;
             Children=new(new DeferredInspectionList<StructureNode>(original.Children.Count,i=>
             {
@@ -508,13 +508,13 @@ internal abstract record StructureNode
         }
 
         internal Group SelectElements(int[]? slots,Func<int,StructureNode> select, bool keysOnly = false,
-            ITypedRows? selectedRows = null)
+            ITypedElements? selectedElements = null)
         {
             // For key-only views the dictionary's value comparer is irrelevant.
             // Keep the default policy for its declared type so that switching
             // from keys to values can still align the individual entries.
             var valuePolicy = keysOnly ? null : metadata?.Value;
-            if (slots is null) return new Group(this, select, valuePolicy, selectedRows);
+            if (slots is null) return new Group(this, select, valuePolicy, selectedElements);
             ValidateSlots(slots);
             if(Kind==GroupKind.Sequence)
             {
@@ -547,11 +547,11 @@ internal abstract record StructureNode
 
         private Group(PathSegment segment,GroupKind kind,ImmutableArray<PathSegment.Key> keys,
             IInspectionEquality policy,Func<int,StructureNode> getChild,Type declaredType,
-            IInspectionEquality? valuePolicy,ITypedRows? typedRows,ImmutableArray<int> positions=default,object? elementSlots=null) : base(segment)
+            IInspectionEquality? valuePolicy,ITypedElements? typedElements,ImmutableArray<int> positions=default,object? elementSlots=null) : base(segment)
         {
             selectedPositions=positions;
             sourceSlots=elementSlots;
-            TypedRows=typedRows;
+            TypedElements=typedElements;
             if(kind is not (GroupKind.KeyedSequence or GroupKind.Map or GroupKind.Set) || keys.IsDefault)
                 throw new ArgumentException("Invalid keyed group.");
             foreach(var key in keys)

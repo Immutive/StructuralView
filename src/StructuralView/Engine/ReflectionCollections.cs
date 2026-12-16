@@ -102,13 +102,13 @@ internal sealed partial class ReflectionPlanBuilder
 
     private static ReflectionPlan SequencePlan<T>(Type type,Func<PathSegment,StructureNode> nullNode,ReflectionPlan item)
     {
-        var rowPlan=new Lazy<TypedRowPlan<T>?>(()=>item.CreateRowPlan<T>());
+        var elementPlan=new Lazy<ElementPlan<T>?>(()=>item.CreateElementPlan<T>());
         var scalarPlan=new Lazy<ReflectionScalarPlan<T>?>(()=>
             (item is DeferredReflectionPlan deferred ? deferred.Target : item) as ReflectionScalarPlan<T>);
         return new ReflectionCollectionPlan<IReadOnlyCollection<T>>(type,nullNode,
             (v,s,segment)=>
             {
-                if(s.Deferred && TypedRows<T>.TryCreate(rowPlan.Value,v,s,segment,type) is {} optimized)
+                if(s.Deferred && TypedElements<T>.TryCreate(elementPlan.Value,v,s,segment,type) is {} optimized)
                     return optimized;
                 return InspectionRuntime.InspectSequence(BclCollectionPolicies.Instance,v,segment,type,
                     (x,p)=>item.InspectNode(x,s,p),scalarPlan.Value?.Scalar,s.Deferred);
@@ -138,11 +138,11 @@ internal sealed partial class ReflectionPlanBuilder
             Func<object?,CultureInfo,string?>? standardFormatter,MemberInfo? directMember=null) where K:notnull
             {
                 var standard=standardFormatter;
-                var rowPlan=new Lazy<TypedRowPlan<T>?>(()=>item.CreateRowPlan<T>());
+                var elementPlan=new Lazy<ElementPlan<T>?>(()=>item.CreateElementPlan<T>());
                 return new ReflectionCollectionPlan<IEnumerable<T>>(type,nullNode,
                 (v,s,segment)=>
                 {
-                    if(s.Deferred && TypedRows<T>.TryCreateKeyed(rowPlan.Value,v,s,segment,type,key,comparer,policyId,
+                    if(s.Deferred && TypedElements<T>.TryCreateKeyed(elementPlan.Value,v,s,segment,type,key,comparer,policyId,
                         standard,null,item.ExplicitScalarPolicy,directMember) is {} optimized) return optimized;
                     return InspectionRuntime.InspectConfiguredKeyedSequence(BclCollectionPolicies.Instance,v,segment,type,key,comparer,policyId,
                         (x,q)=>item.InspectNode(x,s,q),standard,null,item.ExplicitScalarPolicy,s.Deferred);

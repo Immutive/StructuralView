@@ -190,7 +190,7 @@ internal sealed partial class SharedCatalogGraph
     }
 
     // Supply a finite subset to the ordinary metadata visitor. The evaluator
-    // still uses the complete, original bound schema and physical row slots.
+    // still uses the complete, original bound schema and physical element slots.
     internal CatalogShape Select(HashSet<FieldReference> requested)
     {
         var paths = new HashSet<string>(StringComparer.Ordinal);

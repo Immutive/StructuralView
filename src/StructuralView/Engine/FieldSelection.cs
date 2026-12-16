@@ -29,14 +29,14 @@ internal sealed class ElementSelector
     /// <summary>すべての要素を選びます。空のコレクションでは結果は 0 件です。</summary>
     public static ElementSelector All(FieldReference scope) => new(scope);
 
-    /// <summary>キーのない列から 0 始まりの元位置で選びます。</summary>
+    /// <summary>キーのない繰り返しから 0 始まりの元位置で選びます。</summary>
     public static ElementSelector ByIndex(FieldReference scope, int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         return new(scope, index);
     }
 
-    /// <summary>キー付きの列、辞書、集合の実効キー比較規則で要素を選びます。</summary>
+    /// <summary>キー付きの繰り返し、辞書、集合の実効キー比較規則で要素を選びます。</summary>
     /// <typeparam name="TKey">対象の繰り返しに宣言されたキー型。</typeparam>
     public static ElementSelector ByKey<TKey>(FieldReference scope, TKey key)
         => new(scope, keyType: typeof(TKey), key: key);
@@ -54,7 +54,7 @@ internal sealed class ElementSelector
 
     /// <summary>対象の繰り返しにある単一値を元の型で判定し、一致する要素を選びます。</summary>
     /// <typeparam name="TValue">判定に使う項目の宣言型。</typeparam>
-    /// <remarks>比較では対応する行の一方でも一致すれば両側を対象にします。判定には安定した関数を指定します。</remarks>
+    /// <remarks>比較では対応する要素の一方でも一致すれば両側を対象にします。判定には安定した関数を指定します。</remarks>
     public static ElementSelector Where<TValue>(FieldReference scope, FieldReference field, Func<TValue, bool> predicate)
     {
         ArgumentNullException.ThrowIfNull(field);

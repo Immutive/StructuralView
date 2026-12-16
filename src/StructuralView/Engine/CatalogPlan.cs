@@ -248,10 +248,10 @@ internal sealed class CatalogPlan<TSource>
                     throw new NotSupportedException("Element source slots are unavailable for this collection plan.");
                 return group.AppendElementView(i=>
                 {
-                    var row=group.Children[i];
-                    if(row is StructureNode.Scalar {Value:null})return row;
-                    if(row is not StructureNode.Group {Kind:GroupKind.Object} obj)
-                        throw new InvalidOperationException("Expected object row.");
+                    var element=group.Children[i];
+                    if(element is StructureNode.Scalar {Value:null})return element;
+                    if(element is not StructureNode.Group {Kind:GroupKind.Object} obj)
+                        throw new InvalidOperationException("Expected an object element.");
                     var members=obj.MemberIdentities();
                     return StructureNode.Group.DeferredObject(obj.Segment,members.Add(member),
                         j=>j==members.Length?extension.inspect(slots.GetElement(i)).MountCatalogRoot(member):obj.Children[j],
@@ -442,10 +442,10 @@ internal sealed class CatalogPlan<TSource>
                 var steps = Owner.fields[filter.Field].Steps;
                 int start = steps.Length - 1;
                 while (steps[start].Scope is null) start--;
-                // Raw predicates on direct scalar members need neither a row nor a display path.
+                // A direct scalar predicate reads the member without constructing a group or display path.
                 var predicate = filter.Context is null && steps.Length == start + 2 &&
                     !steps[start].MapKey && steps[start + 1].Member is { } member
-                    ? group.TypedRows?.BindPredicate(member, filter.Test) : null;
+                    ? group.TypedElements?.BindPredicate(member, filter.Test) : null;
                 matches = new(group.Children.Count, i =>
                     predicate?.Invoke(i) ?? TestElement(group, i, steps, start, filter, path));
                 tests.Add(filter, matches);
@@ -514,7 +514,7 @@ internal sealed class CatalogPlan<TSource>
                 if (entries.Any(c => c.Item.Bindings.Any(b => b is Binding.ByKey or Binding.Filter)))
                     (runtimeOverlapFields ??= new(StringComparer.Ordinal)).Add(group.Key);
 
-                // 同じ列の位置指定または標準キーだけなら、指定を一度ずつ調べる。
+                // 同じ繰り返しの位置指定または標準キーだけなら、指定を一度ずつ調べる。
                 // 入力の比較規則で初めて一致するキーは引き続き ReadCore で検査する。
                 if (entries.Length > 2 && entries.All(e => CanIndex(e.Item.Bindings)))
                 {
@@ -646,7 +646,7 @@ internal sealed class CatalogPlan<TSource>
                 if (matches(i)) yield return i;
         }
 
-        // 比較の片側の値一覧にもツリーと同じ行条件を使う。
+        // 比較の片側の値一覧にもツリーと同じ要素の選択条件を使う。
         // 判定済みの値と例外は左右それぞれのセッションで共有する。
         internal Predicate<int> Matcher(StructureNode.Group group, Binding.Filter filter, bool keysOnly)
         {
@@ -666,8 +666,8 @@ internal sealed class CatalogPlan<TSource>
         }
     }
 
-    // The member paths are shared by every row of an All selection. Only bind
-    // slots against the current object; never cache values or per-row filter state.
+    // The member paths are shared by every element of an All selection. Only bind
+    // slots against the current object. Values and filter state belong to each element.
     private sealed class Restriction
     {
         private readonly Cursor[] cursors;
@@ -676,7 +676,7 @@ internal sealed class CatalogPlan<TSource>
         private readonly Restriction? singleChild;
         private MemberLayout? singleLayout;
 
-        // Reuse declaration metadata across rows. A different member instance
+        // Reuse declaration metadata across elements. A different member instance
         // can carry different display metadata even if its ID is identical.
         private MemberLayout SingleLayout(PathSegment.Member member)
         {
@@ -756,12 +756,12 @@ internal sealed class CatalogPlan<TSource>
     {
         foreach (var cursor in cursors) PreparedSelection.ValidateCollection(group, cursor.Step);
         // With a uniform selection of direct scalar members, original positions
-        // and key matches still address the same typed columns on every row.
-        ITypedRows? selectedRows = null;
-        if (group.TypedRows is { } typed && cursors.All(c => c.Binding is Binding.All &&
+        // and key matches still address the same typed member slots on every element.
+        ITypedElements? selectedElements = null;
+        if (group.TypedElements is { } typed && cursors.All(c => c.Binding is Binding.All &&
             !c.Step.MapKey && c.StepIndex + 2 == c.Definition.Steps.Length &&
             c.Definition.Steps[^1].Member is not null))
-            selectedRows = typed.SelectMembers(Array.ConvertAll(cursors, c => c.Definition.Steps[^1].Member!));
+            selectedElements = typed.SelectMembers(Array.ConvertAll(cursors, c => c.Definition.Steps[^1].Member!));
 
         // One request has no overlapping ranges to group or sort. Its
         // continuation is reusable even when each input matches different slots.
@@ -774,7 +774,7 @@ internal sealed class CatalogPlan<TSource>
                 Binding.Filter filter => context!.MatchingSlots(group, filter, cursors[0].Step.MapKey).ToArray(),
                 _ => FindSlot(binding) is >= 0 and var index ? [index] : []
             };
-            return group.SelectElements(matches, i => Select(i, singleChild), cursors[0].Step.MapKey, selectedRows);
+            return group.SelectElements(matches, i => Select(i, singleChild), cursors[0].Step.MapKey, selectedElements);
         }
 
         int FindSlot(Binding binding) => binding switch
@@ -802,8 +802,8 @@ internal sealed class CatalogPlan<TSource>
             }
             Include(FindSlot(cursor.Binding), cursor);
         }
-        // All-only rows have the same member paths, including in a mixed selection.
-        // Keep runtime map-key overlap checks deferred until a matching row exists.
+        // All-only elements have the same member paths, including in a mixed selection.
+        // Keep runtime map-key overlap checks deferred until a matching element exists.
         var common = new Lazy<Restriction?>(() => PrepareElement(all));
         int[]? slots=all.Length!=0?null:specific.Keys.Order().ToArray();
         return group.SelectElements(slots,i=>
@@ -811,7 +811,7 @@ internal sealed class CatalogPlan<TSource>
             var selection = specific.TryGetValue(i, out var additional)
                 ? PrepareElement(all.Concat(additional).ToArray()) : common.Value;
             return Select(i, selection);
-        }, keysOnly, selectedRows);
+        }, keysOnly, selectedElements);
 
         StructureNode Select(int index, Restriction? selection)
             => selection is null
@@ -882,7 +882,7 @@ internal sealed class CatalogPlan<TSource>
         return group.MapElementViews(i => ApplyPolicies(group.Children[i], rules, depth + 1), direct);
     }
 
-    // Compile field rules once, independently of concrete row indices and keys.
+    // Compile field rules once, independently of concrete element indices and keys.
     // This resolver is used only for results of this catalog; it is not a
     // public general-purpose configuration for unrelated inspection roots.
     // A member ID is never empty. Use a single edge for all positions/keys of
@@ -1172,11 +1172,11 @@ internal sealed class CatalogPlan<TSource>
             var matches = binding is Binding.Filter filter
                 ? new FilterContext(session, other, path).Matcher(group, filter, step.MapKey) : null;
             bool many = binding is Binding.All or Binding.Filter;
-            // Resolve once per collection. Read the same cached node as Row would,
-            // without constructing the row group and two iterators for every match.
+            // Resolve once per collection. Read the cached member node directly,
+            // without constructing the element group and two iterators for every match.
             var read = !step.MapKey && stepIndex + 2 == definition.Steps.Length &&
                 definition.Steps[stepIndex + 1].Member is { } directMember
-                ? group.TypedRows?.BindScalar(directMember) : null;
+                ? group.TypedElements?.BindScalar(directMember) : null;
             bool found = false;
             for (int i = start; i < group.Children.Count; i++)
             {

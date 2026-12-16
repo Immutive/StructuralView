@@ -40,15 +40,15 @@ internal static partial class StructureNodeExtensions
                 continue;
             }
 
-            // Skip the row group as VisitStructure does. Reusable results must
+            // Skip the element group as VisitStructure does. Reusable results must
             // read from the shared scalar slots and retain public paths.
-            if (scalarsOnly && group.OriginalRows?.GetScalarRow(next) is { } row)
+            if (scalarsOnly && group.OriginalElements?.GetScalarMembers(next) is { } element)
             {
                 next++;
-                var prefix = path.Append(row.Segment);
-                for (int i = 0; i < row.Members.Count; i++)
+                var prefix = path.Append(element.Segment);
+                for (int i = 0; i < element.Members.Count; i++)
                 {
-                    var value = row.Members[i];
+                    var value = element.Members[i];
                     yield return (prefix.Append(value.Segment), value);
                 }
                 continue;

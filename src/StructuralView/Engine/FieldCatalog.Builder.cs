@@ -47,7 +47,7 @@ internal sealed partial class FieldCatalog<TSource>
             Action<FieldCatalog<TGroup>.Builder> define, Func<CultureInfo, string?>? label = null)
             => Add(id, getter, FieldCatalog<TGroup>.Builder.Bind(define), label);
 
-        /// <summary>元の位置で照合する列と、その要素の構造を定義します。</summary>
+        /// <summary>元の位置で照合する繰り返しと、その要素の構造を定義します。</summary>
         public void Repeat<TElement>(FieldId id, Func<TSource, IReadOnlyList<TElement>?> getter,
             Action<FieldCatalog<TElement>.Builder> define, Func<CultureInfo, string?>? label = null)
         {
@@ -55,7 +55,7 @@ internal sealed partial class FieldCatalog<TSource>
             Add(id, getter, GeneratedSchemaFactory.Sequence<IReadOnlyList<TElement>?, TElement>(x => x!, () => element), label);
         }
 
-        /// <summary>一意のキーで照合する列と、その要素の構造を定義します。</summary>
+        /// <summary>一意のキーで照合する繰り返しと、その要素の構造を定義します。</summary>
         /// <remarks>キーと値で同じ取得処理を使う場合は同じ関数を渡してください。キー照合は項目の値比較と独立です。</remarks>
         public void Repeat<TElement, TKey>(FieldId id, Func<TSource, IReadOnlyList<TElement>?> getter,
             Func<TElement, TKey> key, Action<FieldCatalog<TElement>.Builder> define,
@@ -77,7 +77,7 @@ internal sealed partial class FieldCatalog<TSource>
             Add(id, getter, schema.Definition, label);
         }
 
-        /// <summary>位置で照合する列の各要素に、同じ定義を使います。</summary>
+        /// <summary>位置で照合する繰り返しの各要素に、同じ定義を使います。</summary>
         public void Repeat<TElement>(FieldId id, Func<TSource, IReadOnlyList<TElement>?> getter,
             FieldSchema<TElement> schema, Func<CultureInfo, string?>? label = null)
         {
@@ -85,7 +85,7 @@ internal sealed partial class FieldCatalog<TSource>
             Add(id, getter, schema.AsSequence(), label);
         }
 
-        /// <summary>キーで照合する列の各要素に、同じ定義を使います。</summary>
+        /// <summary>キーで照合する繰り返しの各要素に、同じ定義を使います。</summary>
         public void Repeat<TElement, TKey>(FieldId id, Func<TSource, IReadOnlyList<TElement>?> getter,
             Func<TElement, TKey> key, FieldSchema<TElement> schema, IEqualityComparer<TKey>? comparer = null,
             string? policyId = null, Func<CultureInfo, string?>? label = null) where TKey : notnull

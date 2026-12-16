@@ -18,7 +18,7 @@ internal sealed record MemberId
     public string Value { get; }
 }
 
-/// <summary>複数の親や列の要素で再利用できる型付きの項目定義です。</summary>
+/// <summary>複数の親や繰り返しの要素で再利用できる型付きの項目定義です。</summary>
 /// <remarks>入力値の評価結果は共有しません。各項目の自動 ID は親からの経路で決まります。</remarks>
 internal sealed class FieldSchema<TSource>
 {
@@ -215,7 +215,7 @@ internal sealed class FieldSchema<TSource>
             Add(memberId, getter, schema.Definition, label, order);
         }
 
-        /// <summary>元の位置で照合する列を登録します。</summary>
+        /// <summary>元の位置で照合する繰り返しを登録します。</summary>
         public void Repeat<TElement>(MemberId memberId, Func<TSource, IReadOnlyList<TElement>?> getter,
             FieldSchema<TElement> schema, Func<CultureInfo, string?>? label = null, int? order = null)
         {
@@ -241,7 +241,7 @@ internal sealed class FieldSchema<TSource>
             => Add(memberId, getter, GeneratedSchemaFactory.Set<TCollection, TElement>(static x => x!, () => element,
                 element.ValueLabel, null), label, order);
 
-        /// <summary>一意なキーで照合する列を登録します。</summary>
+        /// <summary>一意なキーで照合する繰り返しを登録します。</summary>
         public void Repeat<TElement, TKey>(MemberId memberId, Func<TSource, IReadOnlyList<TElement>?> getter,
             Func<TElement, TKey> key, FieldSchema<TElement> schema, IEqualityComparer<TKey>? comparer = null,
             string? policyId = null, Func<CultureInfo, string?>? label = null, int? order = null) where TKey : notnull

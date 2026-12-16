@@ -31,13 +31,13 @@ internal sealed class FieldRepetition
         KeyPolicyId = keyPolicyId;
     }
 
-    /// <summary>実効スキーマの列、キー付き列、辞書、集合の種別です。</summary>
+    /// <summary>実効スキーマの繰り返しの種類です。</summary>
     public GroupKind Kind { get; }
 
     /// <summary>要素の宣言型です。辞書では値の型です。</summary>
     public Type ElementType { get; }
 
-    /// <summary>照合キーの宣言型です。位置で照合する列では null、集合では要素型です。</summary>
+    /// <summary>照合キーの宣言型です。位置で照合する繰り返しでは null、集合では要素型です。</summary>
     public Type? KeyType { get; }
     internal string? KeyPolicyId { get; }
 }
@@ -186,7 +186,7 @@ internal sealed partial class FieldCatalog<TSource>
         => Prefixes[reference.CatalogId] + reference.FieldId.Value;
 
     // Full evaluation does not enumerate the definition graph. The evaluator
-    // retains typed rows, lazy getters and the original input's recursion guard.
+    // retains typed elements, lazy getters and the original input's recursion guard.
     internal StructureNode InspectStructure(TSource input)
         => declaration is { } complete ? complete.Inspect(input) : Plan.InspectStructure(input);
 
@@ -439,7 +439,7 @@ internal sealed partial class FieldCatalog<TSource>
         => PreparedFieldSelection<TSource>.Restore(declaration is null ? this : ForRestore(snapshot), snapshot);
 
     /// <summary>完全修飾参照に一致する定義を探します。未知の参照では false を返します。</summary>
-    // Preserve target-typed new(catalogId, fieldId) when lookup by row or
+    // Preserve target-typed new(catalogId, fieldId) when lookup by projected node or
     // change is also available. Typed arguments still select their own overload.
     [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public bool TryGetField(FieldReference reference, [NotNullWhen(true)] out FieldDefinition? field)

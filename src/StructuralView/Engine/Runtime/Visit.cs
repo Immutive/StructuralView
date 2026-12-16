@@ -10,19 +10,19 @@ internal readonly ref struct VisitPath
     internal VisitPath(StructurePath path) => prefix = path;
     internal VisitPath(StructurePath parent, int position, IKeySlots? identity)
         => (prefix, index, keys) = (parent, position, identity);
-    private VisitPath(VisitPath row, PathSegment.Member name)
-        => (prefix, index, keys, member) = (row.prefix, row.index, row.keys, name);
+    private VisitPath(VisitPath element, PathSegment.Member name)
+        => (prefix, index, keys, member) = (element.prefix, element.index, element.keys, name);
     internal VisitPath Field(PathSegment.Member name) => new(this, name);
-    private PathSegment Row => keys is null ? new PathSegment.Index(index!.Value) : keys.KeyAt(index!.Value);
+    private PathSegment ElementSegment => keys is null ? new PathSegment.Index(index!.Value) : keys.KeyAt(index!.Value);
 
     /// <summary>末端の要素。ルートは null。</summary>
-    public PathSegment? LastSegment => (PathSegment?)member ?? (index.HasValue ? Row : prefix?.LastSegment);
+    public PathSegment? LastSegment => (PathSegment?)member ?? (index.HasValue ? ElementSegment : prefix?.LastSegment);
 
     /// <summary>この位置の比較用パスを取得します。</summary>
     public StructurePath ToStructurePath()
     {
         var path = prefix ?? StructurePath.Root;
-        if (index.HasValue) path = path.Append(Row);
+        if (index.HasValue) path = path.Append(ElementSegment);
         return member is null ? path : path.Append(member);
     }
 }
@@ -57,9 +57,9 @@ internal static class StructureVisits
             return scalar.Policy.Visit(visitor, location, scalar.Value);
         var group = (StructureNode.Group)node;
         if (!visitor.Enter(location, group.Kind)) return false;
-        if (group.TypedRows is IVisitRows rows)
+        if (group.TypedElements is IVisitElements elements)
         {
-            if (!rows.Visit(group, path, visitor)) return false;
+            if (!elements.Visit(group, path, visitor)) return false;
         }
         else
         {
@@ -78,20 +78,13 @@ internal static class StructureVisits
     }
 }
 
-internal interface IVisitRows
+internal interface IVisitElements
 {
     bool Visit(StructureNode.Group group, StructurePath path, IValueVisitor visitor);
 }
 
-internal interface IVisitChanges
+internal interface IVisitMember<in T> : ITypedMember
 {
-    int VisitPrefix(IChangeVisitor visitor) => 0;
-    // A null result delegates only this row to the existing alignment.
-    bool? TryVisit(int index, IChangeVisitor visitor);
-}
-
-internal interface IVisitColumn<in T> : ITypedColumn
-{
-    bool Visit(T row, int index, in VisitPath path, IValueVisitor visitor);
-    bool Compare(T x, int left, ITypedColumn rightColumn, T y, int right, in VisitPath path, IChangeVisitor visitor);
+    bool Visit(T element, int index, in VisitPath path, IValueVisitor visitor);
+    bool Compare(T x, int left, ITypedMember rightMember, T y, int right, in VisitPath path, IChangeVisitor visitor);
 }
