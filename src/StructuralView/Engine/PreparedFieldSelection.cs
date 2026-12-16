@@ -131,20 +131,21 @@ internal sealed class PreparedFieldSelection<TSource>
         internal CatalogPlan<TSource>.Session Input => input;
         internal StructureNode Root() => selection.batch.InspectStructure(input);
         internal IEnumerable<FieldValue> Values => selection.ReadSession(input);
+        internal IEnumerable<(int SelectionIndex, CatalogResult Result)> Results => selection.batch.Read(input);
     }
 
     internal Evaluation Evaluate(TSource source) => new(this, plan.Open(source));
 
     // ツリーでは欠損した要素を作らないため、片側の値一覧は比較に使った
     // セッションから直接求める。左右の条件判定も比較時と共有する。
-    internal (Comparison Comparison, Func<bool, IEnumerable<FieldValue>> Values) EvaluateComparison(TSource before, TSource after)
+    internal (Comparison Comparison, Func<bool, IEnumerable<(int SelectionIndex, CatalogResult Result)>> Values) EvaluateComparison(TSource before, TSource after)
         => CompareSessions(plan.Open(before), plan.Open(after));
 
-    internal (Comparison Comparison, Func<bool, IEnumerable<FieldValue>> Values) CompareSessions(
+    internal (Comparison Comparison, Func<bool, IEnumerable<(int SelectionIndex, CatalogResult Result)>> Values) CompareSessions(
         CatalogPlan<TSource>.Session left, CatalogPlan<TSource>.Session right)
     {
         return (batch.CompareStructure(left, right),
-            isBefore => isBefore ? ReadSession(left, right) : ReadSession(right, left));
+            isBefore => isBefore ? batch.Read(left, right) : batch.Read(right, left));
     }
 
     private IEnumerable<FieldValue> ReadSession(CatalogPlan<TSource>.Session session, CatalogPlan<TSource>.Session? other = null)
@@ -153,10 +154,10 @@ internal sealed class PreparedFieldSelection<TSource>
             var result = entry.Result;
             return result.Status switch
             {
-                CatalogPlan<TSource>.Status.Present when result.Node is StructureNode.Scalar scalar =>
+                CatalogStatus.Present when result.Node is StructureNode.Scalar scalar =>
                     (FieldValue)new FieldValue.Present(entry.SelectionIndex, result.Path, scalar, result.IsMapKey),
-                CatalogPlan<TSource>.Status.Missing => new FieldValue.Missing(entry.SelectionIndex, result.Path),
-                CatalogPlan<TSource>.Status.NullAncestor => new FieldValue.NullAncestor(entry.SelectionIndex, result.Path),
+                CatalogStatus.Missing => new FieldValue.Missing(entry.SelectionIndex, result.Path),
+                CatalogStatus.NullAncestor => new FieldValue.NullAncestor(entry.SelectionIndex, result.Path),
                 _ => throw new InvalidOperationException("Invalid field result.")
             };
         });

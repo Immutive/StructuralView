@@ -399,20 +399,21 @@ internal abstract record StructureNode
                 deferredKeys.IsDefault?(PathSegment.Key)Children[index].Segment:deferredKeys[index];
 
         internal static Group DeferredKeyed(PathSegment segment,IKeySlots keys,
-            Func<int,StructureNode> getChild,Type declaredType,IInspectionEquality? valuePolicy,ITypedElements typedElements)
-            =>new(segment,keys,getChild,declaredType,valuePolicy,typedElements);
+            Func<int,StructureNode> getChild,Type declaredType,IInspectionEquality? valuePolicy,
+            ITypedElements? typedElements,object? elementSlots=null)
+            =>new(segment,keys,getChild,declaredType,valuePolicy,typedElements,GroupKind.KeyedSequence,elementSlots);
 
         internal static Group DeferredCells(PathSegment segment,IKeySlots keys,
             Func<int,StructureNode> getChild,Type declaredType,object slots)
-            => new(segment,keys,getChild,declaredType,null,null,slots);
+            => new(segment,keys,getChild,declaredType,null,null,GroupKind.Map,slots);
 
         private Group(PathSegment segment,IKeySlots keys,Func<int,StructureNode> getChild,
-            Type declaredType,IInspectionEquality? valuePolicy,ITypedElements? typedElements,object? slots=null):base(segment)
+            Type declaredType,IInspectionEquality? valuePolicy,ITypedElements? typedElements,GroupKind kind,object? slots):base(segment)
         {
             sourceSlots=slots;
             typedKeys=keys;
             TypedElements=typedElements;
-            Kind=slots is null ? GroupKind.KeyedSequence : GroupKind.Map;
+            Kind=kind;
             DeclaredType=declaredType;
             metadata=new(keys.Policy,valuePolicy,null);
             Children=new(new DeferredInspectionList<StructureNode>(keys.Count,i=>
@@ -444,6 +445,28 @@ internal abstract record StructureNode
                 return false;
             }
             return KeyIndex().TryGetValue(key,out index);
+        }
+
+        // The source already owns the cached value and failure. A projection
+        // of one terminal member only needs to translate the slot.
+        internal Group SelectMember(int slot, MemberLayout layout)
+            => new(Segment, layout, new SingleMember(this, slot), DeclaredType!);
+
+        private sealed class SingleMember(Group group, int slot) : DeferredItems<StructureNode>(1)
+        {
+            private StructureNode source = group;
+            public override StructureNode this[int index]
+            {
+                get
+                {
+                    if (index != 0) throw new IndexOutOfRangeException();
+                    var current = Volatile.Read(ref source);
+                    if (current is not Group parent) return current;
+                    var member = parent.Children[slot];
+                    if (member is Scalar) Volatile.Write(ref source, member);
+                    return member;
+                }
+            }
         }
 
         internal Group SelectMembers(int[] slots,Func<int,StructureNode> select)

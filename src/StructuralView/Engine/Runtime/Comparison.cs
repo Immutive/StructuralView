@@ -62,6 +62,11 @@ internal sealed class Comparison
     public IEnumerable<Change> Changes => shared ? Empty
         : Volatile.Read(ref completedChanges) ?? EnumerateAndCache();
 
+    // StructureComparison caches projected changes itself. Avoid holding two lists;
+    // the alignment still memoizes each comparison, including partial enumeration.
+    internal IEnumerable<Change> StreamChanges() => shared ? Empty
+        : Volatile.Read(ref completedChanges) ?? Root.EnumerateChanges();
+
     internal bool Visit(IChangeVisitor visitor) => shared || Root.Visit(visitor);
 
     private IEnumerable<Change> EnumerateAndCache()

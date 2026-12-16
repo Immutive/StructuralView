@@ -10,7 +10,10 @@ internal sealed class MemberNodes : DeferredItems<StructureNode>
     private readonly int elementIndex;
     private ITypedMember[]? members;
     private Func<int, StructureNode>? read;
-    private object?[]? slots;
+    // A selection often reads just one member of every element. Keep its
+    // state inline until a different member is actually requested.
+    private object? storage;
+    private int firstIndex;
     private int remaining;
     private static readonly object Evaluating = new();
 
@@ -46,10 +49,24 @@ internal sealed class MemberNodes : DeferredItems<StructureNode>
     {
         get
         {
-            if (Volatile.Read(ref slots) is { } items && Volatile.Read(ref items[index]) is StructureNode node)
-                return node;
+            var current = Volatile.Read(ref storage);
+            if (current is StructureNode first && firstIndex == index) return first;
+            if (current is object?[] items && Volatile.Read(ref items[index]) is StructureNode node) return node;
             return Resolve(index);
         }
+    }
+
+    // Called under the list lock. A nested read of another member may
+    // move an in-progress slot into an array while its getter is running.
+    private ref object? Slot(int index)
+    {
+        if (storage is object?[] items) return ref items[index];
+        if (storage is null) firstIndex = index;
+        if (index == firstIndex) return ref storage;
+        var expanded = new object?[Count];
+        expanded[firstIndex] = storage;
+        Volatile.Write(ref storage, expanded);
+        return ref expanded[index];
     }
 
     private StructureNode Resolve(int index)
@@ -59,8 +76,7 @@ internal sealed class MemberNodes : DeferredItems<StructureNode>
         lock (this)
         {
             if ((uint)index >= (uint)Count) throw new IndexOutOfRangeException();
-            if (slots is null) Volatile.Write(ref slots, new object?[Count]);
-            ref object? slot = ref slots[index];
+            ref object? slot = ref Slot(index);
             if (slot is StructureNode node) return node;
             if (slot is ExceptionDispatchInfo error) error.Throw();
             if (slot is not null) throw new InvalidOperationException("Reentrant deferred slot evaluation.");
@@ -69,12 +85,12 @@ internal sealed class MemberNodes : DeferredItems<StructureNode>
             {
                 var child = members is null ? read!(index) : members[index].Node(elementIndex);
                 var result = Validate(layout,index,child);
-                Volatile.Write(ref slot,result);
+                Volatile.Write(ref Slot(index),result);
                 return result;
             }
             catch (Exception ex)
             {
-                slot = ExceptionDispatchInfo.Capture(ex);
+                Slot(index) = ExceptionDispatchInfo.Capture(ex);
                 throw;
             }
             finally

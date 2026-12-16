@@ -29,17 +29,20 @@ public enum StructureValueStatus
 public sealed class StructureNode
 {
     internal E.StructureNode Inner { get; }
-    private readonly Lazy<StructurePath> path;
+    private readonly Lazy<StructurePath>? deferred;
+    private readonly StructurePath? path;
     internal StructureNode(E.StructureNode inner, E.StructurePath path)
-        : this(inner, () => path) { }
+        : this(inner, new StructurePath(path)) { }
 
     internal StructureNode(E.StructureNode inner, Func<E.StructurePath> locate)
         : this(inner, new Lazy<StructurePath>(() => new(locate()))) { }
 
-    internal StructureNode(E.StructureNode inner, Lazy<StructurePath> path)
+    internal StructureNode(E.StructureNode inner, Lazy<StructurePath> path) : this(inner) => deferred = path;
+    internal StructureNode(E.StructureNode inner, StructurePath path) : this(inner) => this.path = path;
+
+    private StructureNode(E.StructureNode inner)
     {
         Inner = inner;
-        this.path = path;
         Children = inner is E.StructureNode.Group group ? new ChildList(group, () => Path.Inner) : Array.Empty<StructureNode>();
     }
     /// <summary>ノードの種類です。</summary>
@@ -55,7 +58,7 @@ public sealed class StructureNode
     public object? Value => Inner is E.StructureNode.Scalar scalar ? scalar.Value
         : throw new InvalidOperationException("A group has no scalar value.");
     /// <summary>比較用の位置です。表示順序や翻訳から独立しています。</summary>
-    public StructurePath Path => path.Value;
+    public StructurePath Path => path ?? deferred!.Value;
     /// <summary>必要な子だけを評価する読み取り専用リストです。</summary>
     public IReadOnlyList<StructureNode> Children { get; }
     /// <summary>指定した言語の既定表示名を取得します。</summary>
@@ -125,17 +128,22 @@ public sealed partial class StructureTree
     internal object? ReadOrigin { get; init; }
     internal E.StructureNode Materialize() => root.Value;
 
-    internal StructureTree(Func<E.StructureNode> evaluate, IEnumerable<E.FieldValue>? values = null,
+    internal StructureTree(Func<E.StructureNode> evaluate, IEnumerable<(int SelectionIndex, E.CatalogResult Result)>? values = null,
         E.PresentationConfiguration? presentation = null)
     {
         this.presentation = presentation;
         root = new(evaluate);
-        selectedValues = values?.Select(value => value switch
+        selectedValues = values?.Select(static entry =>
         {
-            E.FieldValue.Present present => new StructureValue(StructureValueStatus.Present, present.Path, present.Scalar, present.SelectionIndex),
-            E.FieldValue.Missing missing => new StructureValue(StructureValueStatus.Missing, missing.Path, null, missing.SelectionIndex),
-            E.FieldValue.NullAncestor missing => new StructureValue(StructureValueStatus.NullAncestor, missing.Path, null, missing.SelectionIndex),
-            _ => throw new InvalidOperationException("Unknown value state.")
+            var result = entry.Result;
+            var status = result.Status switch
+            {
+                E.CatalogStatus.Present when result.Node is E.StructureNode.Scalar => StructureValueStatus.Present,
+                E.CatalogStatus.Missing => StructureValueStatus.Missing,
+                E.CatalogStatus.NullAncestor => StructureValueStatus.NullAncestor,
+                _ => throw new InvalidOperationException("Invalid field result.")
+            };
+            return new StructureValue(status, result.Path, (E.StructureNode.Scalar?)result.Node, entry.SelectionIndex);
         });
     }
     private StructureNode CreateRoot() => new(root.Value, E.StructurePath.Root);
@@ -266,8 +274,8 @@ public sealed class StructureChange
     private StructureNode CreateBefore(E.StructureNode node)
     {
         var root = Volatile.Read(ref beforeRoot);
-        var actual = root is null ? new Lazy<StructurePath>(Path) : Locate(root, location);
-        var result = Publish(ref before, new StructureNode(node, actual));
+        var result = Publish(ref before, root is null
+            ? new StructureNode(node, Path) : new StructureNode(node, Locate(root, location)));
         // 公開したノードが位置を解決した後は、元のツリーを保持しない。
         if (root is not null) Volatile.Write(ref beforeRoot, null);
         return result;
@@ -287,7 +295,7 @@ public sealed class StructureChange
     public StructureNode? Before => left is null ? null : Volatile.Read(ref before) ?? CreateBefore(left);
     /// <summary>変更後のノードです。削除・並べ替えではnullです。</summary>
     public StructureNode? After => right is null ? null : Volatile.Read(ref after)
-        ?? Publish(ref after, new StructureNode(right, new Lazy<StructurePath>(Path)));
+        ?? Publish(ref after, new StructureNode(right, Path));
     /// <summary>並べ替え前の残存キー順序です。それ以外は空です。</summary>
     public IReadOnlyList<object?> BeforeOrder { get; }
     /// <summary>並べ替え後の残存キー順序です。それ以外は空です。</summary>
@@ -302,9 +310,9 @@ public sealed partial class StructureComparison
     private StructureTree? after;
     private ChangeCache? changes;
     private readonly E.PresentationConfiguration? presentation;
-    private readonly Func<bool, IEnumerable<E.FieldValue>>? selectedValues;
+    private readonly Func<bool, IEnumerable<(int SelectionIndex, E.CatalogResult Result)>>? selectedValues;
     internal StructureComparison(E.Comparison comparison, E.PresentationConfiguration? presentation = null,
-        Func<bool, IEnumerable<E.FieldValue>>? selectedValues = null)
+        Func<bool, IEnumerable<(int SelectionIndex, E.CatalogResult Result)>>? selectedValues = null)
     {
         inner = comparison;
         this.presentation = presentation;
@@ -336,7 +344,7 @@ public sealed partial class StructureComparison
             // 比較順は固定。取得済みの範囲は並行列挙でも同じ変更を返す。
             // Getter の実行と呼び出し側への引き渡しはロックの外で行う。
             int index = 0;
-            foreach (var change in source.Changes)
+            foreach (var change in source.StreamChanges())
             {
                 StructureChange entry;
                 lock (entries)
@@ -412,7 +420,7 @@ public sealed partial class StructureSchema<T>
         if (PreparedSelection is not { } selected)
             return new(() => InspectCore(input), presentation: presentation) { ReadOrigin = ReadIdentity };
         var evaluation = selected.Evaluate(input);
-        return new(evaluation.Root, evaluation.Values, presentation) { ReadOrigin = evaluation };
+        return new(evaluation.Root, evaluation.Results, presentation) { ReadOrigin = evaluation };
     }
 
     /// <summary>このスキーマの Read で得た二つの結果を比較します。未取得の値は必要になったときに読みます。</summary>

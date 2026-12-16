@@ -21,11 +21,13 @@ internal sealed class TypedKeySlots<K>:IKeySlots where K:notnull
 
     internal TypedKeySlots(int count,Func<int,K> key,IEqualityComparer<K> comparer,IInspectionEquality policy,
         Func<object?,CultureInfo,string?>? formatter,Func<object?,CultureInfo,string?>? standard)
+        : this(KeyedIndex<K>.Create(count,key,comparer),new ScalarMetadata(policy, formatter, standard)) { }
+
+    internal TypedKeySlots(KeyedIndex<K> keys, ScalarMetadata metadata)
     {
-        Policy=policy;
-        index=KeyedIndex<K>.Create(count,key,comparer);
-        var metadata = new ScalarMetadata(policy, formatter, standard);
-        segments=new(count,i=>new(index.Keys[i],metadata));
+        Policy=metadata.Policy;
+        index=keys;
+        segments=new(index.Keys.Length,i=>new(index.Keys[i],metadata));
     }
 
     internal IReadOnlyList<K> Values=>index.Keys;

@@ -86,8 +86,36 @@ internal static partial class InspectionRuntime
         policies.RequireDefaultSequencePolicy(values);
         var policy = InspectionIdentity.CreateTyped(comparer, policyId);
         var metadata = new ScalarMetadata(policy, formatter, standard);
+        // Keep user-defined hash and equality callbacks on their original path.
+        // For built-in identities the index can store keys without boxing every
+        // value or constructing path segments for unselected elements.
+        if (deferChildren && ReferenceEquals(comparer, EqualityComparer<K>.Default) &&
+            (typeof(K).IsPrimitive || typeof(K).IsEnum || typeof(K) == typeof(Guid) || typeof(K) == typeof(string)))
+            return InspectKeyedElements(values, segment, declaredType, key, comparer, inspect, metadata, valuePolicy);
         return InspectKeyed(values, segment, declaredType, GroupKind.KeyedSequence, key,
             k => KeySegment(k, metadata), inspect, policy, valuePolicy,deferChildren);
+    }
+
+    private static Node.Group InspectKeyedElements<T,K>(IEnumerable<T> values, Segment segment, Type declaredType,
+        Func<T,K> key, IEqualityComparer<K> comparer, Func<T,Segment,Node> inspect,
+        ScalarMetadata metadata, IInspectionEquality? valuePolicy) where K:notnull
+    {
+        // Enumerate once, without calling a custom Count or indexer. As in
+        // InspectKeyed, finish all key reads before reporting duplicates.
+        int capacity = values switch { T[] array => array.Length, List<T> list => list.Count, _ => 0 };
+        var payloads = new List<T>(capacity);
+        var keys = ImmutableArray.CreateBuilder<K>(capacity);
+        foreach (var value in values)
+        {
+            var identity = key(value);
+            ArgumentNullException.ThrowIfNull(identity, nameof(key));
+            keys.Add(identity);
+            payloads.Add(value);
+        }
+        var slots = new TypedKeySlots<K>(new(keys.DrainToImmutable(), comparer), metadata);
+        return Node.Group.DeferredKeyed(segment, slots,
+            i => inspect(payloads[i], slots.KeyAt(i)), declaredType, valuePolicy,
+            typedElements: null, elementSlots: new ElementSlots<T>(i => payloads[i]));
     }
 
     internal static Node.Group InspectMap<K,V>(BclCollectionPolicies policies, IReadOnlyDictionary<K,V> map, Segment segment, Type declaredType,

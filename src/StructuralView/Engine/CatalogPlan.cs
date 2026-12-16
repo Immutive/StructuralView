@@ -29,6 +29,10 @@ internal static class CatalogNumericType
     }
 }
 
+internal enum CatalogStatus { Present, Missing, NullAncestor }
+// A map key and its value can share a domain path; role disambiguates them.
+internal readonly record struct CatalogResult(CatalogStatus Status, StructurePath Path, StructureNode? Node, bool IsMapKey = false);
+
 internal sealed class CatalogPlan<TSource>
 {
     internal abstract record Binding(string Scope)
@@ -40,9 +44,6 @@ internal sealed class CatalogPlan<TSource>
             PresentationConfiguration? Configuration = null) : Binding(Scope);
         internal sealed record ByKey(string Scope, Type KeyType, object? Key) : Binding(Scope);
     }
-    internal enum Status { Present, Missing, NullAncestor }
-    // A map key and its value can share a domain path; role disambiguates them.
-    internal sealed record Result(Status Status, StructurePath Path, StructureNode? Node,bool IsMapKey=false);
     internal sealed record Step(string? Member, string? Scope, CatalogKind Kind, Type? KeyType, bool MapKey = false);
     internal sealed record Definition(string Id, Type Type, ImmutableArray<Step> Steps,
         CatalogVariantDescriptor? Variant=null, IInspectionEquality? Policy=null)
@@ -572,25 +573,36 @@ internal sealed class CatalogPlan<TSource>
             return owner.StandardCodec(left.Scope, left.KeyType) is not null && Equals(left.Key, right.Key);
         }
 
-        internal IEnumerable<(int SelectionIndex, Result Result)> Read(Session input, Session? other = null)
+        internal IEnumerable<(int SelectionIndex, CatalogResult Result)> Read(Session input, Session? other = null)
         {
             owner.RequireOwner(input);
             if (other is not null) owner.RequireOwner(other);
             return ReadCore(input, other);
         }
 
-        private IEnumerable<(int SelectionIndex, Result Result)> ReadCore(Session input, Session? other)
+        private IEnumerable<(int SelectionIndex, CatalogResult Result)> ReadCore(Session input, Session? other)
         {
             // Distinct requests can resolve to the same actual key under the input comparer.
             // Missing keys have only a parent path, so never coalesce those results.
             HashSet<(string, StructurePath)>? seen = null;
             for (int i = 0; i < selections.Length; i++)
             {
-                var id = cursors[i].Definition.Id;
+                var cursor = cursors[i];
+                if (cursor.Bindings.IsEmpty)
+                {
+                    // A member-only path produces exactly one result. No element
+                    // selector can produce a runtime overlap on this path.
+                    var node = input.LogicalRoot;
+                    var path = StructurePath.Root;
+                    int step = 0;
+                    yield return (i, PreparedSelection.ReadMembers(cursor.Definition, ref node, ref path, ref step));
+                    continue;
+                }
+                var id = cursor.Definition.Id;
                 bool checkOverlap = runtimeOverlapFields?.Contains(id) == true;
                 foreach (var result in selections[i].Read(input, other))
                 {
-                    if (checkOverlap && result.Status == Status.Present && !(seen ??= []).Add((id, result.Path)))
+                    if (checkOverlap && result.Status == CatalogStatus.Present && !(seen ??= []).Add((id, result.Path)))
                         throw new ArgumentException("Overlapping field selection.");
                     yield return (i, result);
                 }
@@ -730,10 +742,56 @@ internal sealed class CatalogPlan<TSource>
                 int slot = MemberSlot(group, cursors[0].Step.Member!);
                 var member = group.MemberIdentity(slot);
                 var layout = group.Layout is { Members.Length: 1 } original ? original : SingleLayout(member);
-                return StructureNode.Group.DeferredObject(group.Segment, layout, _ =>
-                    child.Apply(group.Children[slot], context?.Descend(member, child.cursors)), group.DeclaredType!);
+                if (child.complete)
+                    return group.Children.Count == 1 ? group : group.SelectMember(slot, layout);
+                return SelectChild(group, context, slot, member, layout, child);
             }
+            return SelectChildren(group, context);
+        }
 
+        private static StructureNode SelectChild(StructureNode.Group group, FilterContext? context, int slot,
+            PathSegment.Member member, MemberLayout layout, Restriction child)
+            => StructureNode.Group.DeferredObject(group.Segment, layout, _ =>
+                child.Apply(group.Children[slot], context?.Descend(member, child.cursors)), group.DeclaredType!);
+
+        // Only bind slots for the exact same declaration. Neither the input nor
+        // any per-evaluation filters are part of this cached projection.
+        private sealed record MemberPlan(MemberLayout Source, MemberLayout Selected, int[] Slots, Restriction[] Children);
+        private MemberPlan? projection;
+
+        private MemberPlan BindMembers(MemberLayout layout)
+        {
+            var current = Volatile.Read(ref projection);
+            if (ReferenceEquals(current?.Source, layout)) return current;
+            var slots = new int[members!.Count];
+            var children = new Restriction[slots.Length];
+            int count = 0;
+            for (int i = 0; i < layout.Members.Length; i++)
+            {
+                if (!members.TryGetValue(layout.Members[i].Id, out var next)) continue;
+                children[count] = next;
+                slots[count++] = i;
+            }
+            if (count != slots.Length) throw new InvalidOperationException("Catalog member missing from bound inspection.");
+            var selected = count == layout.Members.Length ? layout : new MemberLayout([.. slots.Select(i => layout.Members[i])]);
+            var created = new MemberPlan(layout, selected, slots, children);
+            var existing = Interlocked.CompareExchange(ref projection, created, null);
+            return ReferenceEquals(existing?.Source, layout) ? existing : created;
+        }
+
+        private StructureNode SelectChildren(StructureNode.Group group, FilterContext? context)
+        {
+            if (group.Layout is not { } layout) return SelectUnbound(group, context);
+            var plan = BindMembers(layout);
+            return StructureNode.Group.DeferredObject(group.Segment, plan.Selected, i =>
+            {
+                var next = plan.Children[i];
+                return next.Apply(group.Children[plan.Slots[i]], context?.Descend(plan.Selected.Members[i], next.cursors));
+            }, group.DeclaredType!);
+        }
+
+        private StructureNode SelectUnbound(StructureNode.Group group, FilterContext? context)
+        {
             var slots = new int[members!.Count];
             int count = 0;
             for (int i = 0; i < group.Children.Count; i++)
@@ -1107,15 +1165,10 @@ internal sealed class CatalogPlan<TSource>
 
     internal sealed class PreparedSelection(CatalogPlan<TSource> owner,Definition definition, ImmutableArray<Binding> bindings)
     {
-        internal IEnumerable<Result> Read(Session session, Session? other = null)
+        internal IEnumerable<CatalogResult> Read(Session session, Session? other = null)
         {
             owner.RequireOwner(session);
-            return ReadCore(session, other);
-        }
-
-        private IEnumerable<Result> ReadCore(Session session, Session? other)
-        {
-            foreach(var result in Visit(session,other,session.LogicalRoot,StructurePath.Root,0,0))yield return result;
+            return Visit(session, other, null, StructurePath.Root, 0, 0);
         }
 
         internal Cursor CreateCursor(CatalogPlan<TSource> expected)
@@ -1136,28 +1189,39 @@ internal sealed class CatalogPlan<TSource>
             };
             if (!compatible || group.KeyType != step.KeyType) throw new InvalidOperationException("Collection contract mismatch.");
         }
-        private IEnumerable<Result> Visit(Session session, Session? other, StructureNode node, StructurePath path, int stepIndex, int bindingIndex)
+
+        internal static CatalogResult ReadMembers(Definition definition, ref StructureNode node, ref StructurePath path, ref int stepIndex)
         {
-            if (stepIndex == definition.Steps.Length)
+            while (stepIndex < definition.Steps.Length && definition.Steps[stepIndex].Member is { } member)
             {
-                yield return new(Status.Present, path, node);
+                if (node is StructureNode.Scalar { Value: null }) return new(CatalogStatus.NullAncestor, path, null);
+                if (node is not StructureNode.Group { Kind: GroupKind.Object } group)
+                    throw new InvalidOperationException("Expected object.");
+                int slot = MemberSlot(group, member);
+                node = group.Children[slot];
+                path = path.Append(group.MemberIdentity(slot));
+                stepIndex++;
+            }
+            return new(CatalogStatus.Present, path, node);
+        }
+
+        private IEnumerable<CatalogResult> Visit(Session session, Session? other, StructureNode? current, StructurePath path,
+            int stepIndex, int bindingIndex)
+        {
+            var node = current ?? session.LogicalRoot;
+            var prefix = ReadMembers(definition, ref node, ref path, ref stepIndex);
+            if (stepIndex == definition.Steps.Length || prefix.Status == CatalogStatus.NullAncestor)
+            {
+                yield return prefix;
                 yield break;
             }
             if (node is not StructureNode.Group group)
             {
                 if (node is not StructureNode.Scalar { Value: null }) throw new InvalidOperationException("Catalog shape mismatch.");
-                yield return new(Status.NullAncestor, path, null);
+                yield return new(CatalogStatus.NullAncestor, path, null);
                 yield break;
             }
             var step = definition.Steps[stepIndex];
-            if (step.Member is { } member)
-            {
-                if (group.Kind != GroupKind.Object) throw new InvalidOperationException("Expected object.");
-                int slot = MemberSlot(group, member);
-                foreach (var result in Visit(session, other, group.Children[slot], path.Append(group.MemberIdentity(slot)), stepIndex + 1, bindingIndex))
-                    yield return result;
-                yield break;
-            }
             ValidateCollection(group, step);
             var binding = bindings[bindingIndex];
             // ByIndex can address the selected child directly.
@@ -1169,7 +1233,7 @@ internal sealed class CatalogPlan<TSource>
             };
             if (start < 0)
             {
-                yield return new(Status.Missing, path, null);
+                yield return new(CatalogStatus.Missing, path, null);
                 yield break;
             }
             var matches = binding is Binding.Filter filter
@@ -1190,16 +1254,16 @@ internal sealed class CatalogPlan<TSource>
                 if (step.MapKey)
                 {
                     var key = (PathSegment.Key)identity;
-                    yield return new(Status.Present, childPath, StructureNode.Scalar.FromMapKey(key), IsMapKey:true);
+                    yield return new(CatalogStatus.Present, childPath, StructureNode.Scalar.FromMapKey(key), IsMapKey:true);
                 }
                 else if (read?.Invoke(i) is { } scalar)
-                    yield return new(Status.Present, childPath.Append(scalar.Segment), scalar);
+                    yield return new(CatalogStatus.Present, childPath.Append(scalar.Segment), scalar);
                 else
                     foreach (var result in Visit(session, other, group.Children[i], childPath, stepIndex + 1, bindingIndex + 1))
                         yield return result;
                 if (!many) yield break;
             }
-            if (!found && !many) yield return new(Status.Missing, path, null);
+            if (!found && !many) yield return new(CatalogStatus.Missing, path, null);
         }
     }
 }

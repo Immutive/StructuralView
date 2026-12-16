@@ -46,8 +46,14 @@ internal sealed class KeyedIndex<TKey> where TKey : notnull
     // Deferred maps, sets and selections already have immutable identities.
     internal KeyedIndex(ImmutableArray<TKey> keys, IEqualityComparer<TKey> comparer)
     {
-        positions = new(keys.Length, comparer);
         order = keys;
+        if (typeof(TKey) == typeof(int) && ReferenceEquals(comparer, EqualityComparer<TKey>.Default))
+        {
+            int i = 1;
+            while (i < keys.Length && Offset(keys[i], keys[0]) == i) i++;
+            if (i >= keys.Length) return;
+        }
+        positions = new(keys.Length, comparer);
         for (int i = 0; i < keys.Length; i++) Add(positions, keys[i], i);
     }
 
