@@ -3,8 +3,8 @@ using System.Globalization;
 using System.Runtime.Loader;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-if (args.Length != 3 || args[0] is not ("check" or "time"))
-    throw new ArgumentException("check|time <first folder> <second folder>");
+if (args.Length != 3 || args[0] is not ("check" or "time" or "isolate"))
+    throw new ArgumentException("check|time|isolate <first folder> <second folder>");
 
 var versions = args[1..].Select(dir =>
 {
@@ -24,6 +24,8 @@ foreach (var scenario in new[] { "position", "key", "custom", "select", "extend"
 foreach (bool changes in new[] { false, true })
 foreach (bool first in new[] { false, true })
 {
+    bool isolate = args[0] == "isolate";
+    if (isolate && (first || !changes || (scenario != "custom" && scenario != "extend"))) continue;
     var label = scenario + (changes ? "/changes" : "/values") + (first ? "-first" : "");
     if (args[0] == "check")
     {
@@ -38,7 +40,7 @@ foreach (bool first in new[] { false, true })
     var actions = versions.Select(v => v.Bind(scenario, changes, first)).ToArray();
     foreach (var action in actions) Measure(action, 5);
     int reps = 1;
-    while (reps < 32768)
+    while (!isolate && reps < 32768)
     {
         var samples = actions.Select(f => Measure(f, reps)).ToArray();
         if (samples.Min(t => t.Time) * reps >= 10_000 || samples.Max(t => t.Bytes) * reps >= 64_000_000)
@@ -48,12 +50,18 @@ foreach (bool first in new[] { false, true })
 
     for (int i = 0; i < 17; ++i)
     {
-        for (int j = 0; j < 2; ++j)
+        // 追加の調査では両版を 1 回ずつ同じ区間で測り、GC が起きた標本は採用しない。
+        if (isolate && !GC.TryStartNoGCRegion(192L << 20)) throw new InvalidOperationException("NoGCRegion");
+        try
         {
-            int side = (i + j) % 2;
-            var (time, bytes) = Measure(actions[side], reps);
-            Console.WriteLine($"{label}\t{i}\t{side}\t{reps}\t{time:F5}\t{bytes:F1}");
+            for (int j = 0; j < 2; ++j)
+            {
+                int side = (i + j) % 2;
+                var (time, bytes) = Measure(actions[side], reps);
+                Console.WriteLine($"{label}\t{i}\t{side}\t{reps}\t{time:F5}\t{bytes:F1}");
+            }
         }
+        finally { if (isolate) GC.EndNoGCRegion(); }
     }
 }
 

@@ -45,10 +45,12 @@ def compare(projects, framework, check):
         data = run('dotnet', runner, 'check', *folders)
         (output / f'{framework}-reads.tsv').write_text('case\tcount\tId\tPrice\tWeight\n' + data)
         return
+    mode = 'isolate' if '--isolate' in sys.argv else 'time'
+    prefix = 'isolate-' if mode == 'isolate' else ''
     rows = {}
     for order in (0, 1):
-        data = run('dotnet', runner, 'time', *(reversed(folders) if order else folders))
-        (output / f'{framework}-{order}.tsv').write_text('case\tsample\tside\treps\tus\tB\n' + data)
+        data = run('dotnet', runner, mode, *(reversed(folders) if order else folders))
+        (output / f'{prefix}{framework}-{order}.tsv').write_text('case\tsample\tside\treps\tus\tB\n' + data)
         for line in data.splitlines():
             name, i, side, reps, us, size = line.split('\t')
             rows.setdefault(name, {})[order, int(i), int(side) ^ order] = float(us), float(size)
