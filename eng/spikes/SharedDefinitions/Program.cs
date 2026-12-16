@@ -169,6 +169,7 @@ static void Recursion()
     var manual = StructureSchema.Define<Part>("part", b =>
     {
         b.Scalar("Id", x => x.Id);
+        b.Scalar("Quantity", x => x.Quantity);
         b.RepeatSelf("Children", x => x.Children, x => x.Id);
     });
     var reflected = StructureSchema.From<Part>("part");
@@ -193,6 +194,7 @@ static void Recursion()
         Check(added.Length == expected && added.Single(x => x.Path.Count == 1).Value is 2);
         if (expected == 2)
             Check(added.Single(x => x.Path is [_, { Key: 2 }, _]).Value is 4);
+        CostAtEachLevel(provider, schema, expected == 2);
         var cyclic = new Part(1, new Part[1]);
         cyclic.Children[0] = cyclic;
         Reject<InvalidOperationException>(() => schema.Read(cyclic).Values.ToArray());
@@ -205,6 +207,58 @@ static void Recursion()
         [{ MemberId: "Child" }, { MemberId: "Parent" }, { MemberId: "Id" }]).Value is 3);
     Reject<NotSupportedException>(() => mutual.Without(mutual.GetField<int>("Id")));
     Console.WriteLine("相互再帰は Reflection で有限の入力を取得、Without を拒否");
+}
+
+// 部品 1、子部品 2、孫部品 3 の順にたどる。孫の数量だけを変える。
+static void CostAtEachLevel(string provider, StructureSchema<Part> source, bool recursiveCost)
+{
+    static Part Parts(int quantity) => new(1, [new(2, [new(3, [], quantity)], 2)]);
+    var before = Parts(3);
+    var after = Parts(5);
+    var children = source.GetRepeat<Part>("Children");
+    var inline = source.Extend(b => b.Scalar("Cost", x => x.Quantity * 100));
+    var root = source.Extend("quote", b => b.Scalar("Cost", x => x.Quantity * 100));
+    var direct = source.Extend(children, "quote", b => b.Scalar("Cost", x => x.Quantity * 100));
+    Check(!source.GetDescendants(maxDepth: 5).Any(f => f.MemberId == "Cost"));
+    Verify("通常", inline, recursiveCost ? [100, 200, 300] : [100]);
+    Verify("追加 ID", root, [100]);
+    Verify("子一覧と追加 ID", direct, [200]);
+    var placed = Place(inline, Placement.Group, x => x.Id);
+    Check(placed.Read([before]).Values.Count(v => v.Path[^1].MemberId == "Cost") == (recursiveCost ? 3 : 1));
+    Reject<NotSupportedException>(() => Place(root, Placement.Group, x => x.Id));
+    Reject<NotSupportedException>(() => Place(direct, Placement.Group, x => x.Id));
+
+    var items = inline.GetRepeat<Part>("Children");
+    var sub = items.ByKey(2).Repeat(items.Element.GetRepeat<Part>("Children"));
+    if (recursiveCost)
+    {
+        var cost = sub.Element.GetField<int>("Cost");
+        var selected = inline.Select(sub.ByKey(3).Get(cost));
+        var change = selected.Compare(before, after).Changes.Single();
+        Check(change is { Kind: StructureChangeKind.Modified, Before.Value: 300, After.Value: 500 });
+        Check(change.Path is [_, { Key: 2 }, _, { Key: 3 }, { MemberId: "Cost" }]);
+        var restored = inline.RestoreSelection(selected.SaveSelection());
+        Check(restored.Compare(before, after).Changes.Single().Path.Equals(change.Path));
+        Console.WriteLine($"  {provider} 孫だけの金額 {change.Before?.Value} → {change.After?.Value}");
+    }
+    else
+    {
+        Reject<ArgumentException>(() => sub.Element.GetField<int>("Cost"));
+        Console.WriteLine($"  {provider} 孫の金額を選択できない");
+    }
+
+    void Verify(string name, StructureSchema<Part> schema, int[] expected)
+    {
+        var values = schema.Read(before).Values.Where(v => v.Path[^1].MemberId == "Cost")
+            .OrderBy(v => v.Path.Count).Select(v => (int)v.Value!).ToArray();
+        var changes = schema.Compare(before, after).Changes.Where(c => c.Path[^1].MemberId == "Cost").ToArray();
+        var fields = schema.GetDescendants(maxDepth: 5).Count(f => f.MemberId == "Cost");
+        Check(values.SequenceEqual(expected) && fields == expected.Length);
+        if (expected.Length == 3)
+            Check(changes is [{ Kind: StructureChangeKind.Modified, Before.Value: 300, After.Value: 500 }]);
+        else Check(changes.Length == 0);
+        Console.WriteLine($"  {provider} {name} 金額 {string.Join("/", values)}、金額の変更 {changes.Length} 件、定義 {fields} 件");
+    }
 }
 
 static void Reject<T>(Action action) where T : Exception
@@ -237,6 +291,6 @@ internal sealed record Label(Address Destination);
 internal sealed record Locations(Address Shipping, Address Billing, Address[] Other);
 
 [GenerateStructureSchema("part")]
-internal sealed record Part([property: StructureSchemaKey] int Id, Part[] Children);
+internal sealed record Part([property: StructureSchemaKey] int Id, Part[] Children, int Quantity = 1);
 internal sealed record Branch(int Id, Link? Child);
 internal sealed record Link(int Code, Branch? Parent);

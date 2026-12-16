@@ -35,3 +35,23 @@ dotnet run --project eng/spikes/SharedDefinitions -c Release -f net11.0
 - キー付きの子を持つ部品に `Extend` で計算項目を足すと、生成と手書きの `RepeatSelf` では親と子に現れ、Reflection では親だけに現れました。
 - 3 方式とも、キーを指定した子の取得が可能です。自己参照する枝への `Transform` は変換関数を呼ぶ前に拒否します。上限なしの子孫探索や、実際に循環する入力の評価も拒否します。
 - 相互再帰は Reflection で有限の入力を取得でき、`Without` は拒否されました。[生成器のテスト](../../../tests/StructuralView.GeneratorTests/Program.cs) では相互再帰の診断 `SVGEN002` を確認できます。
+
+### 孫部品の数量だけが変わった場合
+
+`CostAtEachLevel` は、部品 1 の下に子部品 2、その下に孫部品 3 を置きます。キーは固定し、親の数量は 1、子の数量は 2、孫の数量だけを 3 から 5 に変更します。単価は 100 円です。
+
+```csharp
+var inline = source.Extend(b => b.Scalar("Cost", x => x.Quantity * 100));
+```
+
+| 追加方法 | 生成 | 手書きの `RepeatSelf` | Reflection |
+|---|---|---|---|
+| `Extend(…)` | 親 100、子 200、孫 300 | 親 100、子 200、孫 300 | 親 100 |
+| `Extend("quote", …)` | 親 100 | 親 100 | 親 100 |
+| `Extend(children, "quote", …)` | 子 200 | 子 200 | 子 200 |
+
+金額の定義の件数と、実際に読めた金額の件数は一致しました。孫まで金額がある場合だけ、金額の変更が 300 → 500 の 1 件になります。孫だけをキーで選択し、選択を保存・復元した場合も同じ位置に変更が出ます。Reflection の通常の拡張では孫の金額を選ぼうとすると `ArgumentException` になります。元の数量の変更は金額の件数に含めません。
+
+通常の拡張をした部品は、別の定義の `Group` に組み込んでも金額の件数が維持されます。追加 ID を付けた 2 通りはどちらも、この配置で `NotSupportedException` になります。元の部品定義に金額は追加されません。
+
+ここでは現在の挙動を検証しました。自己参照に対する追加の既定範囲は [#63](https://github.com/Immutive/StructuralView/issues/63) で検討します。
