@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TieredCompilation>false</TieredCompilation>
+    <DefineConstants Condition="'$(BaselineRoot)' != ''">$(DefineConstants);BASELINE</DefineConstants>
+    <SourceRootPath Condition="'$(BaselineRoot)' == ''">../../..</SourceRootPath>
+    <SourceRootPath Condition="'$(BaselineRoot)' != ''">$(BaselineRoot)</SourceRootPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SourceRootPath)/src/StructuralView/StructuralView.csproj" />
+    <ProjectReference Include="$(SourceRootPath)/src/StructuralView.Generator/StructuralView.Generator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>
