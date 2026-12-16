@@ -195,6 +195,7 @@ static void Recursion()
         if (expected == 2)
             Check(added.Single(x => x.Path is [_, { Key: 2 }, _]).Value is 4);
         CostAtEachLevel(provider, schema, expected == 2);
+        CostForGrandchildren(provider, schema);
         var cyclic = new Part(1, new Part[1]);
         cyclic.Children[0] = cyclic;
         Reject<InvalidOperationException>(() => schema.Read(cyclic).Values.ToArray());
@@ -259,6 +260,35 @@ static void CostAtEachLevel(string provider, StructureSchema<Part> source, bool 
         else Check(changes.Length == 0);
         Console.WriteLine($"  {provider} {name} 金額 {string.Join("/", values)}、金額の変更 {changes.Length} 件、定義 {fields} 件");
     }
+}
+
+// 追加する階層と、実際に読む部品番号を別々に指定する。
+static void CostForGrandchildren(string provider, StructureSchema<Part> source)
+{
+    static Part Parts(int quantity) => new(1,
+        [new(2, [new(3, [new(4, [], 4)], quantity), new(5, [], 6)], 2)]);
+    var children = source.GetRepeat<Part>("Children");
+    var nested = children.Element.GetRepeat<Part>("Children");
+    var grandchildren = children.All().Repeat(nested);
+    StructureField<Part, int> cost = null!;
+    var quote = source.Extend(grandchildren, "quote", b =>
+        cost = b.Scalar("Cost", x => x.Quantity * 100));
+    var before = Parts(3);
+    var after = Parts(5);
+    var amounts = quote.Read(before).Values.Where(v => v.Path[^1].MemberId == "Cost").ToArray();
+    Check(amounts.Select(v => v.Value).SequenceEqual([300, 600]));
+    Check(amounts.All(v => v.Path.Count(s => s.Kind == StructurePathSegmentKind.Key) == 2));
+    Check(!source.GetDescendants(maxDepth: 7).Any(f => f.MemberId == "Cost"));
+
+    var chosen = children.ByKey(2).Repeat(nested).ByKey(3);
+    var selected = quote.Select(chosen.Get(cost));
+    var restored = quote.RestoreSelection(selected.SaveSelection());
+    var change = restored.Compare(before, after).Changes.Single();
+    Check(change is { Kind: StructureChangeKind.Modified, Before.Value: 300, After.Value: 500 });
+    Check(change.Path.Equals(amounts[0].Path));
+    Reject<ArgumentException>(() => source.Extend(children.ByKey(2).Repeat(nested), "quote",
+        b => b.Scalar("Cost", x => x.Quantity * 100)));
+    Console.WriteLine($"  {provider} 孫の階層だけに金額 300・600 を追加。部品 3 の選択を復元して 300 → 500 を比較");
 }
 
 static void Reject<T>(Action action) where T : Exception

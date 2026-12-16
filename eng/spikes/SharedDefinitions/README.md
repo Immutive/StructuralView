@@ -55,3 +55,12 @@ var inline = source.Extend(b => b.Scalar("Cost", x => x.Quantity * 100));
 通常の拡張をした部品は、別の定義の `Group` に組み込んでも金額の件数が維持されます。追加 ID を付けた 2 通りはどちらも、この配置で `NotSupportedException` になります。元の部品定義に金額は追加されません。
 
 ここでは現在の挙動を検証しました。自己参照に対する追加の既定範囲は [#63](https://github.com/Immutive/StructuralView/issues/63) で検討します。
+
+### 孫の階層だけに追加し、その中から 1 件を選ぶ
+
+`CostForGrandchildren` では、部品 1 の子が 2、孫が 3 と 5、ひ孫が 4 です。各部品は同じ型です。次の二つの指定を分けて検証します。
+
+1. **追加先**　`children.All().Repeat(nested)` を `Extend` に渡すと、孫 3 と 5 の金額は 300 円と 600 円です。親・子・ひ孫に金額は付きません。外側の指定を `ByKey(2)` に絞ると、定義の構築時に拒否されます。
+2. **比較対象**　`children.ByKey(2).Repeat(nested).ByKey(3).Get(cost)` を `Select` に渡します。選択を保存・復元して、孫 3 の 300 → 500 円の変更を 1 件だけ取得します。
+
+生成・手書き・Reflection で同じ結果です。すべての部品に金額を追加する場合や、複数の場所で同じ定義を共有している対象だけに一括追加する場合とは、追加先の決め方が異なります。
