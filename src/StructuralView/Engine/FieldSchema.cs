@@ -94,13 +94,21 @@ internal sealed class FieldSchema<TSource>
         Definition = BindDefinition(original.Definition.InlineDefinition);
     }
 
-    private FieldSchema(Action<Builder> define, FieldSchema<TSource>? existing)
+    private FieldSchema(Action<Builder> define, FieldSchema<TSource>? existing, bool keepChildren = false)
     {
         ArgumentNullException.ThrowIfNull(define);
         Builder? builder = null;
-        members = FieldCatalog<TSource>.Builder.BuildMembers(fields => define(builder = new(fields)), existing?.members);
-        selfEdges = builder!.SelfEdges is { } added
-            ? [.. existing?.selfEdges ?? [], .. added] : existing?.selfEdges;
+        var inherited = existing?.members;
+        var recursive = existing?.selfEdges;
+        if (keepChildren && existing is not null && recursive is not null)
+        {
+            // Freeze inherited edges on the original, keeping any new RepeatSelf
+            // edges relative to the new definition. Never replay a user callback.
+            inherited = [.. existing.members, .. recursive.Select(bind => bind(existing))];
+            recursive = null;
+        }
+        members = FieldCatalog<TSource>.Builder.BuildMembers(fields => define(builder = new(fields)), inherited);
+        selfEdges = builder!.SelfEdges is { } added ? [.. recursive ?? [], .. added] : recursive;
         Definition = BindDefinition(existing?.Definition.InlineDefinition ?? true);
     }
 
@@ -178,6 +186,7 @@ internal sealed class FieldSchema<TSource>
     /// <summary>項目を追加した新しい定義を返します。元の定義や作成済みのカタログには影響しません。</summary>
     /// <exception cref="ArgumentException">同じ親の中で項目名が重複しています。</exception>
     public FieldSchema<TSource> Extend(Action<Builder> define) => new(define, this);
+    internal FieldSchema<TSource> ExtendRoot(Action<Builder> define) => new(define, this, keepChildren: true);
 
     /// <summary>スキーマとカタログの両方で使える、単一値の登録先です。</summary>
     /// <remarks>登録は構築時のコールバック内で行います。</remarks>

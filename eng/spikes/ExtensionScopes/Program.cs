@@ -3,6 +3,7 @@ using Immutive.StructuralView;
 Metadata.Check();
 ScopeRegressions.Check();
 Addresses();
+Mutual();
 var explicitParts = StructureSchema.Define<Part>("part", b =>
 {
     b.Scalar("Id", x => x.Id);
@@ -16,6 +17,21 @@ foreach (var (name, source) in new[]
 })
 {
     saved = Parts(name, source, saved);
+}
+
+static void Mutual()
+{
+    var branch = StructureSchema.From<Branch>("branch");
+    var before = new Branch(1, new(2, new(3, null)));
+    var all = branch.ExtendAll<Branch>("quote", b => b.Scalar("Cost", x => x.Id * 100));
+    var shared = branch.ExtendShared(branch, "quote", b => b.Scalar("Cost", x => x.Id * 100));
+    foreach (var schema in new[] { all, shared })
+    {
+        Check(schema.Read(before).Values.Where(v => v.Path[^1].MemberId == "Cost")
+            .Select(v => (int)v.Value!).Order().SequenceEqual([100, 300]));
+        RoundTrip(schema);
+    }
+    Console.WriteLine("相互再帰する Branch → Link → Branch で同じ型の 2 か所に適用。");
 }
 
 static void Addresses()
@@ -38,8 +54,7 @@ static void Addresses()
     int calls = 0;
     int Price(Address a) { calls++; return a.Zone * 100; }
     var all = orders.ExtendAll<Address>("quote", b => b.Scalar("Cost", Price));
-    StructureAddedField<Address, int> cost = null!;
-    var pair = orders.ExtendShared(shipping.Definition, "quote", b => cost = b.Scalar("Cost", Price));
+    var pair = orders.ExtendShared(shipping.Definition, "quote", "Cost", Price, out var cost);
     var one = orders.Extend(shipping, "quote", b => b.Scalar("Cost", x => Price(x.Shipping)));
     Check(calls == 0);
     Check(Amounts(orders).Length == 0);
@@ -79,8 +94,7 @@ static string Parts(string name, StructureSchema<Part> parts, string? saved)
     var children = parts.GetRepeat<Part>("Children");
     var nested = children.Element.GetRepeat<Part>("Children");
     var grandchild = children.ByKey(2).Repeat(nested).ByKey(3);
-    StructureAddedField<Part, int> cost = null!;
-    var quote = parts.ExtendAll<Part>("quote", b => cost = b.Scalar("Cost", Price));
+    var quote = parts.ExtendAll("quote", "Cost", (Part p) => Price(p), out var cost);
     var selected = quote.Select(grandchild.Get(cost));
     var restored = quote.RestoreSelection(saved ?? selected.SaveSelection());
     Check(calls == 0);
@@ -95,6 +109,17 @@ static string Parts(string name, StructureSchema<Part> parts, string? saved)
     Check(Amounts(root).SequenceEqual([100]));
     int[] Amounts(StructureSchema<Part> schema) => schema.Read(before).Values
         .Where(v => v.Path[^1].MemberId == "Cost").Select(v => (int)v.Value!).ToArray();
+    var local = parts.ExtendRoot(b => b.Scalar("Cost", Price));
+    Check(Amounts(local).SequenceEqual([100]));
+    var order = StructureSchema.Define<Part[]>("parts", b => b.Repeat("Items", x => x, x => x.Id, local));
+    Check(order.Read([before, before with { Id = 7 }]).Values.Count(v => v.Path[^1].MemberId == "Cost") == 2);
+    var shared = parts.ExtendShared(parts, "quote", "Cost", Price, out var sameCost);
+    Check(Amounts(shared).Order().SequenceEqual([100, 200, 300, 600]));
+    Check(shared.Select(grandchild.Get(sameCost)).Read(before).Values.Single().Value is 300);
+    var derived = local.ExtendShared(parts, "extra", b => b.Scalar("Other", Price));
+    Check(derived.Read(before).Values.Count(v => v.Path[^1].MemberId == "Other") == 3);
+    RoundTrip(local);
+    RoundTrip(shared);
     RoundTrip(quote);
     Console.WriteLine($"{name}　部品ツリー全体に金額を追加。孫 3 の選択を復元し、並べ替え後も 300 → 500。");
     return saved ?? selected.SaveSelection();
@@ -122,3 +147,5 @@ internal sealed record Order(Address Shipping, Address Billing, Address Register
 internal sealed record Address(int Zone);
 [GenerateStructureSchema("part")]
 internal sealed record Part([property: StructureSchemaKey] int Id, int Quantity, Part[] Children);
+internal sealed record Branch(int Id, Link? Child);
+internal sealed record Link(int Code, Branch? Parent);
