@@ -9,6 +9,8 @@ public sealed partial class StructureSchemaGenerator
 {
     private const string Api = "global::Immutive.StructuralView.";
 
+    private enum PathRole { Root, Group, Sequence, Dictionary, Element }
+
     private static void EmitPaths(StringBuilder b, string id, Node root, IReadOnlyList<Node> nodes)
     {
         var model = TypeName(root.Type);
@@ -20,7 +22,7 @@ public sealed partial class StructureSchemaGenerator
         if (!conflict) b.AppendLine($"    extension({model}) {{");
         Property($"{Api}StructureSchema<{model}>", conflict ? "Schema" : "StructureSchema", "node0.Value.Schema",
             "入力を読み取り、比較するための共通のスキーマです。");
-        Property(PathName(root, "Root"), "StructureFields", "default", "生成したスキーマの項目を型付きで指定します。");
+        Property(PathName(root, PathRole.Root), "StructureFields", "default", "生成したスキーマの項目を型付きで指定します。");
         if (!conflict) b.AppendLine("    }");
         foreach (var node in nodes)
         {
@@ -84,42 +86,42 @@ public sealed partial class StructureSchemaGenerator
                 "var item = Item; return Source.WhereDisplayValue(item, style, test).Get(item);");
             b.AppendLine("    }");
         }
-        Path(root, "Root", null);
+        Path(root, PathRole.Root, null);
         foreach (var node in nodes)
         {
             var value = TypeName(node.Type);
             if (groups.Contains(node))
-                Path(node, "Group", $"{Api}StructureGroup<{model}, {value}>");
+                Path(node, PathRole.Group, $"{Api}StructureGroup<{model}, {value}>");
             if (!repeats.Contains(node) && !maps.Contains(node)) continue;
-            Path(node, "Row", $"{Api}StructureElementSelection<{model}, {value}>");
-            if (repeats.Contains(node)) Rows(node, value, map: false);
+            Path(node, PathRole.Element, $"{Api}StructureElementSelection<{model}, {value}>");
+            if (repeats.Contains(node)) Repeat(node, value, PathRole.Sequence);
             if (maps.Contains(node))
             {
-                Rows(node, value, map: true);
+                Repeat(node, value, PathRole.Dictionary);
                 // 値に Get プロパティがあっても、項目選択と Get(field) の両方を使えるようにする。
                 b.AppendLine("    /// <summary>選択した要素から指定の値を取得します。</summary>")
-                    .AppendLine($"    public static {Api}StructureSelection<{model}> Get<TValue>(this {PathName(node, "Row")} row,")
-                    .AppendLine($"        {Api}StructureField<{value}, TValue> field) => row.{AvailableName(node, "Source")}.Get(field);");
+                    .AppendLine($"    public static {Api}StructureSelection<{model}> Get<TValue>(this {PathName(node, PathRole.Element)} element,")
+                    .AppendLine($"        {Api}StructureField<{value}, TValue> field) => element.{AvailableName(node, "Source")}.Get(field);");
             }
         }
 
-        void Rows(Node node, string value, bool map)
+        void Repeat(Node node, string value, PathRole role)
         {
             // 辞書のキーは値側の StructureSchemaKey と独立し、同じ値型でも配置ごとに異なり得る。
-            var rows = PathName(node, map ? "MapRows" : "Rows");
-            var keyType = map ? AvailableName(node, "TKey") : null;
-            var row = PathName(node, "Row");
+            var repeat = PathName(node, role);
+            var keyType = role == PathRole.Dictionary ? AvailableName(node, "TKey") : null;
+            var element = PathName(node, PathRole.Element);
             var raw = $"{Api}StructureRepeat<{model}, {value}>";
             b.AppendLine("    /// <summary>繰り返しと要素の範囲指定です。</summary>")
-                .AppendLine($"    public readonly struct {rows}{(map ? $"<{keyType}>" : "")} {{");
-            AppendSource(b, node, rows, raw, "Source");
-            Method($"{row} All() => new(Source.All())");
-            if (map) Method($"{row} ByKey({keyType} key) => new(Source.ByKey(key))");
-            else if (node.Key is {} key) Method($"{row} ByKey({TypeName(MemberType(key))} key) => new(Source.ByKey(key))");
-            else Method($"{row} ByIndex(int index) => new(Source.ByIndex(index))");
+                .AppendLine($"    public readonly struct {repeat}{(keyType is null ? "" : $"<{keyType}>")} {{");
+            AppendSource(b, node, repeat, raw, "Source");
+            Method($"{element} All() => new(Source.All())");
+            if (keyType is not null) Method($"{element} ByKey({keyType} key) => new(Source.ByKey(key))");
+            else if (node.Key is {} key) Method($"{element} ByKey({TypeName(MemberType(key))} key) => new(Source.ByKey(key))");
+            else Method($"{element} ByIndex(int index) => new(Source.ByIndex(index))");
             var field = $"{Api}StructureField<{value}, TValue> field";
-            Method($"{row} Where<TValue>({field}, global::System.Func<TValue, bool> test) => new(Source.Where(field, test))");
-            Method($"{row} WhereDisplayValue<TValue>({field}, {Api}StructureStyle style, global::System.Func<string, bool> test) => new(Source.WhereDisplayValue(field, style, test))");
+            Method($"{element} Where<TValue>({field}, global::System.Func<TValue, bool> test) => new(Source.Where(field, test))");
+            Method($"{element} WhereDisplayValue<TValue>({field}, {Api}StructureStyle style, global::System.Func<string, bool> test) => new(Source.WhereDisplayValue(field, style, test))");
             for (int j = 0; j < node.Members.Count; j++)
             {
                 var member = node.Members[j];
@@ -138,15 +140,17 @@ public sealed partial class StructureSchemaGenerator
         {
             if (node == root) continue;
             if (root.Members.Any(m => m.Child == node && m.Kind == Kind.Group))
-                Transform(node, "Group", AvailableName(node, "Source"));
+                Transform(node, PathRole.Group);
             if (root.Members.Any(m => m.Child == node && m.Kind == Kind.Repeat))
-                Transform(node, "Rows", "Source");
+                Transform(node, PathRole.Sequence);
             if (root.Members.Any(m => m.Child == node && m.Kind == Kind.Dictionary))
-                Transform(node, "MapRows", "Source", "<TKey>");
+                Transform(node, PathRole.Dictionary);
         }
 
-        void Transform(Node node, string role, string source, string generic = "")
+        void Transform(Node node, PathRole role)
         {
+            var source = role == PathRole.Group ? AvailableName(node, "Source") : "Source";
+            var generic = role == PathRole.Dictionary ? "<TKey>" : "";
             var parent = $"{Api}StructureSchema<{model}>";
             var child = $"{Api}StructureSchema<{TypeName(node.Type)}>";
             b.AppendLine("    /// <summary>指定した位置だけで子のスキーマを変換します。</summary>")
@@ -156,7 +160,7 @@ public sealed partial class StructureSchemaGenerator
 
         string Field(Node node, int index) => $"{storage[node.Index]}.Value.M{index}";
 
-        void Path(Node node, string role, string? handle)
+        void Path(Node node, PathRole role, string? handle)
         {
             var name = PathName(node, role);
             var source = AvailableName(node, "Source");
@@ -176,14 +180,14 @@ public sealed partial class StructureSchemaGenerator
                 else
                 {
                     var group = member.Kind == Kind.Group;
-                    var method = !group ? "Repeat" : role == "Row" ? "Group" : "GroupOf";
+                    var method = !group ? "Repeat" : role == PathRole.Element ? "Group" : "GroupOf";
                     var next = handle is null ? read : $"{source}.{method}({read})";
                     var path = member.Kind switch
                     {
                         Kind.Values => $"Values<{TypeName(member.ValueElement!)}>",
                         Kind.DictionaryValues or Kind.SetValues => $"KeyedValues<{TypeName(member.KeyType!)}, {TypeName(member.ValueElement!)}>",
-                        Kind.Dictionary => $"{PathName(member.Child!, "MapRows")}<{TypeName(member.KeyType!)}>",
-                        _ => PathName(member.Child!, group ? "Group" : "Rows")
+                        Kind.Dictionary => $"{PathName(member.Child!, PathRole.Dictionary)}<{TypeName(member.KeyType!)}>",
+                        _ => PathName(member.Child!, group ? PathRole.Group : PathRole.Sequence)
                     };
                     Property(path, target, $"new({next})");
                 }
@@ -226,7 +230,19 @@ public sealed partial class StructureSchemaGenerator
         return node.Members.Any(m => m.Symbol.Name == property) ? AvailableName(node, "_" + name) : name;
     }
 
-    private static string PathName(Node node, string role) => AvailableName(node, role + node.Index);
+    private static string PathName(Node node, PathRole role)
+    {
+        var prefix = role switch
+        {
+            PathRole.Root => "Root",
+            PathRole.Group => "Group",
+            PathRole.Sequence => "Repeat",
+            PathRole.Dictionary => "Map",
+            PathRole.Element => "Element",
+            _ => throw new System.ArgumentOutOfRangeException(nameof(role))
+        };
+        return AvailableName(node, prefix + node.Index);
+    }
 
     private static string AvailableName(Node node, string name)
     {

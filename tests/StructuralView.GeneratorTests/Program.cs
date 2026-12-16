@@ -60,8 +60,8 @@ public static class Probe
     public static void Run()
     {
         var generated = Report.StructureSchema;
-        var row = Report.StructureFields.Items.ByKey(7);
-        var selected = generated.Select(row.Price);
+        var item = Report.StructureFields.Items.ByKey(7);
+        var selected = generated.Select(item.Price);
         var before = new Report("a", new Item[] { new(7, 10), new(8, 20) });
         var after = new Report("b", new Item[] { new(8, 20), new(7, 11) });
         var result = selected.Compare(before, after);
@@ -684,6 +684,36 @@ public static class Probe
 }
 """, checkAllWarnings: true));
 
+Run("配列と辞書で要素の型を共有し、グループ内の繰り返しまでたどれる", () => Execute("""
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Immutive.StructuralView;
+namespace GeneratedSample;
+[GenerateStructureSchema("shipment")]
+public sealed record Shipment(Parcel[] Parcels, Dictionary<string, Parcel> ByCode);
+public sealed record Parcel(int Weight, Manifest Manifest);
+public sealed record Manifest(Item[] Items);
+public sealed record Item([property: StructureSchemaKey] int Id, int Count);
+public static class Probe
+{
+    public static void Run()
+    {
+        ShipmentStructure.Repeat1 parcels = Shipment.StructureFields.Parcels;
+        ShipmentStructure.Map1<string> byCode = Shipment.StructureFields.ByCode;
+        ShipmentStructure.Element1 first = parcels.ByIndex(0);
+        ShipmentStructure.Element1 named = byCode.ByKey("A");
+        var input = new Shipment([new(1, new([new(7, 2)]))], new() { ["A"] = new(3, new([new(7, 4)])) });
+        var schema = Shipment.StructureSchema.Transform(parcels, child => child.Without(parcels.Weight));
+        var selected = schema.Select(first.Manifest.Items.ByKey(7).Count, named.Manifest.Items.All().Count,
+            ShipmentStructure.Get(element: named, field: byCode.Weight));
+        var restored = schema.RestoreSelection(selected.SaveSelection());
+        if (restored.Read(input).Values.Select(v => v.Value).ToArray() is not [2, 4, 3])
+            throw new Exception("nested element selection");
+    }
+}
+""", checkAllWarnings: true));
+
 Run("辞書の値に使うジェネリック型の型引数ごとに null 許容注釈を維持", () => Execute("""
 using System;
 using System.Linq;
@@ -713,18 +743,20 @@ using System.Collections.Generic;
 using Immutive.StructuralView;
 namespace GeneratedSample;
 [GenerateStructureSchema("stock")]
-public sealed record Stock(Dictionary<int, Product> Products);
-public sealed record Product(int Get, int Source, int TKey, int TKey_, int MapRows1);
+public sealed record Stock(Dictionary<int, Product> Products, Product[] Featured);
+public sealed record Product(int Get, int Source, int TKey, int TKey_, int MapRows1, int Element1, int Repeat1, int Map1, int Row);
 public static class Probe
 {
     public static void Run()
     {
         var products = Stock.StructureFields.Products;
         var product = products.ByKey(7);
+        var featured = Stock.StructureFields.Featured.ByIndex(0);
         var selected = Stock.StructureSchema.Select(product.Get, product.Source, product.Get(products.TKey),
-            product.TKey_, product.MapRows1);
-        var stock = new Stock(new() { [7] = new Product(1, 2, 3, 4, 5) });
-        if (selected.Read(stock).Values.Select(v => v.Value).ToArray() is not [1, 2, 3, 4, 5])
+            product.TKey_, product.MapRows1, featured.Element1, featured.Repeat1, product.Map1, product.Row);
+        var item = new Product(1, 2, 3, 4, 5, 6, 7, 8, 9);
+        var stock = new Stock(new() { [7] = item }, [item]);
+        if (selected.Read(stock).Values.Select(v => v.Value).ToArray() is not [1, 2, 3, 4, 5, 6, 7, 8, 9])
             throw new Exception("name collision");
     }
 }
