@@ -192,7 +192,10 @@ internal sealed class GeneratedSchema<T>
                 bound = [.. bound.Concat(added.Select(x => x.Generated())).OrderBy(m => m.Name.Id, StringComparer.Ordinal)];
             }
             if(bound.Select(m=>m.Name.Id).Distinct(StringComparer.Ordinal).Count()!=bound.Length)
+            {
+                if (context.Additions is not null) throw new ArgumentException("Duplicate member ID.");
                 throw new InvalidOperationException("Duplicate member ID.");
+            }
             bool trackReference=!typeof(T).IsValueType && !InlineDefinition;
             var layout = new MemberLayout(bound.Select(member => member.Name).ToImmutableArray());
             StructureNode InspectNode(T value, TraversalState state, PathSegment segment)

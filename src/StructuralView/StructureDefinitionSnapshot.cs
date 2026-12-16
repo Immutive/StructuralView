@@ -163,8 +163,10 @@ public sealed class StructureDefinitionSnapshot
         foreach (var difference in document.Structure.CompareStructure(after.document.Structure))
         {
             reported.Add(difference.Reference);
+            // A placement uses its selectable ID, but the contract belongs to the declaration.
+            var declaration = difference.Declaration ?? difference.Reference;
             result.Add(new(difference.Reference, difference.Before, difference.After,
-                semantics.GetValueOrDefault(difference.Reference), after.semantics.GetValueOrDefault(difference.Reference)));
+                semantics.GetValueOrDefault(declaration), after.semantics.GetValueOrDefault(declaration)));
         }
         foreach (var reference in semantics.Keys.Union(after.semantics.Keys)
             .OrderBy(r => r.CatalogId.Value, StringComparer.Ordinal).ThenBy(r => r.FieldId.Value, StringComparer.Ordinal))
@@ -203,11 +205,11 @@ public sealed partial class StructureSchema<T>
     public StructureDefinitionSnapshot ExportStructure(Func<Type, string> typeId)
     {
         ArgumentNullException.ThrowIfNull(typeId);
-        var contracts = context.Contracts(Catalog).ToArray();
+        var contracts = context.Contracts().ToArray();
         var structural = contracts.Where(item => item.Contract.UnitId is not null || item.Contract.CalculationId is not null)
-            .Select(item => new E.CatalogStructure.Contract(item.Field.Reference, item.Contract.UnitId, item.Contract.CalculationId)).ToArray();
+            .Select(item => new E.CatalogStructure.Contract(item.Reference, item.Contract.UnitId, item.Contract.CalculationId)).ToArray();
         var semantics = contracts.Where(item => item.Contract.ComparisonId is not null || item.Contract.MeaningId is not null)
-            .Select(item => new DefinitionSemanticContract(item.Field.Reference, item.Contract.ComparisonId, item.Contract.MeaningId)).ToImmutableArray();
+            .Select(item => new DefinitionSemanticContract(item.Reference, item.Contract.ComparisonId, item.Contract.MeaningId)).ToImmutableArray();
         return new(Catalog.ExportStructure(typeId, structural), semantics);
     }
 }

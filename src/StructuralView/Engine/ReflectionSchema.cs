@@ -349,7 +349,7 @@ internal sealed partial class ReflectionPlanBuilder(StructureConfiguration optio
         foreach (var rule in additions ?? [])
         {
             if (rule.Reflection(type) is not { } extra) continue;
-            if (!ids.Add(extra.Name.Id)) throw new InvalidOperationException("Duplicate member ID.");
+            if (!ids.Add(extra.Name.Id)) throw new ArgumentException("Duplicate member ID.");
             members.Add(extra);
         }
         return new ReflectionObjectPlan(type,nullNode,members.OrderBy(x=>x.Name.Id,StringComparer.Ordinal).ToImmutableArray());

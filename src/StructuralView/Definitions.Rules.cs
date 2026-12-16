@@ -39,6 +39,25 @@ internal sealed record DefinitionFieldRule<TValue> : DefinitionFieldRule
 internal sealed partial class DefinitionContext
 {
     private readonly Dictionary<string, DefinitionFieldRule> fieldRules = new(StringComparer.Ordinal);
+    // A batch has a finite set of declarations, even when the host is recursive.
+    // Each placement retains the member object from the declaration.
+    private sealed record AdditionRule(E.FieldReference Reference, StructureFieldContract? Contract);
+    private Dictionary<E.PathSegment.Member, AdditionRule>? additions;
+
+    internal void RegisterAddition(E.CatalogId owner, E.PathSegment.Member member, StructureFieldContract? contract)
+    {
+        additions ??= new(ReferenceEqualityComparer.Instance);
+        additions.Add(member, new(new(owner, new(member.Id)), contract));
+    }
+
+    private AdditionRule? Addition(E.FieldDefinition field)
+        => field.Member is { } member ? additions?.GetValueOrDefault(member) : null;
+
+    internal void RequireLocalContract(E.FieldDefinition field, bool anonymousComparer = false)
+    {
+        if (Addition(field) is { } rule && (!anonymousComparer || rule.Contract?.ComparisonId is not null))
+            throw new ArgumentException("Declare the shared contract when adding the scalar.", nameof(field));
+    }
 
     internal bool HasPresentationRules
     {
@@ -54,6 +73,7 @@ internal sealed partial class DefinitionContext
     {
         if (source is null) return;
         foreach (var pair in source.fieldRules) fieldRules.Add(pair.Key, pair.Value);
+        if (source.additions is { } rules) additions = new(rules, ReferenceEqualityComparer.Instance);
     }
 
     internal void ImportRules(string id, DefinitionContext child, bool repeated)
@@ -134,20 +154,24 @@ internal sealed partial class DefinitionContext
         return formats.Length == 0 ? defaults : catalog.CreatePresentation(defaults, formats);
     }
 
-    internal StructureFieldContract? ContractAt(DefinitionPath path)
-        => fieldRules.GetValueOrDefault(RuleKey(path))?.Contract;
+    internal StructureFieldContract? ContractAt(DefinitionPath path, E.FieldDefinition field)
+        => Addition(field)?.Contract ?? fieldRules.GetValueOrDefault(RuleKey(path))?.Contract;
 
-    internal StructureFieldContract? ContractFor<T>(E.FieldCatalog<T> catalog, E.FieldReference reference)
+    internal StructureFieldContract? ContractFor(E.FieldDefinition field)
     {
+        if (Addition(field) is { } addition) return addition.Contract;
         foreach (var rule in fieldRules.Values)
-            if (rule.Contract is not null && Find(rule.Path).Reference == reference) return rule.Contract;
+            if (rule.Contract is not null && Find(rule.Path).Reference == field.Reference) return rule.Contract;
         return null;
     }
 
-    internal IEnumerable<(E.FieldDefinition Field, StructureFieldContract Contract)> Contracts<T>(E.FieldCatalog<T> catalog)
+    internal IEnumerable<(E.FieldReference Reference, StructureFieldContract Contract)> Contracts()
     {
         foreach (var rule in fieldRules.Values)
-            if (rule.Contract is { } contract) yield return (Find(rule.Path), contract);
+            if (rule.Contract is { } contract) yield return (Find(rule.Path).Reference, contract);
+        if (additions is not null)
+            foreach (var rule in additions.Values)
+                if (rule.Contract is { } contract) yield return (rule.Reference, contract);
     }
 
     // Length-prefixing keeps member IDs containing '/', brackets or separators distinct.

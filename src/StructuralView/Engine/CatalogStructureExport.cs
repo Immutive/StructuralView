@@ -49,13 +49,34 @@ internal sealed class DefinitionSource
 
     internal DefinitionSource Annotate(CatalogAddition[] added) => new(this, added);
 
-    internal void RequireApplied(CatalogAddition[] batch)
+    internal void RequireApplied(CatalogAddition[] batch, Func<FieldReference?, IEnumerable<FieldDefinition>> children)
     {
-        var host = this;
-        while (host.original is not null) host = host.original;
         var expected = batch.Select(a => a.Member).ToHashSet<PathSegment.Member>(ReferenceEqualityComparer.Instance);
+        var host = this;
+        // Rebinding replays earlier mounts without repeating the public builder's
+        // collision checks. Inspect only those parents, including on recursive graphs.
+        HashSet<FieldReference?>? seen = null;
+        while (host.original is { } original)
+        {
+            seen ??= [];
+            if (seen.Add(host.parent)) CheckNames(children(host.parent), expected);
+            host = original;
+        }
         if (!host.graph!.ContainsAll(expected))
             throw new ArgumentException("No matching definition in the original catalog.");
+    }
+
+    private static void CheckNames(IEnumerable<FieldDefinition> fields, HashSet<PathSegment.Member> batch)
+    {
+        var names = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var field in fields)
+        {
+            if (field.Member is not { } member) continue;
+            var added = batch.Contains(member);
+            if (names.TryGetValue(member.Id, out var wasAdded) && (added || wasAdded))
+                throw new ArgumentException("Duplicate member at this placement: " + member.Id);
+            names[member.Id] = added;
+        }
     }
 
     internal DefinitionSource Attach(DefinitionSource extra, FieldReference? under) => new(this, extra, under);

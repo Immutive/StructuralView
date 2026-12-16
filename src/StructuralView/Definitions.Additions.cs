@@ -25,8 +25,9 @@ public sealed partial class StructureSchema<T>
         RequireComplete();
         ArgumentException.ThrowIfNullOrWhiteSpace(additionId);
         ArgumentNullException.ThrowIfNull(define);
-        var catalog = Catalog.AddScalars(definition, new(additionId), batch => define(new(batch)));
-        return FromCatalog(catalog, new DefinitionContext(context.Family, source: context));
+        var next = new DefinitionContext(context.Family, source: context);
+        var catalog = Catalog.AddScalars(definition, new(additionId), batch => define(new(batch, next)));
+        return FromCatalog(catalog, next);
     }
 }
 
@@ -34,12 +35,19 @@ public sealed partial class StructureSchema<T>
 public sealed class StructureScalarBuilder<T>
 {
     private readonly E.CatalogAddition.Batch<T> batch;
-    internal StructureScalarBuilder(E.CatalogAddition.Batch<T> batch) => this.batch = batch;
+    private readonly DefinitionContext context;
+    internal StructureScalarBuilder(E.CatalogAddition.Batch<T> batch, DefinitionContext context)
+        => (this.batch, this.context) = (batch, context);
 
     /// <summary>追加する項目を登録します。値の取得は入力の評価まで行いません。</summary>
+    /// <remarks>単位、計算規則、比較規則、意味の ID は対象となるすべての配置で共通です。</remarks>
     public StructureAddedField<T, TValue> Scalar<TValue>(string id, Func<T, TValue> read,
-        Func<CultureInfo, string?>? label = null)
-        => new(batch.Add(new(id), read, label));
+        Func<CultureInfo, string?>? label = null, StructureFieldContract? contract = null)
+    {
+        var member = batch.Add(new(id), read, label, contract?.ComparisonId);
+        context.RegisterAddition(batch.Owner, member, contract);
+        return new(member);
+    }
 }
 
 /// <summary>一括追加した項目です。グループや繰り返しの Get で配置を指定して選べます。</summary>

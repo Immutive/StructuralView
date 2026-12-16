@@ -124,7 +124,7 @@ internal sealed partial class DefinitionContext
             ?? throw new InvalidOperationException("The schema is not complete.");
         var resolved = source.Resolve(path);
         var declarations = resolved.Declarations;
-        return new(family, source.MetadataIdentity, resolved.Field, ContractAt(path),
+        return new(family, source.MetadataIdentity, resolved.Field, ContractAt(path, resolved.Field),
             declarations.Length <= 1 ? [] : declarations[..^1]);
     }
 }
@@ -161,7 +161,7 @@ public sealed partial class StructureSchema<T>
             if (ancestors.Length == 0) return null;
             var knownParent = ancestors[^1];
             return new(context.Family, field.DefinitionIdentity, knownParent,
-                context.ContractFor(Catalog, knownParent.Reference), ancestors.Length == 1 ? [] : ancestors[..^1]);
+                context.ContractFor(knownParent), ancestors.Length == 1 ? [] : ancestors[..^1]);
         }
         return Catalog.GetParent(field.Inner.Reference) is { } parent ? Describe(parent) : null;
     }
@@ -171,7 +171,7 @@ public sealed partial class StructureSchema<T>
         E.FieldDefinition[] ancestors = field.Parent is null ? [] : Catalog.GetAncestors(field.Reference).ToArray();
         Array.Reverse(ancestors);
         return new(context.Family, context.MetadataIdentity, field,
-            context.ContractFor(Catalog, field.Reference), ancestors);
+            context.ContractFor(field), ancestors);
     }
 
     // Only an exact immutable definition can use the existing snapshots.
@@ -190,14 +190,15 @@ public sealed partial class StructureSchema<T>
     }
 
     /// <summary>特定の項目の値比較だけを変更します。要素のキーの照合方法は変更しません。</summary>
-    /// <remarks>comparisonIdを省略した場合、この項目の比較規則の監査用IDは未宣言になります。</remarks>
+    /// <remarks>comparisonIdを省略した場合、この項目の比較規則の監査用IDは未宣言になります。
+    /// 一括追加した項目は、共通の比較 ID が未宣言で、ここでも ID を省略する場合に限り変更できます。</remarks>
     public StructureSchema<T> WithComparer<TValue>(StructureField<T, TValue> field,
         IEqualityComparer<TValue> comparer, string? comparisonId = null)
     {
         RequireComplete();
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(comparer);
-        field.Validate(context);
+        context.RequireLocalContract(field.Validate(context), anonymousComparer: comparisonId is null);
         var changed = new DefinitionContext(context.Family, source: context);
         changed.SetComparer(field.Path, comparer, comparisonId);
         return WithCatalog(Catalog, changed);
@@ -217,12 +218,13 @@ public sealed partial class StructureSchema<T>
     }
 
     /// <summary>項目の単位、計算規則などの監査用識別子を変更します。入力値と比較方法は変更しません。</summary>
+    /// <remarks>一括追加した項目は、追加時の Scalar で全配置に共通の契約を指定してください。</remarks>
     public StructureSchema<T> WithContract<TValue>(StructureField<T, TValue> field, StructureFieldContract contract)
     {
         RequireComplete();
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(contract);
-        field.Validate(context);
+        context.RequireLocalContract(field.Validate(context));
         var changed = new DefinitionContext(context.Family, source: context);
         changed.SetContract<TValue>(field.Path, contract);
         return WithCatalog(Catalog, changed);

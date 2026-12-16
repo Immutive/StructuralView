@@ -6,14 +6,16 @@ namespace Immutive.StructuralView.Engine;
 // Only the catalog being built binds these members. Domain plans and previously
 // bound schemas never acquire additions. A member has one definition, but its
 // public reference also identifies the host catalog and the path to its parent.
-internal abstract class CatalogAddition(CatalogId owner, MemberId name, Func<CultureInfo, string?>? label)
+internal abstract class CatalogAddition(CatalogId owner, MemberId name, Func<CultureInfo, string?>? label, bool localId, Type itemType)
 {
     internal CatalogId Owner => owner;
     internal string Name => name.Value;
     internal string Segment { get; } = "m:" + FieldPathEncoding.Encode(name.Value);
-    // Keep the local member ID in logical and data paths. The qualified reference
-    // below records both the addition ID and the particular destination.
-    internal PathSegment.Member Member { get; } = new(name.Value, label: label);
+    // The schema API uses local IDs and rejects collisions on the same parent.
+    // Preserve the catalog builder's qualified paths and original traversal order.
+    internal PathSegment.Member Member { get; } = new(localId ? name.Value :
+        "extension:" + FieldPathEncoding.Encode(owner.Value) + ":" + FieldPathEncoding.Encode(name.Value),
+        name.Value, label: label, presentationOwner: localId ? itemType : null);
     internal abstract Type ValueType { get; }
     internal abstract BoundReflectionMember? Reflection(Type type);
 
@@ -37,20 +39,22 @@ internal abstract class CatalogAddition(CatalogId owner, MemberId name, Func<Cul
 
     internal sealed class Batch<T>(CatalogId owner, FieldSchema<T>? scope) : FieldSchema<T>.ScalarBuilder
     {
+        internal CatalogId Owner => owner;
         private readonly SortedDictionary<string, CatalogAddition> members = new(StringComparer.Ordinal);
         private bool closed;
 
         public override void Scalar<TValue>(MemberId memberId, Func<T, TValue> getter, Func<CultureInfo, string?>? label = null)
-            => Add(memberId, getter, label);
+            => Add(memberId, getter, label, localId: false);
 
-        internal PathSegment.Member Add<TValue>(MemberId memberId, Func<T, TValue> getter, Func<CultureInfo, string?>? label)
+        internal PathSegment.Member Add<TValue>(MemberId memberId, Func<T, TValue> getter, Func<CultureInfo, string?>? label,
+            string? comparisonId = null, bool localId = true)
         {
             if (closed) throw new InvalidOperationException("The builder is closed.");
             ArgumentNullException.ThrowIfNull(memberId);
             ArgumentNullException.ThrowIfNull(getter);
             if (memberId.Value.StartsWith("auto:s:", StringComparison.Ordinal))
                 throw new ArgumentException("Reserved occurrence ID prefix.", nameof(memberId));
-            var added = new CatalogAddition.Scalar<T, TValue>(owner, memberId, getter, scope?.Definition, label);
+            var added = new CatalogAddition.Scalar<T, TValue>(owner, memberId, getter, scope?.Definition, label, comparisonId, localId);
             members.Add(memberId.Value, added);
             return added.Member;
         }
@@ -65,7 +69,7 @@ internal abstract class CatalogAddition(CatalogId owner, MemberId name, Func<Cul
     }
 
     internal abstract class For<T>(CatalogId owner, MemberId name, Func<CultureInfo, string?>? label,
-        GeneratedSchema<T>? scope) : CatalogAddition(owner, name, label)
+        GeneratedSchema<T>? scope, bool localId) : CatalogAddition(owner, name, label, localId, typeof(T))
     {
         internal bool Applies(GeneratedSchema<T> definition) => scope is null || ReferenceEquals(scope, definition);
         internal abstract BoundGeneratedMember<T> Generated();
@@ -75,11 +79,12 @@ internal abstract class CatalogAddition(CatalogId owner, MemberId name, Func<Cul
     }
 
     private sealed class Scalar<T, TValue>(CatalogId owner, MemberId name, Func<T, TValue> getter,
-        GeneratedSchema<T>? scope, Func<CultureInfo, string?>? label) : For<T>(owner, name, label, scope)
+        GeneratedSchema<T>? scope, Func<CultureInfo, string?>? label, string? comparisonId, bool localId) : For<T>(owner, name, label, scope, localId)
     {
         internal override Type ValueType => typeof(TValue);
         // Runtime declarations use the same formatting rules on both providers.
-        private readonly ScalarBinding<TValue> binding = new(null, null, null);
+        private readonly ScalarBinding<TValue> binding = new(
+            comparisonId is null ? null : new(EqualityComparer<TValue>.Default, comparisonId), null, null);
 
         internal override BoundGeneratedMember<T> Generated()
         {

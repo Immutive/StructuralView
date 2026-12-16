@@ -38,9 +38,13 @@ internal sealed partial class CatalogStructure
                         // without affecting its members' occurrence IDs.
                         foreach (var pair in rule.Nodes[0].Children.Join(current.Nodes[0].Children,
                             e => e.Segment, e => e.Segment, (x, y) => (x, y), StringComparer.Ordinal))
+                        {
+                            var declaration = new FieldReference(rule.Id, new(pair.x.FixedId!));
                             result.Add(new(Reference(rule, path, pair.x),
-                                DescribeAdded(rule, pair.x, oldParent, oldContracts),
-                                DescribeAdded(current, pair.y, newParent, newContracts)));
+                                DescribeAdded(rule, pair.x, oldParent, oldContracts.GetValueOrDefault(declaration)),
+                                DescribeAdded(current, pair.y, newParent, newContracts.GetValueOrDefault(declaration)),
+                                declaration));
+                        }
                     }
                 }
             if (newRules is not null)
@@ -51,11 +55,10 @@ internal sealed partial class CatalogStructure
         FieldReference Reference(Source rule, string path, Edge edge) =>
             new(rule.Id, new(prefix + (path == "auto:" ? "" : path[5..] + "/") + edge.Segment));
 
-        static Field DescribeAdded(Source rule, Edge edge, FieldReference? parent,
-            Dictionary<FieldReference, Contract> contracts)
+        static Field DescribeAdded(Source rule, Edge edge, FieldReference? parent, Contract? contract)
         {
             var field = Describe(rule.Nodes[edge.Target], parent);
-            return contracts.TryGetValue(new(rule.Id, new(edge.FixedId!)), out var contract)
+            return contract is not null
                 ? field with { UnitId = contract.UnitId, CalculationId = contract.CalculationId } : field;
         }
 
@@ -64,8 +67,10 @@ internal sealed partial class CatalogStructure
             foreach (var edge in rule.Nodes[0].Children)
             {
                 var reference = Reference(rule, path, edge);
-                var field = DescribeAdded(rule, edge, parent, added ? newContracts : oldContracts);
-                result.Add(added ? new(reference, null, field) : new(reference, field, null));
+                var declaration = new FieldReference(rule.Id, new(edge.FixedId!));
+                var contract = (added ? newContracts : oldContracts).GetValueOrDefault(declaration);
+                var field = DescribeAdded(rule, edge, parent, contract);
+                result.Add(added ? new(reference, null, field, declaration) : new(reference, field, null, declaration));
             }
         }
     }

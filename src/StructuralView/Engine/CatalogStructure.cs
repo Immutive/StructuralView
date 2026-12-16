@@ -52,7 +52,8 @@ internal sealed partial class CatalogStructure
         string? ValueTypeId, string? KeyTypeId, int? ArrayRank, string? UnitId, string? CalculationId, string? KeyPolicyId = null);
 
     /// <summary>項目ごとの構造の違いです。追加時の Before、削除時の After は null です。</summary>
-    public sealed record Difference(FieldReference Reference, Field? Before, Field? After);
+    public sealed record Difference(FieldReference Reference, Field? Before, Field? After,
+        FieldReference? Declaration = null);
 
     /// <summary>同じルートの新旧を照合し、項目の追加・削除・親・種類・型の違いを返します。</summary>
     /// <remarks>再帰や共有のある同じ定義の組について、配下の違いは最初の経路で一度だけ報告します。

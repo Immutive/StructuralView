@@ -37,7 +37,7 @@ internal sealed partial class FieldCatalog<TSource>
         var result = current.Bind(additions);
         foreach (var step in current.Steps) result = step(result);
         var catalog = (FieldCatalog<TSource>)result;
-        catalog.structure.RequireApplied(batch);
+        catalog.structure.RequireApplied(batch, catalog.Children);
         catalog.recipe = current with { Additions = additions };
         return catalog;
     }
@@ -61,19 +61,39 @@ internal sealed partial class FieldCatalog<TSource>
     private FieldCatalog<TSource> WithAdditions(CatalogAddition[] additions)
     {
         var annotated = structure.Annotate(additions);
-        var owners = additions.GroupBy(r => r.Owner)
-            .ToDictionary(g => g.Key, g => g.ToDictionary(r => r.Segment, StringComparer.Ordinal));
-        var members = new Dictionary<PathSegment.Member, CatalogAddition>(ReferenceEqualityComparer.Instance);
-        foreach (var addition in additions) members.Add(addition.Member, addition);
-        FieldDefinition Describe(FieldDefinition f) =>
-            f.Member is { } member && members.TryGetValue(member, out var rule) ? f.QualifyAddition(rule) : f;
+        // A single scalar needs no dictionaries to map between its declaration
+        // and a placement. For a batch, index each declaration exactly once.
+        var single = additions.Length == 1 ? additions[0] : null;
+        Dictionary<CatalogId, Dictionary<string, CatalogAddition>>? owners = null;
+        Dictionary<PathSegment.Member, CatalogAddition>? members = null;
+        if (single is null)
+        {
+            owners = [];
+            members = new(ReferenceEqualityComparer.Instance);
+            foreach (var addition in additions)
+            {
+                if (!owners.TryGetValue(addition.Owner, out var group))
+                    owners.Add(addition.Owner, group = new(StringComparer.Ordinal));
+                group.Add(addition.Segment, addition);
+                members.Add(addition.Member, addition);
+            }
+        }
+        FieldDefinition Describe(FieldDefinition f)
+        {
+            if (f.Member is not { } member) return f;
+            if (single is not null) return ReferenceEquals(single.Member, member) ? f.QualifyAddition(single) : f;
+            return members!.TryGetValue(member, out var rule) ? f.QualifyAddition(rule) : f;
+        }
         FieldReference Physical(FieldReference reference)
         {
             var path = reference.FieldId.Value;
-            if (!owners.TryGetValue(reference.CatalogId, out var group) ||
-                !path.StartsWith("auto:", StringComparison.Ordinal)) return reference;
+            if (!path.StartsWith("auto:", StringComparison.Ordinal)) return reference;
             int offset = Math.Max(5, path.LastIndexOf('/') + 1);
-            return group.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(path.AsSpan(offset), out var rule)
+            if (single is not null)
+                return single.Owner == reference.CatalogId && path.AsSpan(offset).SequenceEqual(single.Segment)
+                    ? single.Physical(Id, reference, offset) : reference;
+            return owners!.TryGetValue(reference.CatalogId, out var group) &&
+                group.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(path.AsSpan(offset), out var rule)
                 ? rule.Physical(Id, reference, offset) : reference;
         }
         if (declaration is null)
@@ -81,7 +101,8 @@ internal sealed partial class FieldCatalog<TSource>
             var fields = Array.AsReadOnly(Fields.Select(Describe).ToArray());
             // Use the same ID qualification as ordinary catalog composition.
             // Mappers and comparison policies then carry the namespace with the plan.
-            var prefixes = owners.Keys.Append(Id).ToDictionary(id => id, CatalogPlan<TSource>.NamespacePrefix);
+            IEnumerable<CatalogId> idsToQualify = single is null ? owners!.Keys.Append(Id) : [single.Owner, Id];
+            var prefixes = idsToQualify.ToDictionary(id => id, CatalogPlan<TSource>.NamespacePrefix);
             var ids = Enumerable.Range(0, Fields.Count).ToDictionary(i => Fields[i].Reference.FieldId.Value,
                 i => CatalogPlan<TSource>.Qualify(fields[i].Reference), StringComparer.Ordinal);
             return new(Id, fields, prefixes, Plan.BindIds(ids), annotated);

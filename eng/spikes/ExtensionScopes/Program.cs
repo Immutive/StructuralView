@@ -1,5 +1,6 @@
 using Immutive.StructuralView;
 
+Metadata.Check();
 Addresses();
 var explicitParts = StructureSchema.Define<Part>("part", b =>
 {
