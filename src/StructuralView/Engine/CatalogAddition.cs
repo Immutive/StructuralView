@@ -11,9 +11,9 @@ internal abstract class CatalogAddition(CatalogId owner, MemberId name, Func<Cul
     internal CatalogId Owner => owner;
     internal string Name => name.Value;
     internal string Segment { get; } = "m:" + FieldPathEncoding.Encode(name.Value);
-    internal PathSegment.Member Member { get; } = new(
-        "extension:" + FieldPathEncoding.Encode(owner.Value) + ":" + FieldPathEncoding.Encode(name.Value),
-        name.Value, label: label);
+    // Keep the local member ID in logical and data paths. The qualified reference
+    // below records both the addition ID and the particular destination.
+    internal PathSegment.Member Member { get; } = new(name.Value, label: label);
     internal abstract Type ValueType { get; }
     internal abstract BoundReflectionMember? Reflection(Type type);
 
@@ -41,16 +41,21 @@ internal abstract class CatalogAddition(CatalogId owner, MemberId name, Func<Cul
         private bool closed;
 
         public override void Scalar<TValue>(MemberId memberId, Func<T, TValue> getter, Func<CultureInfo, string?>? label = null)
+            => Add(memberId, getter, label);
+
+        internal PathSegment.Member Add<TValue>(MemberId memberId, Func<T, TValue> getter, Func<CultureInfo, string?>? label)
         {
             if (closed) throw new InvalidOperationException("The builder is closed.");
             ArgumentNullException.ThrowIfNull(memberId);
             ArgumentNullException.ThrowIfNull(getter);
             if (memberId.Value.StartsWith("auto:s:", StringComparison.Ordinal))
                 throw new ArgumentException("Reserved occurrence ID prefix.", nameof(memberId));
-            members.Add(memberId.Value, new CatalogAddition.Scalar<T, TValue>(owner, memberId, getter, scope?.Definition, label));
+            var added = new CatalogAddition.Scalar<T, TValue>(owner, memberId, getter, scope?.Definition, label);
+            members.Add(memberId.Value, added);
+            return added.Member;
         }
 
-        internal CatalogAddition[] Build(Action<FieldSchema<T>.ScalarBuilder> define)
+        internal CatalogAddition[] Build(Action<Batch<T>> define)
         {
             try { define(this); }
             finally { closed = true; }

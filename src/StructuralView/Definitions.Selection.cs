@@ -68,13 +68,15 @@ internal readonly struct ElementRule
 }
 
 internal sealed class PlacedSelection<T, TValue>(DefinitionContext context, DefinitionPath path,
-    ElementRule[] selectors, DeclarationPath[] declarations) : StructureSelection<T>
+    ElementRule[] selectors, DeclarationPath[] declarations, E.PathSegment.Member? addition = null) : StructureSelection<T>
 {
     internal override E.FieldSelection Bind(DefinitionContext target)
     {
         context.RequireFamily(target);
         foreach (var declaration in declarations) declaration.Validate(target);
         var field = target.Find(path);
+        if (addition is not null && !ReferenceEquals(field.Member, addition))
+            throw new ArgumentException("The added field does not belong to this placement.");
         var resolved = new E.ElementSelector[selectors.Length];
         for (int i = 0; i < selectors.Length; i++) resolved[i] = selectors[i].Resolve(target);
         return new(typeof(TValue), field.Reference, resolved);
@@ -194,6 +196,9 @@ public sealed class StructureElementSelection<T, TElement>
     /// <summary>選択対象の各要素に属する値項目を指定します。この時点では値を取得しません。</summary>
     public StructureSelection<T> Get<TValue>(StructureField<TElement, TValue> field) => placement.Get(field);
 
+    /// <summary>この要素に一括追加した項目を選びます。</summary>
+    public StructureSelection<T> Get<TValue>(StructureAddedField<TElement, TValue> field) => placement.Get(field);
+
     /// <summary>選択対象の各要素に属するグループへ進みます。</summary>
     public StructureGroup<T, TChild> Group<TChild>(StructureGroup<TElement, TChild> group) => placement.Group(group);
 
@@ -212,6 +217,9 @@ public sealed class StructureGroup<T, TGroup>
 
     /// <summary>このグループに属する単一値を選びます。</summary>
     public StructureSelection<T> Get<TValue>(StructureField<TGroup, TValue> field) => Placement.Get(field);
+
+    /// <summary>このグループに一括追加した項目を選びます。</summary>
+    public StructureSelection<T> Get<TValue>(StructureAddedField<TGroup, TValue> field) => Placement.Get(field);
 
     /// <summary>内側のグループを選びます。</summary>
     public StructureGroup<T, TChild> GroupOf<TChild>(StructureGroup<TGroup, TChild> group) => Placement.Group(group);
@@ -241,6 +249,12 @@ internal sealed class Placement<T, TChild>(DefinitionContext context, Definition
         field.Context.RequireFamily(definition.Context);
         return new PlacedSelection<T, TValue>(context, prefix.Concat(field.Path), selectors,
             [.. Declarations, new(field.Context, field.Path, prefix)]);
+    }
+
+    internal StructureSelection<T> Get<TValue>(StructureAddedField<TChild, TValue> field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return new PlacedSelection<T, TValue>(context, prefix.Concat(field.Path), selectors, Declarations, field.Member);
     }
 
     internal StructureGroup<T, TNext> Group<TNext>(StructureGroup<TChild, TNext> group)

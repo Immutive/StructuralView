@@ -25,7 +25,7 @@ internal sealed partial class FieldCatalog<TSource>
     public FieldCatalog<TSource> Extend<T>(FieldSchema<T> schema, CatalogId id, Action<FieldSchema<T>.ScalarBuilder> define)
         => AddScalars(schema ?? throw new ArgumentNullException(nameof(schema)), id, define);
 
-    private FieldCatalog<TSource> AddScalars<T>(FieldSchema<T>? scope, CatalogId id, Action<FieldSchema<T>.ScalarBuilder> define)
+    internal FieldCatalog<TSource> AddScalars<T>(FieldSchema<T>? scope, CatalogId id, Action<CatalogAddition.Batch<T>> define)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(define);
@@ -63,9 +63,10 @@ internal sealed partial class FieldCatalog<TSource>
         var annotated = structure.Annotate(additions);
         var owners = additions.GroupBy(r => r.Owner)
             .ToDictionary(g => g.Key, g => g.ToDictionary(r => r.Segment, StringComparer.Ordinal));
-        var members = additions.ToDictionary(r => r.Member.Id, StringComparer.Ordinal);
+        var members = new Dictionary<PathSegment.Member, CatalogAddition>(ReferenceEqualityComparer.Instance);
+        foreach (var addition in additions) members.Add(addition.Member, addition);
         FieldDefinition Describe(FieldDefinition f) =>
-            f.MemberId is { } id && members.TryGetValue(id, out var rule) ? f.QualifyAddition(rule) : f;
+            f.Member is { } member && members.TryGetValue(member, out var rule) ? f.QualifyAddition(rule) : f;
         FieldReference Physical(FieldReference reference)
         {
             var path = reference.FieldId.Value;
