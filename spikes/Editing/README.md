@@ -106,3 +106,7 @@ The browser test checks 25 rendered rows at both sizes. It edits the final row a
 Review and save timings start at the synthetic click in the page and stop at the matching DOM mutation. The mixed case includes a channel edit, a row move and two modified compounds. It runs once. Then change one row per cycle, discard two warm-ups and report the median and maximum of eleven review/save pairs. The save operation rebuilds the immutable model and replaces the session in memory. It includes no disk, device or network I/O.
 
 To distinguish startup cost from payload shape, reopen the same review seven times for each of three pending drafts (mixed, single retention time, adjacent move). Report the last five timings and output sizes. The method app records the model build, Compare call and RenderHtml separately. As comparison can be lazy, the last interval may include deferred evaluation. Synthetic inputs only. No input data is logged by the timing probe.
+
+### Review size regression
+
+The [expanded output run](https://github.com/Immutive/StructuralView/actions/runs/50312218763/job/155193128736) emitted 10,002 HTML rows for an adjacent swap in 10,000 compounds. The method app now consumes the same display pairs, encodes text and lists changes in relative positions among surviving integer IDs. Added and removed compounds keep their scalar details. This renderer is specific to this example. It does not change StructuralView's built-in renderer or comparison contract. Moving the first item to the end can still affect every relative position.

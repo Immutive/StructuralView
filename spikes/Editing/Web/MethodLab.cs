@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Diagnostics;
+using System.Text;
+using System.Text.Encodings.Web;
 using Immutive.StructuralView;
 using Immutive.StructuralView.Blazor;
 using Microsoft.AspNetCore.Components;
@@ -86,7 +88,7 @@ internal static class MethodLab
             long built = Stopwatch.GetTimestamp();
             var comparison = schema.Compare(session.Original, snapshot);
             long compared = Stopwatch.GetTimestamp();
-            var html = comparison.RenderHtml(style);
+            var html = Review(comparison.ForDisplay(style), ja);
             long rendered = Stopwatch.GetTimestamp();
             // Deferred comparison work may be charged to RenderHtml. Never log field values.
             Console.WriteLine(FormattableString.Invariant(
@@ -106,6 +108,51 @@ internal static class MethodLab
                 decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)
                     && n is >= 0 and <= 999999,
             Validate);
+    }
+
+    // In this keyed list, compare positions among surviving IDs. Insertions and removals
+    // have their own scalar rows. A swap should not produce a 10,000-row review.
+    private static string Review(StructureDisplayComparison display, bool ja)
+    {
+        var result = new StringBuilder("<table><thead><tr>");
+        result.Append(ja ? "<th>項目</th><th>変更前</th><th>変更後</th>" :
+            "<th>Field</th><th>Before</th><th>After</th>");
+        result.Append("</tr></thead><tbody>");
+        foreach (var (before, after) in display.EnumeratePairs())
+        {
+            var node = (after ?? before)!;
+            if (node.ChangeKind == StructureChangeKind.Reordered && node.DirectChange is { } direct)
+            {
+                var order = direct.Change;
+                var positions = new Dictionary<int, int>(order.BeforeOrder.Count);
+                for (int i = 0; i < order.BeforeOrder.Count; i++)
+                    positions.Add((int)order.BeforeOrder[i]!, i);
+                for (int i = 0; i < order.AfterOrder.Count; i++)
+                {
+                    int id = (int)order.AfterOrder[i]!;
+                    int old = positions[id];
+                    if (old == i) continue;
+                    string relative = ja ? "共通行の順序" : "Relative position";
+                    Write($"{node.DisplayPath} · ID {id} · {relative}",
+                        (old + 1).ToString(CultureInfo.InvariantCulture),
+                        (i + 1).ToString(CultureInfo.InvariantCulture));
+                }
+            }
+            else if (node.Kind == StructureNodeKind.Scalar && node.RelatedChange is { } change &&
+                change.Change.Kind != StructureChangeKind.Reordered)
+            {
+                Write(node.DisplayPath, before?.Text, after?.Text);
+            }
+        }
+        return result.Append("</tbody></table>").ToString();
+
+        void Write(string name, string? previous, string? current)
+        {
+            result.Append("<tr>");
+            foreach (string? text in new[] { name, previous, current })
+                result.Append("<td>").Append(HtmlEncoder.Default.Encode(text ?? "—")).Append("</td>");
+            result.Append("</tr>");
+        }
     }
 
     private static string Label(string path, bool ja)
