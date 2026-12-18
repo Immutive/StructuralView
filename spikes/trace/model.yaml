@@ -1,0 +1,35 @@
+- id: G-1
+  text: 注文の確認で行や変更件数を取り違えない
+- id: U-17
+  text: 指定した明細を一覧の元の行に戻す
+  parents: [G-1]
+- id: U-48
+  text: 並べ替え前後で同じ明細を追う
+  parents: [G-1]
+- id: U-49
+  text: 送料を隠しても監査用の件数を確認する
+  parents: [G-1]
+- id: R-KEY
+  text: キー指定は現在位置に依存しない
+  parents: [U-17, U-48, U-49]
+- id: R-17
+  text: 欠損を含む要求と結果の対応を保持する
+  parents: [U-17]
+- id: R-48
+  text: 位置指定とキー指定を区別する
+  parents: [U-48]
+- id: R-49
+  text: 表示の絞り込みで比較結果の総数を変えない
+  parents: [U-49]
+- id: A-KEY
+  text: キー指定を型付きの選択として構築する
+  parents: [R-KEY]
+- id: A-17
+  text: SelectionIndex で結果を要求に関連付ける
+  parents: [R-17]
+- id: A-48
+  text: ByIndex と ByKey を別の選択として扱う
+  parents: [R-48]
+- id: A-49
+  text: 比較後の表示で非表示件数を別に集計する
+  parents: [R-49]
