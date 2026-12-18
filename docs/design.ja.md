@@ -70,6 +70,8 @@ StructureSchema<T>                         入力から独立した定義
 
 単一値として比較するか、さらに展開するかを決めるのは宣言側です。[生成と Reflection](generated-shapes.ja.md) はモデルに指定した属性を読みます。既存モデルでは [型付きの規則](type-rules.ja.md) も指定できます。メンバーや要素に対する指定を型の既定よりも優先し、設定していない項目には既定を残します。生成できない型を自動で Reflection に切り替えることはありません。
 
+ある型をグループから単一値に変えると、子項目を選んでいた保存データの参照先がなくなります。生成器と Reflection は標準の単一値型を [`KnownScalarTypes`](../src/StructuralView/Engine/KnownScalarTypes.cs) で共有します。型を追加するときは、同名の別型を区別できるか、[両方式で同じ選択を復元できるか](../tests/StructuralView.GeneratorTests/GeneratedShapes.cs)を確認します。
+
 ### 入力を読むと決まること
 
 `StructureTree` のルートから `StructureNode.Children` をたどると、実際の要素に到達します。結果の種類（`StructureNodeKind`）は `Group` と `Scalar` の二つです。
@@ -83,7 +85,7 @@ StructureSchema<T>                         入力から独立した定義
 | 値を要求した指定 | `StructureValue.SelectionIndex` | `Select` に渡した何番目の指定か。0 始まりで、全体取得では null |
 | 画面上の表記 | `StructureDisplayNode.DisplayPath` | 日本語で「明細・7・単価」。元の位置は `GetSourcePath()` で取得 |
 
-一つの指定から複数の値が返る場合も、値が一つも返らない場合もあります。明細 7 と 8 を個別に指定して両方が欠けると、二つの結果の位置はどちらも親の明細一覧までになります。元の指定は `SelectionIndex` で識別します。表示名やパスの文字列表現は、保存する項目の識別子には使いません。
+一つの指定から複数の値が返る場合も、値が一つも返らない場合もあります。明細 7 と 8 を個別に指定して両方が欠けると、二つの結果の位置はどちらも親の明細一覧までになります。元の指定は [`SelectionIndex`](../src/StructuralView/StructureTree.cs) で識別します。表示名やパスの文字列表現は、保存する項目の識別子には使いません。 [欠損と複数の結果を元の指定に戻すテスト](../tests/SelectionContracts/Program.cs)
 
 `tree.TryGetNode(path, out node)` は、このツリーにあるノードをルートから探します。位置照合では選択前のインデックス、キー照合では比較と同じ規則を使います。たとえば大文字と小文字を区別しない場合、変更前のキー「a」で変更後の「A」に到達でき、見つかったノードの位置には実際の表記「A」が残ります。欠損した値のパスを検索すると、到達できた親が見つかる場合があります。[位置とキーのテスト](../tests/ChangeReuse/Program.cs)
 
@@ -135,6 +137,8 @@ StructureSchema<T>                         入力から独立した定義
 
 一回の `Read` または `Compare` の結果の中で、取得済みの値や失敗を共有します。差分と左右の詳細を表示するなら、同じ比較の `Changes`、`Before`、`After` を使います。別に `Read` を呼ぶと新しい評価が始まります。[取得回数と失敗の再利用](../tests/ChangeReuse/TreeReuse.cs)
 
+差分を一件だけ確認する画面で、後続の取得処理やその例外まで発生させる必要はありません。[`ChangeCache`](../src/StructuralView/StructureTree.cs) は読み取った変更を共有し、列挙が最後まで成功したときだけ一覧を確定します。[途中終了と例外の後の再列挙](../tests/ChangeReuse/Program.cs)でも、先に取得した変更を再利用します。
+
 [同一の注文を左右に渡すとき](../tests/ChangeReuse/SnapshotSharing.cs)は、選択後も `Compare(order, order)` の `HasChanges` と `Changes`、`VisitChanges` が入力を読まずに変更なしと判断できます。ルートの参照が同じで、入力は不変だからです。取得関数が投げる例外も、左右の詳細で実際にその値が必要になるまで発生しません。詳細の評価は左右で共有します。同値でも別のインスタンスなら、通常どおり比較します。
 
 先に読んだ注文を後から改訂版と比べるときは、[同じスキーマインスタンスで読んだ二つのツリーを `CompareTrees` に渡します](selection.ja.md#先に読んだ注文と比較する)。スキーマ ID や位置が等しくても、取得関数や照合規則が等しいとは限りません。同じ項目を改めて選んだスキーマも、別の取得元として扱います。
@@ -155,6 +159,8 @@ StructureSchema<T>                         入力から独立した定義
 
 `ForDisplay(style)` は `StructureStyle` で指定した表示名、書式、表示順、非表示の設定を適用します。繰り返しの直下の各要素には [`WithElement`](collection-display.ja.md#辞書の値や配列の要素をまとめて表示する) で表示規則を指定できます。同じ型でも別の配置や要素の子孫には伝わりません。比較の左右は `GetCounterpart` で対応をたどれます。[表示言語や数値書式](display.ja.md#表示言語と数値書式)を切り替えても、元の `Changes` は変わりません。[見積書の例](display-defaults.ja.md)では翻訳の不足を入力データを読む前に確認できます。表示文字列を明示的に選択条件に使う `WhereDisplayValue` は、取得・比較の対象を決める操作です。
 
+送料を画面だけで隠す場合、監査件数を表示行から数えると送料の変更が漏れます。比較後に表示を作り、変更総数には非表示分も含めます。[`HiddenChangeCount`](../src/StructuralView/StructureDisplayComparison.cs) で内訳を確認できます。[比較前に対象を絞った場合との違い](../tests/DisplayContracts/GuideChoices.cs)を[例 49](../site/Scenarios/Case49.cs)で確認してください。
+
 一つの比較から[階層表示や縦持ち・横持ちの表](../examples/OrderReview/tables.md)を出せます。`StructureLayout` は出力時の配置を指定します。非表示にした値や識別キーは元の結果に残り得るため、アクセス制御はアプリが行います。
 
 左右の表示規則は別々に指定できます。変更の可視性は一つの変更につき一つです。枝の追加が複数の子として表示されても、元の変更は一件です。[変更の追跡](display.ja.md#変更を一件ずつ調べる)では左右の対応と非表示の範囲を、[比較表の配置と展開](rendering.ja.md)では出力する深さを扱います。[表示キー](collection-display.ja.md)や表示上の深さで比較位置を決め直すことはありません。
@@ -173,6 +179,8 @@ StructureSchema<T>                         入力から独立した定義
 | 前回と同じ項目を選べるか | `SaveSelection` と `RestoreSelection` | 保存した指定を現在の定義と照合規則で解決できるか |
 
 選択を復元できても、型や計算の意味が変わっていることがあります。アプリが実行可能な定義を組み立て、必要な互換性を確認してから選択を復元します。関数の意味を変えたら規則 ID も更新します。同じ ID のまま税率だけを変えると、定義比較では検出できません。[再起動と移行の例](restart.ja.md)・[再帰する部品の計算を再登録する例](../tests/ExtensionScopes/Reopen.cs)
+
+保存した列と画面の列がずれないよう、[`RestoreSelection`](../src/StructuralView/Definitions.cs) は有効な指定だけを返しません。形式 1 の `All` は位置照合とキー照合を区別できず、`ByKey` でも元の規則を確認できません。[`PreparedFieldSelection`](../src/StructuralView/Engine/PreparedFieldSelection.cs) は現在の規則から推測せず、[再選択が必要な指定](../tests/StructuralView.ViewKeys/Program.cs)を拒否します。[同じオブジェクト内の JSON プロパティの重複](../tests/SelectionContracts/StoredDocuments.cs)も文書全体のエラーです。
 
 要素をキーで照合する規則と、値の比較規則を分けます。型、メンバー、要素で有効な `Equality` の規則 ID は比較器と一緒に単一値の契約に残します。`WithContract` で意味や単位を追加しても、比較 ID は明示的に上書きするまで保持します。比較器を ID なしで再指定したときは、古い ID で新しい処理を識別してしまわないように比較 ID を消します。[比較規則の検査](../tests/SelectionContracts/UpdateAudit.cs)
 
