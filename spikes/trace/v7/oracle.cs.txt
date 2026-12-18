@@ -1,0 +1,46 @@
+using Immutive.StructuralView;
+using System.Reflection;
+void Test(string id, Func<bool> ok){
+    try {Console.WriteLine(id+" "+(ok()?"PASS":"FAIL"));}
+    catch(Exception e){Console.WriteLine(id+" "+e.GetType().Name);}
+}
+var schema=Data.StructureSchema;
+var sel=schema.Select(Data.StructureFields.A).SaveSelection();
+var def=schema.ExportStructure(t=>t.FullName!).ToJson();
+string bom="\uFEFF";
+bool Reject(string s){
+    try{schema.RestoreSelection(s);return false;}
+    catch(StructureSelectionRestoreException e){return e.Errors.Count==1 && e.Errors[0].SelectionIndex==null;}
+}
+bool Deny(string s){
+    try{StructureDefinitionSnapshot.FromJson(s);return false;}
+    catch(ArgumentException e){return e.GetType()==typeof(ArgumentException);}
+}
+Test("selection",()=>schema.RestoreSelection(bom+" "+sel).SaveSelection()==sel && sel[0]=='{');
+Test("definition",()=>StructureDefinitionSnapshot.FromJson(bom+def).ToJson()==def && def[0]=='{');
+Test("double",()=>Reject(bom+bom+sel)&&Deny(bom+bom+def));
+Test("position",()=>Reject(" "+bom+sel)&&Deny(" "+bom+def)&&Reject(sel+bom)&&Deny(def+bom));
+Test("duplicate",()=>Reject(bom+"{\"extra\":1,\"extra\":1,"+sel[1..])&&Deny(bom+"{\"extra\":1,\"extra\":1,"+def[1..]));
+Test("null",()=>{try{schema.RestoreSelection(null!);return false;}catch(ArgumentNullException){}try{StructureDefinitionSnapshot.FromJson(null!);return false;}catch(ArgumentNullException){return true;}});
+var c=schema.Compare(new Data(1,1),new Data(2,2));
+var changes=c.Changes;
+Test("unknown",()=>c.HasChanges);
+var c2=schema.Compare(new Data(1,1),new Data(2,2));
+var first=c2.Changes.First();
+Probe.Calls=0;
+Test("partial",()=>c2.HasChanges && Probe.Calls==0);
+Test("parallel",()=>{Parallel.For(0,64,i=>{if(!c2.HasChanges||!ReferenceEquals(c2.Changes.First(),first))throw new Exception();});return Probe.Calls==0;});
+Test("complete",()=>c2.Changes.Count()==2 && c2.HasChanges && Probe.Calls==0);
+Test("equal",()=>{var same=schema.Compare(new Data(1,1),new Data(1,1));return !same.Changes.Any()&&!same.HasChanges;});
+Test("tail",()=>{var r=Fault.StructureSchema.Compare(new Fault(1),new Fault(2));var f=r.Changes.First();try{r.Changes.ToArray();return false;}catch(InvalidOperationException){Probe.Calls=0;return r.HasChanges && Probe.Calls==0 && ReferenceEquals(r.Changes.First(),f);}});
+var uri=new Uri("relative",UriKind.Relative);
+bool Leaf(StructureSchema<Link> s)=>ReferenceEquals(s.Read(new Link(uri)).Values.Single().Value,uri)&&s.Read(new Link(null)).Values.Single().Value==null;
+Test("reflection",()=>Leaf(StructureSchema.From<Link>("link")));
+Test("generated",()=>Leaf(Link.StructureSchema));
+#if !BASELINE
+Test("legacy",()=>{try{Link.StructureSchema.RestoreSelection("""{"format":"StructuralView.Selection","version":2,"viewId":"link","selection":{"version":2,"selections":[{"reference":{"catalogId":{"value":"link"},"fieldId":{"value":"auto:m:Url/m:Host"}},"elementSelectors":[]}]}}""");return false;}catch(StructureSelectionRestoreException){return true;}});
+Test("cross",()=>{var saved=Link.StructureSchema.Select(Link.StructureFields.Url).SaveSelection(); return ReferenceEquals(StructureSchema.From<Link>("link").RestoreSelection(saved).Read(new Link(uri)).Values.Single().Value,uri);});
+#endif
+[GenerateStructureSchema("test")] internal sealed record Data(int A,int B);
+[GenerateStructureSchema("bad")] internal sealed record Fault(int A){ public int Z=>throw new InvalidOperationException(); }
+[GenerateStructureSchema("link")] internal sealed record Link(Uri? Url);
