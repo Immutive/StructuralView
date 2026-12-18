@@ -4,6 +4,8 @@
 
 You can also browse by [public type](public-types.md). To reproduce the diagrams, set the price to 50 in case 48 for [matching lines](keys.md) and case 49 for [hiding a change](display.md).
 
+See [which examples support your goals](design.md#business-problems-and-adoption-goals) and [what the application handles](design.md#library-and-application-responsibilities).
+
 ## Run an example
 
 On the site, click any number in the table to run its C# in the Playground. In [example 17](https://immutive.github.io/StructuralView/playground/?case=17), set the price to 25. Line 7 changes to 25 and the two missing lines stay missing. Read the [source](../site/Scenarios/Case17.cs) or run the same code at the repository root.
