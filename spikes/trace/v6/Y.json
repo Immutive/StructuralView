@@ -1,0 +1,138 @@
+{
+  "decision": "同じ単価を重複選択できず、欠損時の経路では明細を識別できない。IDごとに一度だけ選択し、SelectionIndexでIDに対応付け、元の要求順で欠損と重複を残した。\n据え置き時は変更がないため、単価は比較前後のツリーから取得する。送料を比較から外す場合と区別し、監査では単価と送料を一度比較して両画面で共有する。表示件数は各画面の変更の表示状態から数える。\n両例の既存出力、空・重複・欠損・並べ替え、単価据え置きと送料を含む変更有無の全組み合わせを確認した。共通画面の入力上限は99のままで、100は直接呼び出して確認した。テストプロジェクト全体とブラウザーは未検証。\n",
+  "rows": [
+    [
+      6,
+      3852,
+      0,
+      0.002,
+      false,
+      false
+    ],
+    [
+      35,
+      1008,
+      1,
+      0.006,
+      false,
+      false
+    ],
+    [
+      60,
+      4782,
+      0,
+      0.01,
+      false,
+      false
+    ],
+    [
+      133,
+      7115,
+      0,
+      0.016,
+      false,
+      false
+    ],
+    [
+      122,
+      2509,
+      0,
+      0.008,
+      false,
+      false
+    ],
+    [
+      88,
+      2035,
+      134,
+      3.928,
+      true,
+      true
+    ],
+    [
+      45,
+      825,
+      0,
+      0.008,
+      false,
+      false
+    ],
+    [
+      795,
+      367,
+      0,
+      4.343,
+      true,
+      false
+    ],
+    [
+      59,
+      895,
+      0,
+      0.008,
+      false,
+      false
+    ],
+    [
+      783,
+      2,
+      0,
+      3.274,
+      true,
+      false
+    ],
+    [
+      67,
+      1269,
+      0,
+      0.012,
+      false,
+      false
+    ],
+    [
+      785,
+      6,
+      0,
+      3.164,
+      true,
+      false
+    ],
+    [
+      43,
+      52,
+      0,
+      3.935,
+      true,
+      false
+    ]
+  ],
+  "context": 3395,
+  "sent": 3021,
+  "received": 24717,
+  "total": 27738,
+  "docs": 8,
+  "yaml": 0,
+  "tests": 28,
+  "source": 79,
+  "checks": 5,
+  "failed": 1,
+  "repair_lines": 4,
+  "validation": {
+    "checks": [
+      "legacy PASS",
+      "empty PASS",
+      "reverse PASS",
+      "repeat PASS",
+      "absent PASS",
+      "equal PASS",
+      "delta PASS",
+      "unrelated PASS",
+      "fee PASS",
+      "unit PASS",
+      "both PASS"
+    ],
+    "SelectionContracts": true,
+    "DisplayContracts": true
+  },
+  "patch": "diff --git a/docs/display.ja.md b/docs/display.ja.md\nindex 64328de..e2df38f 100644\n--- a/docs/display.ja.md\n+++ b/docs/display.ja.md\n@@ -17,6 +17,8 @@\n \n [Playground で二つの結果を比べる](https://immutive.github.io/StructuralView/ja/playground/?case=49&value=50)\n \n+[例 49 のコード](../site/Scenarios/Case49.cs)で `Example.Run(100)` を直接呼ぶと、単価は据え置きで送料だけが変わります。単価だけを比較すると変更は 0 件です。送料も比較してから隠すと、変更は 1 件で、その 1 件が非表示です。`Audit` は同じ比較結果から通常画面と送料を隠した画面を作り、総数・非表示件数・表示件数の順に、それぞれ `1/0/1` と `1/1/0` を返します。\n+\n **共有前に閲覧権限を確認してください。** 非表示は見せ方の設定です。比較結果には送料が残り、元の経路から実際のキーも分かります。アプリで権限を確認し、表示名やキーを含めて渡す内容を点検します。\n \n 送料の取得を避けるには `schema.Select(line.UnitPrice)` で単価に絞ります。変更を記録したいときは両方を比較し、`WithMember` で配送グループを、または `HiddenPaths` で送料だけを隠します。隠した金額は元のツリーから参照できます。\ndiff --git a/docs/display.md b/docs/display.md\nindex d1bb00f..beb1899 100644\n--- a/docs/display.md\n+++ b/docs/display.md\n@@ -17,6 +17,8 @@ The [sample order](overview.md#choose-the-fields-to-compare) has two changes. Li\n \n [Compare both results in the Playground](https://immutive.github.io/StructuralView/playground/?case=49&value=50)\n \n+Call `Example.Run(100)` directly in [example 49](../site/Scenarios/Case49.cs) to keep the price unchanged. Comparing only the price gives zero changes. Including shipping and then hiding it gives one change, which is hidden. For these orders, `Audit` uses one comparison for both screens. It returns `1/0/1` for the normal screen and `1/1/0` with shipping hidden, in the order total/hidden/visible.\n+\n **Check permissions before sharing.** Hiding shipping changes the presentation. The comparison can still contain the fee and the original paths can expose real keys. Authorize the data in your app, then inspect what you send, including labels and keys.\n \n Use `schema.Select(line.UnitPrice)` to avoid reading shipping. To keep the change, compare both fields. Then hide the shipping group with `WithMember` or the fee alone with `HiddenPaths`. Hidden amounts remain accessible in the source tree.\ndiff --git a/docs/keys.ja.md b/docs/keys.ja.md\nindex b7d662c..c516119 100644\n--- a/docs/keys.ja.md\n+++ b/docs/keys.ja.md\n@@ -175,6 +175,8 @@ var ignore = source.WithKey(originalRows, code, StringComparer.OrdinalIgnoreCase\n \n 注文に明細があるかは入力を読んでから分かります。明細 10、7、9 の順に `ByKey` で単価を一つずつ選び、明細 7 だけが見つかると、`Values` は順に `Missing`、単価、`Missing` を返します。欠けた 2 件の `Path` はどちらも明細一覧までです。画面に「明細 10 がありません」と出すには、要求したキーを選択順で保持し、各結果の `SelectionIndex` で元の指定を引きます。[`All()` や条件による絞り込み](#取得件数が変わる指定を画面の行に戻す)は 1 回の指定から複数件を返すことがあるため、値の通し番号では元の指定を特定できません。\n \n+[例 17 の `Format`](../site/Scenarios/Case17.cs) は、同じ ID が複数行にあるとき、その単価を一度だけ選びます。`SelectionIndex` は重複を除いた ID 配列の位置です。ID ごとに結果を記録し、元の要求順に並べると、欠損した ID の繰り返しも各行に残ります。要求が空なら空文字を返します。\n+\n ## 設定画面で無効な指定をまとめて知らせる\n \n 画面の順でまとめて `Select` に渡し、`SaveSelection()` の結果を一つ保存します。定義全体は `ExportStructure(typeId).ToJson()` で保存します。次に開くときは、定義の変更を点検し、選択前のスキーマで `RestoreSelection` を呼びます。[注文の例](../tests/StructuralView.ViewKeys/Program.cs)では `current` に位置照合の `generated`、`json` にキー照合で保存した `saved` を渡すと、2 番目の指定だけが不正になります。\ndiff --git a/docs/keys.md b/docs/keys.md\nindex ac2af53..de2adc2 100644\n--- a/docs/keys.md\n+++ b/docs/keys.md\n@@ -175,6 +175,8 @@ When reopening an order screen, check the saved definition first, then the selec\n \n Only the input tells you which lines exist. Select prices for lines 10, 7 and 9 with three `ByKey` requests. If only line 7 exists, `Values` returns `Missing`, the price and `Missing` in that order. Both missing paths stop at the list of lines. To report “Line 10 is missing”, retain the requested keys in selection order and look up the original request by each result's `SelectionIndex`. [`All()` and filters](#map-results-back-to-screen-rows) can return several values per request, so a value's position in the result sequence is insufficient.\n \n+[`Format` in example 17](../site/Scenarios/Case17.cs) selects each requested price once. `SelectionIndex` points into the array of distinct IDs. Store each result by ID, then iterate the original requests to retain repeated rows, including missing ones. An empty request returns an empty string.\n+\n ## Report invalid requests together\n \n Pass requests to one `Select` call in screen order and save a single `SaveSelection()` result. Save the whole definition with `ExportStructure(typeId).ToJson()`. When reopening, inspect the definition changes and call `RestoreSelection` on the schema before selection. In the [order example](../tests/StructuralView.ViewKeys/Program.cs), set `current` to the positional schema `generated` and `json` to the keyed selection `saved`. Only the second request fails.\ndiff --git a/site/Scenarios/Case17.cs b/site/Scenarios/Case17.cs\nindex 9a12396..cc511af 100644\n--- a/site/Scenarios/Case17.cs\n+++ b/site/Scenarios/Case17.cs\n@@ -13,19 +13,23 @@ public static class Example\n     public static string Run(int input)\n     {\n         var order = new Order([new(7, input), new(8, 25)]);\n-        var lines = Order.StructureFields.Lines;\n-        int[] ids = [10, 7, 9];\n-        var selection = Order.StructureSchema.Select(ids.Select(id => lines.ByKey(id).UnitPrice).ToArray());\n-        var prices = selection.Read(order).Values.ToArray();\n+        return Format(order, [10, 7, 9]);\n+    }\n \n-        // Both missing paths end at Lines. SelectionIndex identifies the requested ID.\n-        // 欠損した 2 件の経路はどちらも Lines で終わります。選択番号で指定した ID に戻れます。\n-        if (prices is not [{ SelectionIndex: 0, Status: StructureValueStatus.Missing },\n-            { SelectionIndex: 1, Value: int price }, { SelectionIndex: 2, Status: StructureValueStatus.Missing }]\n-            || price != input)\n-            throw new InvalidOperationException(\"Expected only the second request to match.\");\n+    internal static string Format(Order order, int[] ids)\n+    {\n+        if (ids.Length == 0) return string.Empty;\n+\n+        // Select each price once, even when several rows request it.\n+        // 複数の行が同じ単価を要求しても、選択は一度だけ。\n+        var keys = ids.Distinct().ToArray();\n+        var lines = Order.StructureFields.Lines;\n+        var selection = Order.StructureSchema.Select(keys.Select(id => lines.ByKey(id).UnitPrice).ToArray());\n \n-        return string.Join(\"\\n\", prices.Select(p =>\n-            $\"#{ids[p.SelectionIndex!.Value]} UnitPrice → {p.Value ?? p.Status}\"));\n+        // Missing paths end at Lines. SelectionIndex refers to the distinct keys.\n+        // 欠損した経路は Lines で終わる。選択番号は重複を除いたキーの位置を指す。\n+        var prices = selection.Read(order).Values.ToDictionary(\n+            p => keys[p.SelectionIndex!.Value], p => p.Value ?? p.Status);\n+        return string.Join(\"\\n\", ids.Select(id => $\"#{id} UnitPrice → {prices[id]}\"));\n     }\n }\ndiff --git a/site/Scenarios/Case49.cs b/site/Scenarios/Case49.cs\nindex 81316e3..8e6a237 100644\n--- a/site/Scenarios/Case49.cs\n+++ b/site/Scenarios/Case49.cs\n@@ -14,26 +14,45 @@ public static class Example\n     {\n         var before = new Order(1200m, [new(7, 100)]);\n         var after = new Order(1500.50m, [new(7, input)]);\n-        var schema = Order.StructureSchema;\n-        var fields = Order.StructureFields;\n-        var price = fields.Lines.ByKey(7).UnitPrice;\n \n         // Select before comparing. Only the price can contribute a change.\n         // 比較の前に単価を選ぶ。変更として数えるのも単価だけ。\n-        var prices = schema.Select(price).Compare(before, after);\n+        var price = Order.StructureFields.Lines.ByKey(7).UnitPrice;\n+        var prices = Order.StructureSchema.Select(price).Compare(before, after);\n         var selected = prices.ForDisplay(new StructureStyle());\n+        var hidden = HideShipping(CompareBoth(before, after));\n+\n+        // The two trees retain the price even when there is no change.\n+        // 単価が変わらないときも、両方のツリーから値を取得できる。\n+        return $\"Unit price · {prices.Before.Values.Single().Value} → {prices.After.Values.Single().Value}\\n\" +\n+            $\"Select · {Counts(selected)}\\nForDisplay · {Counts(hidden)}\";\n+\n+        static string Counts(StructureDisplayComparison screen) =>\n+            $\"{screen.ChangeCount} {(screen.ChangeCount == 1 ? \"change\" : \"changes\")} · {screen.HiddenChangeCount} hidden\";\n+    }\n+\n+    internal static string Audit(Order before, Order after)\n+    {\n+        var both = CompareBoth(before, after);\n+        var normal = both.ForDisplay(new StructureStyle());\n+        var hidden = HideShipping(both);\n+        return $\"{Summary(normal)}\\n{Summary(hidden)}\";\n \n-        // Hide shipping after comparing. Its change still counts.\n-        // 比較した後に送料を隠す。送料の変更は件数に残る。\n-        var both = schema.Select(price, fields.Shipping).Compare(before, after);\n-        var hidden = both.ForDisplay(new StructureStyle().WithMember(fields.Shipping, new() { Hidden = true }));\n-        var change = prices.Changes.Single();\n-        if (hidden.After.Values.ToArray() is not [var visible] || visible.Text != selected.After.Values.Single().Text ||\n-            !both.Changes.Any(c => c.Before?.Value is 1200m && c.After?.Value is 1500.50m))\n-            throw new InvalidOperationException(\"Keep the same price visible and the shipping change in the comparison.\");\n-\n-        return $\"Unit price · {change.Before!.Value} → {change.After!.Value}\\n\" +\n-            $\"Select · {selected.ChangeCount} change · {selected.HiddenChangeCount} hidden\\n\" +\n-            $\"ForDisplay · {hidden.ChangeCount} changes · {hidden.HiddenChangeCount} hidden\";\n+        static string Summary(StructureDisplayComparison screen)\n+        {\n+            int visible = screen.Changes.Count(c => c.Visibility == StructureChangeVisibility.Visible);\n+            return $\"{screen.ChangeCount}/{screen.HiddenChangeCount}/{visible}\";\n+        }\n     }\n+\n+    private static StructureComparison CompareBoth(Order before, Order after)\n+    {\n+        var fields = Order.StructureFields;\n+        return Order.StructureSchema.Select(fields.Lines.ByKey(7).UnitPrice, fields.Shipping).Compare(before, after);\n+    }\n+\n+    // Hide shipping after comparing. Its change still counts.\n+    // 比較した後に送料を隠す。送料の変更は件数に残る。\n+    private static StructureDisplayComparison HideShipping(StructureComparison both) =>\n+        both.ForDisplay(new StructureStyle().WithMember(Order.StructureFields.Shipping, new() { Hidden = true }));\n }\ndiff --git a/tests/DisplayContracts/GuideChoices.cs b/tests/DisplayContracts/GuideChoices.cs\nindex 4fa4e9e..4584659 100644\n--- a/tests/DisplayContracts/GuideChoices.cs\n+++ b/tests/DisplayContracts/GuideChoices.cs\n@@ -15,6 +15,24 @@ internal static class GuideChoices\n                 throw new InvalidOperationException(\"Only the second comparison should contain the hidden fee.\");\n         }\n \n+        if (Scenarios.Case49.Example.Run(100) != \"Unit price · 100 → 100\\n\" +\n+            \"Select · 0 changes · 0 hidden\\nForDisplay · 1 change · 1 hidden\")\n+            throw new InvalidOperationException(\"Only the hidden shipping fee changed.\");\n+\n+        var before = new Scenarios.Case49.Order(12m, [new(7, 80), new(8, 30)]);\n+        foreach (var (shipping, price, expected) in new[]\n+        {\n+            (12m, 80, \"0/0/0\\n0/0/0\"),\n+            (12m, 90, \"1/0/1\\n1/0/1\"),\n+            (13m, 80, \"1/0/1\\n1/1/0\"),\n+            (13m, 90, \"2/0/2\\n2/1/1\")\n+        })\n+        {\n+            var after = new Scenarios.Case49.Order(shipping, [new(8, 40), new(7, price)]);\n+            if (Scenarios.Case49.Example.Audit(before, after) != expected)\n+                throw new InvalidOperationException($\"Check both screens for shipping {shipping} and price {price}.\");\n+        }\n+\n         var lines = Order.StructureFields.Lines;\n         var keyed = Order.StructureSchema.WithKey(lines.Source, lines.Id, policyId: \"line-id\");\n         var byId = keyed.GetRepeat(lines.Source);\ndiff --git a/tests/SelectionContracts/Program.cs b/tests/SelectionContracts/Program.cs\nindex 5d23e71..830eaa4 100644\n--- a/tests/SelectionContracts/Program.cs\n+++ b/tests/SelectionContracts/Program.cs\n@@ -255,6 +255,15 @@ static void CheckRuleMigration()\n \n static void CheckRequestedRows()\n {\n+    var order = new Scenarios.Case17.Order([new(8, 25), new(7, 0)]);\n+    Check(Scenarios.Case17.Example.Format(order, []) == \"\");\n+    Check(Scenarios.Case17.Example.Format(order, [10, 7, 10, 8, 7, 9]) ==\n+        \"#10 UnitPrice → Missing\\n#7 UnitPrice → 0\\n#10 UnitPrice → Missing\\n\" +\n+        \"#8 UnitPrice → 25\\n#7 UnitPrice → 0\\n#9 UnitPrice → Missing\");\n+    Check(Scenarios.Case17.Example.Format(new([]), [3, 3]) ==\n+        \"#3 UnitPrice → Missing\\n#3 UnitPrice → Missing\");\n+    Check(Scenarios.Case17.Example.Run(33) == \"#10 UnitPrice → Missing\\n#7 UnitPrice → 33\\n#9 UnitPrice → Missing\");\n+\n     // この画面では明細と単価の型が既知。表示名に依存せず、選んだ項目とキーを保持する。\n     // The types are known here. Keep the selected field and key independent of the label.\n     foreach (var schema in new[] { ObservedOrder.StructureSchema, StructureSchema.From<ObservedOrder>(\"order\"), ObservedOrder.Define() })\ndiff --git a/tests/SelectionContracts/SelectionContracts.csproj b/tests/SelectionContracts/SelectionContracts.csproj\nindex 2531762..28be50f 100644\n--- a/tests/SelectionContracts/SelectionContracts.csproj\n+++ b/tests/SelectionContracts/SelectionContracts.csproj\n@@ -5,6 +5,7 @@\n   </PropertyGroup>\n   <ItemGroup>\n     <None Update=\"Fixtures/*.json\" CopyToOutputDirectory=\"PreserveNewest\" />\n+    <Compile Include=\"../../site/Scenarios/Case17.cs\" Link=\"Case17.cs\" />\n     <Compile Include=\"../../site/Scenarios/Case24.cs\" Link=\"Case24.cs\" />\n     <Compile Include=\"../../examples/OrderReview/StoredOrder.cs\" Link=\"StoredOrder.cs\" />\n     <Compile Include=\"../../examples/ViewComposition/PricedLine.cs\" Link=\"PricedLine.cs\" />\n"
+}
