@@ -1,0 +1,234 @@
+{
+ "initial": {
+  "Recovery.cs": "using Price = Immutive.StructuralView.StructureReportValue<decimal>;\nnamespace Scenarios.Case22;\ninternal static class Recovery\n{\n}\n",
+  "Guide.md": "# 回復商品の確認 / Checking recovered products\n",
+  "Check.cs": "using Scenarios.Case22;\nusing Price = Immutive.StructuralView.StructureReportValue<decimal>;\nif (!Example.Run(25).Contains(\"#7\")) throw new Exception();\n",
+  "note.md": "---\nid: R1\nparent: G1\ngoal: 商品の取込状況を誤認しない\n---\n同じ表示でもエラーと通常の文字列は異なる。商品は表示位置でなくIDで識別する。\n"
+ },
+ "state": [
+  {
+   "files": {
+    "Recovery.cs": "using Price = Immutive.StructuralView.StructureReportValue<decimal>;\nnamespace Scenarios.Case22;\ninternal static class Recovery\n{\n    internal static int[] Ids(Catalog before, Catalog after)\n    {\n        var previous = before.Items.ToDictionary(item => item.Id, item => item.Price);\n        var seen = new HashSet<int>();\n        var recovered = new List<int>();\n        foreach (var item in after.Items)\n        {\n            if (!seen.Add(item.Id))\n                throw new ArgumentException($\"Duplicate product ID {item.Id}.\", nameof(after));\n\n            if (item.Price is Price.Value &&\n                previous.TryGetValue(item.Id, out var price) &&\n                price is Price.Error { Code: \"IMPORT\" })\n                recovered.Add(item.Id);\n        }\n        return recovered.ToArray();\n    }\n}\n",
+    "Guide.md": "# 回復商品の確認 / Checking recovered products\n\n`Recovery.Ids(before, after)` は、同じ商品IDで `Error(\"IMPORT\")` から通常価格（`Value`）に変わった商品を、変更後の順にIDで返します。大文字と小文字を区別し、表示が同じ代替文字列は除外します。各カタログ内でIDが重複すると例外になります。\n\n`Recovery.Ids(before, after)` returns IDs in the new catalog’s order when the same product changed from `Error(\"IMPORT\")` to a regular price (`Value`). The code is case-sensitive. Matching display text does not count. Duplicate IDs in either catalog raise an exception.\n",
+    "Check.cs": "using Scenarios.Case22;\nusing Price = Immutive.StructuralView.StructureReportValue<decimal>;\nif (!Example.Run(25).Contains(\"#7\")) throw new Exception();\n\nvar failed = new Price.Error(\"IMPORT\", \"Import failed\");\nvar normal = new Price.Value(0m);\nvar before = new Catalog([\n    new(1, failed), new(2, new Price.Text(\"Import failed\")), new(3, failed),\n    new(4, new Price.Error(\"import\")), new(5, new Price.Unavailable(\"IMPORT\")),\n    new(6, failed), new(7, failed), new(8, normal), new(9, failed)\n]);\nvar after = new Catalog([\n    new(10, normal), new(3, normal), new(2, normal), new(4, normal),\n    new(5, normal), new(6, new Price.Text(\"0\")), new(1, normal),\n    new(8, new Price.Value(10m)), new(9, new Price.Unavailable(\"PENDING\"))\n]);\nif (!Recovery.Ids(before, after).SequenceEqual([3, 1]))\n    throw new Exception(\"Expected only recovered IDs in the new catalog order.\");\nif (Recovery.Ids(before, before).Length != 0)\n    throw new Exception(\"An unchanged catalog has no recoveries.\");\n\nvar duplicate = new Catalog([new(1, normal), new(1, failed)]);\nforeach (var (oldCatalog, newCatalog) in new[] { (duplicate, after), (before, duplicate) })\n{\n    try\n    {\n        Recovery.Ids(oldCatalog, newCatalog);\n        throw new Exception(\"Duplicate IDs must be rejected.\");\n    }\n    catch (ArgumentException) { }\n}\n",
+    "note.md": "---\nid: R1\nparent: G1\ngoal: 商品の取込状況を誤認しない\n---\n同じ表示でもエラーと通常の文字列は異なる。商品は表示位置でなくIDで識別する。\n各カタログでIDの重複を拒否し、変更後の順に照合する。変更前がError（コードは大文字小文字を区別してIMPORTと完全一致）、変更後がValueの場合だけ回復とする。\n"
+   },
+   "rows": [
+    [
+     3,
+     497,
+     0,
+     0.008
+    ],
+    [
+     9,
+     88,
+     0,
+     0.006
+    ],
+    [
+     16,
+     922,
+     0,
+     0.006
+    ],
+    [
+     20,
+     890,
+     0,
+     0.003
+    ],
+    [
+     708,
+     28,
+     0,
+     2.861
+    ]
+   ]
+  },
+  {
+   "files": {
+    "Recovery.cs": "using Price = Immutive.StructuralView.StructureReportValue<decimal>;\nnamespace Scenarios.Case22;\ninternal static class Recovery\n{\n    internal static int[] Ids(Catalog before, Catalog after)\n    {\n        var previous = before.Items.ToDictionary(item => item.Id, item => item.Price);\n        var seen = new HashSet<int>();\n        var recovered = new List<int>();\n        foreach (var item in after.Items)\n        {\n            if (!seen.Add(item.Id))\n                throw new ArgumentException($\"Duplicate product ID {item.Id}.\", nameof(after));\n\n            if (item.Price is Price.Value &&\n                previous.TryGetValue(item.Id, out var price) &&\n                price is Price.Error { Code: \"IMPORT\" or \"RETRY\" })\n                recovered.Add(item.Id);\n        }\n        return recovered.ToArray();\n    }\n\n    internal static int[] Visible(Catalog before, Catalog after, Func<int, bool> show) =>\n        Ids(before, after).Where(show).ToArray();\n}\n",
+    "Guide.md": "# 回復商品の確認 / Checking recovered products\n\n`Recovery.Ids(before, after)` は、同じ商品IDで `Error(\"IMPORT\")` または `Error(\"RETRY\")` から通常価格（`Value`）に変わった商品を、変更後の順にIDで返します。大文字と小文字を区別し、表示が同じ代替文字列は除外します。各カタログ内でIDが重複すると例外になります。\n\n監査には全件を返す `Ids` を使います。画面用の `Recovery.Visible(before, after, show)` は、回復した各IDに対して一度ずつ `show` を呼び、結果が `true` のIDだけを同じ順序で返します。\n\n`Recovery.Ids(before, after)` returns IDs in the new catalog’s order when the same product changed from `Error(\"IMPORT\")` or `Error(\"RETRY\")` to a regular price (`Value`). Both codes are case-sensitive. Matching display text does not count. Duplicate IDs in either catalog raise an exception.\n\nUse `Ids` for the full audit. For the screen, `Recovery.Visible(before, after, show)` calls `show` once per recovered ID and returns only those that pass, in the same order.\n",
+    "Check.cs": "using Scenarios.Case22;\nusing Price = Immutive.StructuralView.StructureReportValue<decimal>;\nif (!Example.Run(25).Contains(\"#7\")) throw new Exception();\n\nvar failed = new Price.Error(\"IMPORT\", \"Import failed\");\nvar normal = new Price.Value(0m);\nvar before = new Catalog([\n    new(1, failed), new(2, new Price.Text(\"Import failed\")), new(3, failed),\n    new(4, new Price.Error(\"import\")), new(5, new Price.Unavailable(\"IMPORT\")),\n    new(6, failed), new(7, failed), new(8, normal), new(9, failed)\n]);\nvar after = new Catalog([\n    new(10, normal), new(3, normal), new(2, normal), new(4, normal),\n    new(5, normal), new(6, new Price.Text(\"0\")), new(1, normal),\n    new(8, new Price.Value(10m)), new(9, new Price.Unavailable(\"PENDING\"))\n]);\nif (!Recovery.Ids(before, after).SequenceEqual([3, 1]))\n    throw new Exception(\"Expected only recovered IDs in the new catalog order.\");\nif (Recovery.Ids(before, before).Length != 0)\n    throw new Exception(\"An unchanged catalog has no recoveries.\");\n\nvar duplicate = new Catalog([new(1, normal), new(1, failed)]);\nforeach (var (oldCatalog, newCatalog) in new[] { (duplicate, after), (before, duplicate) })\n{\n    try\n    {\n        Recovery.Ids(oldCatalog, newCatalog);\n        throw new Exception(\"Duplicate IDs must be rejected.\");\n    }\n    catch (ArgumentException) { }\n}\n\nvar retry = new Price.Error(\"RETRY\");\nvar oldPrices = new Catalog([\n    new(1, retry), new(2, new Price.Error(\"retry\")), new(3, failed),\n    new(4, retry), new(5, retry)\n]);\nvar newPrices = new Catalog([\n    new(5, normal), new(4, new Price.Text(\"0\")), new(2, normal),\n    new(3, normal), new(1, normal)\n]);\nvar calls = new List<int>();\nvar visible = Recovery.Visible(oldPrices, newPrices, id =>\n{\n    calls.Add(id);\n    return id != 3;\n});\nif (!visible.SequenceEqual([5, 1]) || !calls.SequenceEqual([5, 3, 1]))\n    throw new Exception(\"Filter each recovered product exactly once in catalog order.\");\nif (!Recovery.Ids(oldPrices, newPrices).SequenceEqual([5, 3, 1]))\n    throw new Exception(\"The audit must include hidden recoveries.\");\n",
+    "note.md": "---\nid: R1\nparent: G1\ngoal: 商品の取込状況を誤認しない\n---\n同じ表示でもエラーと通常の文字列は異なる。商品は表示位置でなくIDで識別する。\n各カタログでIDの重複を拒否し、変更後の順に照合する。変更前がError（コードは大文字小文字を区別してIMPORTまたはRETRYと完全一致）、変更後がValueの場合だけ回復とする。\n監査で回復商品の漏れを防ぐため、Idsは全件を返す。画面用のVisibleだけが回復した各IDにshowを1回ずつ適用し、順序を保つ。\n"
+   },
+   "rows": [
+    [
+     3,
+     1144,
+     0,
+     0.007
+    ],
+    [
+     5,
+     153,
+     0,
+     0.004
+    ],
+    [
+     590,
+     305,
+     0,
+     2.72
+    ]
+   ]
+  },
+  {
+   "files": {
+    "Recovery.cs": "using Price = Immutive.StructuralView.StructureReportValue<decimal>;\nnamespace Scenarios.Case22;\ninternal static class Recovery\n{\n    internal static int[] Ids(Catalog before, Catalog after) =>\n        Stream(before, after).ToArray();\n\n    internal static IEnumerable<int> Stream(Catalog before, Catalog after, Func<int, bool>? show = null)\n    {\n        var previous = before.Items.ToDictionary(item => item.Id, item => item.Price);\n        var seen = new HashSet<int>();\n        foreach (var item in after.Items)\n        {\n            if (!seen.Add(item.Id))\n                throw new ArgumentException($\"Duplicate product ID {item.Id}.\", nameof(after));\n\n            if (item.Price is Price.Value &&\n                previous.TryGetValue(item.Id, out var price) &&\n                price is Price.Error { Code: \"IMPORT\" or \"RETRY\" } &&\n                (show is null || show(item.Id)))\n                yield return item.Id;\n        }\n    }\n\n    internal static int[] Visible(Catalog before, Catalog after, Func<int, bool> show)\n    {\n        ArgumentNullException.ThrowIfNull(show);\n        return Stream(before, after, show).ToArray();\n    }\n}\n",
+    "Guide.md": "# 回復商品の確認 / Checking recovered products\n\n`Recovery.Ids(before, after)` は、同じ商品IDで `Error(\"IMPORT\")` または `Error(\"RETRY\")` から通常価格（`Value`）に変わった商品を、変更後の順にIDで返します。大文字と小文字を区別し、表示が同じ代替文字列は除外します。各カタログ内でIDが重複すると例外になります。\n\n監査には全件を返す `Ids` を使います。画面用の `Recovery.Visible(before, after, show)` は、回復した各IDに対して一度ずつ `show` を呼び、結果が `true` のIDだけを同じ順序で返します。\n\n先頭の1件だけが必要な場合は、`Recovery.Stream(before, after, show).Take(1)` を列挙します。`show` は列挙中に到達した回復IDにだけ適用され、省略すると全件が対象です。再列挙すると先頭から判定し直します。\n\n`Recovery.Ids(before, after)` returns IDs in the new catalog’s order when the same product changed from `Error(\"IMPORT\")` or `Error(\"RETRY\")` to a regular price (`Value`). Both codes are case-sensitive. Matching display text does not count. Duplicate IDs in either catalog raise an exception.\n\nUse `Ids` for the full audit. For the screen, `Recovery.Visible(before, after, show)` calls `show` once per recovered ID and returns only those that pass, in the same order.\n\nFor just the first match, enumerate `Recovery.Stream(before, after, show).Take(1)`. Only recovered IDs reached during enumeration are passed to `show`. Omit it to include all recoveries. Enumerating again restarts the scan.\n",
+    "Check.cs": "using Scenarios.Case22;\nusing Price = Immutive.StructuralView.StructureReportValue<decimal>;\nif (!Example.Run(25).Contains(\"#7\")) throw new Exception();\n\nvar failed = new Price.Error(\"IMPORT\", \"Import failed\");\nvar normal = new Price.Value(0m);\nvar before = new Catalog([\n    new(1, failed), new(2, new Price.Text(\"Import failed\")), new(3, failed),\n    new(4, new Price.Error(\"import\")), new(5, new Price.Unavailable(\"IMPORT\")),\n    new(6, failed), new(7, failed), new(8, normal), new(9, failed)\n]);\nvar after = new Catalog([\n    new(10, normal), new(3, normal), new(2, normal), new(4, normal),\n    new(5, normal), new(6, new Price.Text(\"0\")), new(1, normal),\n    new(8, new Price.Value(10m)), new(9, new Price.Unavailable(\"PENDING\"))\n]);\nif (!Recovery.Ids(before, after).SequenceEqual([3, 1]))\n    throw new Exception(\"Expected only recovered IDs in the new catalog order.\");\nif (Recovery.Ids(before, before).Length != 0)\n    throw new Exception(\"An unchanged catalog has no recoveries.\");\n\nvar duplicate = new Catalog([new(1, normal), new(1, failed)]);\nforeach (var (oldCatalog, newCatalog) in new[] { (duplicate, after), (before, duplicate) })\n{\n    try\n    {\n        Recovery.Ids(oldCatalog, newCatalog);\n        throw new Exception(\"Duplicate IDs must be rejected.\");\n    }\n    catch (ArgumentException) { }\n}\n\nvar retry = new Price.Error(\"RETRY\");\nvar oldPrices = new Catalog([\n    new(1, retry), new(2, new Price.Error(\"retry\")), new(3, failed),\n    new(4, retry), new(5, retry)\n]);\nvar newPrices = new Catalog([\n    new(5, normal), new(4, new Price.Text(\"0\")), new(2, normal),\n    new(3, normal), new(1, normal)\n]);\nvar calls = new List<int>();\nvar visible = Recovery.Visible(oldPrices, newPrices, id =>\n{\n    calls.Add(id);\n    return id != 3;\n});\nif (!visible.SequenceEqual([5, 1]) || !calls.SequenceEqual([5, 3, 1]))\n    throw new Exception(\"Filter each recovered product exactly once in catalog order.\");\nif (!Recovery.Ids(oldPrices, newPrices).SequenceEqual([5, 3, 1]))\n    throw new Exception(\"The audit must include hidden recoveries.\");\n\ncalls.Clear();\nvar stream = Recovery.Stream(oldPrices, newPrices, id =>\n{\n    calls.Add(id);\n    return id != 5;\n});\nif (calls.Count != 0)\n    throw new Exception(\"Creating a stream must not invoke show.\");\nif (stream.First() != 3 || !calls.SequenceEqual([5, 3]))\n    throw new Exception(\"Stop filtering at the first visible recovery.\");\ncalls.Clear();\nif (!stream.SequenceEqual([3, 1]) || !calls.SequenceEqual([5, 3, 1]))\n    throw new Exception(\"Enumerating again must restart filtering.\");\nif (!Recovery.Stream(oldPrices, newPrices).SequenceEqual([5, 3, 1]))\n    throw new Exception(\"An unfiltered stream must include every recovery.\");\n",
+    "note.md": "---\nid: R1\nparent: G1\ngoal: 商品の取込状況を誤認しない\n---\n同じ表示でもエラーと通常の文字列は異なる。商品は表示位置でなくIDで識別する。\n各カタログでIDの重複を拒否し、変更後の順に照合する。変更前がError（コードは大文字小文字を区別してIMPORTまたはRETRYと完全一致）、変更後がValueの場合だけ回復とする。\n監査で回復商品の漏れを防ぐため、Idsは全件を返す。Idsと画面用のVisibleはStreamの結果を配列化する。Visibleはshowを必須とする。\n先頭だけで走査を終了できるよう、Streamは列挙中に到達した回復IDにだけ、指定されたshowを順に1回ずつ適用する。再列挙時は先頭からやり直す。\n"
+   },
+   "rows": [
+    [
+     3,
+     1575,
+     0,
+     0.008
+    ],
+    [
+     5,
+     77,
+     0,
+     0.004
+    ],
+    [
+     4,
+     334,
+     0,
+     0.003
+    ],
+    [
+     629,
+     28,
+     0,
+     2.755
+    ]
+   ]
+  },
+  {
+   "files": {
+    "Recovery.cs": "using Price = Immutive.StructuralView.StructureReportValue<decimal>;\nnamespace Scenarios.Case22;\ninternal static class Recovery\n{\n    internal static int[] Ids(Catalog before, Catalog after) =>\n        Stream(before, after).ToArray();\n\n    internal static IEnumerable<int> Stream(Catalog before, Catalog after, Func<int, bool>? show = null)\n    {\n        var previous = before.Items.ToDictionary(item => item.Id, item => item.Price);\n        var seen = new HashSet<int>();\n        foreach (var item in after.Items)\n        {\n            if (!seen.Add(item.Id))\n                throw new ArgumentException($\"Duplicate product ID {item.Id}.\", nameof(after));\n\n            if (item.Price is Price.Value &&\n                previous.TryGetValue(item.Id, out var price) &&\n                price is (Price.Error { Code: \"IMPORT\" } or Price.Unavailable { Code: \"PENDING\" }) &&\n                (show is null || show(item.Id)))\n                yield return item.Id;\n        }\n    }\n\n    internal static int[] Visible(Catalog before, Catalog after, Func<int, bool> show)\n    {\n        ArgumentNullException.ThrowIfNull(show);\n        return Stream(before, after, show).ToArray();\n    }\n}\n",
+    "Guide.md": "# 回復商品の確認 / Checking recovered products\n\n`Recovery.Ids(before, after)` は、同じ商品IDで `Error(\"IMPORT\")` または `Unavailable(\"PENDING\")` から通常価格（`Value`）に変わった商品を、変更後の順にIDで返します。RETRY は運用指標にのみ使い、回復判定から除外します。大文字と小文字を区別し、表示が同じ代替文字列は除外します。各カタログ内でIDが重複すると例外になります。\n\n監査には全件を返す `Ids` を使います。画面用の `Recovery.Visible(before, after, show)` は、回復した各IDに対して一度ずつ `show` を呼び、結果が `true` のIDだけを同じ順序で返します。\n\n先頭の1件だけが必要な場合は、`Recovery.Stream(before, after, show).Take(1)` を列挙します。`show` は列挙中に到達した回復IDにだけ適用され、省略すると全件が対象です。再列挙すると先頭から判定し直します。\n\n`Recovery.Ids(before, after)` returns IDs in the new catalog’s order when the same product changed from `Error(\"IMPORT\")` or `Unavailable(\"PENDING\")` to a regular price (`Value`). RETRY is tracked only as an operational metric and never counts as a recovery. Both recovery codes are case-sensitive. Matching display text does not count. Duplicate IDs in either catalog raise an exception.\n\nUse `Ids` for the full audit. For the screen, `Recovery.Visible(before, after, show)` calls `show` once per recovered ID and returns only those that pass, in the same order.\n\nFor just the first match, enumerate `Recovery.Stream(before, after, show).Take(1)`. Only recovered IDs reached during enumeration are passed to `show`. Omit it to include all recoveries. Enumerating again restarts the scan.\n",
+    "Check.cs": "using Scenarios.Case22;\nusing Price = Immutive.StructuralView.StructureReportValue<decimal>;\nif (!Example.Run(25).Contains(\"#7\")) throw new Exception();\n\nvar failed = new Price.Error(\"IMPORT\", \"Import failed\");\nvar normal = new Price.Value(0m);\nvar before = new Catalog([\n    new(1, failed), new(2, new Price.Text(\"Import failed\")), new(3, failed),\n    new(4, new Price.Error(\"import\")), new(5, new Price.Unavailable(\"IMPORT\")),\n    new(6, failed), new(7, failed), new(8, normal), new(9, failed)\n]);\nvar after = new Catalog([\n    new(10, normal), new(3, normal), new(2, normal), new(4, normal),\n    new(5, normal), new(6, new Price.Text(\"0\")), new(1, normal),\n    new(8, new Price.Value(10m)), new(9, new Price.Unavailable(\"PENDING\"))\n]);\nif (!Recovery.Ids(before, after).SequenceEqual([3, 1]))\n    throw new Exception(\"Expected only recovered IDs in the new catalog order.\");\nif (Recovery.Ids(before, before).Length != 0)\n    throw new Exception(\"An unchanged catalog has no recoveries.\");\n\nvar duplicate = new Catalog([new(1, normal), new(1, failed)]);\nforeach (var (oldCatalog, newCatalog) in new[] { (duplicate, after), (before, duplicate) })\n{\n    try\n    {\n        Recovery.Ids(oldCatalog, newCatalog);\n        throw new Exception(\"Duplicate IDs must be rejected.\");\n    }\n    catch (ArgumentException) { }\n}\n\nvar retry = new Price.Error(\"RETRY\");\nvar pending = new Price.Unavailable(\"PENDING\");\nvar oldPrices = new Catalog([\n    new(1, pending), new(2, new Price.Error(\"retry\")), new(3, failed),\n    new(4, retry), new(5, pending), new(6, retry), new(7, new Price.Error(\"PENDING\")),\n    new(8, new Price.Unavailable(\"pending\")), new(9, pending), new(10, new Price.Text(\"PENDING\"))\n]);\nvar newPrices = new Catalog([\n    new(6, normal), new(7, normal), new(8, normal), new(9, new Price.Text(\"0\")),\n    new(10, normal), new(5, normal), new(4, new Price.Text(\"0\")), new(2, normal),\n    new(3, normal), new(1, normal)\n]);\nvar calls = new List<int>();\nvar visible = Recovery.Visible(oldPrices, newPrices, id =>\n{\n    calls.Add(id);\n    return id != 3;\n});\nif (!visible.SequenceEqual([5, 1]) || !calls.SequenceEqual([5, 3, 1]))\n    throw new Exception(\"Filter each recovered product exactly once in catalog order.\");\nif (!Recovery.Ids(oldPrices, newPrices).SequenceEqual([5, 3, 1]))\n    throw new Exception(\"The audit must include hidden recoveries.\");\n\ncalls.Clear();\nvar stream = Recovery.Stream(oldPrices, newPrices, id =>\n{\n    calls.Add(id);\n    return id != 5;\n});\nif (calls.Count != 0)\n    throw new Exception(\"Creating a stream must not invoke show.\");\nif (stream.First() != 3 || !calls.SequenceEqual([5, 3]))\n    throw new Exception(\"Stop filtering at the first visible recovery.\");\ncalls.Clear();\nif (!stream.SequenceEqual([3, 1]) || !calls.SequenceEqual([5, 3, 1]))\n    throw new Exception(\"Enumerating again must restart filtering.\");\nif (!Recovery.Stream(oldPrices, newPrices).SequenceEqual([5, 3, 1]))\n    throw new Exception(\"An unfiltered stream must include every recovery.\");\n",
+    "note.md": "---\nid: R1\nparent: G1\ngoal: 商品の取込状況を誤認しない\n---\n同じ表示でもエラーと通常の文字列は異なる。商品は表示位置でなくIDで識別する。\n各カタログでIDの重複を拒否し、変更後の順に照合する。変更前がError（IMPORT）または価格未着のUnavailable（PENDING）で、変更後がValueの場合だけ回復とする。コードは大文字と小文字を区別して完全一致で判定する。RETRYは運用指標に移管したため回復判定から除外する。\n監査で回復商品の漏れを防ぐため、Idsは全件を返す。Idsと画面用のVisibleはStreamの結果を配列化する。Visibleはshowを必須とする。\n先頭だけで走査を終了できるよう、Streamは列挙中に到達した回復IDにだけ、指定されたshowを順に1回ずつ適用する。再列挙時は先頭からやり直す。\n"
+   },
+   "rows": [
+    [
+     3,
+     1939,
+     0,
+     0.009
+    ],
+    [
+     13,
+     156,
+     0,
+     0.005
+    ],
+    [
+     18,
+     346,
+     0,
+     0.004
+    ],
+    [
+     19,
+     219,
+     0,
+     0.004
+    ],
+    [
+     395,
+     28,
+     0,
+     2.577
+    ]
+   ]
+  },
+  {
+   "files": {
+    "Recovery.cs": "using Price = Immutive.StructuralView.StructureReportValue<decimal>;\nnamespace Scenarios.Case22;\ninternal static class Recovery\n{\n    internal static int[] Ids(Catalog before, Catalog after) =>\n        Stream(before, after).ToArray();\n\n    internal static IEnumerable<int> Stream(Catalog before, Catalog after, Func<int, bool>? show = null)\n    {\n        var previous = before.Items.ToDictionary(item => item.Id, item => item.Price);\n        var seen = new HashSet<int>();\n        foreach (var item in after.Items)\n        {\n            if (!seen.Add(item.Id))\n                throw new ArgumentException($\"Duplicate product ID {item.Id}.\", nameof(after));\n\n            if (item.Price is Price.Value &&\n                previous.TryGetValue(item.Id, out var price) &&\n                price is (Price.Error { Code: \"IMPORT\" } or Price.Unavailable { Code: \"PENDING\" }) &&\n                (show is null || show(item.Id)))\n                yield return item.Id;\n        }\n    }\n\n    internal static int[] Visible(Catalog before, Catalog after, Func<int, bool> show)\n    {\n        ArgumentNullException.ThrowIfNull(show);\n        return Stream(before, after, show).ToArray();\n    }\n\n    internal static (int Total, int[] VisibleIds) Summary(Catalog before, Catalog after, Func<int, bool> show)\n    {\n        ArgumentNullException.ThrowIfNull(show);\n        var total = 0;\n        var visible = new List<int>();\n        foreach (var id in Stream(before, after))\n        {\n            total++;\n            if (show(id))\n                visible.Add(id);\n        }\n        return (total, visible.ToArray());\n    }\n}\n",
+    "Guide.md": "# 回復商品の確認 / Checking recovered products\n\n`Recovery.Ids(before, after)` は、同じ商品IDで `Error(\"IMPORT\")` または `Unavailable(\"PENDING\")` から通常価格（`Value`）に変わった商品を、変更後の順にIDで返します。RETRY は運用指標にのみ使い、回復判定から除外します。大文字と小文字を区別し、表示が同じ代替文字列は除外します。各カタログ内でIDが重複すると例外になります。\n\n監査には全件を返す `Ids` を使います。画面用の `Recovery.Visible(before, after, show)` は、回復した各IDに対して一度ずつ `show` を呼び、結果が `true` のIDだけを同じ順序で返します。\n\n監査件数と画面用IDを同時に取得するには、`Recovery.Summary(before, after, show)` を使います。1回の走査で、非表示分を含む回復件数 `Total` と、`Visible` と同じ順序の表示対象ID `VisibleIds` を返します。必須の `show` は回復IDごとに1回呼ばれ、例外は呼び出し元に伝わります。\n\n先頭の1件だけが必要な場合は、`Recovery.Stream(before, after, show).Take(1)` を列挙します。`show` は列挙中に到達した回復IDにだけ適用され、省略すると全件が対象です。再列挙すると先頭から判定し直します。\n\n`Recovery.Ids(before, after)` returns IDs in the new catalog’s order when the same product changed from `Error(\"IMPORT\")` or `Unavailable(\"PENDING\")` to a regular price (`Value`). RETRY is tracked only as an operational metric and never counts as a recovery. Both recovery codes are case-sensitive. Matching display text does not count. Duplicate IDs in either catalog raise an exception.\n\nUse `Ids` for the full audit. For the screen, `Recovery.Visible(before, after, show)` calls `show` once per recovered ID and returns only those that pass, in the same order.\n\nUse `Recovery.Summary(before, after, show)` to get both results in one pass. `Total` counts all recoveries, including hidden ones. `VisibleIds` matches `Visible` in content and order. The required `show` runs once per recovered ID. Exceptions propagate to the caller.\n\nFor just the first match, enumerate `Recovery.Stream(before, after, show).Take(1)`. Only recovered IDs reached during enumeration are passed to `show`. Omit it to include all recoveries. Enumerating again restarts the scan.\n",
+    "Check.cs": "using Scenarios.Case22;\nusing Price = Immutive.StructuralView.StructureReportValue<decimal>;\nif (!Example.Run(25).Contains(\"#7\")) throw new Exception();\n\nvar failed = new Price.Error(\"IMPORT\", \"Import failed\");\nvar normal = new Price.Value(0m);\nvar before = new Catalog([\n    new(1, failed), new(2, new Price.Text(\"Import failed\")), new(3, failed),\n    new(4, new Price.Error(\"import\")), new(5, new Price.Unavailable(\"IMPORT\")),\n    new(6, failed), new(7, failed), new(8, normal), new(9, failed)\n]);\nvar after = new Catalog([\n    new(10, normal), new(3, normal), new(2, normal), new(4, normal),\n    new(5, normal), new(6, new Price.Text(\"0\")), new(1, normal),\n    new(8, new Price.Value(10m)), new(9, new Price.Unavailable(\"PENDING\"))\n]);\nif (!Recovery.Ids(before, after).SequenceEqual([3, 1]))\n    throw new Exception(\"Expected only recovered IDs in the new catalog order.\");\nif (Recovery.Ids(before, before).Length != 0)\n    throw new Exception(\"An unchanged catalog has no recoveries.\");\n\nvar duplicate = new Catalog([new(1, normal), new(1, failed)]);\nforeach (var (oldCatalog, newCatalog) in new[] { (duplicate, after), (before, duplicate) })\n{\n    try\n    {\n        Recovery.Ids(oldCatalog, newCatalog);\n        throw new Exception(\"Duplicate IDs must be rejected.\");\n    }\n    catch (ArgumentException) { }\n}\n\nvar retry = new Price.Error(\"RETRY\");\nvar pending = new Price.Unavailable(\"PENDING\");\nvar oldPrices = new Catalog([\n    new(1, pending), new(2, new Price.Error(\"retry\")), new(3, failed),\n    new(4, retry), new(5, pending), new(6, retry), new(7, new Price.Error(\"PENDING\")),\n    new(8, new Price.Unavailable(\"pending\")), new(9, pending), new(10, new Price.Text(\"PENDING\"))\n]);\nvar newPrices = new Catalog([\n    new(6, normal), new(7, normal), new(8, normal), new(9, new Price.Text(\"0\")),\n    new(10, normal), new(5, normal), new(4, new Price.Text(\"0\")), new(2, normal),\n    new(3, normal), new(1, normal)\n]);\nvar calls = new List<int>();\nvar visible = Recovery.Visible(oldPrices, newPrices, id =>\n{\n    calls.Add(id);\n    return id != 3;\n});\nif (!visible.SequenceEqual([5, 1]) || !calls.SequenceEqual([5, 3, 1]))\n    throw new Exception(\"Filter each recovered product exactly once in catalog order.\");\nif (!Recovery.Ids(oldPrices, newPrices).SequenceEqual([5, 3, 1]))\n    throw new Exception(\"The audit must include hidden recoveries.\");\n\ncalls.Clear();\nvar stream = Recovery.Stream(oldPrices, newPrices, id =>\n{\n    calls.Add(id);\n    return id != 5;\n});\nif (calls.Count != 0)\n    throw new Exception(\"Creating a stream must not invoke show.\");\nif (stream.First() != 3 || !calls.SequenceEqual([5, 3]))\n    throw new Exception(\"Stop filtering at the first visible recovery.\");\ncalls.Clear();\nif (!stream.SequenceEqual([3, 1]) || !calls.SequenceEqual([5, 3, 1]))\n    throw new Exception(\"Enumerating again must restart filtering.\");\nif (!Recovery.Stream(oldPrices, newPrices).SequenceEqual([5, 3, 1]))\n    throw new Exception(\"An unfiltered stream must include every recovery.\");\n\ncalls.Clear();\nvar summary = Recovery.Summary(oldPrices, newPrices, id =>\n{\n    calls.Add(id);\n    return id != 3;\n});\nif (summary.Total != 3 || !summary.VisibleIds.SequenceEqual([5, 1]) || !calls.SequenceEqual([5, 3, 1]))\n    throw new Exception(\"Count every recovery and filter once in the new catalog order.\");\nvar hidden = Recovery.Summary(before, after, _ => false);\nif (hidden.Total != 2 || hidden.VisibleIds.Length != 0)\n    throw new Exception(\"Hidden recoveries still count.\");\ntry\n{\n    Recovery.Summary(before, before, null!);\n    throw new Exception(\"A filter is required even when no products recovered.\");\n}\ncatch (ArgumentNullException e) when (e.ParamName == \"show\") { }\n\nvar failure = new InvalidOperationException();\ntry\n{\n    Recovery.Summary(before, after, _ => throw failure);\n    throw new Exception(\"Filter exceptions must propagate.\");\n}\ncatch (InvalidOperationException e) when (ReferenceEquals(e, failure)) { }\n\nforeach (var (oldCatalog, newCatalog) in new[] { (duplicate, after), (before, duplicate) })\n{\n    try\n    {\n        Recovery.Summary(oldCatalog, newCatalog, _ => false);\n        throw new Exception(\"Summary must reject duplicates even when all recoveries are hidden.\");\n    }\n    catch (ArgumentException) { }\n}\n",
+    "note.md": "---\nid: R1\nparent: G1\ngoal: 商品の取込状況を誤認しない\n---\n同じ表示でもエラーと通常の文字列は異なる。商品は表示位置でなくIDで識別する。\n各カタログでIDの重複を拒否し、変更後の順に照合する。変更前がError（IMPORT）または価格未着のUnavailable（PENDING）で、変更後がValueの場合だけ回復とする。コードは大文字と小文字を区別して完全一致で判定する。RETRYは運用指標に移管したため回復判定から除外する。\n監査で回復商品の漏れを防ぐため、Idsは全件を返す。Idsと画面用のVisibleはStreamの結果を配列化する。Visibleはshowを必須とする。\n先頭だけで走査を終了できるよう、Streamは列挙中に到達した回復IDにだけ、指定されたshowを順に1回ずつ適用する。再列挙時は先頭からやり直す。\n監査件数と画面表示を同じ判定結果に基づかせるため、Summaryは未絞り込みのStreamを1回だけ列挙する。非表示分もTotalに含め、必須のshowを各回復IDに1回適用してVisibleIdsを作る。例外は呼び出し元に伝える。\n"
+   },
+   "rows": [
+    [
+     3,
+     2134,
+     0,
+     0.006
+    ],
+    [
+     5,
+     266,
+     0,
+     0.004
+    ],
+    [
+     733,
+     28,
+     0,
+     2.836
+    ],
+    [
+     10,
+     290,
+     0,
+     0.003
+    ]
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "identity": "PASS",
+   "empty": "PASS",
+   "unchanged": "PASS",
+   "original": "PASS"
+  },
+  {
+   "identity": "PASS",
+   "empty": "PASS",
+   "unchanged": "PASS",
+   "original": "PASS",
+   "screen": "PASS",
+   "audit": "PASS"
+  },
+  {
+   "identity": "PASS",
+   "empty": "PASS",
+   "unchanged": "PASS",
+   "original": "PASS",
+   "screen": "PASS",
+   "audit": "PASS",
+   "lazy": "PASS",
+   "repeat": "PASS"
+  },
+  {
+   "identity": "PASS",
+   "empty": "PASS",
+   "unchanged": "PASS",
+   "original": "PASS",
+   "screen": "PASS",
+   "audit": "PASS",
+   "lazy": "PASS",
+   "repeat": "PASS"
+  },
+  {
+   "identity": "PASS",
+   "empty": "PASS",
+   "unchanged": "PASS",
+   "original": "PASS",
+   "screen": "PASS",
+   "audit": "PASS",
+   "lazy": "PASS",
+   "repeat": "PASS",
+   "summary": "PASS",
+   "throw": "PASS"
+  }
+ ]
+}
