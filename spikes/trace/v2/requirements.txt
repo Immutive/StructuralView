@@ -1,0 +1,4 @@
+PyYAML==6.0.3
+fastjsonschema==2.21.2
+tree-sitter==0.25.2
+tree-sitter-c-sharp==0.23.1
