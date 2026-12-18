@@ -949,7 +949,8 @@ def check_examples(page, base, revision, full):
     at(".lang").click()
     page.wait_for_url(base + "ja/playground/?case=35")
     page.set_viewport_size({"width": 375, "height": 812})
-    expect(at("#example-title")).to_have_text("文字列と出力先", timeout=60000)
+    title = next(title for key, _, title in queries[base + "ja/"] if key == "35")
+    expect(at("#example-title")).to_have_text(title, timeout=60000)
     expect(at("#case-result")).to_contain_text("<column>項目</column>")
     fits(page)
     page.wait_for_function("""() => {
