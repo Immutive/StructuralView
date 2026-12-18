@@ -31,6 +31,11 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     verbs = cli.add_subparsers(dest="verb", required=True)
     verbs.add_parser("resume", help="作業ツリーの状態と設計の参照先を確認")
+    trace = verbs.add_parser("trace", help="spike の開発要件と検証先を照合（読み取り専用）")
+    modes = trace.add_mutually_exclusive_group()
+    modes.add_argument("--case", type=int, help="利用例から要件と根拠を取得")
+    modes.add_argument("--base", help="Git 基準版からの影響候補を抽出")
+    modes.add_argument("--view", action="store_true", help="Markdown を標準出力へ出力")
     commit = verbs.add_parser("commit", help="前後の名義を照合し、ステージ済みの差分をコミット")
     commit.add_argument("-m", "--message", required=True)
     check = verbs.add_parser("check", help="目的ごとの検証を選択")
@@ -62,6 +67,17 @@ def parser():
 def execute(args):
     if args.verb == "resume":
         return resume()
+    if args.verb == "trace":
+        flags = []
+        if args.case is not None:
+            flags = ["--case", str(args.case)]
+        elif args.base:
+            flags = ["--base", args.base]
+        elif args.view:
+            flags = ["--view"]
+        subprocess.run([sys.executable, ROOT / "spikes/trace/v2/trace_v2.py", *flags],
+                       cwd=ROOT, check=True)
+        return
     if args.verb == "commit":
         from agent_commit import commit
         print("名義照合済み", commit(ROOT, args.message))
