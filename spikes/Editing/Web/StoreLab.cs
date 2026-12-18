@@ -13,7 +13,7 @@ namespace OrderExample;
 internal sealed record StoreSettings(Delivery Delivery, IReadOnlyList<Product> Products);
 internal sealed record Delivery(Service Standard, Service Express);
 internal sealed record Service(decimal Fee, DeliveryWindow Window);
-internal sealed record Product([property: StructureSchemaKey] int Id, string Name, decimal Price,
+public sealed record Product([property: StructureSchemaKey] int Id, string Name, decimal Price,
     decimal Handling)
 {
     public decimal Total => Price + Handling;

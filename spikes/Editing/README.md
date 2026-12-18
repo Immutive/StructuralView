@@ -43,6 +43,7 @@ Open [the local editor](http://127.0.0.1:8181/) or run in a separate terminal:
 ```sh
 python -m pip install -r site/browser-requirements.txt
 python -m playwright install chromium
+python spikes/Editing/browser-grid.py
 python spikes/Editing/browser.py
 ```
 
@@ -126,8 +127,16 @@ The trial assumes unique slash-free IDs and top-level tables.
 ### Display benchmark
 
 Run `dotnet run -c Release --project spikes/Editing/Measure -- --display`.
-CI runs the same harness on the pre-optimization revision and the proposed code.
-For 50 and 10,000 order lines it checks counts and hashes of visible paths and text
+Use `--full` to run ForDisplay on the same binary. The WASM equivalent is
+`?store=10000#full`. CI compares both paths in both execution orders.
+[ReviewCore](ReviewCore/ReviewCore.csproj) compiles the core sources with a spike-only
+ForReview entry point. It is not packable. The standard project does not export
+this method. ForReview requires differences-only, no default placement and no
+placement rules. Other styles go through ForDisplay. A reorder keeps both full
+survivor orders on the change and omits unchanged survivors from the display tree.
+This does not make key comparison, order storage or review formatting sublinear.
+Use ForDisplay when the user needs to browse all survivors.
+For 50 and 10,000 order lines it checks counts and hashes of changes, scalar paths and text
 in both orders, plus counterpart identity. BENCH columns are row count, scenario,
 stage, median microseconds and median bytes allocated on the current thread (three
 warm-ups and eleven samples). The .NET and browser scenarios use different models.
@@ -135,3 +144,26 @@ Timings are observations, not pass/fail limits.
 
 CI uses control, candidate, candidate, control order for both .NET and Chromium.
 Each browser launch has its own state. The uploaded screenshots use the candidate.
+
+### Linked table views
+
+Open `?store=50` or `?store=10000`, then **Products → Linked views**.
+[StoreEditor](Web/StoreEditor.razor) owns its query. [TableView](Library/TableView.cs)
+filters the valid draft values, sorts and groups the matches and exposes a typed
+read-only snapshot for other views. [ProductSummary](Web/ProductSummary.razor) receives the filtered products across all
+pages and raises an event by product ID. It has no dependency on table components. Change the price
+in the table or use **Price +1** in the summary. Both update the same draft.
+Source indices belong to one render. Use product IDs for external references.
+A view sort never changes the persisted order. Close the linked view to move or add
+rows. The experiment scans all products while linked and binds only the page.
+It does not provide background synchronization between independent edit sessions.
+
+**Copy editable columns** copies the current result across pages in display order.
+Paste a TSV rectangle into its first editable cell with Ctrl+V. Read-only IDs and
+computed totals are skipped. Quotes, doubled quotes and LF or CRLF are supported.
+The host validates the rectangle against the current rows and cell types before
+writing. A malformed rectangle, overflow or invalid value rejects the entire block.
+No rows are created. Single-line plain text uses native input editing. Save still
+checks domain rules. Text with a formula prefix is exported with a leading apostrophe.
+Use a secure browser context with clipboard permission. The test uses Chromium's
+clipboard, not the Excel desktop application or XLSX files.

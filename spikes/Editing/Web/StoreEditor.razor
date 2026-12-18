@@ -36,19 +36,7 @@
         </div>
         @if (linked)
         {
-            <section class="summary" aria-live="polite">
-                <strong>@(ja ? "抽出結果の集計" : "Filtered summary")</strong>
-                <output id="matches">@selection.Items.Count</output> ·
-                @(ja ? "合計" : "Total") <output id="sum">@selection.Items.Sum(p => p.Total).ToString("0.00", CultureInfo.InvariantCulture)</output>
-                @if (selection.Items.FirstOrDefault() is { } first)
-                {
-                    <div class="tools">
-                        <span id="featured">@(ja ? "先頭の商品" : "First match") · @first.Name</span>
-                        <button id="raise" disabled="@(first.Price > 999998)" @onclick='() => grid.Set(0, "Price", (first.Price + 1).ToString(CultureInfo.InvariantCulture))'>@(ja ? "単価を +1" : "Price +1")</button>
-                    </div>
-                }
-                <small>@(ja ? "全ページの有効な入力値を集計します。行の追加・移動は集計を閉じて操作できます。" : "Uses valid values on all pages. Close linked views to add or move rows.")</small>
-            </section>
+            <ProductSummary Items="selection.Items" Japanese="ja" Raise="id => Raise(grid, id)" />
         }
     </TableTools>
 </AutoEditor>
@@ -63,6 +51,18 @@
     private string needle = "", sort = "";
     private decimal? minimum;
     private bool linked, group;
+
+    private void Raise(GridContext grid, int productId)
+    {
+        // Resolve against the current result, independent of page or sort position.
+        for (int i = 0; i < selection.Items.Count; i++)
+        {
+            var product = selection.Items[i];
+            if (product.Id != productId) continue;
+            grid.Set(i, "Price", (product.Price + 1).ToString(CultureInfo.InvariantCulture));
+            return;
+        }
+    }
 
     private void ClearFilters()
     {
