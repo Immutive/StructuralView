@@ -1,0 +1,9 @@
+各問4項目、各項目の要素をすべて現行仕様として正しく説明したら1、欠落・矛盾・未確認は0。代替策については提案でも可。最初の3項目は重要項目。
+1 負も含む実添字 / 次元数不一致は選択時失敗 / 範囲外Missingと親nullのNullAncestor / 空でもShapeに範囲が残りCellsが0件
+2 選択前の定義全体、非表示と辞書の列挙キーを含む / ResourceTypeとKeyの組で重複排除 / 入力と表示関数を実行しない / 再帰で深さ指定不要
+3 同一オブジェクト内は同値でも文書全体拒否 / 選択はStructureSelectionRestoreException、全体1件でSelectionIndexがnull / 定義はArgumentException / 原本を残し保存元で修復
+4 ExtendSharedとExtendAllの対象差 / 計算モデルの項目に固定IDがあれば一括追加拒否 / 同一インスタンスでも変換は配置別 / 子グループは個別Extend
+5 MapEntry・MapKey・Nodeの3役 / PathがMemberより優先しMemberがTypeより優先 / 同一指定先は置換 / UseDefaultKeyFormatをfalse
+6 形式1の単一値と位置ByIndexは現定義と合えば復元可能 / 形式1のByKeyかAllを含むと選択全体を拒否 / 元の照合規則が不明で再選択 / 形式2は照合方法と規則IDを現定義と照合
+7 エラーから通常数値への型・状態で判定し代替文字を除外 / 価格未着とエラーは到達時Present / 商品欠損MissingとNullAncestorを区別 / 商品IDで照合
+8 生成とReflectionともItemN / 通常の値タプルは2～7要素 / 生成の辞書値と8要素以上にレコード等を推奨 / internal newで隠しても基底公開Idを使用
