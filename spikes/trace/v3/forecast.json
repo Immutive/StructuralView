@@ -1,0 +1,21 @@
+{
+  "inputs":[7,50],
+  "code":{
+    "key7":[8,14,15,17,20,23,24,25,39,41,47,48,49],
+    "index0":[48],
+    "coordinate":[1,19],
+    "selection":[17,24],
+    "hidden":[31,49],
+    "count":[31,49],
+    "one":[9,30,32,36,43,44,47,49],
+    "both":[9,29,30,31,32,36,37,43,44,45,47,49],
+    "save":[12,19,23,25,26,27,46,47],
+    "trees":[5,40,42],
+    "markdown":[36,37,45],
+    "dynamic":[]
+  },
+  "guide_delta":{},
+  "yaml_delta":{},
+  "filter_static":["key7","index0","count","hidden"],
+  "policy":"Use Roslyn reachability for unconditional failures and preserve the AI input/visibility filter on conditional changes."
+}
