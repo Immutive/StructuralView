@@ -1,0 +1,28 @@
+using Scenarios.Case22;
+using Price = Immutive.StructuralView.StructureReportValue<decimal>;
+var imp=new Price.Error("IMPORT","detail");
+var val=new Price.Value(0);
+var retry=new Price.Error("RETRY");
+var pending=new Price.Unavailable("PENDING");
+var a=new Catalog([new(1,imp),new(2,retry),new(3,pending),new(4,new Price.Text("Import failed")),new(5,new Price.Error("import")),new(6,new Price.Error("PENDING")),new(7,imp),new(8,imp),new(9,new Price.Unavailable("IMPORT")),new(10,imp)]);
+var b=new Catalog([new(20,val),new(7,new Price.Value(-2)),new(3,val),new(4,val),new(8,new Price.Text("0")),new(9,val),new(5,val),new(2,val),new(6,val),new(1,val)]);
+int[] ids = STEP>=4 ? [7,3,1] : STEP>=2 ? [7,2,1] : [7,1];
+void Test(string name,Func<bool> run){try {Console.WriteLine(name+" "+(run()?"PASS":"FAIL"));}catch(Exception e){Console.WriteLine(name+" "+e.GetType().Name);}}
+Test("identity",()=>Recovery.Ids(a,b).SequenceEqual(ids));
+Test("empty",()=>Recovery.Ids(new Catalog([]),b).Length==0&&Recovery.Ids(a,new Catalog([])).Length==0);
+Test("unchanged",()=>Recovery.Ids(a,a).Length==0);
+Test("original",()=>Example.Run(25).Contains("Recovered → #7"));
+var calls=new List<int>();
+bool Show(int id){calls.Add(id);return id!=7;}
+#if SCREEN
+Test("screen",()=>Recovery.Visible(a,b,Show).SequenceEqual(ids.Skip(1))&&calls.SequenceEqual(ids));
+Test("audit",()=>Recovery.Visible(a,b,_=>false).Length==0&&Recovery.Ids(a,b).SequenceEqual(ids));
+#endif
+#if STREAM
+Test("lazy",()=>{calls.Clear();var s=Recovery.Stream(a,b,Show);return calls.Count==0&&s.Take(1).Single()==ids[1]&&calls.SequenceEqual(ids.Take(2));});
+Test("repeat",()=>{var s=Recovery.Stream(a,b);return s.SequenceEqual(ids)&&s.SequenceEqual(ids);});
+#endif
+#if SUMMARY
+Test("summary",()=>{calls.Clear();var t=Recovery.Summary(a,b,Show);return t.Total==ids.Length&&t.VisibleIds.SequenceEqual(ids.Skip(1))&&calls.SequenceEqual(ids);});
+Test("throw",()=>{try{Recovery.Summary(a,b,_=>throw new FormatException());return false;}catch(FormatException){return true;}});
+#endif
