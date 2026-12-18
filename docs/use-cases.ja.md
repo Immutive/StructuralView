@@ -31,59 +31,59 @@ dotnet run --project tests/SelectionContracts -c Release -f net10.0
 
 ## 利用場面の一覧
 
-目的に近い行を選びます。サイトでは番号から入力を変えて試し、API 名から実装の手順に進めます。最後の列は詳細な回帰テストです。Playground で編集できる入力とは条件が異なる場合があります。
+まず「何を判断したいか」で行を選びます。例えば値引きの承認担当は単価だけを確認し、監査担当は送料の変更も追います（例 49）。番号から実行例、API 名から手順、右端から回帰テストを開けます。[設計理由](design.ja.md)では同じ例番号から関連する判断を確認できます。テストの入力条件は Playground と異なる場合があります。
 
-| 番号 | 利用場面 | 確認する結果と API の解説 | 回帰テスト |
+| 番号 | 達成したいこと | 確認する結果と API の解説 | 回帰テスト |
 |---|---|---|---|
-| 01 | モデルから生成 | 矩形配列、Flags、相互再帰を生成と Reflection で確認する · [`ByCoordinate`](generated-shapes.ja.md#矩形配列の場合) | [Program](../tests/StructuralView.GeneratorTests/Program.cs) |
-| 02 | 既存モデルの取り込み | 型を変更せずに対象メンバーや要素の扱いを宣言する · [`Define`](schema-sources.ja.md#手元の型に合う方法を選ぶ) | [TypeRules](../tests/TypedPricing/TypeRules.cs) |
-| 03 | 変更があれば保存 | `HasChanges` は差分の有無と一致する · [`HasChanges`](selection.ja.md#結果を取り出す) | [CheckCaching](../tests/SelectionContracts/Program.cs) |
-| 04 | 値と変更を集計 | `VisitValues` と `VisitChanges` は途中で停止できる · [`VisitChanges`](selection.ja.md#変更を一度だけ処理する) | [ArrayVisits](../tests/SelectionContracts/ArrayVisits.cs) |
-| 05 | 差分を監査 | 同じ定義の `Read` 同士で値と失敗を再利用し、別の定義で読んだツリーや比較結果の片側を拒否する · [`CompareTrees`](selection.ja.md#先に読み取った結果と比較する) | [TreeReuse](../tests/ChangeReuse/TreeReuse.cs) |
-| 06 | 比較範囲をモデルで指定 | 属性で単一値と構造の扱いを選ぶ · [`StructureSchemaScalar`](type-rules.ja.md#宣言型の既定とメンバーごとの例外) | [Program](../tests/StructuralView.GeneratorTests/Program.cs) |
-| 07 | 用途別の比較 | 型の既定を項目ごとに上書きしても他の項目に波及しない · [`WithComparer`](views.ja.md#属性が一つもないモデルを使う) | [TypeRules](../tests/TypedPricing/TypeRules.cs) |
-| 08 | 単一の入力を一覧にする | `Read` の `Values` から指定した値を得る · [`Read`](selection.ja.md#結果を取り出す) | [CheckOrders](../tests/SelectionContracts/Program.cs) |
-| 09 | 子と順序を調べる | 元の位置と並べ替え前後の順序を区別する · [`GetCounterpart`](display.ja.md#自作の画面に表示する) | [TreeNavigation](../tests/ChangeReuse/TreeNavigation.cs) |
-| 10 | 位置から再検索 | 相対パスを組み立てて部分ツリーを探す · [`RelativeTo`](tree.ja.md#一つの要素を起点に値を探す) | [TreeNavigation](../tests/ChangeReuse/TreeNavigation.cs) |
-| 11 | 翻訳後の位置追跡 | 表示用の識別子を変えても比較キーと元の位置をたどれる · [`GetSourcePath`](collection-display.ja.md) | [CollectionDisplay](../tests/DisplayContracts/CollectionDisplay.cs) |
-| 12 | 親をまたいで項目を移す | 固定 ID の項目を再取得し、重複は拒否する · [`WithFieldId`](stable-ids.ja.md#保存から復元まで) | [StableIds](../tests/SelectionContracts/StableIds.cs) |
-| 13 | 定義の共有と派生 | 宣言型、共有した定義、特定の配置を区別する · [`ExtendShared`](bulk-pricing.ja.md) | [Program](../tests/ExtensionScopes/Program.cs) |
-| 14 | 計算モデルの一括追加 | 同じキーでも配置別に変換し、同じ配置の計算項目で変換を共有する · [`ExtendAll`](extensions.ja.md#単一値を一括で追加する) | [BulkPricing](../tests/ExtensionScopes/BulkPricing.cs) |
-| 15 | 計算を組み込む | ルートと明細に計算を追加し、対象外の計算は実行しない · [`Extend`](extensions.ja.md#二つの-get-が決めること) | [Program](../tests/TypedPricing/Program.cs) |
-| 16 | 定義から項目を選ぶ | 合成後の項目を探索して選び、型付きの指定と結果を照合する · [`GetSelection`](selection.ja.md#項目を画面で選ぶ) | [TypedViews](../tests/TypedPricing/TypedViews.cs) |
-| 17 | 単一値を選ぶ | `Select` で選んだ単価をキーで特定し、欠損を含めて指定順に取得する · [`ByKey`](keys.ja.md#取得件数が変わる指定を画面の行に戻す) | [CheckRequestedRows](../tests/SelectionContracts/Program.cs) |
-| 18 | 要素を条件と書式で絞る | 値による絞り込みと表示後の文字列による絞り込みを使い分ける · [`WhereDisplayValue`](display.ja.md#表示文字列で要素を探す) | [PriceRecovery](../tests/TypedPricing/PriceRecovery.cs) |
-| 19 | 経路上の要素を選ぶ | 辞書のキーと値、矩形配列の座標を区別して復元する · [`ByCoordinate`](keys.ja.md#矩形配列のセルを座標で選ぶ) | [MapAndCoordinate](../tests/StructuralView.ViewKeys/MapAndCoordinate.cs) |
-| 20 | 欠損と null | 取得した null、親が null、要素なしを分ける · [`StructureValueStatus`](tree.ja.md#各ノードを出力する) | [CheckStates](../tests/SelectionContracts/Program.cs) |
-| 21 | 独自の状態値 | 元の値を保ち、数値と代替文字、取得不能、エラーを扱う · [`WithVariant`](type-rules.ja.md#独自の状態型のまま比較表示する) | [StatefulPrices](../tests/TypedPricing/StatefulPrices.cs) |
-| 22 | 回復した価格を探す | 同じ表示でも取込エラーから通常値に戻った商品だけを選ぶ · [`WhereDisplayValue`](price-recovery.ja.md#検索と回復の判定を分ける) | [PriceRecovery](../tests/TypedPricing/PriceRecovery.cs) |
-| 23 | 選択の保存と復元 | 設定の順序とキーを保ち、不一致を検出する · [`SaveSelection`](keys.ja.md#保存した選択を復元する) | [Program](../tests/SelectionContracts/Program.cs) |
-| 24 | DB の列に保存 | 入れ子の要素指定を分解し、順序、照合規則、キーを照合して再構成する · [`ExportSelection`](selection-parts.ja.md#保存する列) | [SelectionParts](../tests/SelectionContracts/SelectionParts.cs) |
-| 25 | 復元エラーの一括表示 | 不備を元の設定の番号に対応付ける · [`RestoreSelection`](keys.ja.md#設定画面で無効な指定をまとめて知らせる) | [SelectionScreen](../tests/SelectionContracts/SelectionScreen.cs) |
-| 26 | 保存した定義と照合 | 移動した項目を削除と追加に分けず、同じ ID の変更として検出する · [`ExportStructure`](restart.ja.md#アプリの更新で定義が変わったら) | [StableIds](../tests/SelectionContracts/StableIds.cs) |
-| 27 | 再帰する定義を再構成 | 規則を再登録し、改訂を検出して選択を引き継ぐ · [`ExtendAll`](restart.ja.md#再帰する型の計算を再登録する) | [Reopen](../tests/ExtensionScopes/Reopen.cs) |
-| 28 | 表示構造の既定値 | モデルで宣言した既定値と画面固有の設定を照合する · [`WithMember`](display-defaults.ja.md#表示上の階層と順序を変える) | [DisplayDefaults](../tests/DisplayContracts/DisplayDefaults.cs) |
-| 29 | 左右別の表示 | 左右に異なるスタイルを適用しても比較結果を保つ · [`GetCounterpart`](display.ja.md#左右で順序や階層を変える) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
-| 30 | 表示から逆引き | 表示位置から元の値、直接の変更と関連する変更をたどる · [`GetSourceNode`](selection.ja.md#変更や表示行から項目の定義を調べる) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
-| 31 | 左右の対応と非表示の集計 | 片側が隠れた場合を含めて左右の表示を照合する · [`GetCounterpart`](display.ja.md#変更を一件ずつ調べる) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
-| 32 | 翻訳・数値書式と比較 | 比較済みの値を複数の言語や数値書式で表示する · [`ForDisplay`](display.ja.md#表示言語と数値書式) | [Program](../tests/DisplayContracts/Program.cs) |
-| 33 | 表示規則とリソース | 入力を取得する前に不足している翻訳を見つける · [`GetMissingTranslations`](display-defaults.ja.md#不足の検査と表示時の補完) | [DisplayDefaults](../tests/DisplayContracts/DisplayDefaults.cs) |
-| 34 | 複数の画面で再利用 | 同じ入力の再表示で値を取り直さない · [`ForDisplay`](rendering.ja.md#画面に表示した内容を再利用する) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
-| 35 | 文字列と出力先 | Markdown・HTML・JSON・XML の文字列と書き込み結果を照合する · [`WriteJson`](rendering.ja.md#表示したレポートを-jsonxml-に出力する) | [Program](../tests/RenderContracts/Program.cs) |
-| 36 | 媒体別の配置 | 出力順や展開の深さを変え、表示済みの内容を再利用する · [`RenderMarkdown`](rendering.ja.md#縦持ちと横持ちの表を見比べる) | [ComparisonLayout](../tests/RenderContracts/ComparisonLayout.cs) |
-| 37 | 列名・注記・パス | 表示言語や差分に合わせて見出しと注記を確認する · [`WithPath`](rendering.ja.md#表の文言を翻訳する) | [ComparisonLayout](../tests/RenderContracts/ComparisonLayout.cs) |
-| 38 | 配列を順次処理 | 全件の走査と途中終了で値や変更の順序を保つ · [`VisitValues`](selection.ja.md#変更を一度だけ処理する) | [ArrayVisits](../tests/SelectionContracts/ArrayVisits.cs) |
-| 39 | 別アセンブリから利用 | 実パッケージを使ってモデルと利用側を別々に構築して実行する · [`ByKey`](../skills/structuralview/SKILL.ja.md) | [verify_usage](../eng/verify_usage.py) |
-| 40 | 不変の入力 | 同じ住所を二か所に置き、一部を共有した改訂後も元の値を読める · [`CompareTrees`](design.ja.md#入力の不変性) | [ImmutableInputs](../tests/ChangeReuse/ImmutableInputs.cs) |
-| 41 | 論理ツリー | 二重の繰り返しで定義と実要素を分け、入力なしで項目と祖先をたどれる · [`GetDescendants`](views.ja.md#繰り返しの中をたどる) | [CheckLogicalTree](../tests/SelectionContracts/Program.cs) |
-| 42 | 別表記のキーで比較 | 直接比較、再比較、左右の反転と全停止位置での通知を検査する · [`WithKey`](keys.ja.md#表記の違うコードを照合する) | [ComparisonOrder](../tests/SelectionContracts/ComparisonOrder.cs) |
-| 43 | 並べ替えの見え方 | 左右に見える明細から優先順と可視性を判定する · [`ForDisplay`](display.ja.md#自作の画面に表示する) | [DisplayOrder](../tests/DisplayContracts/DisplayOrder.cs) |
-| 44 | HTML の構造 | 辞書の表示方法と表の配置ごとに見出し、セル、変更行を照合する · [`RenderHtml`](rendering.ja.md#一つの比較から-markdown-と-html-を作る) | [TableContent](../tests/RenderContracts/TableContent.cs) |
-| 45 | 横持ちの空欄 | 未投影、非表示、欠損、null、空文字列を区別する · [`RenderMarkdown`](display.ja.md#横持ちの欄が空くとき) | [TableContent](../tests/RenderContracts/TableContent.cs) |
-| 46 | 配送のオプションを選ぶ | 通常の列挙値とビット集合を分け、符号ビット、複合値、別名、未定義値と保存の範囲を確認する · [`All`](generated-shapes.ja.md#フラグごとの変更を調べる) | [FlagSelections](../tests/StructuralView.ViewKeys/FlagSelections.cs) |
-| 47 | 計量画面の設定を移行 | 商品番号から明細番号へ選び直し、同じ表示の状態変化と再計量を追う · [`RestoreSelection`](restart.ja.md#更新時に規則と項目-id-を点検する) | [OrderWeights](../tests/SelectionContracts/OrderWeights.cs) |
-| 48 | 明細を ID と位置で追う | 並べ替えた後、ID 7 は明細 7、先頭は明細 8 を指す。単価が同じ場合も ID を確認する · [`ByIndex`](keys.ja.md#一覧の照合方法を決める) | [GuideChoices](../tests/DisplayContracts/GuideChoices.cs) |
-| 49 | 送料を比較から外すか隠すか | 単価だけを比較すると変更は 1 件。比較後に送料を隠すと変更は 2 件で、うち 1 件が非表示 · [`ForDisplay`](display.ja.md#比較から外すか表示だけで隠すか) | [GuideChoices](../tests/DisplayContracts/GuideChoices.cs) |
+| 01 | 在庫と配送条件を同じモデルから読み取る | 矩形配列、Flags、相互再帰を生成と Reflection で確認する · [`ByCoordinate`](generated-shapes.ja.md#矩形配列の場合) | [Program](../tests/StructuralView.GeneratorTests/Program.cs) |
+| 02 | 仕入先の型を変えずにロット別の在庫を追う | 型を変更せずに対象メンバーや要素の扱いを宣言する · [`Define`](schema-sources.ja.md#手元の型に合う方法を選ぶ) | [TypeRules](../tests/TypedPricing/TypeRules.cs) |
+| 03 | 数量に変更がないときは保存を省く | `HasChanges` は差分の有無と一致する · [`HasChanges`](selection.ja.md#結果を取り出す) | [CheckCaching](../tests/SelectionContracts/Program.cs) |
+| 04 | 箱の集計を必要な件数で打ち切る | `VisitValues` と `VisitChanges` は途中で停止できる · [`VisitChanges`](selection.ja.md#変更を一度だけ処理する) | [ArrayVisits](../tests/SelectionContracts/ArrayVisits.cs) |
+| 05 | 同じ基準価格で複数の値引きを監査する | 同じ定義の `Read` 同士で値と失敗を再利用し、別の定義で読んだツリーや比較結果の片側を拒否する · [`CompareTrees`](selection.ja.md#先に読み取った結果と比較する) | [TreeReuse](../tests/ChangeReuse/TreeReuse.cs) |
+| 06 | 価格の変更を全体で示すか内訳で示すかを決める | 属性で単一値と構造の扱いを選ぶ · [`StructureSchemaScalar`](type-rules.ja.md#宣言型の既定とメンバーごとの例外) | [Program](../tests/StructuralView.GeneratorTests/Program.cs) |
+| 07 | 封印コードの大文字と小文字だけは区別する | 型の既定を項目ごとに上書きしても他の項目に波及しない · [`WithComparer`](views.ja.md#属性が一つもないモデルを使う) | [TypeRules](../tests/TypedPricing/TypeRules.cs) |
+| 08 | 指定した明細の単価・数量・小計を確認する | `Read` の `Values` から指定した値を得る · [`Read`](selection.ja.md#結果を取り出す) | [CheckOrders](../tests/SelectionContracts/Program.cs) |
+| 09 | 絞り込み後も明細が元の何番目から移ったかを追う | 元の位置と並べ替え前後の順序を区別する · [`GetCounterpart`](display.ja.md#自作の画面に表示する) | [TreeNavigation](../tests/ChangeReuse/TreeNavigation.cs) |
+| 10 | キーの表記が違っても同じ棚に戻る | 相対パスを組み立てて部分ツリーを探す · [`RelativeTo`](tree.ja.md#一つの要素を起点に値を探す) | [TreeNavigation](../tests/ChangeReuse/TreeNavigation.cs) |
+| 11 | 翻訳した商品表示から元の明細を特定する | 表示用の識別子を変えても比較キーと元の位置をたどれる · [`GetSourcePath`](collection-display.ja.md) | [CollectionDisplay](../tests/DisplayContracts/CollectionDisplay.cs) |
+| 12 | 送料の移動後も以前の列設定を使う | 固定 ID の項目を再取得し、重複は拒否する · [`WithFieldId`](stable-ids.ja.md#保存から復元まで) | [StableIds](../tests/SelectionContracts/StableIds.cs) |
+| 13 | 必要な住所にだけ料金を追加する | 宣言型、共有した定義、特定の配置を区別する · [`ExtendShared`](bulk-pricing.ja.md) | [Program](../tests/ExtensionScopes/Program.cs) |
+| 14 | 同じ番号の部品と作業の金額を混同しない | 同じキーでも配置別に変換し、同じ配置の計算項目で変換を共有する · [`ExtendAll`](extensions.ja.md#単一値を一括で追加する) | [BulkPricing](../tests/ExtensionScopes/BulkPricing.cs) |
+| 15 | 選んだ明細だけの金額を計算する | ルートと明細に計算を追加し、対象外の計算は実行しない · [`Extend`](extensions.ja.md#二つの-get-が決めること) | [Program](../tests/TypedPricing/Program.cs) |
+| 16 | 画面で選んだ小計をコードと同じ条件で取得する | 合成後の項目を探索して選び、型付きの指定と結果を照合する · [`GetSelection`](selection.ja.md#項目を画面で選ぶ) | [TypedViews](../tests/TypedPricing/TypedViews.cs) |
+| 17 | 欠けた明細があっても単価を依頼順に並べる | `Select` で選んだ単価をキーで特定し、欠損を含めて指定順に取得する · [`ByKey`](keys.ja.md#取得件数が変わる指定を画面の行に戻す) | [CheckRequestedRows](../tests/SelectionContracts/Program.cs) |
+| 18 | 正確な価格と丸めた表示で検索を使い分ける | 値による絞り込みと表示後の文字列による絞り込みを使い分ける · [`WhereDisplayValue`](display.ja.md#表示文字列で要素を探す) | [PriceRecovery](../tests/TypedPricing/PriceRecovery.cs) |
+| 19 | 保存した棚と配置図の同じ場所を再び開く | 辞書のキーと値、矩形配列の座標を区別して復元する · [`ByCoordinate`](keys.ja.md#矩形配列のセルを座標で選ぶ) | [MapAndCoordinate](../tests/StructuralView.ViewKeys/MapAndCoordinate.cs) |
+| 20 | 数量が未入力なのか明細がないのか見分ける | 取得した null、親が null、要素なしを分ける · [`StructureValueStatus`](tree.ja.md#各ノードを出力する) | [CheckStates](../tests/SelectionContracts/Program.cs) |
+| 21 | 同じ表示でも金額と代替文字を区別する | 元の値を保ち、数値と代替文字、取得不能、エラーを扱う · [`WithVariant`](type-rules.ja.md#独自の状態型のまま比較表示する) | [StatefulPrices](../tests/TypedPricing/StatefulPrices.cs) |
+| 22 | 取込エラーから回復した商品だけを再確認する | 同じ表示でも取込エラーから通常値に戻った商品だけを選ぶ · [`WhereDisplayValue`](price-recovery.ja.md#検索と回復の判定を分ける) | [PriceRecovery](../tests/TypedPricing/PriceRecovery.cs) |
+| 23 | 保存した列を再利用し、削除された項目に気付く | 設定の順序とキーを保ち、不一致を検出する · [`SaveSelection`](keys.ja.md#保存した選択を復元する) | [Program](../tests/SelectionContracts/Program.cs) |
+| 24 | DB に保存した箱の指定を復元し、規則の変更を検出する | 入れ子の要素指定を分解し、順序、照合規則、キーを照合して再構成する · [`ExportSelection`](selection-parts.ja.md#保存する列) | [SelectionParts](../tests/SelectionContracts/SelectionParts.cs) |
+| 25 | 設定を修正する箇所を一度に知らせる | 不備を元の設定の番号に対応付ける · [`RestoreSelection`](keys.ja.md#設定画面で無効な指定をまとめて知らせる) | [SelectionScreen](../tests/SelectionContracts/SelectionScreen.cs) |
+| 26 | 見積書から請求書へ移した送料を同じ項目として追う | 移動した項目を削除と追加に分けず、同じ ID の変更として検出する · [`ExportStructure`](restart.ja.md#アプリの更新で定義が変わったら) | [StableIds](../tests/SelectionContracts/StableIds.cs) |
+| 27 | 単価改訂後も同じ部品の金額を取得する | 規則を再登録し、改訂を検出して選択を引き継ぐ · [`ExtendAll`](restart.ja.md#再帰する型の計算を再登録する) | [Reopen](../tests/ExtensionScopes/Reopen.cs) |
+| 28 | 見積書と社内画面で送料の見せ方を変える | モデルで宣言した既定値と画面固有の設定を照合する · [`WithMember`](display-defaults.ja.md#表示上の階層と順序を変える) | [DisplayDefaults](../tests/DisplayContracts/DisplayDefaults.cs) |
+| 29 | 左右で階層が違っても同じ送料の変更を追う | 左右に異なるスタイルを適用しても比較結果を保つ · [`GetCounterpart`](display.ja.md#左右で順序や階層を変える) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
+| 30 | 追加明細の各項目を別々の変更として数えない | 表示位置から元の値、直接の変更と関連する変更をたどる · [`GetSourceNode`](selection.ja.md#変更や表示行から項目の定義を調べる) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
+| 31 | 画面に一部しか出ない変更も集計する | 片側が隠れた場合を含めて左右の表示を照合する · [`GetCounterpart`](display.ja.md#変更を一件ずつ調べる) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
+| 32 | 言語や数値書式を変えても変更判定を保つ | 比較済みの値を複数の言語や数値書式で表示する · [`ForDisplay`](display.ja.md#表示言語と数値書式) | [Program](../tests/DisplayContracts/Program.cs) |
+| 33 | 画面を開く前に翻訳の不足を見つける | 入力を取得する前に不足している翻訳を見つける · [`GetMissingTranslations`](display-defaults.ja.md#不足の検査と表示時の補完) | [DisplayDefaults](../tests/DisplayContracts/DisplayDefaults.cs) |
+| 34 | 単価を取り直さず複数の精度で表示する | 同じ入力の再表示で値を取り直さない · [`ForDisplay`](rendering.ja.md#画面に表示した内容を再利用する) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
+| 35 | 保存した帳票と画面用の文字列を一致させる | Markdown・HTML・JSON・XML の文字列と書き込み結果を照合する · [`WriteJson`](rendering.ja.md#表示したレポートを-jsonxml-に出力する) | [Program](../tests/RenderContracts/Program.cs) |
+| 36 | 同じ変更を要約版と詳細版で共有する | 出力順や展開の深さを変え、表示済みの内容を再利用する · [`RenderMarkdown`](rendering.ja.md#縦持ちと横持ちの表を見比べる) | [ComparisonLayout](../tests/RenderContracts/ComparisonLayout.cs) |
+| 37 | 丸めると同額に見える単価の差を説明する | 表示言語や差分に合わせて見出しと注記を確認する · [`WithPath`](rendering.ja.md#表の文言を翻訳する) | [ComparisonLayout](../tests/RenderContracts/ComparisonLayout.cs) |
+| 38 | 配列の先頭の変更だけを確認して処理を終える | 全件の走査と途中終了で値や変更の順序を保つ · [`VisitValues`](selection.ja.md#変更を一度だけ処理する) | [ArrayVisits](../tests/SelectionContracts/ArrayVisits.cs) |
+| 39 | 別プロジェクトからも並べ替え後の明細を追う | 実パッケージを使ってモデルと利用側を別々に構築して実行する · [`ByKey`](../skills/structuralview/SKILL.ja.md) | [verify_usage](../eng/verify_usage.py) |
+| 40 | 配送先を改訂しても元の注文と請求先を保つ | 同じ住所を二か所に置き、一部を共有した改訂後も元の値を読める · [`CompareTrees`](design.ja.md#入力の不変性) | [ImmutableInputs](../tests/ChangeReuse/ImmutableInputs.cs) |
+| 41 | データが届く前に箱の項目を選び、後で数量を読む | 二重の繰り返しで定義と実要素を分け、入力なしで項目と祖先をたどれる · [`GetDescendants`](views.ja.md#繰り返しの中をたどる) | [CheckLogicalTree](../tests/SelectionContracts/Program.cs) |
+| 42 | キーの大文字と小文字が変わっても価格を比較する | 直接比較、再比較、左右の反転と全停止位置での通知を検査する · [`WithKey`](keys.ja.md#表記の違うコードを照合する) | [ComparisonOrder](../tests/SelectionContracts/ComparisonOrder.cs) |
+| 43 | 明細を隠したときに並べ替えが見えるか確かめる | 左右に見える明細から優先順と可視性を判定する · [`ForDisplay`](display.ja.md#自作の画面に表示する) | [DisplayOrder](../tests/DisplayContracts/DisplayOrder.cs) |
+| 44 | HTML の価格表で変更行と商品キーを照合する | 辞書の表示方法と表の配置ごとに見出し、セル、変更行を照合する · [`RenderHtml`](rendering.ja.md#一つの比較から-markdown-と-html-を作る) | [TableContent](../tests/RenderContracts/TableContent.cs) |
+| 45 | 表の空欄が未表示か欠損かを見分ける | 未投影、非表示、欠損、null、空文字列を区別する · [`RenderMarkdown`](display.ja.md#横持ちの欄が空くとき) | [TableContent](../tests/RenderContracts/TableContent.cs) |
+| 46 | 配送条件を組み合わせても追跡指定を復元する | 通常の列挙値とビット集合を分け、符号ビット、複合値、別名、未定義値と保存の範囲を確認する · [`All`](generated-shapes.ja.md#フラグごとの変更を調べる) | [FlagSelections](../tests/StructuralView.ViewKeys/FlagSelections.cs) |
+| 47 | 同じ商品を複数回量っても明細ごとに記録を追う | 商品番号から明細番号へ選び直し、同じ表示の状態変化と再計量を追う · [`RestoreSelection`](restart.ja.md#更新時に規則と項目-id-を点検する) | [OrderWeights](../tests/SelectionContracts/OrderWeights.cs) |
+| 48 | 並べ替え後も同じ明細と先頭の明細を区別する | 並べ替えた後、ID 7 は明細 7、先頭は明細 8 を指す。単価が同じ場合も ID を確認する · [`ByIndex`](keys.ja.md#一覧の照合方法を決める) | [GuideChoices](../tests/DisplayContracts/GuideChoices.cs) |
+| 49 | 値引きの確認に単価だけを表示し、送料の変更も監査に残す | 単価だけを比較すると変更は 1 件。比較後に送料を隠すと変更は 2 件で、うち 1 件が非表示 · [`ForDisplay`](display.ja.md#比較から外すか表示だけで隠すか) | [GuideChoices](../tests/DisplayContracts/GuideChoices.cs) |
 
 ## 適用範囲
 
