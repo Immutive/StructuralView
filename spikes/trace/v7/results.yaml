@@ -1,0 +1,18 @@
+base: c3c8cc56868137c4a604d88ac381f80157076f222841124a744264ec21547e07
+scope: "本体と生成器の3変更を一括で実装。試験パッチのみ。メモは既存のガイドに追加して提供。"
+conditions:
+  none: {ids: [A,B], input_extra: 0, mean_initial: 31624.5, mean_with_repair: 34104, score: 11, failed_of_36: 2, resubmissions: 2, mean_guide_churn: 22}
+  prose: {ids: [C,D], input_extra: 246, mean_initial: 30147.5, mean_with_repair: 30147.5, score: 12, failed_of_36: 0, resubmissions: 0, mean_guide_churn: 20}
+  yaml: {ids: [E,F], input_extra: 279, mean_initial: 27551, mean_with_repair: 27551, score: 12, failed_of_36: 0, resubmissions: 0, mean_guide_churn: 22}
+details:
+  - "匿名採点2名、72/72一致。共通試験は各案18件。AとBのみshadowGenで失敗。利用者ソース内に同名のSystem.Uriを宣言すると生成器だけ単一値に分類。2案に同じ指摘を返し各1回修正。追加3195、1764トークン。修正後各18件合格。採点は初回提出のまま。"
+  - "A〜FのJSONは提出差分と判断、観測記録。rowsは送信と出力のo200k_base数、シェル終了値、秒数、check文字列出現数、例外等の文字列検出。途中の意図的失敗やパイプ、説明中の言及もあるため自動的に手戻りと数えない。fixedのrowsは先頭4列のみ、追加操作分。patchは基準版からの全差分。"
+  - "初期メモを含むシェル入出力。内部推論、会話履歴再送、評価側、修正指示文、課金上のキャッシュ等は含まず。長期の文書保守工数は未計測。メモ更新0行。YAMLは3組のgoal/constraint/why。文書グラフの探索やリンク自動抽出を測る試験ではない。"
+  - "3課題を各担当の同一会話で扱い各条件2体。メモの同名型制約は試験に直結。理由単独の効果、形式の優位性、他の課題での見落とし率は推定不可。型名衝突は利用者ソースの1パターン。全てのアセンブリでの正確性は未保証。"
+  - "同じ基準版のlegacy.cs.txtで生成したlegacy.jsonを入力。全案で旧Url.Host選択の復元を拒否。単一値への暗黙移行はない。旧版はBASELINEを定義し新型の選択を必要とする2試験を除外。"
+environment: "Linux, Python 3.12, PyYAML, tiktoken 0.14.0, .NET SDK 10.0.405。専用プロジェクトで実ソースをビルド。製品のnetstandard2.0生成器、.NET 11、全既存テスト、性能は未検証。"
+replay:
+  - "v7で python summary.py を実行すると集計を再計算する。"
+  - "新しい作業パスで python prepare.py /tmp/trial7 を実行。"
+  - "python replay.py /tmp/trial7 --check で初回のパッチを適用して提出試験を実行。別の新規パスで --fixed を加えると修正版を選べる。"
+  - "python validate.py /tmp/trial7/{oak,gold,birch,sky,jade,rose} で外部検査を再現。"
