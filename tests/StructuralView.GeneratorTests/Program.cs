@@ -25,6 +25,38 @@ Run("Editing P0: order selection and generated source baseline", () =>
     Execute(SpikeSource("Order.cs", "Baseline.cs"), checkAllWarnings: true);
 });
 
+Run("Editing P1: sparse null/default, shared paths and pruning", () =>
+    Execute(SpikeSource("Order.cs", "Runtime.cs", "Manual.cs"), checkAllWarnings: true));
+
+Run("Editing P2/P3: constructors, factories and keyed edits", () =>
+{
+    var source = EditingSource("Models.cs", "Examples.cs");
+    Execute(source, checkAllWarnings: true);
+    var (_, result) = Generate(source);
+    foreach (var tree in result.GeneratedTrees.Where(t => t.FilePath.EndsWith(".Editing.g.cs", StringComparison.Ordinal)))
+        Console.WriteLine($"Editing generated {Path.GetFileName(tree.FilePath)}: {tree.Length} chars");
+});
+
+Run("Editing P2: wrong type, key and subtotal cannot be assigned", () =>
+{
+    var (compiled, result) = Generate(EditingSource("Rejected.cs"));
+    Assert(!result.Diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error), string.Join("\n", result.Diagnostics));
+    var errors = compiled.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
+    Assert(errors.Select(d => d.Id).SequenceEqual(["CS1503", "CS1061", "CS1061"]),
+        string.Join("\n", errors.Select(d => d.ToString())));
+});
+
+Run("Editing P2: refuse ambiguous constructors without partial editing output", () =>
+{
+    var (_, result) = Generate(SpikeSource("Order.cs", "Markers.cs", "Ambiguous.cs"));
+    Assert(result.Diagnostics.Any(d => d.Id == "SVGEN002" && d.GetMessage().Contains("Ambiguous")) &&
+        !result.GeneratedTrees.Any(t => t.FilePath.EndsWith(".Editing.g.cs", StringComparison.Ordinal)), "ambiguous constructor");
+});
+
+string EditingSource(params string[] files) =>
+    SpikeSource(["Order.cs", "Runtime.cs", "Rows.cs", "Markers.cs", .. files])
+        .Replace("public sealed record Order(", "[GenerateStructureEdits] public sealed record Order(");
+
 string SpikeSource(params string[] names)
 {
     string Read(string name)

@@ -1,0 +1,24 @@
+name: Editing spike
+on:
+  pull_request:
+    paths:
+      - 'spikes/Editing/**'
+      - 'src/StructuralView.Generator/**'
+      - 'tests/StructuralView.GeneratorTests/**'
+permissions:
+  contents: read
+jobs:
+  editing:
+    if: github.head_ref == 'spike/171-immutable-editing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - run: dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
+      - run: dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net11.0
