@@ -1,0 +1,39 @@
+baseline: c4f3510b54aba997cad07a51631db63475141c479539b3788e985283fcb129ba
+scope: "Playground Case17 と Case49 の実装とテストを各コピーで変更。ブラウザーは1〜99のため据え置き100はC#で直接確認。UIは対象外。"
+design:
+  agents: {implementation: 7, grading: 4}
+  reviewers_per_patch: 2
+  trials: "初回ABCDE。YAMLの差を調べるためDとEのみ新しい担当で反復したのがXとY。"
+  blind: "担当者には仮説、他案、追加検査を非開示。資料自体は見える。採点者には条件、YAML、実行結果を伏せた。反復の採点者には利用場面一覧の原記述を補足。"
+  limits: "同系モデル、2課題は同じ会話。YAMLに既存の設計意図がある例を選択。一般的な変更への外挿不可。独立性は別の履歴と専用コピーによる。"
+  roslyn: "v3 の変更前12シンボルに対する static と constructors の参照候補を事前配布。LSPの有効性、都度の探索は評価外。"
+  auto: "YAMLを除いたv5で設問ごとに1024まで。YAML条件のみ同じ抜粋に既存設計情報を全文追加。"
+metrics:
+  tokens: "o200k_baseでシェル本文と出力の合計。初期配布を含む。モデル総消費量・料金は不明。"
+  rows: [shell_tokens, output_tokens, exit_code, seconds, check_invoked, exception_or_compile_error]
+  miss: "共通動作テスト11件中の不合格件数。修正前の自己テストは除く。"
+  quality: "rubric.txt の10項目。実装設計7、恒久テスト2、日英ガイド1。採点者間70/70一致。"
+  rework: "提出前の実装修正を要した自己テスト失敗。調査用コードのコンパイル失敗、元の例外再現とは分けた。"
+  docs: "ガイドとYAMLの追加行＋削除行。repairは提出後の別コピーで一覧2ファイルを補正した追加削除行。工数は未計測。"
+  archive: "各IDのJSONに作業記録、判断、実装パッチ、検証結果。全件でSelectionContractsとDisplayContractsを実行。"
+runs:
+  A: {tools: [], tokens: 29299, quality: 9, miss: 0, rework: 0, docs: 8, yaml: 0, repair: 4}
+  B: {tools: [roslyn], tokens: 27908, quality: 10, miss: 0, rework: 0, docs: 8, yaml: 0, repair: 0}
+  C: {tools: [auto], tokens: 23045, quality: 10, miss: 0, rework: 0, probe_errors: 2, docs: 12, yaml: 0, repair: 0}
+  D: {tools: [auto, roslyn], tokens: 25534, quality: 9, miss: 0, rework: 1, docs: 8, yaml: 0, repair: 4}
+  E: {tools: [auto, roslyn, yaml], tokens: 25112, quality: 9, miss: 0, rework: 0, docs: 8, yaml: 8, repair: 4}
+  X: {tools: [auto, roslyn], tokens: 26037, quality: 9, miss: 0, rework: 1, docs: 8, yaml: 0, repair: 4}
+  Y: {tools: [auto, roslyn, yaml], tokens: 27738, quality: 9, miss: 0, rework: 0, docs: 8, yaml: 0, repair: 4}
+findings:
+  - "単価据え置きで差分表示に単価が残らない場合の実装修正がDとXで発生。YAML条件の2案では発生せず。因果関係は未確定。"
+  - "5案でuse-casesの日英一覧に1件と2件の断定が残った。現行UIの入力範囲では正しいが、Run(100)の説明として不足。v2の構造検査は修正前後とも通過。"
+  - "Xの作業途中のコピーで失敗を観測。最終提出を再取得し再検証、再採点した。"
+replay:
+  environment: "Linux、Python 3.12、.NET SDK 10.0.405。v2とv5のrequirementsを導入。v3でdotnet build -c Release済みとする。"
+  instructions: "v6で実行。空きパスを指定。setup.pyはv3ビルド済み生成器0.4.0と実ソースを使用し、変更注入を無効化。採点やAI実装自体は再生成しない。"
+  commands:
+    - python score.py
+    - python setup.py /tmp/sv-replay
+    - python make.py /tmp/sv-replay
+    - python score.py /tmp/sv-replay --apply
+    - python verify.py /tmp/sv-replay lime iris snow fern opal plum mint
