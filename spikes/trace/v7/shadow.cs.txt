@@ -1,0 +1,8 @@
+#pragma warning disable CS0436
+using Immutive.StructuralView;
+var obj=new Holder(new System.Uri(5));
+bool Correct(StructureSchema<Holder> schema)=>schema.Read(obj).Values.Single().Value is 5;
+Console.WriteLine("shadowGen "+(Correct(Holder.StructureSchema)?"PASS":"FAIL"));
+Console.WriteLine("shadowRef "+(Correct(StructureSchema.From<Holder>("same"))?"PASS":"FAIL"));
+[GenerateStructureSchema("same")] internal sealed record Holder(System.Uri Value);
+namespace System {internal sealed record Uri(int Number);}
