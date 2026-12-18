@@ -169,9 +169,10 @@
         Input($"{table.Id}/{row.Token}/{cell.Id}", cell, value);
         StateHasChanged();
     }
+    [Parameter] public EditorLayout? DefaultLayout { get; set; }
     [Parameter] public EditorLayout? Alternate { get; set; }
     private bool ja = true, busy, outline, custom;
-    private EditorLayout? Layout => custom ? Alternate : null;
+    private EditorLayout? Layout => custom ? Alternate : DefaultLayout;
     private Part[] Arrange(string parent, Part[] parts) => Layout?.Arrange(parent, parts) ?? parts;
     private int status, revision, page;
     private const int PageSize = 25;

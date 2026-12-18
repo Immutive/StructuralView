@@ -1,3 +1,4 @@
+import hashlib
 import os
 from pathlib import Path
 from statistics import median
@@ -124,11 +125,14 @@ with sync_playwright() as driver:
                 click("#tab-Products")
                 times.append(action_ms("#review", "#diff", expected))
             row_count = find("#diff tr").count()
+            digest = hashlib.sha256(find("#diff").inner_html().encode()).hexdigest()
             chars = find("#diff").evaluate("e => e.textContent.length")
             print(f"REVIEW rows={size} case={scenario} n=5 median_ms={median(times[2:]):.2f} "
-                  f"max_ms={max(times[2:]):.2f} html_rows={row_count} text_chars={chars}")
+                  f"max_ms={max(times[2:]):.2f} html_rows={row_count} text_chars={chars} sha256={digest}")
             if len(phases) >= 5:
                 metrics = [median(v) for v in zip(*(map(float, row.split()) for row in phases[-5:]))]
+                if scenario == "move":
+                    assert metrics[6] == (size + 2 if os.environ.get("FULL") else 2), metrics
                 print(f"PHASE rows={size} case={scenario} build/compare/display/pairs/html_ms/changes/pair_count/html_chars={metrics}")
 
         for size in (50, 10000):

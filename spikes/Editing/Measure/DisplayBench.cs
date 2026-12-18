@@ -42,6 +42,15 @@ internal static class DisplayBench
                         Console.WriteLine($"SIZE {count} {scenario} {rows}");
                         if (scenario == "move" && (full ? rows != count + 2 : rows != 2))
                             throw new InvalidOperationException("Unexpected reorder materialization");
+                        if (count == 50 && scenario == "move")
+                        {
+                            // The opt-in path must not change any subsequent regular traversal.
+                            int expected = count + 2;
+                            if (comparison.ForDisplay(style).EnumeratePairs().Count() != expected ||
+                                comparison.ForReview(new StructureStyle()).EnumeratePairs().Count() != expected ||
+                                comparison.ForReview(style with { DifferencesOnly = false }).EnumeratePairs().Count() <= expected)
+                                throw new InvalidOperationException("Regular or placement-aware projection changed");
+                        }
                         var output = new StringBuilder();
                         output.AppendLine($"{display.HiddenChangeCount}|{display.PartiallyVisibleChangeCount}|{display.UnrepresentedChangeCount}");
                         foreach (var entry in display.Changes)
