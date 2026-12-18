@@ -16,6 +16,34 @@ This guide explains the design and the reasons for it. The [order example](../ex
 
 For concurrent views, keep each caller's state independent. [Reusing a read result](#evaluation-and-reuse) can share values across comparisons. Your getters, predicates and comparers must also be safe to run concurrently. Comparing the same reference can skip reads entirely. To check editable inputs, [take independent snapshots](overview.md#take-snapshots-of-editable-data).
 
+## Business problems and adoption goals
+
+A reviewer sees only a price change, but the audit report lists two changes for the same order. What was the other change? Suppose both the price and shipping changed, but the reviewer approves discounts only. Compare both fields and hide shipping in the review view. The total is two, including one hidden change. Comparing only the price cannot tell the auditor whether shipping changed (example 49).
+
+**Adopt StructuralView to explain consistently which fields you read, which items correspond and what changed as you add screens and reports.** Share definitions and results for the same decision and vary the presentation by role. If decisions need different comparison scopes, select the fields before comparing.
+
+Numbers refer to [use cases and regression tests](use-cases.md). An example can support several goals. Use the [workflows](workflows.md) to see how the operations fit together.
+
+| Goal | Problem | What to verify | Examples |
+|---|---|---|---|
+| **Account for changes** | A history built from the review screen misses changes handled by other teams. | Trace [counts and counterparts](#display-and-output) back to one comparison. Expanding a new line still leaves one addition. | 03, 05, 06, 29, 30, 31, 36, 40, 49 |
+| **Track the same item** | Sorting or translation can lead a reviewer to compare different lines. | Choose [keys or positions](#match-elements-and-compare-values) for the task. Distinguish line 7 from the new first line, 8, even when prices match. | 02, 08, 09, 10, 11, 14, 17, 19, 39, 41, 42, 43, 47, 48 |
+| **Find records to review** | A blank or a placeholder can mask the difference between an unset value and a failed import. | Use [lookup status and value state](#value-state-and-lookup-status) to select only products that recovered from import errors. | 17, 18, 20, 21, 22, 37, 45 |
+| **Reuse calculations and decisions** | Implementing pricing per screen leads to conflicting charges and repeated price lookups. | Choose [where rules apply](#additions-and-their-scope) and [reuse results](#evaluation-and-reuse). Charge different rates for parts and labor with the same ID. | 01, 02, 03, 04, 05, 06, 07, 13, 14, 15, 16, 34, 38, 39, 40, 41 |
+| **Carry settings forward** | Moving columns or changing keys can silently redirect saved selections. | [Check selections on restore](#application-responsibilities-for-calculations-and-persistence) to distinguish fields you can reopen from those the user must repair. | 12, 19, 23, 24, 25, 26, 27, 46, 47 |
+| **Present one result to different audiences** | Rounding and layout can obscure why a Japanese operations screen and an English audit report differ. | Trace changes through different [displays and outputs](#display-and-output). Explain a difference even when the rounded prices look identical. | 11, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 43, 44, 45, 49 |
+
+## Library and application responsibilities
+
+| Area | StructuralView provides | The application handles |
+|---|---|---|
+| Input and editing | Read snapshots through a schema and evaluate values on demand. | Load data, provide editing controls, validate business rules, commit or cancel edits and supply immutable, acyclic snapshots. |
+| Matching and calculation | Apply configured keys, positions, comparers and calculations to produce values and changes. | Decide product identity, pricing, tax and approval rules. Adapt different models to a common definition for comparison. |
+| Display and audit | Preserve the connection to each change while formatting and arranging output. | Enforce permissions and restrict the data sent. Record who approved what and when, and retain audit evidence. Hidden values can remain accessible. |
+| Persistence and migration | Save and restore selections, compare definitions and report mismatches. | Manage storage and register rules again. Verify successor products and unit changes before deciding whether to migrate. |
+
+If a reviewer must never receive shipping data, compare the order for audit in an authorized context and send only permitted information to the reviewer. Hiding a field alone cannot enforce this restriction. For one-off lookups or mapping between types, see the [adoption guide](adoption.md).
+
 ## Design public APIs through examples
 
 Every public API needs a task you can try in the Playground. Include the example, both language guides and observable results in the same change. Start with a decision the user needs to make. For instance, [case 22](../site/Scenarios/Case22.cs) distinguishes a recovered error from matching text and an unavailable price. The [bin migration](../examples/Workflows/Audit.cs) checks whether two paths can identify the same shelf after a change in representation.
