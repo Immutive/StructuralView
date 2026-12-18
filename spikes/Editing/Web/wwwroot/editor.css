@@ -7,3 +7,8 @@
 #app .group.comparison{display:block;background:#f6f9fb;margin-bottom:1rem}
 .panel-grid{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:600px){.panel-grid{grid-template-columns:minmax(0,1fr)}}
+
+.queries label{display:grid;gap:.25rem;font-size:.85rem}.queries label:has([type=checkbox]){display:flex}
+.queries input,.queries select{min-width:0;max-width:10rem}.queries select{padding:.55rem;border:1px solid #bbcbd4;background:white;border-radius:.45rem}
+.summary{background:#eff8f5;border:1px solid #a5d5cb;padding:1rem;margin:.8rem 0;box-shadow:none}.summary output{font-size:1.3rem;font-weight:650;color:#08594e}.summary small{color:#3f5561}
+.group-row th{background:#e8f1f6;color:#264354;text-align:left}

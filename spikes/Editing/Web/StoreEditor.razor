@@ -1,0 +1,84 @@
+@using System.Globalization
+@using Immutive.StructuralView.Blazor
+@using Immutive.StructuralView.Editing
+@using Microsoft.AspNetCore.Components
+
+<AutoEditor TitleJa="配送設定" TitleEn="Store settings" Alternate="Layout" Model="Model"
+            SelectRows="SelectRows" RevealAll="ClearFilters">
+    <TableTools Context="grid">
+        @{
+            bool ja = grid.Japanese;
+        }
+        <div class="tools queries">
+            <button id="views" aria-pressed="@(linked ? "true" : "false")"
+                    @onclick="() => { linked = !linked; ClearFilters(); grid.ResetPage(); }">@(ja ? "集計と絞り込み" : "Linked views")</button>
+            @if (linked)
+            {
+                <label>@(ja ? "商品名を含む" : "Name contains")
+                    <input id="name-query" @bind="needle" @bind:event="oninput" @bind:after="grid.ResetPage" />
+                </label>
+                <label>@(ja ? "最低単価" : "Minimum price")
+                    <input id="min-price" type="number" min="0" step="any" @bind="minimum" @bind:after="grid.ResetPage" />
+                </label>
+                <label>@(ja ? "並び順" : "Sort")
+                    <select id="sort" @bind="sort" @bind:after="grid.ResetPage">
+                        <option value="">@(ja ? "元の順序" : "Original")</option>
+                        <option value="name">@(ja ? "商品名" : "Name") ↑</option>
+                        <option value="price">@(ja ? "単価" : "Price") ↑</option>
+                        <option value="high">@(ja ? "単価" : "Price") ↓</option>
+                        <option value="id">ID ↓</option>
+                    </select>
+                </label>
+                <label><input type="checkbox" id="group" @bind="group" @bind:after="grid.ResetPage" />@(ja ? "単価別に分類" : "Group by price")</label>
+                <button id="clear-query" @onclick="() => { ClearFilters(); grid.ResetPage(); }">@(ja ? "条件解除" : "Clear filters")</button>
+            }
+        </div>
+        @if (linked)
+        {
+            <section class="summary" aria-live="polite">
+                <strong>@(ja ? "抽出結果の集計" : "Filtered summary")</strong>
+                <output id="matches">@selection.Items.Count</output> ·
+                @(ja ? "合計" : "Total") <output id="sum">@selection.Items.Sum(p => p.Total).ToString("0.00", CultureInfo.InvariantCulture)</output>
+                @if (selection.Items.FirstOrDefault() is { } first)
+                {
+                    <div class="tools">
+                        <span id="featured">@(ja ? "先頭の商品" : "First match") · @first.Name</span>
+                        <button id="raise" disabled="@(first.Price > 999998)" @onclick='() => grid.Set(0, "Price", (first.Price + 1).ToString(CultureInfo.InvariantCulture))'>@(ja ? "単価を +1" : "Price +1")</button>
+                    </div>
+                }
+                <small>@(ja ? "全ページの有効な入力値を集計します。行の追加・移動は集計を閉じて操作できます。" : "Uses valid values on all pages. Close linked views to add or move rows.")</small>
+            </section>
+        }
+    </TableTools>
+</AutoEditor>
+
+@code {
+    [Parameter, EditorRequired] public EditorModel Model { get; set; } = default!;
+    [Parameter, EditorRequired] public EditorLayout Layout { get; set; } = default!;
+    private readonly TableView<Product> selection = new();
+    private string needle = "", sort = "";
+    private decimal? minimum;
+    private bool linked, group;
+
+    private void ClearFilters()
+    {
+        needle = sort = "";
+        minimum = null;
+        group = false;
+    }
+
+    private Table SelectRows(Table source)
+    {
+        if (!linked) return source;
+        return selection.Select(source,
+            p => p.Name.Contains(needle, StringComparison.OrdinalIgnoreCase) && p.Price >= (minimum ?? 0),
+            sort switch
+            {
+                "name" => p => p.Name,
+                "price" or "high" => p => p.Price,
+                "id" => p => p.Id,
+                _ => null
+            }, sort is "id" or "high",
+            group ? p => "· " + p.Price.ToString(CultureInfo.InvariantCulture) : null);
+    }
+}

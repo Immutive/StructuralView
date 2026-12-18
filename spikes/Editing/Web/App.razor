@@ -7,7 +7,7 @@
 <div class="modes"><a href="./">注文 / Order</a><a href="?store=50">配送設定 / Store</a><a href="?store=10000">10,000 行 / Stress</a></div>
 @if (size != 0)
 {
-    <AutoEditor TitleJa="配送設定" TitleEn="Store settings" Alternate="StoreLayout" Model="model" />
+    <StoreEditor Model="model" Layout="StoreLayout" />
     <aside>シミュレーション / Synthetic data · @size</aside>
 }
 else

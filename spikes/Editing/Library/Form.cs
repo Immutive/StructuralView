@@ -7,14 +7,20 @@ public abstract record Part(string Id);
 public sealed record Group(string Id, Part[] Children) : Part(Id);
 public sealed record Row(int Token, bool Added, bool Moved, Part[] Cells, Action<int> Move,
     Action Remove, Action Restore);
-public sealed record Table(string Id, int Count, Func<int, Row> At, Func<int, int> Locate, int Removed, bool Changed, Action Reset) : Part(Id);
+public sealed record Table(string Id, int Count, Func<int, Row> At, Func<int, int> Locate, int Removed, bool Changed, Action Reset) : Part(Id)
+{
+    public Func<int, object?>? Preview { get; init; }
+    public Func<int, string>? GroupAt { get; init; }
+    public bool IsView { get; init; }
+}
 public sealed record Cell(string Id, object? Value, object? Original, bool Changed,
     Func<string, bool>? TrySet, Action? Restore) : Part(Id)
 {
+    public Func<string,bool>? CanSet { get; init; }
     public static Cell Read(string id, object? value) => new(id, value, value, false, null, null);
     public static Cell Bind<T>(string id, Field<T> field)
     {
-        bool Set(string text)
+        bool Set(string text, bool apply)
         {
             object value;
             if (typeof(T) == typeof(int) && int.TryParse(text, NumberStyles.Integer,
@@ -24,12 +30,13 @@ public sealed record Cell(string Id, object? Value, object? Original, bool Chang
                 CultureInfo.InvariantCulture, out decimal number)) value = number;
             else if (typeof(T) == typeof(string)) value = text;
             else return false;
-            field.Set((T)value);
+            if (apply) field.Set((T)value);
             return true;
         }
         if (typeof(T) != typeof(int) && typeof(T) != typeof(decimal) && typeof(T) != typeof(string))
             throw new NotSupportedException($"No editor for {id}");
-        return new(id, field.Value, field.OriginalValue, field.IsChanged, Set, field.Revert);
+        return new(id, field.Value, field.OriginalValue, field.IsChanged, text => Set(text, true), field.Revert)
+            { CanSet = text => Set(text, false) };
     }
 
     // Only build display bindings for requested rows. Read derived values from the edited row.
@@ -45,6 +52,6 @@ public sealed record Cell(string Id, object? Value, object? Original, bool Chang
                 describe(rows.At(i), item), index => rows.Move(k, index),
                 () => rows.Remove(k), () => rows.Revert(k));
         }
-        return new(id, rows.Count, At, rows.Locate, rows.Removed, rows.Changed, rows.RevertAll);
+        return new(id, rows.Count, At, rows.Locate, rows.Removed, rows.Changed, rows.RevertAll) { Preview = i => rows.PreviewAt(i) };
     }
 }

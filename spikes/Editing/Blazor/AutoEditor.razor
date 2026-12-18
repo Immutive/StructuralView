@@ -1,3 +1,5 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
 @using System.Globalization
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
@@ -40,23 +42,31 @@
             else if (!dirty) { <p>@T("変更はありません。", "No changes.")</p> }
             else { <div class="scroll" id="diff">@Model.Compare(ja)</div> }
         }
-        else if (parts.First(p => p.Id == tab) is Table table)
+        else if (parts.First(p => p.Id == tab) is Table source)
         {
+            var table = SelectRows?.Invoke(source) ?? source;
             int last = Math.Max(0, (table.Count - 1) / PageSize);
             page = Math.Min(last, page);
             int start = page * PageSize;
             int stop = Math.Min(table.Count, start + PageSize);
             var visible = Enumerable.Range(start, stop - start).Select(table.At).ToArray();
             var cells = visible.Select(row => Arrange(table.Id, row.Cells)).ToArray();
+            @if (TableTools != null)
+            {
+                @TableTools(new GridContext(table, ja, FirstPage, (i,id,value) => EditFromView(table,i,id,value)))
+            }
             <div class="tools">
                 <h2>@Name(table.Id) · @table.Count</h2>
                 @if (table.Removed > 0) { <span>@T("削除", "Removed") @table.Removed</span> }
-                @if (Model.Add.TryGetValue(table.Id, out var add))
+                @if (!table.IsView && Model.Add.TryGetValue(table.Id, out var add))
                 {
                     <button id="add" @onclick="() => { Change(add); page = table.Count / PageSize; }">＋ @T("追加", "Add")</button>
                 }
+                <button id="copy-grid" disabled="@(Invalid || table.Count == 0)" @onclick="() => Copy(table)">@T("全ページの編集列をコピー", "Copy editable columns · all pages")</button>
                 <button id="reset-table" @onclick="() => Clear(table.Id, table.Reset)">@T("表を戻す", "Reset table")</button>
             </div>
+            <input type="hidden" id="paste-grid" @onchange="e => Paste(table, e.Value?.ToString())" />
+            <output id="clipboard-status" aria-live="polite">@clipboardStatus</output>
             @if (last > 0)
             {
                 <div class="paging">
@@ -82,6 +92,10 @@
                             int i = index;
                             var row = visible[i - start];
                             var prefix = $"{table.Id}/{row.Token}";
+                            @if (table.GroupAt is { } groupAt && (i == start || groupAt(i) != groupAt(i - 1)))
+                            {
+                                <tr class="group-row"><th colspan="@(row.Cells.Length + 1)">@groupAt(i)</th></tr>
+                            }
                             <tr @key="row.Token" data-row="@row.Token">
                                 @foreach (var col in cells[i - start].Cast<Cell>())
                                 {
@@ -89,8 +103,8 @@
                                 }
                                 <td class="actions">
                                     @if (row.Added || row.Moved) { <strong>@(row.Added ? "+" : "↕")</strong> }
-                                    <button class="up" aria-label="@T("上へ", "Up")" disabled="@(i == 0)" @onclick="() => Change(() => row.Move(i - 1))">↑</button>
-                                    <button class="down" aria-label="@T("下へ", "Down")" disabled="@(i + 1 == table.Count)" @onclick="() => Change(() => row.Move(i + 1))">↓</button>
+                                    <button class="up" aria-label="@T("上へ", "Up")" disabled="@(table.IsView || i == 0)" @onclick="() => Change(() => row.Move(i - 1))">↑</button>
+                                    <button class="down" aria-label="@T("下へ", "Down")" disabled="@(table.IsView || i + 1 == table.Count)" @onclick="() => Change(() => row.Move(i + 1))">↓</button>
                                     <button class="undo-row" @onclick="() => Clear(prefix, row.Restore)">@T("戻す", "Undo")</button>
                                     <button class="remove" @onclick="() => Clear(prefix, row.Remove)">@T("削除", "Delete")</button>
                                 </td>
@@ -144,6 +158,17 @@
     [Parameter, EditorRequired] public EditorModel Model { get; set; } = default!;
     [Parameter] public string TitleJa { get; set; } = "編集";
     [Parameter] public string TitleEn { get; set; } = "Edit";
+    [Parameter] public Func<Table,Table>? SelectRows { get; set; }
+    [Parameter] public RenderFragment<GridContext>? TableTools { get; set; }
+    [Parameter] public Action? RevealAll { get; set; }
+    private void FirstPage() { page = 0; StateHasChanged(); }
+    private void EditFromView(Table table, int index, string id, string value)
+    {
+        var row = table.At(index);
+        var cell = row.Cells.OfType<Cell>().Single(c => c.Id == id && c.TrySet != null);
+        Input($"{table.Id}/{row.Token}/{cell.Id}", cell, value);
+        StateHasChanged();
+    }
     [Parameter] public EditorLayout? Alternate { get; set; }
     private bool ja = true, busy, outline, custom;
     private EditorLayout? Layout => custom ? Alternate : null;
@@ -240,6 +265,7 @@
     }
     private void Locate(Part[] parts)
     {
+        RevealAll?.Invoke();
         var path = errors.Concat(domain.Keys).Order(StringComparer.Ordinal).First().Split('/');
         tab = path[0];
         if (parts.First(p => p.Id == tab) is Table table &&

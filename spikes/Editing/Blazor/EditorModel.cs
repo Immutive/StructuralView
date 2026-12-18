@@ -7,3 +7,6 @@ public sealed record EditorModel(Func<Part[]> Describe, Func<bool> Changed, Acti
     Func<string, bool, string> Label, Func<bool, Microsoft.AspNetCore.Components.MarkupString> Compare, Func<Task<bool>> Save,
     IReadOnlyDictionary<string, Action> Add, Func<Cell, string, bool> Accept,
     Func<bool, IReadOnlyDictionary<string, string>>? Validate = null);
+
+// The host can compose another view over the same selection and edit by bound cell.
+public sealed record GridContext(Table Table, bool Japanese, Action ResetPage, Action<int,string,string> Set);

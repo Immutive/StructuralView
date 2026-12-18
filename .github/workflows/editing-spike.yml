@@ -66,8 +66,10 @@ jobs:
           python -m pip install -r site/browser-requirements.txt
           python -m playwright install --with-deps chromium
           python -m http.server 8181 --bind 127.0.0.1 --directory "$RUNNER_TEMP/editor/wwwroot" >/dev/null 2>&1 &
-          trap 'kill $!' EXIT
+          server=$!
+          trap 'kill "$server"' EXIT
           mkdir -p "$RUNNER_TEMP/editor/screens"
+          python spikes/Editing/browser-grid.py
           FULL=1 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control.log"
           python spikes/Editing/browser.py | tee "$RUNNER_TEMP/current.log"
           python spikes/Editing/browser.py | tee "$RUNNER_TEMP/current2.log"
