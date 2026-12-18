@@ -1,0 +1,130 @@
+{
+  "groups": {
+    "A": {
+      "scores": [
+        12,
+        12
+      ],
+      "mean": 12,
+      "question_mean": [
+        4.0,
+        4.0,
+        0.0,
+        4.0
+      ],
+      "misses_first_three": [
+        3,
+        3
+      ],
+      "reads": 1,
+      "unique": 1,
+      "source_tokens": 417,
+      "initial_tokens": 330,
+      "input_tokens": 747,
+      "answer_tokens": 649,
+      "document_tokens": 0,
+      "lines": 0,
+      "validation_ms": null,
+      "edits": [
+        0,
+        0,
+        0
+      ]
+    },
+    "B": {
+      "scores": [
+        13,
+        13
+      ],
+      "mean": 13,
+      "question_mean": [
+        4.0,
+        3.0,
+        2.0,
+        4.0
+      ],
+      "misses_first_three": [
+        3,
+        3
+      ],
+      "reads": 1,
+      "unique": 1,
+      "source_tokens": 417,
+      "initial_tokens": 463,
+      "input_tokens": 880,
+      "answer_tokens": 655,
+      "document_tokens": 133,
+      "lines": 5,
+      "validation_ms": null,
+      "edits": [
+        0,
+        2,
+        1
+      ]
+    },
+    "C": {
+      "scores": [
+        13,
+        13
+      ],
+      "mean": 13,
+      "question_mean": [
+        4.0,
+        3.0,
+        2.0,
+        4.0
+      ],
+      "misses_first_three": [
+        3,
+        3
+      ],
+      "reads": 1,
+      "unique": 1,
+      "source_tokens": 417,
+      "initial_tokens": 531,
+      "input_tokens": 948,
+      "answer_tokens": 667,
+      "document_tokens": 201,
+      "lines": 14,
+      "validation_ms": 0.367,
+      "edits": [
+        0,
+        2,
+        3
+      ]
+    },
+    "D": {
+      "scores": [
+        15,
+        15
+      ],
+      "mean": 15,
+      "question_mean": [
+        4.0,
+        3.0,
+        4.0,
+        4.0
+      ],
+      "misses_first_three": [
+        1,
+        1
+      ],
+      "reads": 1,
+      "unique": 1,
+      "source_tokens": 417,
+      "initial_tokens": 728,
+      "input_tokens": 1145,
+      "answer_tokens": 678,
+      "document_tokens": 398,
+      "lines": 22,
+      "validation_ms": 0.633,
+      "edits": [
+        2,
+        2,
+        5
+      ]
+    }
+  },
+  "agreement": 64,
+  "pairs": 64
+}
