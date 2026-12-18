@@ -6,6 +6,7 @@ Run [dev.py](dev.py) from the repository root with Python 3.12 and Git. Commands
 
 ```sh
 python eng/dev.py resume
+python eng/dev.py trace
 python eng/dev.py context --change "HiddenChangeCount"
 python eng/dev.py context --path site/Scenarios/Case49.cs
 python eng/dev.py check quick
@@ -15,6 +16,7 @@ python eng/dev.py check bookmarks --base origin/main
 | After `python eng/dev.py` | What it does |
 |---|---|
 | `resume` | Read the version, design principles, Git status, last commit and changes. Check issues and PRs separately. |
+| `trace [--base REF]` | Write a trace graph and review findings as HTML and JSON. |
 | `context` | Find design decisions and checks by request, path or Git diff. |
 | `check quick` | Run the pre-build part of [verify.py](verify.py), including the Python tests, project list, paired guides, examples, required setup links and section order. No .NET build. |
 | `check contracts` | Run quick checks, build and exercise the contracts, examples and package. Add `--aot` for the Linux x64 Native AOT path. |
@@ -26,9 +28,24 @@ python eng/dev.py check bookmarks --base origin/main
 | `check published` | Read the live Pages site over HTTPS. Verify URLs, language and revision against HEAD before testing the published app. No deployment. |
 | `check pr NUMBER` | With authenticated GitHub CLI, check a clean checkout, a same-repository PR to main, fast-forward ancestry, merge status and the latest Verify run. Review comments and recheck the head before integrating. |
 
-`REF` defaults to local `origin/main`. No fetch is implicit. Use a known previous commit when both refs point at the same revision. CI uses the PR base or the previous main commit. Keep old anchors with `<a id="old-heading"></a>`. The check applies the current renderer to both sets of sources. If routing or slug generation changes, also compare the generated sites.
+For `check bookmarks` and `check site`, `REF` defaults to local `origin/main`. No fetch is implicit. Use a known previous commit when both refs point at the same revision. CI uses the PR base or the previous main commit. Keep old anchors with `<a id="old-heading"></a>`. The check applies the current renderer to both sets of sources. If routing or slug generation changes, also compare the generated sites.
 
 Add `--full` to `check site` or `check browser` to exercise every input, search destination and four viewport widths locally. Ordinary CI tests every example at 7 and 33 in Chromium and checks all inputs in .NET. These checks do not measure usability.
+
+## Trace goals and review possible retirements
+
+```sh
+python eng/dev.py trace
+python eng/dev.py trace --base origin/main
+```
+
+Run on the checkout you want to inspect. The Japanese view uses the [design](../docs/design.md) and [use-case](../docs/use-cases.md) tables, source, tests and recorded outputs from the working tree. This standard-library command neither fetches nor builds or runs tests. It replaces `artifacts/trace/index.html` and `graph.json`. Open the standalone HTML offline. Check for uncommitted content before sharing. External source links point to HEAD. Keep generated files out of Git.
+
+- **Explore.** Start with a goal or search for a symbol or path. Follow example 49 to its expectation, rationale, implementation reference and test file shared with example 48. JSON contains the same nodes and edges. Edge evidence distinguishes written associations (`document`), conventions (`convention`) and possible matches (`name`). IDs containing line numbers are local to a snapshot. Declaration hints scan top-level core C# files. Verify overloads and generated code separately.
+- **Review.** Simulate removing a goal or example to see shared links and goals losing their last example. After editing, give `--base REF` a local commit from before the change. It compares associations by example number and goal, design section, example title, API name or test path. Renaming, moving or renumbering can also remove links. Without a base, only the current snapshot is inspected.
+- **Decide.** Check nearby design text, workflows, external consumers, persisted settings, compatibility and previous defects. Restore missing links. Before consolidating tests, check that the replacement catches the same failure. Review any retirement with its migration plan. Nothing is deleted.
+
+Review findings do not fail the command. Invalid table formats and missing base revisions can stop generation with a nonzero exit code. Check the exit status and file timestamp before relying on existing output.
 
 ## Trace a decision
 
