@@ -1,0 +1,22 @@
+- id: G
+  text: 設定の破損と入力の欠損を区別し、修復可能にする。
+- id: R1
+  from: G
+  text: 入力に無い値は Missing。キーの版不整合は復元失敗。設定は保持する。
+  detail: 入力前に復元する。Errors は各指定の最初の不備を保存順で返し、全体の不備は SelectionIndex が null。
+  file: docs/selection-parts.ja.md
+- id: R2
+  from: G
+  text: 保存した順序と階層、キー列の完全性を検査し、再採番で不備を隠さない。
+  detail: 選択番号と深さの欠番・重複を検査。キー3列は全値または全null。入力辞書の比較器による重複は読取時に判明する。
+  file: docs/selection-parts.ja.md
+- id: R3
+  from: G
+  text: 同一項目で同じ数値の列挙キーは別名も一つの指定に統合する。
+  detail: v0.4.0 では入力に存在しない場合も Select が重複を拒否する。
+  file: docs/compatibility.ja.md
+- id: R4
+  from: G
+  text: 選択後のスキーマで保存し選択前に復元する。条件式とnullキーは保存しない。
+  detail: Where、WhereDisplayValue、nullキーの保存は NotSupportedException。スキーマを逆に使うと InvalidOperationException。
+  file: docs/selection-parts.ja.md
