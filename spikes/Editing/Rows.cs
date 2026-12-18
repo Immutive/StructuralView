@@ -87,6 +87,8 @@ namespace Immutive.StructuralView.Editing
             return cursor.Find()?.Children?.ContainsKey(id) == true
                 ? rebuild(new(item, cursor.Child(id))) : item;
         }
+        internal int Locate(int token) => State?.Order.IndexOf(token)
+            ?? ((uint)token < (uint)original.Count ? token : -1);
         internal int TokenAt(int index) => IdAt(index);
         internal TFields At(int index)
         {

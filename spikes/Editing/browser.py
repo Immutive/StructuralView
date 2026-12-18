@@ -88,6 +88,27 @@ with sync_playwright() as driver:
         shot("review")
         assert not errors, errors
         print("PASS WASM: language / precision / pending text / moves / revert / save retry / 375px")
+        def action_ms(selector, target, text):
+            # Measure inside the page, excluding the Playwright transport and locator wait.
+            return find(selector).evaluate("""async (button, args) => {
+                const [selector, text] = args;
+                if (button.disabled) throw Error("Disabled " + button.id);
+                const rendered = new Promise((resolve, reject) => {
+                    const timer = setTimeout(() => reject(Error("Timeout " + selector)), 20000);
+                    const observer = new MutationObserver(() => {
+                        const node = document.querySelector(selector);
+                        if (!node || !node.textContent.includes(text)) return;
+                        clearTimeout(timer);
+                        observer.disconnect();
+                        resolve(performance.now());
+                    });
+                    observer.observe(document.querySelector("#app"), {subtree:true, childList:true, characterData:true});
+                });
+                const start = performance.now();
+                button.click();
+                return (await rendered) - start;
+            }""", [target, text])
+
         for size in (50, 10000):
             page.set_viewport_size({"width": 1440, "height": 900})
             page.goto(f"http://127.0.0.1:8181/?method={size}")
@@ -123,7 +144,9 @@ with sync_playwright() as driver:
             column(24, "Retention").fill("1e-")
             click('[data-row="24"] .down')
             expect(find("#tab-Compounds")).to_contain_text("! 1")
-            click("#next")
+            click("#review")
+            expect(find("#save")).to_be_disabled()
+            click("#locate")
             expect(column(24, "Retention")).to_have_value("1e-")
             expect(column(24, "Retention")).to_have_attribute("aria-invalid", "true")
             column(24, "Retention").fill("7.5")
@@ -165,10 +188,9 @@ with sync_playwright() as driver:
                 p95 = sorted(series)[ceil(len(series)*0.95)-1]
                 print(f"METHOD rows={size} visible=25 n={len(series)} {label}_ms median={median(series):.2f} p95={p95:.2f}")
             shot(f"method-{size}")
-            click("#review")
-            expect(find("#diff")).to_contain_text("44.25", timeout=20000)
-            click("#save")
-            expect(find("#status")).to_have_text("Saved", timeout=20000)
+            first_review = action_ms("#review", "#diff", "44.25")
+            first_save = action_ms("#save", "#status", "Saved")
+            print(f"METHOD rows={size} mixed_review_ms={first_review:.2f} mixed_save_ms={first_save:.2f}")
             click("#tab-Detector")
             expect(start).to_have_value("30")
             expect(end).to_have_value("40")
@@ -179,6 +201,22 @@ with sync_playwright() as driver:
             click("#first")
             click("#next")
             expect(column(25, "Retention")).to_have_value("7.5")
+            # Single-row changes, each committed against the previous successfully saved snapshot.
+            if size == 10000:
+                click("#last")
+            timings = []
+            for n in range(13):
+                value = str(51 + n)
+                column(size - 1, "Retention").fill(value)
+                expect(find(f'[data-row="{size-1}"] [data-field="Upper"]')).to_have_text(value+".25")
+                review = action_ms("#review", "#diff", value+".25")
+                save = action_ms("#save", "#status", "Saved")
+                click("#tab-Compounds")
+                expect(column(size - 1, "Retention")).to_have_value(value)
+                if n >= 2:
+                    timings.append((review, save))
+            for label, series in zip(("review", "save"), zip(*timings)):
+                print(f"METHOD rows={size} n=11 {label}_ms median={median(series):.2f} max={max(series):.2f}")
             assert not errors, errors
             print(f"PASS METHOD {size}: nested errors / same names / page boundary / commit")
     except Exception:

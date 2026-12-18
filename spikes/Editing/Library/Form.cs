@@ -7,7 +7,7 @@ public abstract record Part(string Id);
 public sealed record Group(string Id, Part[] Children) : Part(Id);
 public sealed record Row(int Token, bool Added, bool Moved, Part[] Cells, Action<int> Move,
     Action Remove, Action Restore);
-public sealed record Table(string Id, int Count, Func<int, Row> At, int Removed, bool Changed, Action Reset) : Part(Id);
+public sealed record Table(string Id, int Count, Func<int, Row> At, Func<int, int> Locate, int Removed, bool Changed, Action Reset) : Part(Id);
 public sealed record Cell(string Id, object? Value, object? Original, bool Changed,
     Func<string, bool>? TrySet, Action? Restore) : Part(Id)
 {
@@ -45,6 +45,6 @@ public sealed record Cell(string Id, object? Value, object? Original, bool Chang
                 describe(rows.At(i), item), index => rows.Move(k, index),
                 () => rows.Remove(k), () => rows.Revert(k));
         }
-        return new(id, rows.Count, At, rows.Removed, rows.Changed, rows.RevertAll);
+        return new(id, rows.Count, At, rows.Locate, rows.Removed, rows.Changed, rows.RevertAll);
     }
 }

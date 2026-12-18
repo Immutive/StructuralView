@@ -78,10 +78,29 @@ find spikes/Editing/Measure/obj -name '*.g.cs' -path '*/generated/*' -print0 | x
 
 注文固有の非空・非コメント行を比較。既存画面の注文入力部分は App.razor 57–83 行、App.razor.cs 88–117 行、Workshop.cs 51–59 行で計 60 行。試作の Web/App.razor 全体は 52 行で、ほかに編集の属性指定とプロジェクト参照が必要。既存画面には選択や複数の出力形式があり、試作には保存再試行や個別取消がある。比較範囲が異なるので一律の削減率とはみなさない。共通コンポーネントと生成器の開発費もある。
 
-判断案は **編集基盤の試作を継続し、汎用 UI の公開は保留**。制約は、単一階層のグループと表、注文内で一意な項目名、int・decimal・string、アプリ側の新規行 Factory。画面では入力ごとに候補と表示項目を再構築するため、一括計測の効果をそのまま期待できない。大きな表の仮想化、入力確定時の再構築、コンストラクタ検証失敗の UI 表示、同名項目を持つ別モデル、公開 API の絞り込みが次の検証対象。
+P5 時点の判断案は **編集基盤の試作を継続し、汎用 UI の公開は保留**。制約は、単一階層のグループと表、注文内で一意な項目名、int・decimal・string、アプリ側の新規行 Factory。当時の画面では入力ごとに候補と表示項目を再構築するため、一括計測の効果をそのまま期待できない。大きな表の仮想化、入力確定時の再構築、コンストラクタ検証失敗の UI 表示、同名項目を持つ別モデル、公開 API の絞り込みが次の検証対象。
 
 ### Regression checks
 
 - The [first browser run](https://github.com/Immutive/StructuralView/actions/runs/50305865128/job/155171329931) showed “Delivery” in the Japanese UI. The host now starts with the Japanese satellite culture. The test checks both translated field names and language changes while editing.
 - [browser.py](browser.py) also checks that the exact fee survives a failed save followed by a successful retry. The CI artifact contains the static wwwroot and screenshots, with a seven-day retention period.
 - [Examples.cs](Examples.cs) checks that a second lookup in a large table detects an ambiguous key and that newly inserted rows remain accessible after indexing.
+
+## Method editor · additional WASM checks
+
+Use the same publish command and browser runner as P4. Open [50 compounds](http://127.0.0.1:8181/?method=50)
+or [10,000 compounds](http://127.0.0.1:8181/?method=10000). The data is synthetic and never sent to an instrument.
+[MethodLab.cs](Web/MethodLab.cs) contains the model, translations, validation mapping and in-memory save.
+
+### 保存前に何を保証するか
+
+- 二つのチャンネルが同じ TimeWindow インスタンスから始まる。信号側の開始時刻を 10 から 30 にすると終了時刻 20 を越える。TimeWindow のコンストラクタが拒否したときに、信号側の 2 項目だけにエラーを付ける。参照側は 10 ～ 20 のまま。終了時刻を 40 に直すと確認・保存できる。
+- グループ内の項目はルートからの経路、表内は表と行トークンと項目で入力を識別する。25 行目で不完全な数値を入力し、26 行目へ移動させる。非表示のページにもエラーがあることをタブで示す。変更確認からエラー行を含むページへ戻り、移動先で訂正し、保存後の並びと値を検査する。
+- 行は 25 行ごとにページを切り替える。スクロール仮想化は使っていない。表示中の行だけを評価し、更新した行の上限値を再計算する。全体の比較と保存には改めてモデルを再構築する。変更された行の構築に失敗し得るモデルには、別途エラーの対応付けが必要。
+- この試作で扱う表はルート直下、列はスカラー。グループは再帰的に表示する。エラーの対応付けと翻訳の補足はアプリ側で記述する。任意の項目 ID に含まれる区切り文字のエスケープや、エラー項目自体への自動フォーカスは未対応。
+
+### Browser timing protocol
+
+The browser test checks 25 rendered rows at both sizes. It edits the final row after a structural change and waits for both the input revision and the computed upper limit to appear in the DOM. A MutationObserver timestamps this update. The next requestAnimationFrame callback is recorded separately. Drop five warm-ups, then report the median and nearest-rank p95 over 30 synthetic input events per size. These intervals exclude loading, review, save and physical display latency. The Headless Chromium runner does not measure actual screen presentation. Compare the two sizes within the same job. Do not attribute all differences to row count.
+
+Review and save timings start at the synthetic click in the page and stop at the matching DOM mutation. The mixed case includes a channel edit, a row move and two modified compounds. It runs once. Then change one row per cycle, discard two warm-ups and report the median and maximum of eleven review/save pairs. The save operation rebuilds the immutable model and replaces the session in memory. It includes no disk, device or network I/O.

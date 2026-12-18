@@ -28,7 +28,11 @@
         @if (tab is null)
         {
             <h2>@T("保存前の差分", "Changes before saving")</h2>
-            @if (Invalid) { <p role="alert">@T("入力エラーを修正してください。", "Correct the input errors.")</p> }
+            @if (Invalid)
+            {
+                <p role="alert">@T("入力エラーを修正してください。", "Correct the input errors.")</p>
+                <button id="locate" @onclick="() => Locate(parts)">@T("エラーのあるページへ", "Show first error")</button>
+            }
             else if (!dirty) { <p>@T("変更はありません。", "No changes.")</p> }
             else { <div class="scroll" id="diff">@Model.Compare(ja)</div> }
         }
@@ -203,6 +207,14 @@
             raw.Remove(k);
             errors.Remove(k);
         }
+    }
+    private void Locate(Part[] parts)
+    {
+        var path = errors.Concat(domain.Keys).Order(StringComparer.Ordinal).First().Split('/');
+        tab = path[0];
+        if (parts.First(p => p.Id == tab) is Table table &&
+            int.TryParse(path[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int token))
+            page = Math.Max(0, table.Locate(token)) / PageSize;
     }
     private async Task Save()
     {
