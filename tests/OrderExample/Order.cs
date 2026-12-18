@@ -8,6 +8,9 @@ namespace OrderExample;
 #if STRUCTURAL_VIEW
 [Immutive.StructuralView.GenerateStructureSchema("orders")]
 #endif
+#if STRUCTURAL_EDITING
+[Immutive.StructuralView.GenerateStructureEdits]
+#endif
 public sealed record Order(
     [property: Display(Name = nameof(Labels.Delivery), ResourceType = typeof(Labels))]
     ShippingOptions Shipping,

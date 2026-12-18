@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <RootNamespace>OrderExample</RootNamespace>
+    <DefineConstants>$(DefineConstants);STRUCTURAL_VIEW;STRUCTURAL_EDITING</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../tests/OrderExample/Order.cs" Link="Order.cs" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../tests/OrderExample/Labels*.resx" Link="%(Filename)%(Extension)" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Library/Editing.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/StructuralView/StructuralView.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/StructuralView.Generator/StructuralView.Generator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

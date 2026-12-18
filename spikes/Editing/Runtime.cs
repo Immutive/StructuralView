@@ -10,7 +10,7 @@ namespace Immutive.StructuralView.Editing
             Children is not { Count: > 0 } && Sequence is null;
     }
 
-    internal sealed class Cursor
+    public sealed class Cursor
     {
         private readonly Cursor? parent;
         private readonly int index;
@@ -18,11 +18,11 @@ namespace Immutive.StructuralView.Editing
         private Node? root;
         private int nextId;
 
-        internal Cursor() { }
+        public Cursor() { }
         private Cursor(Cursor parent, int index, Action? check)
             => (this.parent, this.index, this.check) = (parent, index, check);
 
-        internal Cursor Child(int index, Action? check = null) => new(this, index, check);
+        public Cursor Child(int index, Action? check = null) => new(this, index, check);
         internal int NewId() => parent is null ? checked(--nextId) : parent.NewId();
 
         internal Node? Find()
@@ -40,9 +40,9 @@ namespace Immutive.StructuralView.Editing
             return node;
         }
 
-        internal bool Changed => Find() is not null;
+        public bool Changed => Find() is not null;
 
-        internal void Revert()
+        public void Revert()
         {
             check?.Invoke();
             if (parent is null) root = null;
@@ -55,16 +55,16 @@ namespace Immutive.StructuralView.Editing
         }
     }
 
-    internal readonly record struct Slot<TOwner, T>(int Index);
+    public readonly record struct Slot<TOwner, T>(int Index);
 
-    internal sealed class Field<T>(Cursor cursor, int index, T original)
+    public sealed class Field<T>(Cursor cursor, int index, T original)
     {
-        internal T OriginalValue => original;
-        internal T Value => cursor.Find()?.Values is { } map && map.TryGetValue(index, out var value)
+        public T OriginalValue => original;
+        public T Value => cursor.Find()?.Values is { } map && map.TryGetValue(index, out var value)
             ? (T)value! : original;
-        internal bool IsChanged => cursor.Find()?.Values?.ContainsKey(index) == true;
+        public bool IsChanged => cursor.Find()?.Values?.ContainsKey(index) == true;
 
-        internal void Set(T value)
+        public void Set(T value)
         {
             if (Same(value, original)) Revert();
             else (cursor.Ensure().Values ??= new())[index] = value;
@@ -78,31 +78,31 @@ namespace Immutive.StructuralView.Editing
             _ => EqualityComparer<T>.Default.Equals(a, b)
         };
 
-        internal void Revert()
+        public void Revert()
         {
             if (cursor.Find()?.Values?.Remove(index) == true) cursor.Prune();
         }
     }
 
-    internal readonly record struct Scope<T>(T Original, Cursor Position)
+    public readonly record struct Scope<T>(T Original, Cursor Position)
     {
-        internal Field<V> Field<V>(Slot<T, V> slot, V original)
+        public Field<V> Field<V>(Slot<T, V> slot, V original)
             => new(Position, slot.Index, original);
-        internal bool HasChanges => Position.Changed;
-        internal void Revert() => Position.Revert();
+        public bool HasChanges => Position.Changed;
+        public void Revert() => Position.Revert();
     }
 
-    internal sealed class Session<T, TFields>(T original, Func<Scope<T>, TFields> fields,
+    public sealed class Session<T, TFields>(T original, Func<Scope<T>, TFields> fields,
         Func<Scope<T>, T> build)
     {
         private readonly Cursor root = new();
-        internal T Original => original;
-        internal TFields Fields => fields(new(original, root));
-        internal bool HasChanges => root.Changed;
-        internal void Revert() => root.Revert();
+        public T Original => original;
+        public TFields Fields => fields(new(original, root));
+        public bool HasChanges => root.Changed;
+        public void Revert() => root.Revert();
 
         // Only the caller knows which exceptions express domain validation failures.
-        internal bool TryBuild(out T candidate, out Exception? error, Func<Exception, bool>? expected = null)
+        public bool TryBuild(out T candidate, out Exception? error, Func<Exception, bool>? expected = null)
         {
             try
             {

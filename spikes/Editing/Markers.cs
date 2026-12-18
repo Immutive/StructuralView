@@ -1,9 +1,9 @@
 namespace Immutive.StructuralView
 {
     [AttributeUsage(AttributeTargets.Class)]
-    internal sealed class GenerateStructureEditsAttribute : Attribute { }
+    public sealed class GenerateStructureEditsAttribute : Attribute { }
     [AttributeUsage(AttributeTargets.Constructor)]
-    internal sealed class StructureConstructorAttribute : Attribute { }
+    public sealed class StructureConstructorAttribute : Attribute { }
     [AttributeUsage(AttributeTargets.Method)]
-    internal sealed class StructureFactoryAttribute : Attribute { }
+    public sealed class StructureFactoryAttribute : Attribute { }
 }

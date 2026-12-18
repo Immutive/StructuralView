@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Immutive.StructuralView.Editing</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Runtime.cs;../Rows.cs;../Markers.cs" />
+  </ItemGroup>
+</Project>

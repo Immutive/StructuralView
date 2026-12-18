@@ -2,7 +2,7 @@ namespace Immutive.StructuralView.Editing
 {
     // Nonnegative identities refer to the original index. Added rows use session-unique negative IDs.
     // An order vector is allocated only on a structural edit, never on a scalar edit.
-    internal sealed class Rows<K, T, TFields>(Cursor cursor, IReadOnlyList<T> original,
+    public sealed class Rows<K, T, TFields>(Cursor cursor, IReadOnlyList<T> original,
         Func<T, K> key, Func<Scope<T>, TFields> fields, Func<Scope<T>, T> rebuild)
         where K : notnull
     {
@@ -53,13 +53,13 @@ namespace Immutive.StructuralView.Editing
             return id;
         }
 
-        internal TFields ByKey(K value)
+        public TFields ByKey(K value)
         {
             int id = Require(value);
             return fields(new(Read(id), cursor.Child(id, () => Check(id))));
         }
 
-        internal void Add(T row)
+        public void Add(T row)
         {
             if (Lookup(key(row)).HasValue) throw new InvalidOperationException("Reserved row key");
             var id = cursor.NewId();
@@ -68,7 +68,7 @@ namespace Immutive.StructuralView.Editing
             state.Order.Add(id);
         }
 
-        internal void Remove(K value)
+        public void Remove(K value)
         {
             int id = Require(value);
             cursor.Child(id).Revert();
@@ -78,7 +78,7 @@ namespace Immutive.StructuralView.Editing
             Normalize(state);
         }
 
-        internal void Move(K value, int index)
+        public void Move(K value, int index)
         {
             int id = Require(value);
             if ((uint)index >= (uint)Count) throw new ArgumentOutOfRangeException(nameof(index));
@@ -89,7 +89,7 @@ namespace Immutive.StructuralView.Editing
             Normalize(state);
         }
 
-        internal void Revert(K value)
+        public void Revert(K value)
         {
             int id = Lookup(value) ?? throw new KeyNotFoundException();
             if (id < 0) { Remove(value); return; }
@@ -107,9 +107,9 @@ namespace Immutive.StructuralView.Editing
             cursor.Prune();
         }
 
-        internal void RevertAll() => cursor.Revert();
+        public void RevertAll() => cursor.Revert();
 
-        internal T[] Build()
+        public T[] Build()
         {
             var result = new T[Count];
             var seen = new HashSet<K>();
