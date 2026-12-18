@@ -1,0 +1,87 @@
+[DOCUMENT]
+TITLE: StructuralView
+
+[REQUIREMENT]
+UID: G-1
+STATEMENT: 注文の確認で行や変更件数を取り違えない
+
+[REQUIREMENT]
+UID: U-17
+STATEMENT: 指定した明細を一覧の元の行に戻す
+RELATIONS:
+- TYPE: Parent
+  VALUE: G-1
+
+[REQUIREMENT]
+UID: U-48
+STATEMENT: 並べ替え前後で同じ明細を追う
+RELATIONS:
+- TYPE: Parent
+  VALUE: G-1
+
+[REQUIREMENT]
+UID: U-49
+STATEMENT: 送料を隠しても監査用の件数を確認する
+RELATIONS:
+- TYPE: Parent
+  VALUE: G-1
+
+[REQUIREMENT]
+UID: R-KEY
+STATEMENT: キー指定は現在位置に依存しない
+RELATIONS:
+- TYPE: Parent
+  VALUE: U-17
+- TYPE: Parent
+  VALUE: U-48
+- TYPE: Parent
+  VALUE: U-49
+
+[REQUIREMENT]
+UID: R-17
+STATEMENT: 欠損を含む要求と結果の対応を保持する
+RELATIONS:
+- TYPE: Parent
+  VALUE: U-17
+
+[REQUIREMENT]
+UID: R-48
+STATEMENT: 位置指定とキー指定を区別する
+RELATIONS:
+- TYPE: Parent
+  VALUE: U-48
+
+[REQUIREMENT]
+UID: R-49
+STATEMENT: 表示の絞り込みで比較結果の総数を変えない
+RELATIONS:
+- TYPE: Parent
+  VALUE: U-49
+
+[REQUIREMENT]
+UID: A-KEY
+STATEMENT: キー指定を型付きの選択として構築する
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-KEY
+
+[REQUIREMENT]
+UID: A-17
+STATEMENT: SelectionIndex で結果を要求に関連付ける
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-17
+
+[REQUIREMENT]
+UID: A-48
+STATEMENT: ByIndex と ByKey を別の選択として扱う
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-48
+
+[REQUIREMENT]
+UID: A-49
+STATEMENT: 比較後の表示で非表示件数を別に集計する
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-49
