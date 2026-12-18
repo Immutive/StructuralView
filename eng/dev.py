@@ -31,6 +31,9 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     verbs = cli.add_subparsers(dest="verb", required=True)
     verbs.add_parser("resume", help="作業ツリーの状態と設計の参照先を確認")
+    context = verbs.add_parser("context", help="変更に関係する根拠をトークン上限内で抽出する")
+    context.add_argument("--change", required=True)
+    context.add_argument("--budget", type=int, default=1024)
     trace = verbs.add_parser("trace", help="spike の開発要件と検証先を照合（読み取り専用）")
     modes = trace.add_mutually_exclusive_group()
     modes.add_argument("--case", type=int, help="利用例から要件と根拠を取得")
@@ -67,6 +70,11 @@ def parser():
 def execute(args):
     if args.verb == "resume":
         return resume()
+    if args.verb == "context":
+        subprocess.run([sys.executable, ROOT / "spikes/trace/v5/extract.py",
+                        "--change", args.change, "--budget", str(args.budget)],
+                       cwd=ROOT, check=True)
+        return
     if args.verb == "trace":
         flags = []
         if args.case is not None:
