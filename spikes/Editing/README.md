@@ -13,7 +13,7 @@ dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net11.0
 ## 検証対象
 
 - P0 [既存の注文選択](Baseline.cs)の生成文字数と結果を記録する。手書き画面との比較手順は明細 7 の単価と数量を変更し、明細 8 の後に移動、取消、再編集、小計と差分を確認する。画面での実測は P4 以降。
-- P1 [手書きの再構築](Manual.cs)で、未変更と null、既定値、参照共有、部分取消、空ノードの削除を確認する。
+- P1 [手書きの再構築](Manual.cs)で、未変更と null、既定値、速達便共有、部分取消、空ノードの削除を確認する。
 - P2 [範囲型と非公開状態を持つ型](Models.cs)でコンストラクタと Factory を使い分ける。[誤った代入](Rejected.cs)と[曖昧なコンストラクタ](Ambiguous.cs)はコンパイル診断を検査するための負例。
 - P3 [実行例](Examples.cs)では、注文の明細と ImmutableArray の行を移動・編集し、元のモデルと未変更行の参照を確認する。変更した繰り返しごとに Build で結果配列を一度確保する。
 
@@ -21,7 +21,7 @@ dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net11.0
 
 [Runtime.cs](Runtime.cs) の Cursor は読み取り時に変更ノードを作らない。型付きの入口で受け取った値だけを辞書に保存し、元値に戻したら空の親まで取り除く。値の比較は decimal のスケールと浮動小数点のビットを保つ。独自スカラーの保存時の等価性は未対応。
 
-[Rows.cs](Rows.cs) では元の位置を既存行の ID、セッションで一意な負数を新規行の ID に使う。並び順の配列は構造変更時だけ作る。キー検索は初回線形で、削除した既存キーは元に戻せるように予約する。行取消は元の位置（範囲外なら末尾）に戻す。行削除でその行の未確定値は破棄する。ランダムな操作 300 回を固定シードで参照リストと照合する。
+[Rows.cs](Rows.cs) では元の位置を既存行の ID、セッションで一意な負数を新規行の ID に使う。並び順の配列は構造変更時だけ作る。キー検索は初回線形で、削除した既存キーは元に戻せるように予約する。行取消は元の位置（範囲外なら末尾）に戻す。行削除でその行の未確定値は破棄する。ランダムな操作 300 回を固定シードで速達便リストと照合する。
 
 [生成器](../../src/StructuralView.Generator/StructureSchemaGenerator.Editing.cs) は明示指定した sealed class と record class を対象とする。候補が曖昧な場合は SVGEN002。元の Schema に限り編集を開始できる。元の値を渡す Factory では状態維持の責任を実装者が持つ。コンストラクタの引数との対応は名前と型で判断するため、任意の不変条件や意味上の往復性は自動証明しない。TryBuild は検証済み候補を返すだけで、保存や基準の更新を行わない。
 
@@ -55,7 +55,7 @@ DOTNET_TieredCompilation=0 dotnet run --project spikes/Editing/Measure -c Releas
 find spikes/Editing/Measure/obj -name '*.g.cs' -path '*/generated/*' -print0 | xargs -0 wc -c
 ```
 
-1 万行中 0・1・100 行の数量を 1 → 2 にする。手書き版は [Replace](../../site/Playground/App.razor.cs) と同じ逐次配列置換、生成版は同じ表ハンドルで ByKey を呼び、最後に一度だけ再構築する。毎回出力の一致と、数量と小計の差分件数を確認する。ウォームアップ 3 回後、実行順を交互にした 11 回の各段階の中央値。割当量は当該スレッドの累積割当バイト差で、常駐メモリではない。生成版の開始にはセッション生成、手書き版には既存参照の取得を含む。比較は全変更の列挙まで。DOM、入力変換、UI の再描画、保存は含めない。
+1 万行中 0・1・100 行の数量を 1 → 2 にする。手書き版は [Replace](../../site/Playground/App.razor.cs) と同じ逐次配列置換、生成版は同じ表ハンドルで ByKey を呼び、最後に一度だけ再構築する。毎回出力の一致と、数量と小計の差分件数を確認する。ウォームアップ 3 回後、実行順を交互にした 11 回の各段階の中央値。割当量は当該スレッドの累積割当バイト差で、常駐メモリではない。生成版の開始にはセッション生成、手書き版には既存速達便の取得を含む。比較は全変更の列挙まで。DOM、入力変換、UI の再描画、保存は含めない。
 
 ### Measurement snapshot
 
@@ -76,7 +76,7 @@ find spikes/Editing/Measure/obj -name '*.g.cs' -path '*/generated/*' -print0 | x
 
 ### Adoption boundary
 
-注文固有の非空・非コメント行を比較。既存画面の注文入力部分は App.razor 57–83 行、App.razor.cs 88–117 行、Workshop.cs 51–59 行で計 60 行。試作の Web/App.razor 全体は 52 行で、ほかに編集の属性指定とプロジェクト参照が必要。既存画面には選択や複数の出力形式があり、試作には保存再試行や個別取消がある。比較範囲が異なるので一律の削減率とはみなさない。共通コンポーネントと生成器の開発費もある。
+注文固有の非空・非コメント行を比較。既存画面の注文入力部分は App.razor 57–83 行、App.razor.cs 88–117 行、Workshop.cs 51–59 行で計 60 行。試作の Web/App.razor 全体は 52 行で、ほかに編集の属性指定とプロジェクト速達便が必要。既存画面には選択や複数の出力形式があり、試作には保存再試行や個別取消がある。比較範囲が異なるので一律の削減率とはみなさない。共通コンポーネントと生成器の開発費もある。
 
 P5 時点の判断案は **編集基盤の試作を継続し、汎用 UI の公開は保留**。制約は、単一階層のグループと表、注文内で一意な項目名、int・decimal・string、アプリ側の新規行 Factory。当時の画面では入力ごとに候補と表示項目を再構築するため、一括計測の効果をそのまま期待できない。大きな表の仮想化、入力確定時の再構築、コンストラクタ検証失敗の UI 表示、同名項目を持つ別モデル、公開 API の絞り込みが次の検証対象。
 
@@ -86,15 +86,15 @@ P5 時点の判断案は **編集基盤の試作を継続し、汎用 UI の公�
 - [browser.py](browser.py) also checks that the exact fee survives a failed save followed by a successful retry. The CI artifact contains the static wwwroot and screenshots, with a seven-day retention period.
 - [Examples.cs](Examples.cs) checks that a second lookup in a large table detects an ambiguous key and that newly inserted rows remain accessible after indexing.
 
-## Method editor · additional WASM checks
+## Store editor · additional WASM checks
 
-Use the same publish command and browser runner as P4. Open [50 compounds](http://127.0.0.1:8181/?method=50)
-or [10,000 compounds](http://127.0.0.1:8181/?method=10000). The data is synthetic and never sent to an instrument.
-[MethodLab.cs](Web/MethodLab.cs) contains the model, translations, validation mapping and in-memory save.
+Use the same publish command and browser runner as P4. Open [50 products](http://127.0.0.1:8181/?store=50)
+or [10,000 products](http://127.0.0.1:8181/?store=10000). The data is synthetic and kept in memory.
+[StoreLab.cs](Web/StoreLab.cs) contains the model, translations, validation mapping and in-memory save.
 
 ### 保存前に何を保証するか
 
-- 二つのチャンネルが同じ TimeWindow インスタンスから始まる。信号側の開始時刻を 10 から 30 にすると終了時刻 20 を越える。TimeWindow のコンストラクタが拒否したときに、信号側の 2 項目だけにエラーを付ける。参照側は 10 ～ 20 のまま。終了時刻を 40 に直すと確認・保存できる。
+- 二つの配送方法が同じ DeliveryWindow インスタンスから始まる。通常便側の最短日数を 10 から 30 にすると最長日数 20 を越える。DeliveryWindow のコンストラクタが拒否したときに、通常便側の 2 項目だけにエラーを付ける。速達便側は 10 ～ 20 のまま。最長日数を 40 に直すと確認・保存できる。
 - グループ内の項目はルートからの経路、表内は表と行トークンと項目で入力を識別する。25 行目で不完全な数値を入力し、26 行目へ移動させる。非表示のページにもエラーがあることをタブで示す。変更確認からエラー行を含むページへ戻り、移動先で訂正し、保存後の並びと値を検査する。
 - 行は 25 行ごとにページを切り替える。スクロール仮想化は使っていない。表示中の行だけを評価し、更新した行の上限値を再計算する。全体の比較と保存には改めてモデルを再構築する。変更された行の構築に失敗し得るモデルには、別途エラーの対応付けが必要。
 - この試作で扱う表はルート直下、列はスカラー。グループは再帰的に表示する。エラーの対応付けと翻訳の補足はアプリ側で記述する。任意の項目 ID に含まれる区切り文字のエスケープや、エラー項目自体への自動フォーカスは未対応。
@@ -103,10 +103,10 @@ or [10,000 compounds](http://127.0.0.1:8181/?method=10000). The data is syntheti
 
 The browser test checks 25 rendered rows at both sizes. It edits the final row after a structural change and waits for both the input revision and the computed upper limit to appear in the DOM. A MutationObserver timestamps this update. The next requestAnimationFrame callback is recorded separately. Drop five warm-ups, then report the median and nearest-rank p95 over 30 synthetic input events per size. These intervals exclude loading, review, save and physical display latency. The Headless Chromium runner does not measure actual screen presentation. Compare the two sizes within the same job. Do not attribute all differences to row count.
 
-Review and save timings start at the synthetic click in the page and stop at the matching DOM mutation. The mixed case includes a channel edit, a row move and two modified compounds. It runs once. Then change one row per cycle, discard two warm-ups and report the median and maximum of eleven review/save pairs. The save operation rebuilds the immutable model and replaces the session in memory. It includes no disk, device or network I/O.
+Review and save timings start at the synthetic click in the page and stop at the matching DOM mutation. The mixed case includes a delivery edit, a row move and two modified products. It runs once. Then change one row per cycle, discard two warm-ups and report the median and maximum of eleven review/save pairs. The save operation rebuilds the immutable model and replaces the session in memory. It includes no disk, device or network I/O.
 
-To distinguish startup cost from payload shape, reopen the same review seven times for each of three pending drafts (mixed, single retention time, adjacent move). Report the last five timings and output sizes. The method app records the model build, Compare call and RenderHtml separately. As comparison can be lazy, the last interval may include deferred evaluation. Synthetic inputs only. No input data is logged by the timing probe.
+To distinguish startup cost from payload shape, reopen the same review seven times for each of three pending drafts (mixed, single product price, adjacent move). Report the last five timings and output sizes. The store app records the model build, forced change enumeration, display projection, pair enumeration and HTML formatting separately. As comparison can be lazy, the last interval may include deferred evaluation. Synthetic inputs only. No input data is logged by the timing probe.
 
 ### Review size regression
 
-The [expanded output run](https://github.com/Immutive/StructuralView/actions/runs/50312218763/job/155193128736) emitted 10,002 HTML rows for an adjacent swap in 10,000 compounds. The method app now consumes the same display pairs, encodes text and lists changes in relative positions among surviving integer IDs. Added and removed compounds keep their scalar details. This renderer is specific to this example. It does not change StructuralView's built-in renderer or comparison contract. Moving the first item to the end can still affect every relative position.
+The expanded output emitted 10,002 HTML rows for an adjacent swap in 10,000 products. The store app now consumes the same display pairs, encodes text and lists changes in relative positions among surviving integer IDs. Added and removed products keep their scalar details. This renderer is specific to this example. It does not change StructuralView's built-in renderer or comparison contract. Moving the first item to the end can still affect every relative position.

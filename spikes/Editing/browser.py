@@ -10,8 +10,8 @@ with sync_playwright() as driver:
     errors = []
     phases = []
     def collect(message):
-        if "METHOD_PHASE " in message.text:
-            phases.append(message.text.split("METHOD_PHASE ")[-1])
+        if "STORE_PHASE " in message.text:
+            phases.append(message.text.split("STORE_PHASE ")[-1])
     page.on("console", collect)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: print(m.text) if m.type == "error" else None)
@@ -118,7 +118,7 @@ with sync_playwright() as driver:
             times = []
             phases.clear()
             for _ in range(7):
-                click("#tab-Compounds")
+                click("#tab-Products")
                 times.append(action_ms("#review", "#diff", expected))
             row_count = find("#diff tr").count()
             chars = find("#diff").evaluate("e => e.textContent.length")
@@ -126,58 +126,58 @@ with sync_playwright() as driver:
                   f"max_ms={max(times[2:]):.2f} html_rows={row_count} text_chars={chars}")
             if len(phases) >= 5:
                 metrics = [median(v) for v in zip(*(map(float, row.split()) for row in phases[-5:]))]
-                print(f"PHASE rows={size} case={scenario} build_ms/compare_call_ms/render_ms/html_chars={metrics}")
+                print(f"PHASE rows={size} case={scenario} build/compare/display/pairs/html_ms/changes/pair_count/html_chars={metrics}")
 
         for size in (50, 10000):
             page.set_viewport_size({"width": 1440, "height": 900})
-            page.goto(f"http://127.0.0.1:8181/?method={size}")
-            expect(find("#tab-Detector")).to_be_visible(timeout=30000)
-            signal = '[data-group="Detector/Signal/Window"]'
-            reference = '[data-group="Detector/Reference/Window"]'
-            start = find(signal+' [data-field="Start"] input')
-            end = find(signal+' [data-field="End"] input')
-            other = find(reference+' [data-field="Start"] input')
+            page.goto(f"http://127.0.0.1:8181/?store={size}")
+            expect(find("#tab-Delivery")).to_be_visible(timeout=30000)
+            standard = '[data-group="Delivery/Standard/Window"]'
+            express = '[data-group="Delivery/Express/Window"]'
+            start = find(standard+' [data-field="Start"] input')
+            end = find(standard+' [data-field="End"] input')
+            other = find(express+' [data-field="Start"] input')
             expect(start).to_have_value("10")
             start.fill("30")
-            expect(find(signal+' [role="alert"]')).to_have_count(2)
-            expect(find(reference+' [role="alert"]')).to_have_count(0)
+            expect(find(standard+' [role="alert"]')).to_have_count(2)
+            expect(find(express+' [role="alert"]')).to_have_count(0)
             expect(other).to_have_value("10")
-            expect(find("#tab-Detector")).to_contain_text("! 2")
+            expect(find("#tab-Delivery")).to_contain_text("! 2")
             shot("range-invalid")
             click("#review")
             expect(find("#save")).to_be_disabled()
             expect(find("#diff")).to_have_count(0)
             click("#lang")
-            click("#tab-Detector")
-            expect(find(signal)).to_contain_text("Start must precede end")
+            click("#tab-Delivery")
+            expect(find(standard)).to_contain_text("Minimum must be below maximum")
             end.fill("40")
-            expect(find(signal+' [role="alert"]')).to_have_count(0)
+            expect(find(standard+' [role="alert"]')).to_have_count(0)
             expect(other).to_have_value("10")
             click("#review")
-            expect(find("#diff")).to_contain_text("Signal")
-            expect(find("#diff")).not_to_contain_text("Reference")
-            click("#tab-Compounds")
+            expect(find("#diff")).to_contain_text("Standard")
+            expect(find("#diff")).not_to_contain_text("Express")
+            click("#tab-Products")
             expect(find("tbody tr")).to_have_count(25)
             def column(token, field):
                 return find(f'[data-row="{token}"] [data-field="{field}"] input')
-            column(24, "Retention").fill("1e-")
+            column(24, "Price").fill("1e-")
             click('[data-row="24"] .down')
-            expect(find("#tab-Compounds")).to_contain_text("! 1")
+            expect(find("#tab-Products")).to_contain_text("! 1")
             click("#review")
             expect(find("#save")).to_be_disabled()
             click("#locate")
-            expect(column(24, "Retention")).to_have_value("1e-")
-            expect(column(24, "Retention")).to_have_attribute("aria-invalid", "true")
-            column(24, "Retention").fill("7.5")
-            expect(find('[data-row="24"] [data-field="Upper"]')).to_have_text("7.75")
+            expect(column(24, "Price")).to_have_value("1e-")
+            expect(column(24, "Price")).to_have_attribute("aria-invalid", "true")
+            column(24, "Price").fill("7.5")
+            expect(find('[data-row="24"] [data-field="Total"]')).to_have_text("7.75")
             if size == 10000:
                 click("#last")
             expect(find("#range")).to_contain_text(f"{size - 24}–{size} / {size}")
-            active = column(size - 1, "Retention")
+            active = column(size - 1, "Price")
             active.scroll_into_view_if_needed()
             samples = active.evaluate("""async input => {
                 const root = input.closest('section');
-                const output = input.closest('tr').querySelector('[data-field=Upper] output');
+                const output = input.closest('tr').querySelector('[data-field=Total] output');
                 const results = [];
                 for (let i = 0; i < 35; i++) {
                     const revision = root.dataset.revision;
@@ -205,70 +205,70 @@ with sync_playwright() as driver:
             }""")
             for label, series in zip(("dom", "next_frame"), zip(*samples)):
                 p95 = sorted(series)[ceil(len(series)*0.95)-1]
-                print(f"METHOD rows={size} visible=25 n={len(series)} {label}_ms median={median(series):.2f} p95={p95:.2f}")
-            shot(f"method-{size}")
+                print(f"STORE rows={size} visible=25 n={len(series)} {label}_ms median={median(series):.2f} p95={p95:.2f}")
+            shot(f"store-{size}")
             first_review = action_ms("#review", "#diff", "44.25")
             expect(find("#diff")).to_contain_text("ID 25")
             expect(find("#diff")).to_contain_text("ID 26")
             expect(find("#diff")).to_contain_text("7.75")
-            expect(find("#diff")).to_contain_text("Signal")
+            expect(find("#diff")).to_contain_text("Standard")
             assert find("#diff tr").count() < 20
             repeat_review("mixed", size, "44.25")
             first_save = action_ms("#save", "#status", "Saved")
-            print(f"METHOD rows={size} mixed_review_ms={first_review:.2f} mixed_save_ms={first_save:.2f}")
-            click("#tab-Detector")
+            print(f"STORE rows={size} mixed_review_ms={first_review:.2f} mixed_save_ms={first_save:.2f}")
+            click("#tab-Delivery")
             expect(start).to_have_value("30")
             expect(end).to_have_value("40")
             expect(other).to_have_value("10")
-            click("#tab-Compounds")
-            expect(column(size-1, "Retention")).to_have_value("44")
+            click("#tab-Products")
+            expect(column(size-1, "Price")).to_have_value("44")
             expect(find(".changed")).to_have_count(0)
             click("#first")
             click("#next")
-            expect(column(25, "Retention")).to_have_value("7.5")
+            expect(column(25, "Price")).to_have_value("7.5")
             # Single-row changes, each committed against the previous successfully saved snapshot.
             if size == 10000:
                 click("#last")
             timings = []
             for n in range(13):
                 value = str(51 + n)
-                column(size - 1, "Retention").fill(value)
-                expect(find(f'[data-row="{size-1}"] [data-field="Upper"]')).to_have_text(value+".25")
+                column(size - 1, "Price").fill(value)
+                expect(find(f'[data-row="{size-1}"] [data-field="Total"]')).to_have_text(value+".25")
                 review = action_ms("#review", "#diff", value+".25")
                 save = action_ms("#save", "#status", "Saved")
-                click("#tab-Compounds")
-                expect(column(size - 1, "Retention")).to_have_value(value)
+                click("#tab-Products")
+                expect(column(size - 1, "Price")).to_have_value(value)
                 if n >= 2:
                     timings.append((review, save))
             for label, series in zip(("review", "save"), zip(*timings)):
-                print(f"METHOD rows={size} n=11 {label}_ms median={median(series):.2f} max={max(series):.2f}")
+                print(f"STORE rows={size} n=11 {label}_ms median={median(series):.2f} max={max(series):.2f}")
             # Use the same final row and the same limits for a single field and a single adjacent move.
-            column(size-1, "Retention").fill("89")
+            column(size-1, "Price").fill("89")
             click("#review")
             repeat_review("single", size, "89.25")
             click("#reset")
-            click("#tab-Compounds")
+            click("#tab-Products")
             click('[data-row="0"] .down')
             click("#review")
-            expect(find("#diff")).to_contain_text("Compounds", timeout=20000)
-            repeat_review("move", size, "Compounds")
+            expect(find("#diff")).to_contain_text("Products", timeout=20000)
+            repeat_review("move", size, "Products")
             expect(find("#diff tbody tr")).to_have_count(2)
             expect(find("#diff tbody tr").first).to_contain_text("ID 2 ")
             expect(find("#diff tbody tr").first.locator("td")).to_have_text(
                 [find("#diff tbody tr").first.locator("td").first.inner_text(), "2", "1"])
             expect(find("#diff tbody tr").last).to_contain_text("ID 1 ")
             click("#reset")
-            click("#tab-Compounds")
+            click("#tab-Products")
             click('[data-row="0"] .remove')
             click("#add")
             find('tbody tr:last-child [data-field="Name"] input').fill("<b>Test</b>")
             click("#review")
-            expect(find("#diff")).to_contain_text("C-00001")
+            expect(find("#diff")).to_contain_text("SKU-00001")
             expect(find("#diff")).to_contain_text("<b>Test</b>")
             expect(find("#diff b")).to_have_count(0)
             click("#reset")
             assert not errors, errors
-            print(f"PASS METHOD {size}: nested errors / same names / page boundary / commit")
+            print(f"PASS STORE {size}: nested errors / same names / page boundary / commit")
     except Exception:
         print(page.locator("body").inner_text()[:2000])
         shot("failure")

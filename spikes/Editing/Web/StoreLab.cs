@@ -8,23 +8,23 @@ using Microsoft.AspNetCore.Components;
 
 namespace OrderExample;
 
-// Synthetic settings for UI verification. No instrument control or acquisition.
-[GenerateStructureSchema("method"), GenerateStructureEdits(Form = true)]
-internal sealed record Acquisition(Detector Detector, IReadOnlyList<Compound> Compounds);
-internal sealed record Detector(Channel Signal, Channel Reference);
-internal sealed record Channel(decimal Wavelength, TimeWindow Window);
-internal sealed record Compound([property: StructureSchemaKey] int Id, string Name, decimal Retention,
-    decimal Tolerance)
+// Synthetic settings for UI verification. Store delivery settings and product prices.
+[GenerateStructureSchema("store"), GenerateStructureEdits(Form = true)]
+internal sealed record StoreSettings(Delivery Delivery, IReadOnlyList<Product> Products);
+internal sealed record Delivery(Service Standard, Service Express);
+internal sealed record Service(decimal Fee, DeliveryWindow Window);
+internal sealed record Product([property: StructureSchemaKey] int Id, string Name, decimal Price,
+    decimal Handling)
 {
-    public decimal Upper => Retention + Tolerance;
+    public decimal Total => Price + Handling;
 }
 
-internal sealed class TimeWindow
+internal sealed class DeliveryWindow
 {
     public decimal Start { get; }
     public decimal End { get; }
 
-    public TimeWindow(decimal start, decimal end)
+    public DeliveryWindow(decimal start, decimal end)
     {
         if (start >= end) throw new ArgumentOutOfRangeException(nameof(start));
         Start = start;
@@ -32,38 +32,38 @@ internal sealed class TimeWindow
     }
 }
 
-internal static class MethodLab
+internal static class StoreLab
 {
     internal static EditorModel Open(int count)
     {
-        // Start with the same immutable window in both channels to check logical path isolation.
-        var shared = new TimeWindow(10, 20);
-        var initial = new Acquisition(new(new(254, shared), new(360, shared)),
-            Enumerable.Range(1, count).Select(i => new Compound(i, $"C-{i:00000}", 5m, 0.25m)).ToArray());
-        var schema = Acquisition.StructureSchema;
+        // Start with the same immutable window in both services to check logical path isolation.
+        var shared = new DeliveryWindow(10, 20);
+        var initial = new StoreSettings(new(new(5, shared), new(12, shared)),
+            Enumerable.Range(1, count).Select(i => new Product(i, $"SKU-{i:00000}", 5m, 0.25m)).ToArray());
+        var schema = StoreSettings.StructureSchema;
         var session = schema.BeginEdit(initial);
         int next = count + 1;
 
         IReadOnlyDictionary<string, string> Validate(bool ja)
         {
             var result = new Dictionary<string, string>();
-            var channels = session.Fields.Detector;
-            Check("Detector/Signal/Window", channels.Signal.Window.Preview);
-            Check("Detector/Reference/Window", channels.Reference.Window.Preview);
+            var services = session.Fields.Delivery;
+            Check("Delivery/Standard/Window", services.Standard.Window.Preview);
+            Check("Delivery/Express/Window", services.Express.Window.Preview);
             return result;
 
-            void Check(string path, Func<TimeWindow> build)
+            void Check(string path, Func<DeliveryWindow> build)
             {
                 try { _ = build(); }
                 catch (ArgumentOutOfRangeException ex) when (ex.ParamName == "start")
                 {
                     result[path + "/Start"] = result[path + "/End"] =
-                        ja ? "開始は終了より前にしてください" : "Start must precede end";
+                        ja ? "最短日数は最長日数より小さくしてください" : "Minimum must be below maximum";
                 }
             }
         }
 
-        Acquisition Build() => session.TryBuild(out var value, out _) ? value : throw new InvalidOperationException();
+        StoreSettings Build() => session.TryBuild(out var value, out _) ? value : throw new InvalidOperationException();
         MarkupString Compare(bool ja)
         {
             var culture = CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US");
@@ -71,28 +71,31 @@ internal static class MethodLab
             {
                 UICulture = culture, Culture = culture, DifferencesOnly = true,
                 Layout = new StructureLayout.Flat() { ChangedSubtreeDepth = null }
-            }.WithMember<Acquisition>("Detector", new() { Label = _ => Label("Detector", ja) })
-             .WithMember<Acquisition>("Compounds", new() { Label = _ => Label("Compounds", ja) })
-             .WithMember<Detector>("Signal", new() { Label = _ => Label("Signal", ja) })
-             .WithMember<Detector>("Reference", new() { Label = _ => Label("Reference", ja) })
-             .WithMember<Channel>("Window", new() { Label = _ => Label("Window", ja) })
-             .WithMember<Channel>("Wavelength", new() { Label = _ => Label("Wavelength", ja) })
-             .WithMember<TimeWindow>("Start", new() { Label = _ => Label("Start", ja) })
-             .WithMember<TimeWindow>("End", new() { Label = _ => Label("End", ja) })
-             .WithMember<Compound>("Retention", new() { Label = _ => Label("Retention", ja) })
-             .WithMember<Compound>("Tolerance", new() { Label = _ => Label("Tolerance", ja) })
-             .WithMember<Compound>("Upper", new() { Label = _ => Label("Upper", ja) })
-             .WithMember<Compound>("Name", new() { Label = _ => Label("Name", ja) });
+            }.WithMember<StoreSettings>("Delivery", new() { Label = _ => Label("Delivery", ja) })
+             .WithMember<StoreSettings>("Products", new() { Label = _ => Label("Products", ja) })
+             .WithMember<Delivery>("Standard", new() { Label = _ => Label("Standard", ja) })
+             .WithMember<Delivery>("Express", new() { Label = _ => Label("Express", ja) })
+             .WithMember<Service>("Window", new() { Label = _ => Label("Window", ja) })
+             .WithMember<Service>("Fee", new() { Label = _ => Label("Fee", ja) })
+             .WithMember<DeliveryWindow>("Start", new() { Label = _ => Label("Start", ja) })
+             .WithMember<DeliveryWindow>("End", new() { Label = _ => Label("End", ja) })
+             .WithMember<Product>("Price", new() { Label = _ => Label("Price", ja) })
+             .WithMember<Product>("Handling", new() { Label = _ => Label("Handling", ja) })
+             .WithMember<Product>("Total", new() { Label = _ => Label("Total", ja) })
+             .WithMember<Product>("Name", new() { Label = _ => Label("Name", ja) });
             long start = Stopwatch.GetTimestamp();
             var snapshot = Build();
             long built = Stopwatch.GetTimestamp();
             var comparison = schema.Compare(session.Original, snapshot);
+            int changes = comparison.Changes.Count();
             long compared = Stopwatch.GetTimestamp();
-            var html = Review(comparison.ForDisplay(style), ja);
+            var display = comparison.ForDisplay(style);
+            long projected = Stopwatch.GetTimestamp();
+            var html = Review(display, ja, out long paired, out int rows);
             long rendered = Stopwatch.GetTimestamp();
-            // Deferred comparison work may be charged to RenderHtml. Never log field values.
+            // Force each lazy stage for the diagnostic run. Do not log user values.
             Console.WriteLine(FormattableString.Invariant(
-                $"METHOD_PHASE {Stopwatch.GetElapsedTime(start, built).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(built, compared).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(compared, rendered).TotalMilliseconds:F2} {html.Length}"));
+                $"STORE_PHASE {Stopwatch.GetElapsedTime(start, built).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(built, compared).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(compared, projected).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(projected, paired).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(paired, rendered).TotalMilliseconds:F2} {changes} {rows} {html.Length}"));
             return (MarkupString)html;
         }
         Task<bool> Save()
@@ -100,10 +103,10 @@ internal static class MethodLab
             session = schema.BeginEdit(Build());
             return Task.FromResult(true);
         }
-        return new(() => session.Fields.Describe(session.Original).OrderBy(p => p.Id == "Detector" ? 0 : 1).ToArray(),
+        return new(() => session.Fields.Describe(session.Original).OrderBy(p => p.Id == "Delivery" ? 0 : 1).ToArray(),
             () => session.HasChanges, () => session.Revert(), Label, Compare, Save,
-            new Dictionary<string, Action> { ["Compounds"] = () =>
-                session.Fields.Compounds.Add(new Compound(next++, "New", 5, 0.25m)) },
+            new Dictionary<string, Action> { ["Products"] = () =>
+                session.Fields.Products.Add(new Product(next++, "New", 5, 0.25m)) },
             (cell, text) => cell.Value is string ? !string.IsNullOrWhiteSpace(text) :
                 decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)
                     && n is >= 0 and <= 999999,
@@ -112,13 +115,16 @@ internal static class MethodLab
 
     // In this keyed list, compare positions among surviving IDs. Insertions and removals
     // have their own scalar rows. A swap should not produce a 10,000-row review.
-    private static string Review(StructureDisplayComparison display, bool ja)
+    private static string Review(StructureDisplayComparison display, bool ja, out long paired, out int rows)
     {
+        var pairs = display.EnumeratePairs().ToArray();
+        paired = Stopwatch.GetTimestamp();
+        rows = pairs.Length;
         var result = new StringBuilder("<table><thead><tr>");
         result.Append(ja ? "<th>項目</th><th>変更前</th><th>変更後</th>" :
             "<th>Field</th><th>Before</th><th>After</th>");
         result.Append("</tr></thead><tbody>");
-        foreach (var (before, after) in display.EnumeratePairs())
+        foreach (var (before, after) in pairs)
         {
             var node = (after ?? before)!;
             if (node.ChangeKind == StructureChangeKind.Reordered && node.DirectChange is { } direct)
@@ -160,18 +166,18 @@ internal static class MethodLab
         var name = path.Split('/')[^1];
         var (jp, en) = name switch
         {
-            "Detector" => ("検出器", "Detector"),
-            "Signal" => ("信号", "Signal"),
-            "Reference" => ("参照", "Reference"),
-            "Wavelength" => ("波長 (nm)", "Wavelength (nm)"),
-            "Window" => ("測定区間", "Acquisition window"),
-            "Start" => ("開始 (min)", "Start (min)"),
-            "End" => ("終了 (min)", "End (min)"),
-            "Compounds" => ("化合物", "Compounds"),
-            "Name" => ("化合物名", "Name"),
-            "Retention" => ("保持時間 (min)", "Retention (min)"),
-            "Tolerance" => ("許容幅 (min)", "Tolerance (min)"),
-            "Upper" => ("上限 (min)", "Upper (min)"),
+            "Delivery" => ("配送", "Delivery"),
+            "Standard" => ("通常便", "Standard"),
+            "Express" => ("速達便", "Express"),
+            "Fee" => ("送料", "Fee"),
+            "Window" => ("配送予定日数", "Delivery estimate"),
+            "Start" => ("最短（日）", "Minimum (days)"),
+            "End" => ("最長（日）", "Maximum (days)"),
+            "Products" => ("商品", "Products"),
+            "Name" => ("商品名", "Name"),
+            "Price" => ("単価", "Price"),
+            "Handling" => ("手数料", "Handling"),
+            "Total" => ("合計", "Total"),
             _ => (name, name)
         };
         return ja ? jp : en;
