@@ -1,0 +1,3 @@
+using Immutive.StructuralView;
+Console.WriteLine(Link.StructureSchema.Select(Link.StructureFields.Url.Host).SaveSelection());
+[GenerateStructureSchema("link")] internal sealed record Link(Uri? Url);
