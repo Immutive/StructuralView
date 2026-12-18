@@ -26,7 +26,7 @@
             _ => labels.TryGetValue(id, out var field)
                 ? field.GetDisplayName(CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US")) : id
         };
-        string Compare(bool ja)
+        MarkupString Compare(bool ja)
         {
             var culture = CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US");
             var style = new StructureStyle
@@ -34,7 +34,7 @@
                 Culture = culture, UICulture = culture, DifferencesOnly = true,
                 Layout = new StructureLayout.Flat() { ChangedSubtreeDepth = null }
             }.WithMember<Line>(nameof(Line.Quantity), new() { Label = _ => Label("Quantity", ja) });
-            return schema.Compare(session.Original, Candidate()).RenderMarkdown(style);
+            return (MarkupString)schema.Compare(session.Original, Candidate()).RenderHtml(style);
         }
         async Task<bool> Save()
         {
@@ -44,7 +44,7 @@
             session = schema.BeginEdit(snapshot);
             return true;
         }
-        model = new(() => session.Fields.Describe(Candidate()), () => session.HasChanges,
+        model = new(() => session.Fields.Describe(Candidate()).OrderBy(p => p is Immutive.StructuralView.Editing.Group ? 0 : 1).ToArray(), () => session.HasChanges,
             () => session.Revert(), Label, Compare, Save,
             new Dictionary<string, Action> { [nameof(Order.Lines)] = () =>
                 session.Fields.Lines.Add(new Line(nextId++, 10m, 1)) },

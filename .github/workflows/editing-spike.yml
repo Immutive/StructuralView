@@ -49,12 +49,13 @@ jobs:
           python -m playwright install --with-deps chromium
           python -m http.server 8181 --bind 127.0.0.1 --directory "$RUNNER_TEMP/editor/wwwroot" >/dev/null 2>&1 &
           trap 'kill $!' EXIT
+          mkdir -p "$RUNNER_TEMP/editor/screens"
           python spikes/Editing/browser.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: editing-preview
           path: |
-            *.png
+            ${{ runner.temp }}/editor/screens
             ${{ runner.temp }}/editor/wwwroot
           retention-days: 7

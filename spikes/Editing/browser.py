@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -12,7 +13,9 @@ with sync_playwright() as driver:
     def click(s):
         find(s).click(timeout=6000)
     def shot(name):
-        page.screenshot(path=f"{name}.png", full_page=True)
+        destination = Path(os.environ.get("RUNNER_TEMP", ".")) / "editor/screens"
+        destination.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=destination / f"{name}.png", full_page=True)
     try:
         expect(find("#tab-Shipping")).to_contain_text("配送", timeout=30000)
         expect(find(".group")).to_contain_text("送料")
