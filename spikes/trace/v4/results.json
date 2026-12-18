@@ -1,0 +1,138 @@
+{
+  "groups": {
+    "A": {
+      "scores": [
+        24,
+        23
+      ],
+      "mean": 23.5,
+      "question_mean": [
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        3.5,
+        4.0
+      ],
+      "misses_first_three": [
+        0,
+        1
+      ],
+      "reads": 10,
+      "unique": 9,
+      "source_tokens": 8836,
+      "initial_tokens": 537,
+      "input_tokens": 9373,
+      "answer_tokens": 967,
+      "document_tokens": 0,
+      "lines": 0,
+      "validation_ms": null,
+      "edits": [
+        0,
+        0,
+        0
+      ]
+    },
+    "B": {
+      "scores": [
+        24,
+        23
+      ],
+      "mean": 23.5,
+      "question_mean": [
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        3.5,
+        4.0
+      ],
+      "misses_first_three": [
+        0,
+        1
+      ],
+      "reads": 9,
+      "unique": 9,
+      "source_tokens": 8582,
+      "initial_tokens": 752,
+      "input_tokens": 9334,
+      "answer_tokens": 992,
+      "document_tokens": 214,
+      "lines": 7,
+      "validation_ms": null,
+      "edits": [
+        0,
+        2,
+        1
+      ]
+    },
+    "C": {
+      "scores": [
+        24,
+        23
+      ],
+      "mean": 23.5,
+      "question_mean": [
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        3.5,
+        4.0
+      ],
+      "misses_first_three": [
+        0,
+        1
+      ],
+      "reads": 9,
+      "unique": 9,
+      "source_tokens": 8582,
+      "initial_tokens": 858,
+      "input_tokens": 9440,
+      "answer_tokens": 990,
+      "document_tokens": 321,
+      "lines": 20,
+      "validation_ms": 0.521,
+      "edits": [
+        0,
+        2,
+        3
+      ]
+    },
+    "D": {
+      "scores": [
+        24,
+        23
+      ],
+      "mean": 23.5,
+      "question_mean": [
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        3.5,
+        4.0
+      ],
+      "misses_first_three": [
+        0,
+        1
+      ],
+      "reads": 9,
+      "unique": 9,
+      "source_tokens": 8582,
+      "initial_tokens": 1150,
+      "input_tokens": 9732,
+      "answer_tokens": 1065,
+      "document_tokens": 613,
+      "lines": 32,
+      "validation_ms": 0.918,
+      "edits": [
+        2,
+        2,
+        5
+      ]
+    }
+  },
+  "agreement": 92,
+  "pairs": 96
+}
