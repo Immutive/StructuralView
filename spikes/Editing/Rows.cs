@@ -28,12 +28,35 @@ namespace Immutive.StructuralView.Editing
                 throw new InvalidOperationException("Removed row");
         }
 
+        private bool searched;
+        private Dictionary<K, int>? indexByKey;
+
         private int? Lookup(K value)
         {
             ArgumentNullException.ThrowIfNull(value);
             int? match = null;
             // Removed original keys remain reserved until commit.
-            for (var i = 0; i < original.Count; i++) Match(i, original[i]);
+            if (searched && original.Count >= 256)
+            {
+                // Index immutable originals on repeated lookup. Added/deleted rows stay in the delta.
+                if (indexByKey is null)
+                {
+                    var map = new Dictionary<K, int>(original.Count);
+                    for (int i = 0; i < original.Count; i++)
+                    {
+                        K k = key(original[i]);
+                        if (!map.TryAdd(k, i)) map[k] = -1;
+                    }
+                    indexByKey = map;
+                }
+                if (indexByKey.TryGetValue(value, out int found))
+                    match = found >= 0 ? found : throw new InvalidOperationException("Duplicate row key");
+            }
+            else
+            {
+                for (var i = 0; i < original.Count; i++) Match(i, original[i]);
+                searched = true;
+            }
             if (State is { } state)
                 foreach (var row in state.Added) Match(row.Key, row.Value);
             return match;
@@ -51,6 +74,14 @@ namespace Immutive.StructuralView.Editing
             int id = Lookup(value) ?? throw new KeyNotFoundException();
             Check(id);
             return id;
+        }
+
+        internal int OriginalCount => original.Count;
+        internal int TokenAt(int index) => IdAt(index);
+        internal TFields At(int index)
+        {
+            int id = IdAt(index);
+            return fields(new(Read(id), cursor.Child(id, () => Check(id))));
         }
 
         public TFields ByKey(K value)
@@ -112,7 +143,7 @@ namespace Immutive.StructuralView.Editing
         public T[] Build()
         {
             var result = new T[Count];
-            var seen = new HashSet<K>();
+            var seen = new HashSet<K>(result.Length);
             var changed = cursor.Find()?.Children;
             for (int i = 0; i < result.Length; i++)
             {

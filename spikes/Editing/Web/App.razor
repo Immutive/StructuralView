@@ -1,0 +1,54 @@
+@using System.Globalization
+@using Immutive.StructuralView
+@using Immutive.StructuralView.Blazor
+@using Microsoft.AspNetCore.Components.Web
+
+<header><strong>StructuralView</strong><span>EDITING LAB　/　#171</span></header>
+<AutoEditor TitleJa="注文の編集" TitleEn="Edit order" Model="model" />
+<aside><label><input id="fail" type="checkbox" @bind="fail" /> 保存失敗を再現 / Simulate a failed save</label>
+<span>メモリ内のみ / In memory</span></aside>
+
+@code {
+    private bool fail;
+    private EditorModel model = default!;
+    protected override void OnInitialized()
+    {
+        var schema = Order.StructureSchema;
+        var session = schema.BeginEdit(OrderCase.Before());
+        int nextId = 9;
+        var labels = schema.GetDescendants().Where(f => f.MemberId != null)
+            .ToDictionary(f => f.MemberId!);
+        Order Candidate() => session.TryBuild(out var value, out _) ? value : throw new InvalidOperationException();
+        string Label(string id, bool ja) => (id, ja) switch
+        {
+            ("Id", _) => "ID",
+            ("Quantity", true) => "数量",
+            _ => labels.TryGetValue(id, out var field)
+                ? field.GetDisplayName(CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US")) : id
+        };
+        string Compare(bool ja)
+        {
+            var culture = CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US");
+            var style = new StructureStyle
+            {
+                Culture = culture, UICulture = culture, DifferencesOnly = true,
+                Layout = new StructureLayout.Flat() { ChangedSubtreeDepth = null }
+            }.WithMember<Line>(nameof(Line.Quantity), new() { Label = _ => Label("Quantity", ja) });
+            return schema.Compare(session.Original, Candidate()).RenderMarkdown(style);
+        }
+        async Task<bool> Save()
+        {
+            var snapshot = Candidate();
+            await Task.Delay(50);
+            if (fail) return false;
+            session = schema.BeginEdit(snapshot);
+            return true;
+        }
+        model = new(() => session.Fields.Describe(Candidate()), () => session.HasChanges,
+            () => session.Revert(), Label, Compare, Save,
+            new Dictionary<string, Action> { [nameof(Order.Lines)] = () =>
+                session.Fields.Lines.Add(new Line(nextId++, 10m, 1)) },
+            (cell, text) => decimal.TryParse(text, NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture, out var n) && n is >= 0 and <= 999999);
+    }
+}

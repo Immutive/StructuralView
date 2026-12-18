@@ -1,0 +1,182 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Immutive.StructuralView.Editing
+@namespace Immutive.StructuralView.Blazor
+
+@{
+    var parts = Model.Describe();
+    var dirty = Model.Changed();
+}
+<section lang="@(ja ? "ja" : "en")" class="@(outline ? "outline" : "fill")">
+    <div class="tools">
+        <h1>@T(TitleJa, TitleEn)</h1>
+        <button id="highlight" @onclick="() => outline = !outline">@T("強調表示", "Highlight") · @(outline ? "✎" : "■")</button>
+        <button id="lang" @onclick="() => ja = !ja">@(ja ? "English" : "日本語")</button>
+    </div>
+    <fieldset disabled="@busy">
+        <nav aria-label="@T("編集項目", "Editor sections")">
+            @foreach (var part in parts)
+            {
+                <button id="tab-@part.Id" aria-pressed="@Pressed(tab == part.Id)" @onclick="() => tab = part.Id">
+                    @Name(part.Id) @Badge(part)
+                </button>
+            }
+            <button id="review" aria-pressed="@Pressed(tab == null)" @onclick="() => tab = null">@T("変更確認", "Review") @(dirty ? "●" : "")</button>
+        </nav>
+        @if (tab is null)
+        {
+            <h2>@T("保存前の差分", "Changes before saving")</h2>
+            @if (errors.Count != 0) { <p role="alert">@T("入力エラーを修正してください。", "Correct the input errors.")</p> }
+            else if (!dirty) { <p>@T("変更はありません。", "No changes.")</p> }
+            else { <pre id="diff">@Model.Compare(ja)</pre> }
+        }
+        else if (parts.First(p => p.Id == tab) is Table table)
+        {
+            <div class="tools">
+                <h2>@Name(table.Id) · @table.Rows.Length</h2>
+                @if (table.Removed > 0) { <span>@T("削除", "Removed") @table.Removed</span> }
+                @if (Model.Add.TryGetValue(table.Id, out var add))
+                {
+                    <button id="add" @onclick="() => Change(add)">＋ @T("追加", "Add")</button>
+                }
+                <button id="reset-table" @onclick="() => Clear(table.Id, table.Reset)">@T("表を戻す", "Reset table")</button>
+            </div>
+            <div class="scroll">
+                <table>
+                    <thead><tr>
+                        @foreach (var col in table.Rows.FirstOrDefault()?.Cells ?? Array.Empty<Part>())
+                        {
+                            <th scope="col">@Name(col.Id)</th>
+                        }
+                        <th scope="col">@T("操作", "Actions")</th>
+                    </tr></thead>
+                    <tbody>
+                        @for (int index = 0; index < table.Rows.Length; index++)
+                        {
+                            int i = index;
+                            var row = table.Rows[i];
+                            var prefix = $"{table.Id}/{row.Token}";
+                            <tr @key="row.Token" data-row="@row.Token">
+                                @foreach (var col in row.Cells.Cast<Cell>())
+                                {
+                                    <td>@Control(col, prefix)</td>
+                                }
+                                <td class="actions">
+                                    @if (row.Added || row.Moved) { <strong>@(row.Added ? "+" : "↕")</strong> }
+                                    <button class="up" aria-label="@T("上へ", "Up")" disabled="@(i == 0)" @onclick="() => Change(() => row.Move(i - 1))">↑</button>
+                                    <button class="down" aria-label="@T("下へ", "Down")" disabled="@(i + 1 == table.Rows.Length)" @onclick="() => Change(() => row.Move(i + 1))">↓</button>
+                                    <button class="undo-row" @onclick="() => Clear(prefix, row.Restore)">@T("戻す", "Undo")</button>
+                                    <button class="remove" @onclick="() => Clear(prefix, row.Remove)">@T("削除", "Delete")</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else if (parts.First(p => p.Id == tab) is Group group)
+        {
+            <fieldset class="group"><legend>@Name(group.Id)</legend>
+                @foreach (var cell in group.Children.Cast<Cell>())
+                {
+                    <div><strong>@Name(cell.Id)</strong>@Control(cell, group.Id)</div>
+                }
+            </fieldset>
+        }
+        else if (parts.First(p => p.Id == tab) is Cell scalar)
+        {
+            @Control(scalar, scalar.Id)
+        }
+        <footer>
+            <span role="status" id="status">@(errors.Count > 0 ? T("入力エラー", "Invalid input") :
+                status == 1 ? T("保存しました", "Saved") : status == -1 ? T("保存失敗・再試行できます", "Save failed. Retry.") :
+                dirty ? T("未保存の変更", "Unsaved changes") : T("変更なし", "No changes"))</span>
+            <button id="reset" @onclick="() => Clear(string.Empty, Model.Reset)">@T("すべて戻す", "Reset all")</button>
+            <button id="save" disabled="@(!dirty || errors.Count > 0 || tab != null)" @onclick="Save">@T("保存", "Save")</button>
+        </footer>
+    </fieldset>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public EditorModel Model { get; set; } = default!;
+    [Parameter] public string TitleJa { get; set; } = "編集";
+    [Parameter] public string TitleEn { get; set; } = "Edit";
+    private bool ja = true, busy, outline;
+    private int status;
+    private string? tab;
+    private readonly Dictionary<string, string> raw = new();
+    private readonly HashSet<string> errors = new();
+    protected override void OnInitialized() => tab = Model.Describe().First().Id;
+    private string Name(string id) => Model.Label(id, ja);
+    private string T(string japanese, string english) => ja ? japanese : english;
+    private static string Pressed(bool active) => active ? "true" : "false";
+    private static string Text(object? value) => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+    private string Badge(Part part)
+    {
+        int changes = part switch
+        {
+            Group g => g.Children.OfType<Cell>().Count(c => c.Changed),
+            Table t => t.Rows.Count(r => r.Added || r.Moved || r.Cells.OfType<Cell>().Any(c => c.Changed)) + t.Removed,
+            Cell c when c.Changed => 1,
+            _ => 0
+        };
+        int invalid = errors.Count(k => k.StartsWith(part.Id + "/", StringComparison.Ordinal));
+        return (changes > 0 ? $"✎ {changes}" : "") + (invalid > 0 ? $" ! {invalid}" : "");
+    }
+    private RenderFragment Control(Cell cell, string prefix) => @<div class="control" data-field="@cell.Id">
+        @if (cell.TrySet is null)
+        {
+            <output>@(errors.Count > 0 && cell.Id != "Id" ? "—" : Text(cell.Value))</output>
+        }
+        else
+        {
+            var key = prefix + "/" + cell.Id;
+            var invalid = errors.Contains(key);
+            <div class="@(cell.Changed ? "changed" : "")">
+                <input aria-label="@Name(cell.Id)" aria-invalid="@Pressed(invalid)" autocomplete="off"
+                       inputmode="@(cell.Value is int ? "numeric" : cell.Value is decimal ? "decimal" : "text")"
+                       value="@raw.GetValueOrDefault(key, Text(cell.Value))" @oninput="e => Input(key, cell, e.Value?.ToString() ?? string.Empty)" />
+                @if (cell.Changed || invalid)
+                {
+                    <button class="undo" @onclick="() => Clear(key, cell.Restore!)">↶ @Text(cell.Original)</button>
+                }
+            </div>
+            @if (invalid) { <small role="alert">@T("入力を確認してください", "Check value")</small> }
+        }
+    </div>;
+    private void Input(string key, Cell cell, string text)
+    {
+        status = 0;
+        raw[key] = text;
+        if (Model.Accept(cell, text) && cell.TrySet!(text)) errors.Remove(key);
+        else errors.Add(key);
+    }
+    private void Change(Action action)
+    {
+        action();
+        status = 0;
+    }
+    private void Clear(string prefix, Action action)
+    {
+        Change(action);
+        foreach (string k in raw.Keys.Where(k => prefix.Length == 0 || k == prefix ||
+                     k.StartsWith(prefix + "/", StringComparison.Ordinal)).ToArray())
+        {
+            raw.Remove(k);
+            errors.Remove(k);
+        }
+    }
+    private async Task Save()
+    {
+        if (busy || errors.Count != 0 || tab != null || !Model.Changed()) return;
+        busy = true;
+        try
+        {
+            if (!await Model.Save()) { status = -1; return; }
+            raw.Clear();
+            status = 1;
+        }
+        finally { busy = false; }
+    }
+}

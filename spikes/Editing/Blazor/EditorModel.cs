@@ -1,0 +1,8 @@
+using Immutive.StructuralView.Editing;
+
+namespace Immutive.StructuralView.Blazor;
+
+// The application owns persistence and supplies a fresh session only after acknowledgement.
+public sealed record EditorModel(Func<Part[]> Describe, Func<bool> Changed, Action Reset,
+    Func<string, bool, string> Label, Func<bool, string> Compare, Func<Task<bool>> Save,
+    IReadOnlyDictionary<string, Action> Add, Func<Cell, string, bool> Accept);
