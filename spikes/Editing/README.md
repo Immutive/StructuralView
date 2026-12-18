@@ -132,3 +132,6 @@ in both orders, plus counterpart identity. BENCH columns are row count, scenario
 stage, median microseconds and median bytes allocated on the current thread (three
 warm-ups and eleven samples). The .NET and browser scenarios use different models.
 Timings are observations, not pass/fail limits.
+
+CI uses control, candidate, candidate, control order for both .NET and Chromium.
+Each browser launch has its own state. The uploaded screenshots use the candidate.

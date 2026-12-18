@@ -21,6 +21,8 @@ with sync_playwright() as driver:
     def click(s):
         find(s).click(timeout=6000)
     def shot(name):
+        if os.environ.get("PORT") == "8182" and name != "failure":
+            return
         destination = Path(os.environ.get("RUNNER_TEMP", ".")) / "editor/screens"
         destination.mkdir(parents=True, exist_ok=True)
         page.screenshot(path=destination / f"{name}.png", full_page=True)

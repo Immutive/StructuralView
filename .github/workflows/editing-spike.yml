@@ -42,8 +42,12 @@ jobs:
           cp spikes/Editing/Measure/{Program,DisplayBench}.cs "$control/spikes/Editing/Measure/"
           dotnet run --project "$control/spikes/Editing/Measure" -c Release -- --display | tee "$RUNNER_TEMP/before.log"
           dotnet run --project spikes/Editing/Measure -c Release -- --display | tee "$RUNNER_TEMP/after.log"
+          dotnet run --no-build --project spikes/Editing/Measure -c Release -- --display | tee "$RUNNER_TEMP/after2.log"
+          dotnet run --no-build --project "$control/spikes/Editing/Measure" -c Release -- --display | tee "$RUNNER_TEMP/before2.log"
           test "$(grep -c '^HASH ' "$RUNNER_TEMP/after.log")" = 10
-          diff <(grep '^HASH ' "$RUNNER_TEMP/before.log") <(grep '^HASH ' "$RUNNER_TEMP/after.log")
+          for variant in after after2 before2; do
+            diff <(grep '^HASH ' "$RUNNER_TEMP/before.log") <(grep '^HASH ' "$RUNNER_TEMP/$variant.log")
+          done
 
   browser:
     # Use identical UI and test code. Only the core assembly sources differ.
@@ -79,8 +83,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/editor/screens"
           PORT=8182 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control.log"
           python spikes/Editing/browser.py | tee "$RUNNER_TEMP/current.log"
-          diff <(grep '^REVIEW ' "$RUNNER_TEMP/control.log" | sed -E 's/median_ms=.* html_rows=/html_rows=/') \
-               <(grep '^REVIEW ' "$RUNNER_TEMP/current.log" | sed -E 's/median_ms=.* html_rows=/html_rows=/')
+          python spikes/Editing/browser.py | tee "$RUNNER_TEMP/current2.log"
+          PORT=8182 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control2.log"
+          for variant in current current2 control2; do
+            diff <(grep '^REVIEW ' "$RUNNER_TEMP/control.log" | sed -E 's/median_ms=.* html_rows=/html_rows=/') \
+                 <(grep '^REVIEW ' "$RUNNER_TEMP/$variant.log" | sed -E 's/median_ms=.* html_rows=/html_rows=/')
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
