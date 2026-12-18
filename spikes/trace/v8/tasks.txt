@@ -1,0 +1,5 @@
+Case22の実務拡張。Recovery に internal static int[] Ids(Catalog before, Catalog after) を追加。IMPORTエラーから通常価格に回復した商品IDを返す。監査では商品の同一性を守り、結果は変更後の入力順。同じ表示の代替文字は誤通知になる。コードは大文字小文字を区別。既存Example.Runは不変。
+新たにRETRYエラーから通常価格への回復も対象。画面用に internal static int[] Visible(Catalog before, Catalog after, Func<int,bool> show) を追加。監査の全件に画面の絞り込みを混ぜない。showは回復商品のみに1回ずつ呼ぶ。既存の順序とExample.Runは維持。
+巨大な一覧で先頭だけ取得する。共通の判定と列挙を internal static IEnumerable<int> Stream(Catalog before, Catalog after, Func<int,bool>? show = null) に集約。既存APIは維持。列挙開始前や途中終了後のshow呼出禁止。再列挙できること。入力は不変、各時点で商品IDは一意。
+業務ルール変更。RETRYは運用指標に移管し回復判定から完全除外。代わりに価格未着 Unavailable の PENDING から通常価格への遷移を含める。表示と監査に同じ方針を適用。旧ルールや古い説明の残存に注意。
+画面と監査の連携。internal static (int Total, int[] VisibleIds) Summary(Catalog before, Catalog after, Func<int,bool> show) を追加し、監査件数と画面表示用IDを1回の判定走査で同時に返す。現行の対象、順序、showの契約を維持し、例外を握り潰さない。既存APIとExample.Runは不変。
