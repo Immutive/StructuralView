@@ -1,0 +1,273 @@
+[
+  {
+    "n": 76,
+    "projects": [
+      "ChangeReuse",
+      "DisplayContracts",
+      "OrderExample",
+      "RenderContracts",
+      "SelectionContracts",
+      "StructuralView.Acceptance",
+      "StructuralView.AotSmoke",
+      "StructuralView.CompositionAcceptance",
+      "StructuralView.EngineRegression",
+      "StructuralView.GeneratorTests",
+      "StructuralView.GraphRegression",
+      "StructuralView.MetadataAcceptance",
+      "StructuralView.ViewKeys"
+    ],
+    "missing": [],
+    "absent": [],
+    "top": {
+      "StructuralView.Acceptance": [
+        "Zip",
+        "Item",
+        "Second",
+        "Add",
+        "First"
+      ],
+      "SelectionContracts": [
+        "Zip",
+        "Second",
+        "Index",
+        "ByIndex",
+        "First"
+      ],
+      "StructuralView.CompositionAcceptance": [
+        "Report",
+        "Item",
+        "KeyType",
+        "ByIndex",
+        "ArgumentException"
+      ]
+    }
+  },
+  {
+    "n": 79,
+    "projects": [
+      "ChangeReuse",
+      "DisplayContracts",
+      "OrderExample",
+      "RenderContracts",
+      "SelectionContracts",
+      "StructuralView.Acceptance",
+      "StructuralView.AotSmoke",
+      "StructuralView.CompositionAcceptance",
+      "StructuralView.EngineRegression",
+      "StructuralView.GeneratorTests",
+      "StructuralView.GraphRegression",
+      "StructuralView.MetadataAcceptance",
+      "StructuralView.ViewKeys"
+    ],
+    "missing": [],
+    "absent": [],
+    "top": {
+      "StructuralView.GraphRegression": [
+        "Array",
+        "CatalogId",
+        "Errors",
+        "FieldSelection",
+        "FieldSelectionRestoreException"
+      ],
+      "SelectionContracts": [
+        "FieldId",
+        "SchemaId",
+        "StructureTree",
+        "NullAncestor",
+        "Present"
+      ],
+      "StructuralView.Acceptance": [
+        "StructurePath",
+        "Message",
+        "StructureNode",
+        "StructureTree",
+        "NullAncestor"
+      ]
+    }
+  },
+  {
+    "n": 83,
+    "projects": [
+      "ChangeReuse",
+      "DisplayContracts",
+      "OrderExample",
+      "RenderContracts",
+      "SelectionContracts",
+      "StructuralView.Acceptance",
+      "StructuralView.AotSmoke",
+      "StructuralView.CompositionAcceptance",
+      "StructuralView.EngineRegression",
+      "StructuralView.GeneratorTests",
+      "StructuralView.GraphRegression",
+      "StructuralView.MetadataAcceptance",
+      "StructuralView.ViewKeys"
+    ],
+    "missing": [],
+    "absent": [
+      [
+        "base",
+        "src/StructuralView/Engine/ArrayTraversal.cs"
+      ]
+    ],
+    "top": {
+      "StructuralView.EngineRegression": [
+        "IChangeVisitor",
+        "IValueVisitor",
+        "Member",
+        "PathSegment",
+        "TypedElements"
+      ],
+      "StructuralView.GeneratorTests": [
+        "Enter",
+        "Leave",
+        "StructureGroupKind",
+        "IStructureChangeVisitor",
+        "IStructureValueVisitor"
+      ],
+      "StructuralView.AotSmoke": [
+        "RuntimeFeature",
+        "TValue",
+        "IStructureChangeVisitor",
+        "IStructureValueVisitor",
+        "StructureVisitPath"
+      ]
+    }
+  },
+  {
+    "n": 86,
+    "projects": [
+      "ChangeReuse",
+      "DisplayContracts",
+      "OrderExample",
+      "RenderContracts",
+      "SelectionContracts",
+      "StructuralView.Acceptance",
+      "StructuralView.AotSmoke",
+      "StructuralView.CompositionAcceptance",
+      "StructuralView.EngineRegression",
+      "StructuralView.GeneratorTests",
+      "StructuralView.GraphRegression",
+      "StructuralView.MetadataAcceptance",
+      "StructuralView.ViewKeys"
+    ],
+    "missing": [],
+    "absent": [],
+    "top": {
+      "StructuralView.GraphRegression": [
+        "Evaluate",
+        "FieldValue",
+        "GroupKind",
+        "InspectStructure",
+        "Object"
+      ],
+      "StructuralView.EngineRegression": [
+        "Comparison",
+        "LastSegment",
+        "Member",
+        "PathSegment",
+        "TryGetNode"
+      ],
+      "StructuralView.GeneratorTests": [
+        "Append",
+        "CodeAnalysis",
+        "Diagnostics",
+        "Set",
+        "Map"
+      ]
+    }
+  },
+  {
+    "n": 90,
+    "projects": [
+      "ChangeReuse",
+      "DisplayContracts",
+      "ExtensionScopes",
+      "OrderExample",
+      "RenderContracts",
+      "SelectionContracts",
+      "StructuralView.Acceptance",
+      "StructuralView.AotSmoke",
+      "StructuralView.CompositionAcceptance",
+      "StructuralView.EngineRegression",
+      "StructuralView.GeneratorTests",
+      "StructuralView.GraphRegression",
+      "StructuralView.MetadataAcceptance",
+      "StructuralView.ViewKeys",
+      "TypedPricing"
+    ],
+    "missing": [],
+    "absent": [
+      [
+        "base",
+        "src/StructuralView/StructureDisplayOutput.cs"
+      ]
+    ],
+    "top": {
+      "RenderContracts": [
+        "NewLine",
+        "StringWriter",
+        "TextWriter",
+        "Write",
+        "WriteHtml"
+      ],
+      "SelectionContracts": [
+        "Lookup",
+        "Node",
+        "ToDictionary",
+        "ForDisplay",
+        "StructureTree"
+      ],
+      "StructuralView.EngineRegression": [
+        "Project",
+        "Build",
+        "DifferencesOnly",
+        "Engine",
+        "Row"
+      ]
+    }
+  },
+  {
+    "n": 118,
+    "projects": [
+      "ChangeReuse",
+      "DisplayContracts",
+      "ExtensionScopes",
+      "OrderExample",
+      "RenderContracts",
+      "SelectionContracts",
+      "StructuralView.Acceptance",
+      "StructuralView.AotSmoke",
+      "StructuralView.CompositionAcceptance",
+      "StructuralView.EngineRegression",
+      "StructuralView.GeneratorTests",
+      "StructuralView.GraphRegression",
+      "StructuralView.MetadataAcceptance",
+      "StructuralView.ViewKeys",
+      "TypedPricing"
+    ],
+    "missing": [],
+    "absent": [],
+    "top": {
+      "RenderContracts": [
+        "Write",
+        "Dictionary",
+        "EqualityComparer",
+        "Length",
+        "Read"
+      ],
+      "StructuralView.EngineRegression": [
+        "SparsePositions",
+        "Default",
+        "EqualityComparer",
+        "Length"
+      ],
+      "StructuralView.GraphRegression": [
+        "Add",
+        "Default",
+        "Dictionary",
+        "EqualityComparer",
+        "Length"
+      ]
+    }
+  }
+]
