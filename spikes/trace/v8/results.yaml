@@ -1,0 +1,23 @@
+base: be3c4acbfca23e88c3a093042fb7000841ded1c8419cddec1d61692527486945
+decision:
+  default: "A。開発用の別台帳を必須にしない。既存の実行例・テストとPagesを正本にする。"
+  exceptions: "互換性や複数経路の不変条件など、コードから復元しにくい判断理由は既存の設計Markdown等に短く残す。関係を機械検索する具体的需要がある場合だけ、フロントマターに安定IDと関係を付ける。これは運用上の提案で、選択的な併用は未測定。"
+  reason: "同品質で15%削減した追加方式はない。必須化を見送る。比較はここで終了。"
+runs:
+  elm: {format: none, tokens: 14207, self_failures: 2, guide_churn: 24, note_churn: 0, note_share_pct: 0, passed: 36}
+  ice: {format: markdown, tokens: 15842, self_failures: 2, guide_churn: 23, note_churn: 9, note_share_pct: 7.7, passed: 36}
+  fir: {format: yaml, tokens: 16155, self_failures: 2, guide_churn: 30, note_churn: 18, note_share_pct: 9.8, passed: 36}
+  bay: {format: markdown_front_matter, tokens: 14641, self_failures: 0, guide_churn: 24, note_churn: 10, note_share_pct: 8.4, passed: 36}
+grading:
+  one: {elm: '1111101111', bay: '1111111111', ice: '1111111111', fir: '1111101111'}
+  two: {fir: '1111111111', ice: '1111111111', bay: '1111111111', elm: '1111111111'}
+  adjudication: "未調整38/40一致。1人目は重複IDも想定。一意なら全件満点との留保あり。課題3で明示した入力前提を適用し全方式10/10。"
+observations:
+  - "開発担当20名と採点担当2名。外部検査は各段階4/6/8/8/10件。最終提出後の修正依頼と人間への確認は全条件ゼロ。"
+  - "初回でbayはID辞書を使用。他3案は選択式の型とグループの値取得で自己検査に各2回失敗。開発記録形式の効果とは分離できない。単なるファイル検索失敗は除外。"
+  - "4段階目でRETRYを除外しPENDINGを追加。全案で最終の対象判定・日英ガイドが一致。YAMLとフロントマターではRETRY除外の理由も設計メモに保持。通常Markdownは現行条件へ置き換え。"
+  - "各条件1系列。新規に巨大な設計グラフを横断する課題ではない。初期設計メモの作成費、長期の陳腐化、Obsidian本体、課金総量、推論時間は未測定。"
+  - "rowsは各シェル操作の送信・出力トークン数、終了コード、秒数。計測はo200k_base。note_share_pctは各段階の開始時のメモと追加・置換後の行のトークン数を計測入出力で割った参考値。実工数・全編集コマンド量ではない。"
+replay:
+  - "v8で python metrics.py により計測を再集計。各JSONは初期状態と全提出の差分対象ファイル、検査結果を含む。"
+  - "Python 3.12、PyYAML、tiktoken、.NET SDK 10.0.405、bash、gitを使用。python replay.py /tmp/new8 で未使用のパスに試験用プロジェクトを作り、各提出について共通検査を再実行。--selfで担当者の試験も実行。"
