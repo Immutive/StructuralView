@@ -31,6 +31,12 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     verbs = cli.add_subparsers(dest="verb", required=True)
     verbs.add_parser("resume", help="作業ツリーの状態と設計の参照先を確認")
+    context = verbs.add_parser("context", help="変更に関係する設計・実装・利用例を出典付きで抽出")
+    context.add_argument("--change", default="", help="変更内容または API 名")
+    context.add_argument("--base", help="指定した Git 基準版からの追跡ファイルの変更も検索")
+    context.add_argument("--path", action="append", default=[], help="リポジトリ相対パス。複数回指定可能")
+    context.add_argument("--roslyn", action="store_true", help="直近のサイト検査で生成した API 参照も検索")
+    context.add_argument("--budget", type=int, help="o200k_base の上限（要 tiktoken、未指定時は1800文字）")
     commit = verbs.add_parser("commit", help="前後の名義を照合し、ステージ済みの差分をコミット")
     commit.add_argument("-m", "--message", required=True)
     check = verbs.add_parser("check", help="目的ごとの検証を選択")
@@ -62,6 +68,14 @@ def parser():
 def execute(args):
     if args.verb == "resume":
         return resume()
+    if args.verb == "context":
+        from design_context import changed_paths, context
+        paths = args.path + (changed_paths(ROOT, args.base) if args.base else [])
+        result = context(ROOT, args.change, paths, args.roslyn, args.budget)
+        if not result:
+            raise ValueError("候補なし。検索語、パス、出力上限を確認してください")
+        print(result, end="")
+        return
     if args.verb == "commit":
         from agent_commit import commit
         print("名義照合済み", commit(ROOT, args.message))
