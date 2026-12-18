@@ -8,12 +8,12 @@ To keep a full history, compare the fields first and hide some changes on screen
 
 ## Exclude a field from comparison or hide it on screen?
 
-The [sample order](overview.md#choose-the-fields-to-compare) has two changes. Line 7 costs less and shipping costs more. Compare two ways to show just the price on screen.
+Suppose a reviewer approves unit price discounts while another team sets shipping. The reviewer needs only the price, but an auditor needs both changes from the same order revision. The [sample order](overview.md#choose-the-fields-to-compare) has two changes. Line 7 costs less and shipping costs more. Compare two ways to show just the price on screen.
 
 | Goal | Operation | Changes | Shipping fee |
 |---|---|---|---|
-| Skip shipping | `Select` | 1 | Never read |
-| Hide shipping | `ForDisplay` | 2 | Read once per side |
+| Check price changes only | `Select` | 1 | Never read |
+| Keep both changes for audit and show only the price for review | `ForDisplay` | 2 | Read once per side |
 
 [Compare both results in the Playground](https://immutive.github.io/StructuralView/playground/?case=49&value=50)
 
