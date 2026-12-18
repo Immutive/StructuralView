@@ -82,7 +82,7 @@ public sealed partial class StructureSchemaGenerator
                 var path = "f." + name;
                 var child = m.Child;
                 var t = TypeName(m.Type);
-                if (m.Symbol.Name is "Revert" or "HasChanges" || m.Symbol.Name == "Fields" + n)
+                if (m.Symbol.Name is "Revert" or "HasChanges" || m.Symbol.Name == "Fields" + n || form && m.Symbol.Name is "Preview" or "Describe")
                 {
                     Reject(m.Symbol, "Reserved editing name");
                     return;
@@ -119,7 +119,7 @@ public sealed partial class StructureSchemaGenerator
                     var item = TypeName(child.Type);
                     var row = $"Rows<{TypeName(MemberType(key))}, {item}, Fields{child.Index}>";
                     b.AppendLine($"internal {row} {name} => new(scope.Position.Child({j}), {value}, x => x.@{key.Name}, x => new Fields{child.Index}(x), Build{child.Index});");
-                    parts.Add($"Cell.Repeat({id}, this.{name}, {display}, x => x.@{key.Name}, (fields, item) => fields.Describe(item))");
+                    parts.Add($"Cell.Repeat({id}, this.{name}, x => x.@{key.Name}, (fields, item) => fields.Describe(item))");
                     var changed = path + ".Build()";
                     if (list.IsValueType)
                         changed = $"global::System.Runtime.InteropServices.ImmutableCollectionsMarshal.AsImmutableArray({changed})";
@@ -131,6 +131,8 @@ public sealed partial class StructureSchemaGenerator
                     return;
                 }
             }
+            if (form)
+                b.AppendLine($"internal {owner} Preview() => Build{n}(scope);");
             if (form)
                 b.AppendLine($"internal Part[] Describe({owner} candidate) => [" + string.Join(", ", parts) + "];");
             b.AppendLine("}");

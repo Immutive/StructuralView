@@ -1,5 +1,7 @@
 import os
 from pathlib import Path
+from statistics import median
+from math import ceil
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as driver:
@@ -86,6 +88,99 @@ with sync_playwright() as driver:
         shot("review")
         assert not errors, errors
         print("PASS WASM: language / precision / pending text / moves / revert / save retry / 375px")
+        for size in (50, 10000):
+            page.set_viewport_size({"width": 1440, "height": 900})
+            page.goto(f"http://127.0.0.1:8181/?method={size}")
+            expect(find("#tab-Detector")).to_be_visible(timeout=30000)
+            signal = '[data-group="Detector/Signal/Window"]'
+            reference = '[data-group="Detector/Reference/Window"]'
+            start = find(signal+' [data-field="Start"] input')
+            end = find(signal+' [data-field="End"] input')
+            other = find(reference+' [data-field="Start"] input')
+            expect(start).to_have_value("10")
+            start.fill("30")
+            expect(find(signal+' [role="alert"]')).to_have_count(2)
+            expect(find(reference+' [role="alert"]')).to_have_count(0)
+            expect(other).to_have_value("10")
+            expect(find("#tab-Detector")).to_contain_text("! 2")
+            shot("range-invalid")
+            click("#review")
+            expect(find("#save")).to_be_disabled()
+            expect(find("#diff")).to_have_count(0)
+            click("#lang")
+            click("#tab-Detector")
+            expect(find(signal)).to_contain_text("Start must precede end")
+            end.fill("40")
+            expect(find(signal+' [role="alert"]')).to_have_count(0)
+            expect(other).to_have_value("10")
+            click("#review")
+            expect(find("#diff")).to_contain_text("Signal")
+            expect(find("#diff")).not_to_contain_text("Reference")
+            click("#tab-Compounds")
+            expect(find("tbody tr")).to_have_count(25)
+            def column(token, field):
+                return find(f'[data-row="{token}"] [data-field="{field}"] input')
+            column(24, "Retention").fill("1e-")
+            click('[data-row="24"] .down')
+            expect(find("#tab-Compounds")).to_contain_text("! 1")
+            click("#next")
+            expect(column(24, "Retention")).to_have_value("1e-")
+            expect(column(24, "Retention")).to_have_attribute("aria-invalid", "true")
+            column(24, "Retention").fill("7.5")
+            expect(find('[data-row="24"] [data-field="Upper"]')).to_have_text("7.75")
+            if size == 10000:
+                click("#last")
+            expect(find("#range")).to_contain_text(f"{size - 24}–{size} / {size}")
+            active = column(size - 1, "Retention")
+            active.scroll_into_view_if_needed()
+            samples = active.evaluate("""async input => {
+                const root = input.closest('section');
+                const output = input.closest('tr').querySelector('[data-field=Upper] output');
+                const results = [];
+                for (let i = 0; i < 35; i++) {
+                    const revision = root.dataset.revision;
+                    const value = 10 + i;
+                    await new Promise(done => requestAnimationFrame(done));
+                    const changed = new Promise((resolve, reject) => {
+                        const timeout = setTimeout(() => reject(Error('No matching DOM update')), 4000);
+                        const observer = new MutationObserver(() => {
+                            if (root.dataset.revision === revision ||
+                                Number(output.textContent) !== value + 0.25) return;
+                            clearTimeout(timeout);
+                            observer.disconnect();
+                            resolve(performance.now());
+                        });
+                        observer.observe(root, {attributes:true, subtree:true, childList:true, characterData:true});
+                    });
+                    input.value = String(value);
+                    const t = performance.now();
+                    input.dispatchEvent(new Event('input', {bubbles:true}));
+                    const dom = await changed;
+                    await new Promise(done => requestAnimationFrame(done));
+                    if (i >= 5) results.push([dom-t, performance.now()-t]);
+                }
+                return results;
+            }""")
+            for label, series in zip(("dom", "next_frame"), zip(*samples)):
+                p95 = sorted(series)[ceil(len(series)*0.95)-1]
+                print(f"METHOD rows={size} visible=25 n={len(series)} {label}_ms median={median(series):.2f} p95={p95:.2f}")
+            shot(f"method-{size}")
+            click("#review")
+            expect(find("#diff")).to_contain_text("44.25", timeout=20000)
+            click("#save")
+            expect(find("#status")).to_have_text("Saved", timeout=20000)
+            click("#tab-Detector")
+            expect(start).to_have_value("30")
+            expect(end).to_have_value("40")
+            expect(other).to_have_value("10")
+            click("#tab-Compounds")
+            expect(column(size-1, "Retention")).to_have_value("44")
+            expect(find(".changed")).to_have_count(0)
+            click("#first")
+            click("#next")
+            expect(column(25, "Retention")).to_have_value("7.5")
+            assert not errors, errors
+            print(f"PASS METHOD {size}: nested errors / same names / page boundary / commit")
     except Exception:
         print(page.locator("body").inner_text()[:2000])
         shot("failure")

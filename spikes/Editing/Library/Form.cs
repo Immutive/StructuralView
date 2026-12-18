@@ -7,7 +7,7 @@ public abstract record Part(string Id);
 public sealed record Group(string Id, Part[] Children) : Part(Id);
 public sealed record Row(int Token, bool Added, bool Moved, Part[] Cells, Action<int> Move,
     Action Remove, Action Restore);
-public sealed record Table(string Id, Row[] Rows, int Removed, Action Reset) : Part(Id);
+public sealed record Table(string Id, int Count, Func<int, Row> At, int Removed, bool Changed, Action Reset) : Part(Id);
 public sealed record Cell(string Id, object? Value, object? Original, bool Changed,
     Func<string, bool>? TrySet, Action? Restore) : Part(Id)
 {
@@ -32,21 +32,19 @@ public sealed record Cell(string Id, object? Value, object? Original, bool Chang
         return new(id, field.Value, field.OriginalValue, field.IsChanged, Set, field.Revert);
     }
 
-    public static Table Repeat<K,T,F>(string id, Rows<K,T,F> rows, IReadOnlyList<T> candidate,
+    // Only build display bindings for requested rows. Read derived values from the edited row.
+    public static Table Repeat<K,T,F>(string id, Rows<K,T,F> rows,
         Func<T,K> key, Func<F,T,Part[]> describe) where K : notnull
     {
-        var items = new Row[candidate.Count];
-        int added = 0;
-        for (int i = 0; i < items.Length; i++)
+        Row At(int i)
         {
-            T item = candidate[i];
+            T item = rows.PreviewAt(i);
             var k = key(item);
             int token = rows.TokenAt(i);
-            if (token < 0) added++;
-            items[i] = new(token, token < 0, token >= 0 && token != i,
+            return new(token, token < 0, token >= 0 && token != i,
                 describe(rows.At(i), item), index => rows.Move(k, index),
                 () => rows.Remove(k), () => rows.Revert(k));
         }
-        return new(id, items, rows.OriginalCount - items.Length + added, rows.RevertAll);
+        return new(id, rows.Count, At, rows.Removed, rows.Changed, rows.RevertAll);
     }
 }

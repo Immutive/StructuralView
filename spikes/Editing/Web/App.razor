@@ -4,28 +4,45 @@
 @using Microsoft.AspNetCore.Components.Web
 
 <header><strong>StructuralView</strong><span>EDITING LAB　/　#171</span></header>
+<div class="modes"><a href="./">注文 / Order</a><a href="?method=50">分析メソッド / Method</a><a href="?method=10000">10,000 行 / Stress</a></div>
+@if (size != 0)
+{
+    <AutoEditor TitleJa="分析メソッド" TitleEn="Acquisition method" Model="model" />
+    <aside>シミュレーション / Synthetic data · @size</aside>
+}
+else
+{
 <AutoEditor TitleJa="注文の編集" TitleEn="Edit order" Model="model" />
 <aside><label><input id="fail" type="checkbox" @bind="fail" /> 保存失敗を再現 / Simulate a failed save</label>
 <span>メモリ内のみ / In memory</span></aside>
+}
 
 @code {
+    [Microsoft.AspNetCore.Components.Inject] private Microsoft.AspNetCore.Components.NavigationManager Navigation { get; set; } = default!;
+    private int size;
     private bool fail;
     private EditorModel model = default!;
     protected override void OnInitialized()
     {
+        size = new Uri(Navigation.Uri).Query switch { "?method=50" => 50, "?method=10000" => 10000, _ => 0 };
+        if (size != 0) { model = MethodLab.Open(size); return; }
         var schema = Order.StructureSchema;
         var session = schema.BeginEdit(OrderCase.Before());
         int nextId = 9;
         var labels = schema.GetDescendants().Where(f => f.MemberId != null)
             .ToDictionary(f => f.MemberId!);
         Order Candidate() => session.TryBuild(out var value, out _) ? value : throw new InvalidOperationException();
-        string Label(string id, bool ja) => (id, ja) switch
+        string Label(string path, bool ja)
+        {
+            string id = path.Split('/')[^1];
+            return (id, ja) switch
         {
             ("Id", _) => "ID",
             ("Quantity", true) => "数量",
             _ => labels.TryGetValue(id, out var field)
                 ? field.GetDisplayName(CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US")) : id
-        };
+            };
+        }
         MarkupString Compare(bool ja)
         {
             var culture = CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US");
@@ -44,7 +61,7 @@
             session = schema.BeginEdit(snapshot);
             return true;
         }
-        model = new(() => session.Fields.Describe(Candidate()).OrderBy(p => p is Immutive.StructuralView.Editing.Group ? 0 : 1).ToArray(), () => session.HasChanges,
+        model = new(() => session.Fields.Describe(session.Original).OrderBy(p => p is Immutive.StructuralView.Editing.Group ? 0 : 1).ToArray(), () => session.HasChanges,
             () => session.Revert(), Label, Compare, Save,
             new Dictionary<string, Action> { [nameof(Order.Lines)] = () =>
                 session.Fields.Lines.Add(new Line(nextId++, 10m, 1)) },

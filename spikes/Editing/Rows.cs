@@ -8,6 +8,7 @@ namespace Immutive.StructuralView.Editing
     {
         private sealed class Delta(int count)
         {
+            internal readonly HashSet<int> Deleted = new();
             internal readonly List<int> Order = Enumerable.Range(0, count).ToList();
             internal readonly Dictionary<int, T> Added = new();
         }
@@ -19,12 +20,13 @@ namespace Immutive.StructuralView.Editing
             return (Delta)(node.Sequence ??= new Delta(original.Count));
         }
 
-        private int Count => State?.Order.Count ?? original.Count;
+        internal int Count => State?.Order.Count ?? original.Count;
         private int IdAt(int index) => State?.Order[index] ?? index;
         private T Read(int id) => id >= 0 ? original[id] : State!.Added[id];
         private void Check(int id)
         {
-            if (!(State?.Order.Contains(id) ?? (id >= 0 && id < original.Count)))
+            if (id < 0 ? State?.Added.ContainsKey(id) != true :
+                id >= original.Count || State?.Deleted.Contains(id) == true)
                 throw new InvalidOperationException("Removed row");
         }
 
@@ -76,7 +78,15 @@ namespace Immutive.StructuralView.Editing
             return id;
         }
 
-        internal int OriginalCount => original.Count;
+        internal int Removed => State?.Deleted.Count ?? 0;
+        internal bool Changed => cursor.Changed;
+        internal T PreviewAt(int index)
+        {
+            int id = IdAt(index);
+            var item = Read(id);
+            return cursor.Find()?.Children?.ContainsKey(id) == true
+                ? rebuild(new(item, cursor.Child(id))) : item;
+        }
         internal int TokenAt(int index) => IdAt(index);
         internal TFields At(int index)
         {
@@ -105,7 +115,8 @@ namespace Immutive.StructuralView.Editing
             cursor.Child(id).Revert();
             var state = Mutable();
             state.Order.Remove(id);
-            state.Added.Remove(id);
+            if (id >= 0) state.Deleted.Add(id);
+            else state.Added.Remove(id);
             Normalize(state);
         }
 
@@ -127,6 +138,7 @@ namespace Immutive.StructuralView.Editing
             cursor.Child(id).Revert();
             if (State is not { } state) return;
             state.Order.Remove(id);
+            state.Deleted.Remove(id);
             state.Order.Insert(Math.Min(id, state.Order.Count), id);
             Normalize(state);
         }

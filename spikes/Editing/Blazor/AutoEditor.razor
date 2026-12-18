@@ -7,8 +7,9 @@
 @{
     var parts = Model.Describe();
     var dirty = Model.Changed();
+    domain = Model.Validate?.Invoke(ja) ?? none;
 }
-<section lang="@(ja ? "ja" : "en")" class="@(outline ? "outline" : "fill")">
+<section data-revision="@revision" lang="@(ja ? "ja" : "en")" class="@(outline ? "outline" : "fill")">
     <div class="tools">
         <h1>@T(TitleJa, TitleEn)</h1>
         <button id="highlight" @onclick="() => outline = !outline">@T("強調表示", "Highlight") · @(outline ? "✎" : "■")</button>
@@ -27,35 +28,50 @@
         @if (tab is null)
         {
             <h2>@T("保存前の差分", "Changes before saving")</h2>
-            @if (errors.Count != 0) { <p role="alert">@T("入力エラーを修正してください。", "Correct the input errors.")</p> }
+            @if (Invalid) { <p role="alert">@T("入力エラーを修正してください。", "Correct the input errors.")</p> }
             else if (!dirty) { <p>@T("変更はありません。", "No changes.")</p> }
             else { <div class="scroll" id="diff">@Model.Compare(ja)</div> }
         }
         else if (parts.First(p => p.Id == tab) is Table table)
         {
+            int last = Math.Max(0, (table.Count - 1) / PageSize);
+            page = Math.Min(last, page);
+            int start = page * PageSize;
+            int stop = Math.Min(table.Count, start + PageSize);
+            var visible = Enumerable.Range(start, stop - start).Select(table.At).ToArray();
             <div class="tools">
-                <h2>@Name(table.Id) · @table.Rows.Length</h2>
+                <h2>@Name(table.Id) · @table.Count</h2>
                 @if (table.Removed > 0) { <span>@T("削除", "Removed") @table.Removed</span> }
                 @if (Model.Add.TryGetValue(table.Id, out var add))
                 {
-                    <button id="add" @onclick="() => Change(add)">＋ @T("追加", "Add")</button>
+                    <button id="add" @onclick="() => { Change(add); page = table.Count / PageSize; }">＋ @T("追加", "Add")</button>
                 }
                 <button id="reset-table" @onclick="() => Clear(table.Id, table.Reset)">@T("表を戻す", "Reset table")</button>
             </div>
+            @if (last > 0)
+            {
+                <div class="paging">
+                    <button id="first" disabled="@(page == 0)" @onclick="() => page = 0">« @T("先頭", "First")</button>
+                    <button id="prev" disabled="@(page == 0)" @onclick="() => page--">‹ @T("前", "Back")</button>
+                    <output id="range">@(start + 1)–@stop / @table.Count</output>
+                    <button id="next" disabled="@(page == last)" @onclick="() => page++">@T("次", "Next") ›</button>
+                    <button id="last" disabled="@(page == last)" @onclick="() => page = last">@T("末尾", "Last") »</button>
+                </div>
+            }
             <div class="scroll">
                 <table>
                     <thead><tr>
-                        @foreach (var col in table.Rows.FirstOrDefault()?.Cells ?? Array.Empty<Part>())
+                        @foreach (var col in visible.FirstOrDefault()?.Cells ?? Array.Empty<Part>())
                         {
-                            <th scope="col">@Name(col.Id)</th>
+                            <th scope="col">@Name(table.Id + "/" + col.Id)</th>
                         }
                         <th scope="col">@T("操作", "Actions")</th>
                     </tr></thead>
                     <tbody>
-                        @for (int index = 0; index < table.Rows.Length; index++)
+                        @for (int index = start; index < stop; index++)
                         {
                             int i = index;
-                            var row = table.Rows[i];
+                            var row = visible[i - start];
                             var prefix = $"{table.Id}/{row.Token}";
                             <tr @key="row.Token" data-row="@row.Token">
                                 @foreach (var col in row.Cells.Cast<Cell>())
@@ -65,7 +81,7 @@
                                 <td class="actions">
                                     @if (row.Added || row.Moved) { <strong>@(row.Added ? "+" : "↕")</strong> }
                                     <button class="up" aria-label="@T("上へ", "Up")" disabled="@(i == 0)" @onclick="() => Change(() => row.Move(i - 1))">↑</button>
-                                    <button class="down" aria-label="@T("下へ", "Down")" disabled="@(i + 1 == table.Rows.Length)" @onclick="() => Change(() => row.Move(i + 1))">↓</button>
+                                    <button class="down" aria-label="@T("下へ", "Down")" disabled="@(i + 1 == table.Count)" @onclick="() => Change(() => row.Move(i + 1))">↓</button>
                                     <button class="undo-row" @onclick="() => Clear(prefix, row.Restore)">@T("戻す", "Undo")</button>
                                     <button class="remove" @onclick="() => Clear(prefix, row.Remove)">@T("削除", "Delete")</button>
                                 </td>
@@ -77,23 +93,18 @@
         }
         else if (parts.First(p => p.Id == tab) is Group group)
         {
-            <fieldset class="group"><legend>@Name(group.Id)</legend>
-                @foreach (var cell in group.Children.Cast<Cell>())
-                {
-                    <div><strong>@Name(cell.Id)</strong>@Control(cell, group.Id)</div>
-                }
-            </fieldset>
+            @Section(group, group.Id)
         }
         else if (parts.First(p => p.Id == tab) is Cell scalar)
         {
             @Control(scalar, scalar.Id)
         }
         <footer>
-            <span role="status" id="status">@(errors.Count > 0 ? T("入力エラー", "Invalid input") :
+            <span role="status" id="status">@(Invalid ? T("入力エラー", "Invalid input") :
                 status == 1 ? T("保存しました", "Saved") : status == -1 ? T("保存失敗・再試行できます", "Save failed. Retry.") :
                 dirty ? T("未保存の変更", "Unsaved changes") : T("変更なし", "No changes"))</span>
-            <button id="reset" @onclick="() => Clear(string.Empty, Model.Reset)">@T("すべて戻す", "Reset all")</button>
-            <button id="save" disabled="@(!dirty || errors.Count > 0 || tab != null)" @onclick="Save">@T("保存", "Save")</button>
+            <button id="reset" @onclick="() => { Clear(string.Empty, Model.Reset); page = 0; }">@T("すべて戻す", "Reset all")</button>
+            <button id="save" disabled="@(!dirty || Invalid || tab != null)" @onclick="Save">@T("保存", "Save")</button>
         </footer>
     </fieldset>
 </section>
@@ -103,7 +114,31 @@
     [Parameter] public string TitleJa { get; set; } = "編集";
     [Parameter] public string TitleEn { get; set; } = "Edit";
     private bool ja = true, busy, outline;
-    private int status;
+    private int status, revision, page;
+    private const int PageSize = 25;
+    private static readonly IReadOnlyDictionary<string, string> none = new Dictionary<string, string>();
+    private IReadOnlyDictionary<string, string> domain = none;
+    private bool Invalid => errors.Count > 0 || domain.Count > 0;
+
+    private RenderFragment Section(Group group, string path) => @<fieldset class="group" data-group="@path">
+        <legend>@Name(path)</legend>
+        @foreach (var part in group.Children)
+        {
+            var child = path + "/" + part.Id;
+            if (part is Group nested)
+            {
+                @Section(nested, child)
+            }
+            else if (part is Cell value)
+            {
+                <div><strong>@Name(child)</strong>@Control(value, path)</div>
+            }
+            else
+            {
+                throw new NotSupportedException("Place repeating tables at the root of the spike model.");
+            }
+        }
+    </fieldset>;
     private string? tab;
     private readonly Dictionary<string, string> raw = new();
     private readonly HashSet<string> errors = new();
@@ -114,40 +149,42 @@
     private static string Text(object? value) => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
     private string Badge(Part part)
     {
-        int changes = part switch
+        static int Count(Part part) => part switch
         {
-            Group g => g.Children.OfType<Cell>().Count(c => c.Changed),
-            Table t => t.Rows.Count(r => r.Added || r.Moved || r.Cells.OfType<Cell>().Any(c => c.Changed)) + t.Removed,
+            Group g => g.Children.Sum(Count),
+            Table t when t.Changed => 1,
             Cell c when c.Changed => 1,
             _ => 0
         };
-        int invalid = errors.Count(k => k.StartsWith(part.Id + "/", StringComparison.Ordinal));
-        return (changes > 0 ? $"✎ {changes}" : "") + (invalid > 0 ? $" ! {invalid}" : "");
+        int changes = Count(part);
+        int invalid = errors.Union(domain.Keys).Count(k => k.StartsWith(part.Id + "/", StringComparison.Ordinal));
+        return (changes > 0 ? (part is Table ? "✎" : $"✎ {changes}") : "") + (invalid > 0 ? $" ! {invalid}" : "");
     }
     private RenderFragment Control(Cell cell, string prefix) => @<div class="control" data-field="@cell.Id">
         @if (cell.TrySet is null)
         {
-            <output>@(errors.Count > 0 && cell.Id != "Id" ? "—" : Text(cell.Value))</output>
+            <output>@(Invalid && cell.Id != "Id" ? "—" : Text(cell.Value))</output>
         }
         else
         {
             var key = prefix + "/" + cell.Id;
-            var invalid = errors.Contains(key);
+            var invalid = errors.Contains(key) || domain.ContainsKey(key);
             <div class="@(cell.Changed ? "changed" : "")">
-                <input aria-label="@Name(cell.Id)" aria-invalid="@Pressed(invalid)" autocomplete="off"
+                <input data-path="@key" aria-label="@Name(key)" aria-invalid="@Pressed(invalid)" autocomplete="off"
                        inputmode="@(cell.Value is int ? "numeric" : cell.Value is decimal ? "decimal" : "text")"
                        value="@raw.GetValueOrDefault(key, Text(cell.Value))" @oninput="e => Input(key, cell, e.Value?.ToString() ?? string.Empty)" />
-                @if (cell.Changed || invalid)
+                @if (cell.Changed || errors.Contains(key))
                 {
                     <button class="undo" @onclick="() => Clear(key, cell.Restore!)">↶ @Text(cell.Original)</button>
                 }
             </div>
-            @if (invalid) { <small role="alert">@T("入力を確認してください", "Check value")</small> }
+            @if (invalid) { <small role="alert">@(errors.Contains(key) ? T("入力を確認してください", "Check value") : domain[key])</small> }
         }
     </div>;
     private void Input(string key, Cell cell, string text)
     {
         status = 0;
+        revision++;
         raw[key] = text;
         if (Model.Accept(cell, text) && cell.TrySet!(text)) errors.Remove(key);
         else errors.Add(key);
@@ -169,7 +206,7 @@
     }
     private async Task Save()
     {
-        if (busy || errors.Count != 0 || tab != null || !Model.Changed()) return;
+        if (busy || Invalid || tab != null || !Model.Changed()) return;
         busy = true;
         try
         {
