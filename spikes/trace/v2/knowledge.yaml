@@ -1,0 +1,55 @@
+version: 1
+nodes:
+  G-REVIEW:
+    text: 注文の確認で明細や変更件数の取り違えを防ぐ
+    origin: inferred
+  G-IDENTITY:
+    text: 表示順が異なっても目的の明細を特定する
+    origin: inferred
+    contributes_to: [G-REVIEW]
+  U-REQUEST:
+    text: 指定した明細の単価を画面の元の行に戻す
+    origin: inferred
+    contributes_to: [G-IDENTITY]
+    cases: [17]
+  U-REORDER:
+    text: 並べ替え前後で同じ明細を追う
+    origin: inferred
+    contributes_to: [G-IDENTITY]
+    cases: [48]
+  U-HIDE:
+    text: 送料を隠しても監査対象の変更件数を確認する
+    origin: inferred
+    contributes_to: [G-REVIEW]
+    cases: [49]
+  R-KEY:
+    text: キーでの明細指定は位置に依存しない
+    origin: inferred
+    derived_from: [U-REQUEST, U-REORDER]
+  R-REQUEST:
+    text: 欠損を含む要求と結果の対応を保持する
+    origin: inferred
+    derived_from: [U-REQUEST]
+  R-HIDE:
+    text: 表示で隠した変更を総数に含める
+    origin: inferred
+    derived_from: [U-HIDE]
+  A-KEY:
+    text: キーと位置の選択を区別する
+    origin: inferred
+    satisfies: [R-KEY]
+    api: [StructureRepeat.ByKey, StructureRepeat.ByIndex]
+  A-REQUEST:
+    text: 結果に要求のインデックスを保持する
+    origin: inferred
+    satisfies: [R-REQUEST]
+    api: [StructureValue.SelectionIndex]
+  A-HIDE:
+    text: 比較後の表示で非表示件数を集計する
+    origin: inferred
+    satisfies: [R-HIDE]
+    api: [StructureComparison.ForDisplay, StructureDisplayComparison.HiddenChangeCount]
+  D-DISPLAY:
+    text: 出力先ごとに表示条件を変えても比較をやり直さずに済むようにする
+    origin: inferred
+    explains: [A-HIDE]
