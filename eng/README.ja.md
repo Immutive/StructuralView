@@ -6,6 +6,7 @@ Python 3.12 と Git を用意し、リポジトリのルートで [dev.py](dev.p
 
 ```sh
 python eng/dev.py resume
+python eng/dev.py trace
 python eng/dev.py context --change "HiddenChangeCount"
 python eng/dev.py context --path site/Scenarios/Case49.cs
 python eng/dev.py check quick
@@ -15,6 +16,7 @@ python eng/dev.py check bookmarks --base origin/main
 | `python eng/dev.py` に続ける指定 | 確認すること |
 |---|---|
 | `resume` | 開発版、設計の原則、Git の状態、最後のコミットと差分を表示します。Issue と PR は別途照合します。 |
+| `trace [--base REF]` | 目的とコードの関係、整理候補を HTML と JSON に出力します。 |
 | `context` | 変更内容、ファイル、Git 差分から設計と検証先を検索します。 |
 | `check quick` | [verify.py](verify.py) のビルド前までの検査。Python のテスト、プロジェクト一覧、日英の原稿と実例、必須の準備へのリンク、節の対応を確認します。.NET のビルドは不要です。 |
 | `check contracts` | 軽量検査に続いてビルドし、仕様、実行例と配布物を検査します。`--aot` を付けると Linux x64 の Native AOT を検査します。 |
@@ -26,9 +28,24 @@ python eng/dev.py check bookmarks --base origin/main
 | `check published` | 公開済み Pages を HTTPS で読み、URL、言語、HEAD との一致を確認してからアプリを操作します。公開処理は行いません。 |
 | `check pr NUMBER` | 認証済み GitHub CLI で、作業ツリー、同一リポジトリの main 宛て PR、早送りの可否、競合、最新の Verify を照合します。統合前にレビュー内容と最新のコミットを確認してください。 |
 
-`REF` の既定値は手元の `origin/main` です。自動取得はしません。同じ版を指す場合は以前のコミットを指定します。CI は PR の比較元か更新前の main を使います。見出しを変えたら `<a id="old-heading"></a>` で旧リンクを維持できます。両方の原稿を現在の規則で変換するので、URL や見出し ID の生成規則を変える場合は生成済みのサイト同士も照合してください。
+`check bookmarks` と `check site` の `REF` の既定値は手元の `origin/main` です。自動取得はしません。同じ版を指す場合は以前のコミットを指定します。CI は PR の比較元か更新前の main を使います。見出しを変えたら `<a id="old-heading"></a>` で旧リンクを維持できます。両方の原稿を現在の規則で変換するので、URL や見出し ID の生成規則を変える場合は生成済みのサイト同士も照合してください。
 
 `check site` と `check browser` に `--full` を付けると、全入力、検索先、4 種類の画面幅を手元で検査します。通常の CI は Chromium で全例の入力 7 と 33、.NET で全入力を確認します。使いやすさの評価は別途必要です。
+
+## 目的から実装をたどり、廃止の影響を調べる
+
+```sh
+python eng/dev.py trace
+python eng/dev.py trace --base origin/main
+```
+
+日本語の[概念設計](../docs/design.ja.md)と[利用例一覧](../docs/use-cases.ja.md)、コード、テスト、記録済みの期待出力を作業ツリーから読みます。必要な版を手元に用意してから実行します。Git の自動取得、ビルド、テスト実行はありません。標準ライブラリで `artifacts/trace/index.html` と `graph.json` を上書きします。HTML は単体で開けます。未コミットの内容も含むので共有前に確認します。外部リンクは HEAD のファイルを開きます。生成物はコミットしません。
+
+- **調べる**　目的から例を開くか、識別子・ファイル名から逆引きします。例 49 から期待結果、設計、実装参照、例 48 と共通の検証先をたどれます。JSON の `nodes` と `edges` は同じ関係を表します。`evidence` は文書の明記（`document`）、命名規則（`convention`）、同名候補（`name`）を区別します。行番号を含む ID は生成時だけ有効です。公開宣言の候補はコア直下の C# から抽出します。オーバーロードや生成コードは別途確認します。
+- **整理する**　変更前に目的や例の「外した場合を試す」を開き、最後の例を失う目的と共有先を確認します。変更後は `--base REF` で変更前のローカルコミットを指定します。名前と例番号を使い、目的・設計の節・利用例名・API 名・検証先との対応が消えた箇所を表示します。改名・移動・番号変更も含みます。省略時は現状だけを調べます。
+- **判断する**　直接の参照がなくても、周辺の設計、実務例、外部利用、保存済み設定、互換性、過去の不具合を調べます。記載漏れなら接続を直し、重複なら代替テストが同じ失敗を検出することを確認します。廃止は移行方法とともにレビューします。ツールは削除しません。
+
+候補は失敗扱いにしません。表を解析できない場合や基準版の取得に失敗した場合は非ゼロで終了します。出力日時と終了状態を確認し、以前の成果物を最新の結果と取り違えないでください。
 
 ## 設計判断をたどる
 
