@@ -1,0 +1,90 @@
+[
+  {
+    "n": 76,
+    "total": 13,
+    "hits": [],
+    "missed": [
+      "StructuralView.GraphRegression"
+    ],
+    "extra": [
+      "SelectionContracts",
+      "StructuralView.Acceptance",
+      "StructuralView.CompositionAcceptance"
+    ],
+    "new": []
+  },
+  {
+    "n": 79,
+    "total": 13,
+    "hits": [
+      "SelectionContracts"
+    ],
+    "missed": [
+      "StructuralView.AotSmoke",
+      "StructuralView.ViewKeys"
+    ],
+    "extra": [
+      "StructuralView.Acceptance",
+      "StructuralView.GraphRegression"
+    ],
+    "new": []
+  },
+  {
+    "n": 83,
+    "total": 13,
+    "hits": [
+      "StructuralView.AotSmoke"
+    ],
+    "missed": [
+      "SelectionContracts"
+    ],
+    "extra": [
+      "StructuralView.EngineRegression",
+      "StructuralView.GeneratorTests"
+    ],
+    "new": []
+  },
+  {
+    "n": 86,
+    "total": 13,
+    "hits": [],
+    "missed": [
+      "ChangeReuse",
+      "StructuralView.AotSmoke"
+    ],
+    "extra": [
+      "StructuralView.EngineRegression",
+      "StructuralView.GeneratorTests",
+      "StructuralView.GraphRegression"
+    ],
+    "new": []
+  },
+  {
+    "n": 90,
+    "total": 15,
+    "hits": [
+      "RenderContracts"
+    ],
+    "missed": [],
+    "extra": [
+      "SelectionContracts",
+      "StructuralView.EngineRegression"
+    ],
+    "new": []
+  },
+  {
+    "n": 118,
+    "total": 15,
+    "hits": [
+      "StructuralView.EngineRegression"
+    ],
+    "missed": [
+      "ChangeReuse"
+    ],
+    "extra": [
+      "RenderContracts",
+      "StructuralView.GraphRegression"
+    ],
+    "new": []
+  }
+]
