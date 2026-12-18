@@ -1,0 +1,12 @@
+{
+  "type": "array", "minItems": 1,
+  "items": {
+    "type": "object", "additionalProperties": false,
+    "required": ["id", "text"],
+    "properties": {
+      "id": {"type": "string", "pattern": "^[GURA]-[A-Z0-9]+$"},
+      "text": {"type": "string", "pattern": "\\S"},
+      "parents": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+    }
+  }
+}
