@@ -4,6 +4,8 @@
 
 [公開型](public-types.ja.md)からも探せます。図と同じ結果を確かめるには、[照合方法](keys.ja.md)の例 48 と[表示と比較](display.ja.md)の例 49 で単価を 50 にします。
 
+どの業務に役立つかを確認するには、[採用目的と利用例の対応](design.ja.md#業務上の課題と採用目的)と[ライブラリとアプリの責務](design.ja.md#ライブラリとアプリの責務)を参照してください。
+
 ## 例を実行する
 
 サイトでは表の番号を押すと Playground で C# を実行できます。[例 17](https://immutive.github.io/StructuralView/ja/playground/?case=17) で単価を 25 に変えると、明細 7 だけが 25 になり、前後の 2 件は欠損のままです。[ソースコード](../site/Scenarios/Case17.cs)と同じ処理をリポジトリのルートから実行できます。
