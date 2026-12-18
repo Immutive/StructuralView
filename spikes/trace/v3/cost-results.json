@@ -1,0 +1,10 @@
+{
+  "first_ms": 1901.0,
+  "warm_ms": 173.034,
+  "links": 3,
+  "unknown_rejected": true,
+  "wrong_existing_accepted": true,
+  "graph_only_ms": 1.568,
+  "yaml_bytes": 1765,
+  "yaml_lines": 55
+}
