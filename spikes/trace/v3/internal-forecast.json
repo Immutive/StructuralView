@@ -1,0 +1,14 @@
+{
+  "inputs":[7,50],
+  "code":{
+    "inspect":[4,5,10,11,13,21,28,33,34,35,38,40],
+    "compare":[4,6,7,21,29,31,32,36,37,38,43,44,45],
+    "summary":[9,29,30,31,32,36,37,43,44,45,47,49],
+    "selector":[1,2,8,14,15,17,19,20,23,24,25,27,39,41,42,46,47,48,49],
+    "materialize":[5,40]
+  },
+  "guide_delta":{},
+  "yaml_delta":{},
+  "filter_static":[],
+  "policy":"Internal challenge. Preserve AI candidates and add Roslyn call paths as review candidates. No pruning based on static analysis."
+}
