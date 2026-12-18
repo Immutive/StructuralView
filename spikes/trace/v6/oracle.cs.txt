@@ -1,0 +1,20 @@
+using A = Scenarios.Case17;
+using B = Scenarios.Case49;
+void Test(string name, string expected, Func<string> f)
+{
+    try { Console.WriteLine(name + " " + (f()==expected?"PASS":"FAIL")); }
+    catch(Exception e) { Console.WriteLine(name + " " + e.GetType().Name); }
+}
+var order = new A.Order([new(8, 0),new(7,-5)]);
+Test("legacy", "#10 UnitPrice → Missing\n#7 UnitPrice → 25\n#9 UnitPrice → Missing",()=>A.Example.Run(25));
+Test("empty", "",()=>A.Example.Format(order,[]));
+Test("reverse", "#7 UnitPrice → -5\n#8 UnitPrice → 0",()=>A.Example.Format(order,[7,8]));
+Test("repeat", "#7 UnitPrice → -5\n#9 UnitPrice → Missing\n#7 UnitPrice → -5\n#9 UnitPrice → Missing",()=>A.Example.Format(order,[7,9,7,9]));
+Test("absent", "#0 UnitPrice → Missing\n#8 UnitPrice → Missing",()=>A.Example.Format(new A.Order([]),[0,8]));
+Test("equal", "Unit price · 100 → 100\nSelect · 0 changes · 0 hidden\nForDisplay · 1 change · 1 hidden",()=>B.Example.Run(100));
+Test("delta", "Unit price · 100 → 50\nSelect · 1 change · 0 hidden\nForDisplay · 2 changes · 1 hidden",()=>B.Example.Run(50));
+var before = new B.Order(42m,[new(8,30),new(7,0)]);
+foreach (var (name,amount,price,want) in new (string,decimal,int,string)[] {
+    ("unrelated",42,0,"0/0/0\n0/0/0"),("fee",42.01m,0,"1/0/1\n1/1/0"),
+    ("unit",42,11,"1/0/1\n1/0/1"),("both",0,-1,"2/0/2\n2/1/1")})
+    Test(name,want,()=>B.Example.Audit(before,new B.Order(amount,[new(7,price),new(8,31)])));
