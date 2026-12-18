@@ -15,6 +15,30 @@ var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Sp
 var options = new CSharpParseOptions(LanguageVersion.CSharp14);
 var serial = 0;
 
+Run("Editing P0: order selection and generated source baseline", () =>
+{
+    var (compilation, result) = Generate(SpikeSource("Order.cs", "Baseline.cs"));
+    var errors = result.Diagnostics.Concat(compilation.GetDiagnostics()).Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
+    Assert(errors.Length == 0, string.Join("\n", errors.Select(d => d.ToString())));
+    Assert(result.GeneratedTrees.Length == 1, "Read-only orders must not generate editing code");
+    Console.WriteLine($"Editing baseline: {result.GeneratedTrees.Sum(t => t.Length)} chars");
+    Execute(SpikeSource("Order.cs", "Baseline.cs"), checkAllWarnings: true);
+});
+
+string SpikeSource(params string[] names)
+{
+    string Read(string name)
+    {
+        using var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Spike." + name)!);
+        return reader.ReadToEnd();
+    }
+    var order = Read("Order.cs").Replace("namespace OrderExample;", "namespace OrderExample {") + "\n}\n";
+    return "#define STRUCTURAL_VIEW\nglobal using System;\nglobal using System.Linq;\nglobal using System.Collections.Generic;\n" +
+        "global using System.Collections.Immutable;\nglobal using Immutive.StructuralView;\n" +
+        order + string.Join("\n", names.Skip(1).Select(Read));
+}
+
+
 Run("生成した矩形配列・Flags・相互再帰と明示した単一値を型付きで選択し、Reflection と照合", () =>
 {
     using var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("GeneratedShapes.cs")!);
