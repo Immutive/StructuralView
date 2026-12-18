@@ -1,0 +1,71 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using Immutive.StructuralView;
+using OrderExample;
+
+internal static class DisplayBench
+{
+    public static void Run()
+    {
+        var style = new StructureStyle { DifferencesOnly = true };
+        foreach (int count in new[] { 50, 10_000 })
+        {
+            var lines = Enumerable.Range(1, count).Select(i => new Line(i, 100m, 1)).ToArray();
+            var before = new Order(new(1200m), lines);
+            var moved = lines.ToArray();
+            (moved[0], moved[1]) = (moved[1], moved[0]);
+            Check("single", [.. lines[..^1], lines[^1] with { Quantity = 2 }]);
+            Check("move", moved);
+            Check("mixed", [.. moved[..^1], moved[^1] with { Quantity = 2 }]);
+            Check("replace", [.. lines[1..], new Line(count + 1, 100m, 1)]);
+            Check("reverse", lines.Reverse().ToArray());
+
+            void Check(string scenario, Line[] next)
+            {
+                var after = before with { Lines = next };
+                var samples = new List<(double Time, long Bytes)>[3] { new(), new(), new() };
+                for (int i = -3; i < 11; i++)
+                {
+                    long start = Stopwatch.GetTimestamp();
+                    long bytes = GC.GetAllocatedBytesForCurrentThread();
+                    var comparison = Order.StructureSchema.Compare(before, after);
+                    int changes = comparison.Changes.Count();
+                    Record(0);
+                    var display = comparison.ForDisplay(style);
+                    Record(1);
+                    int rows = display.EnumeratePairs().Count();
+                    Record(2);
+                    if (i == 10)
+                    {
+                        var output = new StringBuilder();
+                        foreach (var order in new[] { StructureComparisonOrder.Before, StructureComparisonOrder.After })
+                        {
+                            output.AppendLine(order.ToString());
+                            foreach (var (left, right) in display.EnumeratePairs(order))
+                            {
+                                if ((left != null && display.GetCounterpart(left) != right) ||
+                                    (right != null && display.GetCounterpart(right) != left))
+                                    throw new InvalidOperationException("Invalid pairing");
+                                output.AppendLine($"{left?.DisplayPath}|{left?.Text}|{right?.DisplayPath}|{right?.Text}");
+                            }
+                        }
+                        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(output.ToString()));
+                        Console.WriteLine($"HASH {count} {scenario} {changes} {rows} {Convert.ToHexString(hash)}");
+                    }
+
+                    void Record(int stage)
+                    {
+                        var elapsed = Stopwatch.GetElapsedTime(start).TotalMicroseconds;
+                        long allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
+                        if (i >= 0) samples[stage].Add((elapsed, allocated));
+                        start = Stopwatch.GetTimestamp();
+                        bytes = GC.GetAllocatedBytesForCurrentThread();
+                    }
+                }
+                foreach (var (name, data) in new[] { "compare", "display", "pairs" }.Zip(samples))
+                    Console.WriteLine($"BENCH {count} {scenario} {name} {data.Select(x => x.Time).Order().ElementAt(5):F1} {data.Select(x => x.Bytes).Order().ElementAt(5)}");
+            }
+        }
+    }
+}

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'spikes/Editing/**'
+      - 'src/StructuralView/**'
       - 'src/StructuralView.Generator/**'
       - 'tests/StructuralView.GeneratorTests/**'
 permissions:
@@ -16,6 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           global-json-file: global.json
@@ -28,6 +30,19 @@ jobs:
         run: |
           dotnet run --project spikes/Editing/Measure -c Release
           find spikes/Editing/Measure/obj -name '*.g.cs' -path '*/generated/*' -print0 | xargs -0 wc -c
+
+      - name: Compare display output, elapsed microseconds and allocated bytes
+        env:
+          DOTNET_TieredCompilation: '0'
+        run: |
+          control="$RUNNER_TEMP/control"
+          mkdir -p "$control"
+          git archive eae7c7890f32b5ea68a8e7847337521eb021111586b5d746cca50c499228437b | tar -x -C "$control"
+          cp spikes/Editing/Measure/{Program,DisplayBench}.cs "$control/spikes/Editing/Measure/"
+          dotnet run --project "$control/spikes/Editing/Measure" -c Release -- --display | tee "$RUNNER_TEMP/before.log"
+          dotnet run --project spikes/Editing/Measure -c Release -- --display | tee "$RUNNER_TEMP/after.log"
+          test "$(grep -c '^HASH ' "$RUNNER_TEMP/after.log")" = 10
+          diff <(grep '^HASH ' "$RUNNER_TEMP/before.log") <(grep '^HASH ' "$RUNNER_TEMP/after.log")
 
   browser:
     if: github.head_ref == 'spike/171-immutable-editing'

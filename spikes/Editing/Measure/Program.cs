@@ -5,6 +5,11 @@ using Immutive.StructuralView.Editing;
 using OrderExample;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args is ["--display"])
+{
+    DisplayBench.Run();
+    return;
+}
 if (typeof(Cursor).Assembly == typeof(Order).Assembly ||
     typeof(Cursor).Assembly.GetName().Name != "Immutive.StructuralView.Editing")
     throw new InvalidOperationException("Expected an external editing assembly");
