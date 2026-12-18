@@ -8,6 +8,11 @@ with sync_playwright() as driver:
     browser = driver.chromium.launch()
     page = browser.new_page(viewport={"width": 1280, "height": 850})
     errors = []
+    phases = []
+    def collect(message):
+        if "METHOD_PHASE " in message.text:
+            phases.append(message.text.split("METHOD_PHASE ")[-1])
+    page.on("console", collect)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: print(m.text) if m.type == "error" else None)
     page.goto("http://127.0.0.1:8181/")
@@ -109,6 +114,20 @@ with sync_playwright() as driver:
                 return (await rendered) - start;
             }""", [target, text])
 
+        def repeat_review(scenario, size, expected):
+            times = []
+            phases.clear()
+            for _ in range(7):
+                click("#tab-Compounds")
+                times.append(action_ms("#review", "#diff", expected))
+            row_count = find("#diff tr").count()
+            chars = find("#diff").evaluate("e => e.textContent.length")
+            print(f"REVIEW rows={size} case={scenario} n=5 median_ms={median(times[2:]):.2f} "
+                  f"max_ms={max(times[2:]):.2f} html_rows={row_count} text_chars={chars}")
+            if len(phases) >= 5:
+                metrics = [median(v) for v in zip(*(map(float, row.split()) for row in phases[-5:]))]
+                print(f"PHASE rows={size} case={scenario} build_ms/compare_call_ms/render_ms/html_chars={metrics}")
+
         for size in (50, 10000):
             page.set_viewport_size({"width": 1440, "height": 900})
             page.goto(f"http://127.0.0.1:8181/?method={size}")
@@ -189,6 +208,7 @@ with sync_playwright() as driver:
                 print(f"METHOD rows={size} visible=25 n={len(series)} {label}_ms median={median(series):.2f} p95={p95:.2f}")
             shot(f"method-{size}")
             first_review = action_ms("#review", "#diff", "44.25")
+            repeat_review("mixed", size, "44.25")
             first_save = action_ms("#save", "#status", "Saved")
             print(f"METHOD rows={size} mixed_review_ms={first_review:.2f} mixed_save_ms={first_save:.2f}")
             click("#tab-Detector")
@@ -217,6 +237,17 @@ with sync_playwright() as driver:
                     timings.append((review, save))
             for label, series in zip(("review", "save"), zip(*timings)):
                 print(f"METHOD rows={size} n=11 {label}_ms median={median(series):.2f} max={max(series):.2f}")
+            # Use the same final row and the same limits for a single field and a single adjacent move.
+            column(size-1, "Retention").fill("89")
+            click("#review")
+            repeat_review("single", size, "89.25")
+            click("#reset")
+            click("#tab-Compounds")
+            click('[data-row="0"] .down')
+            click("#review")
+            expect(find("#diff")).to_contain_text("Compounds", timeout=20000)
+            repeat_review("move", size, "Compounds")
+            click("#reset")
             assert not errors, errors
             print(f"PASS METHOD {size}: nested errors / same names / page boundary / commit")
     except Exception:

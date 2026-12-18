@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Diagnostics;
 using Immutive.StructuralView;
 using Immutive.StructuralView.Blazor;
 using Microsoft.AspNetCore.Components;
@@ -80,7 +81,17 @@ internal static class MethodLab
              .WithMember<Compound>("Tolerance", new() { Label = _ => Label("Tolerance", ja) })
              .WithMember<Compound>("Upper", new() { Label = _ => Label("Upper", ja) })
              .WithMember<Compound>("Name", new() { Label = _ => Label("Name", ja) });
-            return (MarkupString)schema.Compare(session.Original, Build()).RenderHtml(style);
+            long start = Stopwatch.GetTimestamp();
+            var snapshot = Build();
+            long built = Stopwatch.GetTimestamp();
+            var comparison = schema.Compare(session.Original, snapshot);
+            long compared = Stopwatch.GetTimestamp();
+            var html = comparison.RenderHtml(style);
+            long rendered = Stopwatch.GetTimestamp();
+            // Deferred comparison work may be charged to RenderHtml. Never log field values.
+            Console.WriteLine(FormattableString.Invariant(
+                $"METHOD_PHASE {Stopwatch.GetElapsedTime(start, built).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(built, compared).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(compared, rendered).TotalMilliseconds:F2} {html.Length}"));
+            return (MarkupString)html;
         }
         Task<bool> Save()
         {
