@@ -30,8 +30,12 @@ internal sealed class ProjectionSource
     // Internal filter for changes-only projection.
     internal bool HasChanges => alignment?.HasChanges ?? RelatedChange is not null;
 
-    private ProjectionSource(AlignmentNode alignment)
+    // An unchanged survivor contributes its position, but no descendant differences.
+    internal bool OrderOnly { get; }
+
+    private ProjectionSource(AlignmentNode alignment, bool orderOnly = false)
     {
+        OrderOnly = orderOnly;
         this.alignment = alignment;
         Before = alignment.Before;
         After = alignment.After;
@@ -89,8 +93,12 @@ internal sealed class ProjectionSource
                 // A reorder needs even unchanged survivors to show both orders.
                 bool reordered = alignment.DirectChange is Change.Reordered;
                 for (int i = 0; i < children.Count; i++)
-                    if (!changesOnly || alignment.ChildHasChanges(i) || reordered)
+                {
+                    if (!changesOnly || alignment.ChildHasChanges(i))
                         yield return new(children[i]);
+                    else if (reordered)
+                        yield return new(children[i], orderOnly: true);
+                }
                 yield break;
             }
         }

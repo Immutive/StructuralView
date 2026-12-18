@@ -105,8 +105,30 @@ The browser test checks 25 rendered rows at both sizes. It edits the final row a
 
 Review and save timings start at the synthetic click in the page and stop at the matching DOM mutation. The mixed case includes a delivery edit, a row move and two modified products. It runs once. Then change one row per cycle, discard two warm-ups and report the median and maximum of eleven review/save pairs. The save operation rebuilds the immutable model and replaces the session in memory. It includes no disk, device or network I/O.
 
-To distinguish startup cost from payload shape, reopen the same review seven times for each of three pending drafts (mixed, single product price, adjacent move). Report the last five timings and output sizes. The store app records the model build, forced change enumeration, display projection, pair enumeration and HTML formatting separately. As comparison can be lazy, the last interval may include deferred evaluation. Synthetic inputs only. No input data is logged by the timing probe.
+To distinguish startup cost from payload shape, reopen the same review seven times for each of three pending drafts (mixed, single product price, adjacent move). Report the last five timings and output sizes. The store app records the model build, forced change enumeration, display projection, pair enumeration and HTML formatting separately. Each phase includes any deferred work it triggers. Synthetic inputs only. No input data is logged by the timing probe.
 
 ### Review size regression
 
 The expanded output emitted 10,002 HTML rows for an adjacent swap in 10,000 products. The store app now consumes the same display pairs, encodes text and lists changes in relative positions among surviving integer IDs. Added and removed products keep their scalar details. This renderer is specific to this example. It does not change StructuralView's built-in renderer or comparison contract. Moving the first item to the end can still affect every relative position.
+
+### Layout experiment
+
+In the store example, select **比較レイアウト / Compare layout**. The host supplies
+[EditorLayout](Blazor/EditorLayout.cs) in [App.razor](Web/App.razor). The empty path
+orders tabs. A table path orders columns. Unlisted fields remain in their original
+relative order after the listed fields. A group can also select a panel for each
+descendant by its full schema path. This lets the two services share minimum,
+maximum and fee panels without changing the underlying model. Labels follow the
+language switch. The grid uses two columns above 600 CSS pixels and one below.
+The original path or row token still identifies the input and its validation state.
+The trial assumes unique slash-free IDs and top-level tables.
+
+### Display benchmark
+
+Run `dotnet run -c Release --project spikes/Editing/Measure -- --display`.
+CI runs the same harness on the pre-optimization revision and the proposed code.
+For 50 and 10,000 order lines it checks counts and hashes of visible paths and text
+in both orders, plus counterpart identity. BENCH columns are row count, scenario,
+stage, median microseconds and median bytes allocated on the current thread (three
+warm-ups and eleven samples). The .NET and browser scenarios use different models.
+Timings are observations, not pass/fail limits.

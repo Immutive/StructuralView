@@ -5,13 +5,17 @@
 @namespace Immutive.StructuralView.Blazor
 
 @{
-    var parts = Model.Describe();
+    var parts = Arrange("", Model.Describe());
     var dirty = Model.Changed();
     domain = Model.Validate?.Invoke(ja) ?? none;
 }
 <section data-revision="@revision" lang="@(ja ? "ja" : "en")" class="@(outline ? "outline" : "fill")">
     <div class="tools">
         <h1>@T(TitleJa, TitleEn)</h1>
+        @if (Alternate is not null)
+        {
+            <button id="layout" aria-pressed="@Pressed(custom)" @onclick="() => custom = !custom">@T("比較レイアウト", "Compare layout")</button>
+        }
         <button id="highlight" @onclick="() => outline = !outline">@T("強調表示", "Highlight") · @(outline ? "✎" : "■")</button>
         <button id="lang" @onclick="() => ja = !ja">@(ja ? "English" : "日本語")</button>
     </div>
@@ -43,6 +47,7 @@
             int start = page * PageSize;
             int stop = Math.Min(table.Count, start + PageSize);
             var visible = Enumerable.Range(start, stop - start).Select(table.At).ToArray();
+            var cells = visible.Select(row => Arrange(table.Id, row.Cells)).ToArray();
             <div class="tools">
                 <h2>@Name(table.Id) · @table.Count</h2>
                 @if (table.Removed > 0) { <span>@T("削除", "Removed") @table.Removed</span> }
@@ -65,7 +70,7 @@
             <div class="scroll">
                 <table>
                     <thead><tr>
-                        @foreach (var col in visible.FirstOrDefault()?.Cells ?? Array.Empty<Part>())
+                        @foreach (var col in cells.FirstOrDefault() ?? Array.Empty<Part>())
                         {
                             <th scope="col">@Name(table.Id + "/" + col.Id)</th>
                         }
@@ -78,9 +83,9 @@
                             var row = visible[i - start];
                             var prefix = $"{table.Id}/{row.Token}";
                             <tr @key="row.Token" data-row="@row.Token">
-                                @foreach (var col in row.Cells.Cast<Cell>())
+                                @foreach (var col in cells[i - start].Cast<Cell>())
                                 {
-                                    <td>@Control(col, prefix)</td>
+                                    <td @key="col.Id">@Control(col, prefix)</td>
                                 }
                                 <td class="actions">
                                     @if (row.Added || row.Moved) { <strong>@(row.Added ? "+" : "↕")</strong> }
@@ -97,7 +102,26 @@
         }
         else if (parts.First(p => p.Id == tab) is Group group)
         {
-            @Section(group, group.Id)
+            @if (Layout is { } layout && layout.Panels.TryGetValue(group.Id, out var panel))
+            {
+                @foreach (var block in EditorLayout.Fields(group, group.Id).GroupBy(f => panel(f.Parent + "/" + f.Cell.Id)))
+                {
+                    <fieldset class="group comparison" data-panel="@block.Key">
+                        <legend>@Name(block.Key)</legend>
+                        @foreach (var field in block)
+                        {
+                            var key = field.Parent + "/" + field.Cell.Id;
+                            <div @key="key"><strong>@string.Join(" · ", key.Split('/').Skip(1).Select(Name))</strong>
+                                @Control(field.Cell, field.Parent)
+                            </div>
+                        }
+                    </fieldset>
+                }
+            }
+            else
+            {
+                @Section(group, group.Id)
+            }
         }
         else if (parts.First(p => p.Id == tab) is Cell scalar)
         {
@@ -117,7 +141,10 @@
     [Parameter, EditorRequired] public EditorModel Model { get; set; } = default!;
     [Parameter] public string TitleJa { get; set; } = "編集";
     [Parameter] public string TitleEn { get; set; } = "Edit";
-    private bool ja = true, busy, outline;
+    [Parameter] public EditorLayout? Alternate { get; set; }
+    private bool ja = true, busy, outline, custom;
+    private EditorLayout? Layout => custom ? Alternate : null;
+    private Part[] Arrange(string parent, Part[] parts) => Layout?.Arrange(parent, parts) ?? parts;
     private int status, revision, page;
     private const int PageSize = 25;
     private static readonly IReadOnlyDictionary<string, string> none = new Dictionary<string, string>();
@@ -126,7 +153,7 @@
 
     private RenderFragment Section(Group group, string path) => @<fieldset class="group" data-group="@path">
         <legend>@Name(path)</legend>
-        @foreach (var part in group.Children)
+        @foreach (var part in Arrange(path, group.Children))
         {
             var child = path + "/" + part.Id;
             if (part is Group nested)

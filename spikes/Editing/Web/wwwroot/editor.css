@@ -3,3 +3,6 @@
 .modes,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:1rem 0}.modes a{color:#10675d;font-size:.9rem}.paging output{font-variant-numeric:tabular-nums}
 .group{display:flex;flex-wrap:wrap;gap:.9rem;padding:1rem}.group>.group{flex:1;background:#f6f9fb}.group .group .group{background:white;flex-basis:100%}.group legend{font-weight:650;padding:0 .4rem}.group input{max-width:10rem}.group small{display:block}.group strong{font-weight:500;font-size:.9rem}
 @media(max-width:600px){.group{padding:.6rem}.group>.group{flex-basis:100%}.paging{gap:.3rem}.paging button{padding:.3rem}}
+
+.group.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#f6f9fb;margin-bottom:1rem}
+@media(max-width:600px){.group.comparison{grid-template-columns:minmax(0,1fr)}}

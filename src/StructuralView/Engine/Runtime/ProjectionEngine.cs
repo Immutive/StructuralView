@@ -271,7 +271,8 @@ internal static class ProjectionEngine
 
     private static SourceTree Build(ProjectionSource source,bool changesOnly)
     {
-        if (source.Before is not StructureNode.Group && source.After is not StructureNode.Group)
+        if ((changesOnly && source.OrderOnly) ||
+            (source.Before is not StructureNode.Group && source.After is not StructureNode.Group))
             return new(source, []);
         ImmutableArray<SourceTree>.Builder? children = null;
         foreach (var child in source.EnumerateChildren(changesOnly))
