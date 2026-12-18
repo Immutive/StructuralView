@@ -1,0 +1,21 @@
+{
+  "A-KEY": [
+    ["src/StructuralView/Definitions.Selection.cs", "ByKey<TKey>(TKey key)"]
+  ],
+  "A-17": [
+    ["docs/keys.ja.md", "明細 10、7、9"],
+    ["site/Scenarios/Case17.cs", "int[] ids"],
+    ["tests/SelectionContracts/Program.cs", "static void CheckRequestedRows()"]
+  ],
+  "A-48": [
+    ["docs/keys.ja.md", "7 → 7"],
+    ["site/Scenarios/Case48.cs", "var line7"],
+    ["tests/DisplayContracts/GuideChoices.cs", "ByIndex(0) · ID 7"]
+  ],
+  "A-49": [
+    ["docs/display.ja.md", "表示だけ隠す |"],
+    ["site/Scenarios/Case49.cs", "var hidden ="],
+    ["tests/DisplayContracts/GuideChoices.cs", "ForDisplay · 2 changes"],
+    ["src/StructuralView/StructureDisplayComparison.cs", "HiddenChangeCount = summary.Hidden"]
+  ]
+}
