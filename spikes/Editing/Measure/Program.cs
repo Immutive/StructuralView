@@ -5,9 +5,9 @@ using Immutive.StructuralView.Editing;
 using OrderExample;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-if (args is ["--display"])
+if (args is ["--display"] or ["--full"])
 {
-    DisplayBench.Run();
+    DisplayBench.Run(args[0] == "--full");
     return;
 }
 if (typeof(Cursor).Assembly == typeof(Order).Assembly ||

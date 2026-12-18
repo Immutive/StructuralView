@@ -83,7 +83,7 @@ internal sealed class ProjectionSource
     // Changes-only retains ancestors of actual events. Structural changes
     // expose complete original subtrees in either mode, independently per side.
     // Enumeration reads snapshots only; no new comparisons or domain getters.
-    internal IEnumerable<ProjectionSource> EnumerateChildren(bool changesOnly)
+    internal IEnumerable<ProjectionSource> EnumerateChildren(bool changesOnly, bool summarizeOrder = false)
     {
         if (alignment is not null)
         {
@@ -96,7 +96,7 @@ internal sealed class ProjectionSource
                 {
                     if (!changesOnly || alignment.ChildHasChanges(i))
                         yield return new(children[i]);
-                    else if (reordered)
+                    else if (reordered && !summarizeOrder)
                         yield return new(children[i], orderOnly: true);
                 }
                 yield break;

@@ -222,6 +222,7 @@ internal static class ProjectionEngine
 
     private sealed class Coverage
     {
+        internal bool SummarizeOrder;
         internal bool Visible;
         internal bool Hidden;
         internal Dictionary<ProjectionSource,int>? BeforeRows;
@@ -250,12 +251,21 @@ internal static class ProjectionEngine
 
     internal static ProjectedComparison Project(Comparison comparison,bool changesOnly,
         Func<ProjectionOrigin,ProjectionRule>? beforeRules = null,
-        Func<ProjectionOrigin,ProjectionRule>? afterRules = null)
+        Func<ProjectionOrigin,ProjectionRule>? afterRules = null, bool summarizeOrder = false)
     {
         ArgumentNullException.ThrowIfNull(comparison);
-        var tree=Build(ProjectionSource.From(comparison),changesOnly);
+        // Summary consumers read the complete order from the change itself.
+        // Placement rules can hide survivors or re-sort them, so never elide
+        // rows when such rules have to be evaluated.
+        if (summarizeOrder)
+        {
+            if (!changesOnly || beforeRules is not null || afterRules is not null)
+                throw new ArgumentException("Order summaries require unshaped differences.");
+            beforeRules = afterRules = static _ => new ProjectionRule();
+        }
+        var tree=Build(ProjectionSource.From(comparison),changesOnly,summarizeOrder);
         var coverage=new Dictionary<Change,Coverage>(ReferenceEqualityComparer.Instance);
-        foreach(var change in comparison.Changes) coverage.Add(change,new());
+        foreach(var change in comparison.Changes) coverage.Add(change,new() { SummarizeOrder = summarizeOrder });
         var before=Render(tree,ProjectionSide.Before,beforeRules??Default,coverage,true).SingleOrDefault();
         var after=Render(tree,ProjectionSide.After,afterRules??Default,coverage,true).SingleOrDefault();
         return new(before,after,comparison.Changes.Select(change=>
@@ -269,14 +279,14 @@ internal static class ProjectionEngine
 
     private static ProjectionRule Default(ProjectionOrigin origin) => ProjectionRules.Empty.Resolve(origin);
 
-    private static SourceTree Build(ProjectionSource source,bool changesOnly)
+    private static SourceTree Build(ProjectionSource source,bool changesOnly,bool summarizeOrder = false)
     {
         if ((changesOnly && source.OrderOnly) ||
             (source.Before is not StructureNode.Group && source.After is not StructureNode.Group))
             return new(source, []);
         ImmutableArray<SourceTree>.Builder? children = null;
-        foreach (var child in source.EnumerateChildren(changesOnly))
-            (children ??= ImmutableArray.CreateBuilder<SourceTree>()).Add(Build(child, changesOnly));
+        foreach (var child in source.EnumerateChildren(changesOnly,summarizeOrder))
+            (children ??= ImmutableArray.CreateBuilder<SourceTree>()).Add(Build(child, changesOnly, summarizeOrder));
         return new(source, children?.DrainToImmutable() ?? []);
     }
 
@@ -305,6 +315,11 @@ internal static class ProjectionEngine
     private static void RecordOrder(Coverage coverage, ProjectionSide side,
         ImmutableArray<ProjectedNode>.Builder rows, Change.Reordered change)
     {
+        if (coverage.SummarizeOrder)
+        {
+            coverage.Visible = true;
+            return;
+        }
         if (side == ProjectionSide.Before)
         {
             coverage.BeforeRows = new(rows.Count, ReferenceEqualityComparer.Instance);

@@ -6,9 +6,9 @@ using OrderExample;
 
 internal static class DisplayBench
 {
-    public static void Run()
+    public static void Run(bool full)
     {
-        var style = new StructureStyle { DifferencesOnly = true };
+        var style = new StructureStyle { DifferencesOnly = true, UseDefaultPlacement = false };
         foreach (int count in new[] { 50, 10_000 })
         {
             var lines = Enumerable.Range(1, count).Select(i => new Line(i, 100m, 1)).ToArray();
@@ -19,6 +19,7 @@ internal static class DisplayBench
             Check("move", moved);
             Check("mixed", [.. moved[..^1], moved[^1] with { Quantity = 2 }]);
             Check("replace", [.. lines[1..], new Line(count + 1, 100m, 1)]);
+            Check("combined", [.. moved[..^2], new Line(count + 1, 100m, 1), moved[^1] with { Quantity = 2 }]);
             Check("reverse", lines.Reverse().ToArray());
 
             void Check(string scenario, Line[] next)
@@ -32,13 +33,22 @@ internal static class DisplayBench
                     var comparison = Order.StructureSchema.Compare(before, after);
                     int changes = comparison.Changes.Count();
                     Record(0);
-                    var display = comparison.ForDisplay(style);
+                    var display = full ? comparison.ForDisplay(style) : comparison.ForReview(style);
                     Record(1);
                     int rows = display.EnumeratePairs().Count();
                     Record(2);
                     if (i == 10)
                     {
+                        Console.WriteLine($"SIZE {count} {scenario} {rows}");
+                        if (scenario == "move" && (full ? rows != count + 2 : rows != 2))
+                            throw new InvalidOperationException("Unexpected reorder materialization");
                         var output = new StringBuilder();
+                        output.AppendLine($"{display.HiddenChangeCount}|{display.PartiallyVisibleChangeCount}|{display.UnrepresentedChangeCount}");
+                        foreach (var entry in display.Changes)
+                        {
+                            var change = entry.Change;
+                            output.AppendLine($"{change.Kind}|{string.Join(",", change.BeforeOrder)}|{string.Join(",", change.AfterOrder)}");
+                        }
                         foreach (var order in new[] { StructureComparisonOrder.Before, StructureComparisonOrder.After })
                         {
                             output.AppendLine(order.ToString());
@@ -47,11 +57,13 @@ internal static class DisplayBench
                                 if ((left != null && display.GetCounterpart(left) != right) ||
                                     (right != null && display.GetCounterpart(right) != left))
                                     throw new InvalidOperationException("Invalid pairing");
+                                var node = (left ?? right)!;
+                                if (node.Kind != StructureNodeKind.Scalar && node.DirectChange is null) continue;
                                 output.AppendLine($"{left?.DisplayPath}|{left?.Text}|{right?.DisplayPath}|{right?.Text}");
                             }
                         }
                         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(output.ToString()));
-                        Console.WriteLine($"HASH {count} {scenario} {changes} {rows} {Convert.ToHexString(hash)}");
+                        Console.WriteLine($"HASH {count} {scenario} {changes} {Convert.ToHexString(hash)}");
                     }
 
                     void Record(int stage)

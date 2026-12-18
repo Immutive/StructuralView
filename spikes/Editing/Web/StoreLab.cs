@@ -34,7 +34,7 @@ internal sealed class DeliveryWindow
 
 internal static class StoreLab
 {
-    internal static EditorModel Open(int count)
+    internal static EditorModel Open(int count, bool full)
     {
         // Start with the same immutable window in both services to check logical path isolation.
         var shared = new DeliveryWindow(10, 20);
@@ -69,7 +69,7 @@ internal static class StoreLab
             var culture = CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US");
             var style = new StructureStyle
             {
-                UICulture = culture, Culture = culture, DifferencesOnly = true,
+                UICulture = culture, Culture = culture, DifferencesOnly = true, UseDefaultPlacement = false,
                 Layout = new StructureLayout.Flat() { ChangedSubtreeDepth = null }
             }.WithMember<StoreSettings>("Delivery", new() { Label = _ => Label("Delivery", ja) })
              .WithMember<StoreSettings>("Products", new() { Label = _ => Label("Products", ja) })
@@ -89,7 +89,7 @@ internal static class StoreLab
             var comparison = schema.Compare(session.Original, snapshot);
             int changes = comparison.Changes.Count();
             long compared = Stopwatch.GetTimestamp();
-            var display = comparison.ForDisplay(style);
+            var display = full ? comparison.ForDisplay(style) : comparison.ForReview(style);
             long projected = Stopwatch.GetTimestamp();
             var html = Review(display, ja, out long paired, out int rows);
             long rendered = Stopwatch.GetTimestamp();

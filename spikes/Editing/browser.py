@@ -21,7 +21,7 @@ with sync_playwright() as driver:
     def click(s):
         find(s).click(timeout=6000)
     def shot(name):
-        if os.environ.get("PORT") == "8182" and name != "failure":
+        if os.environ.get("FULL") and name != "failure":
             return
         destination = Path(os.environ.get("RUNNER_TEMP", ".")) / "editor/screens"
         destination.mkdir(parents=True, exist_ok=True)
@@ -133,7 +133,7 @@ with sync_playwright() as driver:
 
         for size in (50, 10000):
             page.set_viewport_size({"width": 1440, "height": 900})
-            page.goto(f"{origin}/?store={size}")
+            page.goto(f"{origin}/?store={size}" + ("#full" if os.environ.get("FULL") else ""))
             expect(find("#tab-Delivery")).to_be_visible(timeout=30000)
             standard = '[data-group="Delivery/Standard/Window"]'
             express = '[data-group="Delivery/Express/Window"]'

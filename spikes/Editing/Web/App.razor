@@ -29,7 +29,7 @@ else
     protected override void OnInitialized()
     {
         size = new Uri(Navigation.Uri).Query switch { "?store=50" => 50, "?store=10000" => 10000, _ => 0 };
-        if (size != 0) { model = StoreLab.Open(size); return; }
+        if (size != 0) { model = StoreLab.Open(size, new Uri(Navigation.Uri).Fragment == "#full"); return; }
         var schema = Order.StructureSchema;
         var session = schema.BeginEdit(OrderCase.Before());
         int nextId = 9;

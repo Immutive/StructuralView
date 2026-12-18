@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compile the experimental entry point only in the non-packable spike. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Immutive.StructuralView</RootNamespace>
+    <AssemblyName>Immutive.StructuralView</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <CoreSource>../../../src/StructuralView</CoreSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(CoreSource)/**/*.cs" Exclude="$(CoreSource)/obj/**;$(CoreSource)/bin/**" />
+    <EmbeddedResource Include="$(CoreSource)/**/*.resx" Exclude="$(CoreSource)/obj/**;$(CoreSource)/bin/**" />
+    <ProjectReference Include="../../../src/StructuralView.Generator/StructuralView.Generator.csproj"
+        ReferenceOutputAssembly="false" OutputItemType="Analyzer" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -17,7 +17,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           global-json-file: global.json
@@ -36,21 +35,18 @@ jobs:
           DOTNET_TieredCompilation: '0'
         run: |
           set -o pipefail
-          control="$RUNNER_TEMP/control"
-          mkdir -p "$control"
-          git archive eae7c7890f32b5ea68a8e7847337521eb021111586b5d746cca50c499228437b | tar -x -C "$control"
-          cp spikes/Editing/Measure/{Program,DisplayBench}.cs "$control/spikes/Editing/Measure/"
-          dotnet run --project "$control/spikes/Editing/Measure" -c Release -- --display | tee "$RUNNER_TEMP/before.log"
-          dotnet run --project spikes/Editing/Measure -c Release -- --display | tee "$RUNNER_TEMP/after.log"
-          dotnet run --no-build --project spikes/Editing/Measure -c Release -- --display | tee "$RUNNER_TEMP/after2.log"
-          dotnet run --no-build --project "$control/spikes/Editing/Measure" -c Release -- --display | tee "$RUNNER_TEMP/before2.log"
-          test "$(grep -c '^HASH ' "$RUNNER_TEMP/after.log")" = 10
+          for variant in before after after2 before2; do
+            mode=--display
+            if [[ $variant == before* ]]; then mode=--full; fi
+            dotnet run --no-build --project spikes/Editing/Measure -c Release -- "$mode" | tee "$RUNNER_TEMP/$variant.log"
+          done
+          test "$(grep -c '^HASH ' "$RUNNER_TEMP/after.log")" = 12
           for variant in after after2 before2; do
             diff <(grep '^HASH ' "$RUNNER_TEMP/before.log") <(grep '^HASH ' "$RUNNER_TEMP/$variant.log")
           done
 
   browser:
-    # Use identical UI and test code. Only the core assembly sources differ.
+    # Use identical UI and test code. Choose full or sparse projection in the same binary.
     if: github.head_ref == 'spike/171-immutable-editing'
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -58,33 +54,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
-      - name: Publish both versions with the same UI
-        run: |
-          mkdir "$RUNNER_TEMP/base"
-          git archive HEAD | tar -x -C "$RUNNER_TEMP/base"
-          git archive eae7c7890f32b5ea68a8e7847337521eb021111586b5d746cca50c499228437b src/StructuralView | tar -x -C "$RUNNER_TEMP/base"
-          dotnet publish "$RUNNER_TEMP/base/spikes/Editing/Web" -c Release -o "$RUNNER_TEMP/control"
-          dotnet publish spikes/Editing/Web -c Release -o "$RUNNER_TEMP/editor"
+      - name: Publish the review experiment
+        run: dotnet publish spikes/Editing/Web -c Release -o "$RUNNER_TEMP/editor"
       - name: Exercise the published application
         run: |
           set -o pipefail
           python -m pip install -r site/browser-requirements.txt
           python -m playwright install --with-deps chromium
           python -m http.server 8181 --bind 127.0.0.1 --directory "$RUNNER_TEMP/editor/wwwroot" >/dev/null 2>&1 &
-          current=$!
-          python -m http.server 8182 --bind 127.0.0.1 --directory "$RUNNER_TEMP/control/wwwroot" >/dev/null 2>&1 &
-          control=$!
-          trap 'kill "$current" "$control"' EXIT
+          trap 'kill $!' EXIT
           mkdir -p "$RUNNER_TEMP/editor/screens"
-          PORT=8182 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control.log"
+          FULL=1 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control.log"
           python spikes/Editing/browser.py | tee "$RUNNER_TEMP/current.log"
           python spikes/Editing/browser.py | tee "$RUNNER_TEMP/current2.log"
-          PORT=8182 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control2.log"
+          FULL=1 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control2.log"
           for variant in current current2 control2; do
             diff <(grep '^REVIEW ' "$RUNNER_TEMP/control.log" | sed -E 's/median_ms=.* html_rows=/html_rows=/') \
                  <(grep '^REVIEW ' "$RUNNER_TEMP/$variant.log" | sed -E 's/median_ms=.* html_rows=/html_rows=/')
