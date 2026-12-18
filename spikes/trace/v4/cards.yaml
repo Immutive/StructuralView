@@ -1,0 +1,32 @@
+- id: G1
+  text: 項目定義を画面、比較、帳票で共有し、変更箇所を限定する。
+- id: A1
+  from: G1
+  text: 論理スキーマはツリー。行と列は出力時に決まる。表示上の深さや表示キーで比較位置を決め直さない。
+  detail: StructureLayout で表を構成する。枝の追加は複数行に展開されても変更一件。
+  file: docs/design.ja.md
+- id: A2
+  from: G1
+  text: 比較、表示、出力は別の段階。非表示の値や識別キーは元の結果に残り得る。権限制御はアプリの責務。
+  detail: 例49は Select が変更1件、ForDisplay が総数2件・非表示1件。HiddenChangeCount は部分表示とは別。
+  file: site/Scenarios/Case49.cs
+- id: A3
+  from: A2
+  text: 確定した表示から配置だけ変えて複数形式を出力でき、翻訳や書式関数を呼び直さない。
+  detail: 比較の ForDisplay から RenderHtml と RenderMarkdown にレイアウトを渡す。異なる言語は元の比較から再表示する。
+  file: src/StructuralView/StructureDisplayOutput.cs
+- id: R1
+  from: G1
+  text: 要素の照合はキーか位置を選ぶ。条件付き比較では片側が条件に一致した要素を前後対応させる。
+  detail: Where の単価100以上で100から50への変更も Modified。読み取り時の絞り込みとは区別する。
+  file: docs/design.ja.md
+- id: R2
+  from: R1
+  text: 固定IDでも所属する繰り返しと照合規則は復元時に検査する。関数の意味を変えたら規則IDを更新する。
+  detail: 例47は商品7を行8へ移す。旧指定は別の行7を指すため復元エラーにする。policyId を product から line に変更。
+  file: site/Scenarios/Case47.cs
+- id: D1
+  from: G1
+  text: Issue 16 の #43 調査結果で引数個数別の型付きラムダと WithCalculation はいったん見送り。計算方法はアプリで決め、結果を Scalar で登録する。
+  detail: 選択は関数を保存しない。再起動時は実行可能な定義を組み直す。税率変更を同一IDのままにすると定義比較で判別できない。
+  file: docs/design.ja.md
