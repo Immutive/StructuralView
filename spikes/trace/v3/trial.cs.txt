@@ -1,0 +1,22 @@
+#:property PublishAot=false
+// Execute as a disposable .NET file app. No changes to production metadata.
+using System.Reflection;
+using System.Diagnostics;
+using System.Text.Json;
+var ids = JsonSerializer.Deserialize<string[]>(Console.ReadLine()!)!.ToHashSet();
+var methods = typeof(Checks).GetMethods(BindingFlags.Static | BindingFlags.Public);
+var evidence = methods.SelectMany(m=>m.GetCustomAttributes<VerifiesAttribute>()
+    .Select(a=>new {test=m.Name, id=a.Id})).ToArray();
+Console.WriteLine(JsonSerializer.Serialize(evidence));
+return evidence.Any(e=>!ids.Contains(e.id)) ? 2 : 0;
+
+[AttributeUsage(AttributeTargets.Method, AllowMultiple=true)]
+internal sealed class VerifiesAttribute(string id) : Attribute
+{
+    public string Id { get; } = id;
+}
+internal static class Checks
+{
+    [Verifies("R-HIDE")] public static void CheckHiddenCount() { }
+    [Verifies("R-KEY"),Verifies("R-REQUEST")] public static void CheckRequestedRows() { }
+}
