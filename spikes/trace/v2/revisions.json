@@ -1,0 +1,68 @@
+[
+  {
+    "n": 76,
+    "base": "998145733aa7092138f986b7842f65b92ecf90fb63244bf23594dba05e55490b",
+    "head": "21e4c017f6361e01de57377b2e048b28aecc53a41b61aae034b614e54cda9331",
+    "src": [
+      "src/StructuralView/Engine/CatalogPlan.cs"
+    ]
+  },
+  {
+    "n": 79,
+    "base": "893b8b41019dd63b750f1eca7faa95a39e96441a7fc6a2189d2a764898755e51",
+    "head": "177edb9632fc5ba99ec9537783e1c150e821936f63c02f22031e958b1bd1dd2f",
+    "src": [
+      "src/StructuralView/Definitions.cs",
+      "src/StructuralView/Engine/PreparedFieldSelection.cs",
+      "src/StructuralView/StructureTree.cs"
+    ]
+  },
+  {
+    "n": 83,
+    "base": "d59f80b34d3485afd3fc0d41fc589f25c8c933ef609a463eaf6ca940dfa19b7d",
+    "head": "3bf09df661afa74b26e09b5cfc59f2fc4bc9c9a3f85516b272b6e7eaf775b4e3",
+    "src": [
+      "src/StructuralView/Definitions.Visit.cs",
+      "src/StructuralView/Engine/ArrayTraversal.cs",
+      "src/StructuralView/Engine/Runtime/ScalarBinding.cs",
+      "src/StructuralView/Engine/Runtime/Visit.cs",
+      "src/StructuralView/Engine/TypedElements.cs"
+    ]
+  },
+  {
+    "n": 86,
+    "base": "b4357a99345d9882e257f4d1b182f0737c773f22e2cc21ed2197f78cebd8fc6f",
+    "head": "0786b79f608d23cd0267b790908cea59caa64420ad02e3da4d608f1818211e20",
+    "src": [
+      "src/StructuralView/Definitions.cs",
+      "src/StructuralView/Engine/CatalogPlan.cs",
+      "src/StructuralView/Engine/PreparedFieldSelection.cs",
+      "src/StructuralView/Engine/Runtime/InspectionTraversal.cs",
+      "src/StructuralView/Engine/Runtime/StructureNode.cs",
+      "src/StructuralView/Engine/Runtime/StructurePath.cs",
+      "src/StructuralView/StructureTree.cs"
+    ]
+  },
+  {
+    "n": 90,
+    "base": "cb25d6e21d494d6d52b2fbd6b2afcd311e8fa99884b6a7fe33621db72a0b50fc",
+    "head": "fc0f006675ac444ee7fe7913d412742fea01f87957f2c37898489900a430323d",
+    "src": [
+      "src/StructuralView/Engine/RenderCell.cs",
+      "src/StructuralView/Engine/RenderPaths.cs",
+      "src/StructuralView/Engine/TableRenderer.Items.cs",
+      "src/StructuralView/Engine/TableRenderer.cs",
+      "src/StructuralView/StructureDisplayComparison.cs",
+      "src/StructuralView/StructureDisplayOutput.cs",
+      "src/StructuralView/StructureDisplayTree.cs"
+    ]
+  },
+  {
+    "n": 118,
+    "base": "025bc5d9fb8e064c3b58cb7881289fce96e3f6e36b0184dfc9f410648fa5b68d",
+    "head": "fcc3400b4a0a7b1de83bff55eb36c715cba06ee24affac5dde16be1079e019d0",
+    "src": [
+      "src/StructuralView/Engine/Runtime/KeyedIndex.cs"
+    ]
+  }
+]
