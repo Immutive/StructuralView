@@ -15,7 +15,8 @@ with sync_playwright() as driver:
     page.on("console", collect)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: print(m.text) if m.type == "error" else None)
-    page.goto("http://127.0.0.1:8181/")
+    origin = "http://127.0.0.1:" + os.environ.get("PORT", "8181")
+    page.goto(origin + "/")
     find = page.locator
     def click(s):
         find(s).click(timeout=6000)
@@ -130,7 +131,7 @@ with sync_playwright() as driver:
 
         for size in (50, 10000):
             page.set_viewport_size({"width": 1440, "height": 900})
-            page.goto(f"http://127.0.0.1:8181/?store={size}")
+            page.goto(f"{origin}/?store={size}")
             expect(find("#tab-Delivery")).to_be_visible(timeout=30000)
             standard = '[data-group="Delivery/Standard/Window"]'
             express = '[data-group="Delivery/Express/Window"]'
@@ -153,7 +154,8 @@ with sync_playwright() as driver:
             expect(panel.locator('[role="alert"]')).to_have_count(1)
             expect(find('[data-panel="End"] [role="alert"]')).to_have_count(1)
             def columns():
-                return panel.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length")
+                return panel.evaluate("""e => new Set(Array.from(e.querySelectorAll(':scope > div'),
+                    child => Math.round(child.getBoundingClientRect().left))).size""")
             assert columns() == 2
             shot("store-layout")
             page.set_viewport_size({"width": 390, "height": 844})
@@ -168,6 +170,7 @@ with sync_playwright() as driver:
             click("#tab-Delivery")
             expect(panel).to_contain_text("Standard")
             expect(panel).to_contain_text("Express")
+            expect(panel.get_by_role("textbox", name="Standard · Delivery estimate · Minimum (days)")).to_have_value("30")
             click("#layout")
             expect(start).to_have_value("30")
             expect(find(standard)).to_contain_text("Minimum must be below maximum")

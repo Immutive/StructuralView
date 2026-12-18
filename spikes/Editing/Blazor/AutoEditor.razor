@@ -106,15 +106,18 @@
             {
                 @foreach (var block in EditorLayout.Fields(group, group.Id).GroupBy(f => panel(f.Parent + "/" + f.Cell.Id)))
                 {
-                    <fieldset class="group comparison" data-panel="@block.Key">
+                    <fieldset class="group comparison">
                         <legend>@Name(block.Key)</legend>
+                    <div class="panel-grid" data-panel="@block.Key">
                         @foreach (var field in block)
                         {
                             var key = field.Parent + "/" + field.Cell.Id;
-                            <div @key="key"><strong>@string.Join(" · ", key.Split('/').Skip(1).Select(Name))</strong>
-                                @Control(field.Cell, field.Parent)
+                            var caption = string.Join(" · ", key.Split('/').Skip(1).Select(Name));
+                            <div @key="key"><strong>@caption</strong>
+                                @Control(field.Cell, field.Parent, caption)
                             </div>
                         }
+                    </div>
                     </fieldset>
                 }
             }
@@ -191,7 +194,7 @@
         int invalid = errors.Union(domain.Keys).Count(k => k.StartsWith(part.Id + "/", StringComparison.Ordinal));
         return (changes > 0 ? (part is Table ? "✎" : $"✎ {changes}") : "") + (invalid > 0 ? $" ! {invalid}" : "");
     }
-    private RenderFragment Control(Cell cell, string prefix) => @<div class="control" data-field="@cell.Id">
+    private RenderFragment Control(Cell cell, string prefix, string? caption = null) => @<div class="control" data-field="@cell.Id">
         @if (cell.TrySet is null)
         {
             <output>@(Invalid && cell.Id != "Id" ? "—" : Text(cell.Value))</output>
@@ -201,7 +204,7 @@
             var key = prefix + "/" + cell.Id;
             var invalid = errors.Contains(key) || domain.ContainsKey(key);
             <div class="@(cell.Changed ? "changed" : "")">
-                <input data-path="@key" aria-label="@Name(key)" aria-invalid="@Pressed(invalid)" autocomplete="off"
+                <input data-path="@key" aria-label="@(caption ?? Name(key))" aria-invalid="@Pressed(invalid)" autocomplete="off"
                        inputmode="@(cell.Value is int ? "numeric" : cell.Value is decimal ? "decimal" : "text")"
                        value="@raw.GetValueOrDefault(key, Text(cell.Value))" @oninput="e => Input(key, cell, e.Value?.ToString() ?? string.Empty)" />
                 @if (cell.Changed || errors.Contains(key))
