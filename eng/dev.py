@@ -31,6 +31,8 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     verbs = cli.add_subparsers(dest="verb", required=True)
     verbs.add_parser("resume", help="作業ツリーの状態と設計の参照先を確認")
+    trace = verbs.add_parser("trace", help="作業ツリーから目的・設計・検証のグラフと整理候補を生成")
+    trace.add_argument("--base", help="ローカルにある Git 基準版から消えた文書上の関係を確認")
     context = verbs.add_parser("context", help="変更に関係する設計・実装・利用例を出典付きで抽出")
     context.add_argument("--change", default="", help="変更内容または API 名")
     context.add_argument("--base", help="指定した Git 基準版からの追跡ファイルの変更も検索")
@@ -68,6 +70,9 @@ def parser():
 def execute(args):
     if args.verb == "resume":
         return resume()
+    if args.verb == "trace":
+        from trace_graph import generate
+        return generate(ROOT, args.base)
     if args.verb == "context":
         from design_context import changed_paths, context
         paths = args.path + (changed_paths(ROOT, args.base) if args.base else [])
