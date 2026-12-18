@@ -32,6 +32,12 @@ namespace GeneratedSample
             Verify(hidden.HasChanges && hidden.TryBuild(out var saved, out _) && saved.Keeps("private") &&
                 decimal.GetBits(saved.Amount).SequenceEqual(decimal.GetBits(1.00m)), "factory and scale");
 
+            var address = new Address("Kyoto");
+            var locations = Locations.StructureSchema.BeginEdit(new Locations(address, address));
+            locations.Fields.Shipping.City.Set("Nara");
+            Verify(locations.TryBuild(out var moved, out _) && moved.Shipping.City == "Nara" &&
+                ReferenceEquals(address, moved.Billing), "same type and shared reference");
+
             var before = OrderCase.Before();
             var session = Order.StructureSchema.BeginEdit(before);
             var rows = session.Fields.Lines;
@@ -71,6 +77,44 @@ namespace GeneratedSample
             Verify(!session.HasChanges, "revert all rows");
             var duplicate = Order.StructureSchema.BeginEdit(new Order(before.Shipping, [before.Lines[0], before.Lines[0]]));
             Throws<InvalidOperationException>(() => duplicate.Fields.Lines.ByKey(7));
+
+            // Compare a deterministic stream of commands with a plain mutable reference list.
+            var random = new Random(171);
+            var expected = before.Lines.ToList();
+            int newKey = 20;
+            for (int step = 0; step < 300; step++)
+            {
+                int i = random.Next(expected.Count);
+                switch (random.Next(5))
+                {
+                    case 0:
+                        var added = new Line(newKey++, 2, 3);
+                        rows.Add(added);
+                        expected.Add(added);
+                        break;
+                    case 1 when expected.Count > 1:
+                        rows.Remove(expected[i].Id);
+                        expected.RemoveAt(i);
+                        break;
+                    case 2:
+                        int target = random.Next(expected.Count);
+                        var row = expected[i];
+                        rows.Move(row.Id, target);
+                        expected.RemoveAt(i);
+                        expected.Insert(target, row);
+                        break;
+                    case 3:
+                        session.Revert();
+                        expected = before.Lines.ToList();
+                        break;
+                    default:
+                        rows.ByKey(expected[i].Id).Quantity.Set(step);
+                        expected[i] = expected[i] with { Quantity = step };
+                        break;
+                }
+                Verify(session.TryBuild(out next, out _) && next.Lines.SequenceEqual(expected) &&
+                    session.HasChanges == !expected.SequenceEqual(before.Lines), "command " + step);
+            }
 
             var basket = new Basket([.. before.Lines]);
             var edit = Basket.StructureSchema.BeginEdit(basket);

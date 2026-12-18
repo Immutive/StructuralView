@@ -28,6 +28,10 @@ namespace GeneratedSample
         public static Hidden Update(Hidden original, decimal amount) => new(original.token, amount);
     }
 
+    internal sealed record Address(string City);
+    [GenerateStructureSchema("locations"), GenerateStructureEdits]
+    internal sealed record Locations(Address Shipping, Address Billing);
+
     [GenerateStructureSchema("array"), GenerateStructureEdits]
     internal sealed record Basket(ImmutableArray<OrderExample.Line> Items);
 }

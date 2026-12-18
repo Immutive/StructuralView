@@ -26,7 +26,7 @@ Run("Editing P0: order selection and generated source baseline", () =>
 });
 
 Run("Editing P1: sparse null/default, shared paths and pruning", () =>
-    Execute(SpikeSource("Order.cs", "Runtime.cs", "Manual.cs"), checkAllWarnings: true));
+    Execute(SpikeSource("Order.cs", "Runtime.cs", "Rows.cs", "Manual.cs"), checkAllWarnings: true));
 
 Run("Editing P2/P3: constructors, factories and keyed edits", () =>
 {
