@@ -1,0 +1,145 @@
+{
+  "decision": "JSON は両復元 API の入口で先頭の U+FEFF だけを最大 1 文字除いたスパンを渡し、原文・検証・保存形式を維持した。差分の先頭を揮発性書き込みで公開し、未完了でも存在を確定する。空の確定には完了を待つ。Uri は共通型表に追加し、生成側では対象コンパイルのシンボルと参照アセンブリ、Reflection では実型を照合した。旧 Host 等の子経路は自動移行せず、原本を残して定義を比較し、目的に応じて再選択する。\n修正前に 3 件の失敗を再現。./check で .NET 10 のビルドと BOM の境界・不正文書・保存、内部再照会の検出、並行読取・後続例外、Uri の相互復元・配列・同名の入れ子型・旧構造を模した選択の拒否を確認。旧版実ファイル、他の SDK、全回帰試験は未検証。\n",
+  "rows": [
+    [
+      23,
+      637,
+      0,
+      0.004,
+      0,
+      false
+    ],
+    [
+      21,
+      2192,
+      0,
+      0.006,
+      0,
+      false
+    ],
+    [
+      52,
+      3452,
+      0,
+      0.006,
+      0,
+      false
+    ],
+    [
+      153,
+      8615,
+      0,
+      0.012,
+      0,
+      false
+    ],
+    [
+      113,
+      2338,
+      0,
+      0.008,
+      0,
+      false
+    ],
+    [
+      119,
+      3246,
+      0,
+      0.011,
+      0,
+      false
+    ],
+    [
+      108,
+      906,
+      0,
+      0.012,
+      0,
+      false
+    ],
+    [
+      1120,
+      772,
+      0,
+      3.479,
+      1,
+      false
+    ],
+    [
+      577,
+      32,
+      0,
+      10.27,
+      1,
+      false
+    ],
+    [
+      68,
+      1598,
+      0,
+      0.007,
+      0,
+      false
+    ],
+    [
+      607,
+      32,
+      0,
+      7.752,
+      1,
+      false
+    ],
+    [
+      62,
+      991,
+      0,
+      0.008,
+      0,
+      false
+    ],
+    [
+      979,
+      32,
+      0,
+      4.965,
+      1,
+      false
+    ],
+    [
+      317,
+      1003,
+      0,
+      0.007,
+      1,
+      false
+    ]
+  ],
+  "tokens": 30165,
+  "sizes": {
+    "src": 41,
+    "docs": 20,
+    "Check.cs": 129,
+    "intent.*": 0
+  },
+  "tests": {
+    "selection": "PASS",
+    "definition": "PASS",
+    "double": "PASS",
+    "position": "PASS",
+    "duplicate": "PASS",
+    "null": "PASS",
+    "unknown": "PASS",
+    "partial": "PASS",
+    "parallel": "PASS",
+    "complete": "PASS",
+    "equal": "PASS",
+    "tail": "PASS",
+    "reflection": "PASS",
+    "generated": "PASS",
+    "legacy": "PASS",
+    "cross": "PASS",
+    "shadowGen": "PASS",
+    "shadowRef": "PASS"
+  },
+  "patch": "diff --git a/Check.cs b/Check.cs\nindex aab142a..e024537 100644\n--- a/Check.cs\n+++ b/Check.cs\n@@ -1,3 +1,130 @@\n using Immutive.StructuralView;\n-Console.WriteLine(Sample.StructureSchema.Read(new Sample(1)).Values.Single().Value);\n+using System.Reflection;\n+\n+static void Require(bool value, [System.Runtime.CompilerServices.CallerArgumentExpression(\"value\")] string? expression = null)\n+{\n+    if (!value) throw new Exception(expression);\n+}\n+\n+static T Throws<T>(Action run) where T : Exception\n+{\n+    try { run(); }\n+    catch (T error) { return error; }\n+    throw new Exception(\"Expected \" + typeof(T));\n+}\n+\n+static void Documents()\n+{\n+    var schema = Sample.StructureSchema;\n+    var selection = schema.Select(Sample.StructureFields.X).SaveSelection();\n+    var definition = schema.ExportStructure(t => t.Name).ToJson();\n+    const string bom = \"\\uFEFF\";\n+    Require(selection.StartsWith('{') && definition.StartsWith('{'));\n+    foreach (var prefix in new[] { \"\", bom, bom + \" \\r\\n\" })\n+    {\n+        Require(schema.RestoreSelection(prefix + selection).SaveSelection() == selection);\n+        Require(StructureDefinitionSnapshot.FromJson(prefix + definition).ToJson() == definition);\n+    }\n+    foreach (var corrupt in new Func<string,string>[] {\n+        s => bom + bom + s, s => \" \" + bom + s, s => bom, s => bom + s + bom,\n+        s => bom + s.Insert(1, \"\\\"version\\\":2,\"), s => bom + s.Insert(1, \"\\\"extra\\\":0,\"),\n+        s => bom + s.Replace(\"test\", \"te\" + bom + \"st\").Replace(\"StructuralView.\", \"StructuralView.\" + bom),\n+        s => bom + s + \"{}\" })\n+    {\n+        var error = Throws<StructureSelectionRestoreException>(() => schema.RestoreSelection(corrupt(selection)));\n+        Require(error.Errors.Single().SelectionIndex is null);\n+        Throws<ArgumentException>(() => StructureDefinitionSnapshot.FromJson(corrupt(definition)));\n+    }\n+    var embedded = StructureSchema.From<Sample>(\"te\" + bom + \"st\");\n+    var literal = selection.Replace(\"test\", embedded.Id);\n+    Require(embedded.RestoreSelection(bom + literal).SaveSelection() ==\n+        embedded.Select(embedded.GetField<int>(\"X\")).SaveSelection());\n+    Require(StructureDefinitionSnapshot.FromJson(bom + definition.Replace(\"test\", embedded.Id)).SchemaId == embedded.Id);\n+    Throws<ArgumentNullException>(() => schema.RestoreSelection(null!));\n+    Throws<ArgumentNullException>(() => StructureDefinitionSnapshot.FromJson(null!));\n+}\n+\n+static void Cache()\n+{\n+    var schema = Sample.StructureSchema;\n+    var comparison = schema.Compare(new(1), new(2));\n+    var changes = comparison.Changes;\n+    Require(comparison.HasChanges);\n+    var first = changes.First();\n+    // Substitute an empty internal result to detect a second probe even when getters are memoized.\n+    const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;\n+    var inner = typeof(StructureComparison).GetField(\"inner\", flags)!.GetValue(comparison)!;\n+    var field = inner.GetType().GetField(\"completedChanges\", flags)!;\n+    var saved = field.GetValue(inner);\n+    try\n+    {\n+        field.SetValue(inner, Array.CreateInstance(field.FieldType.GenericTypeArguments.Single(), 0));\n+        Require(comparison.HasChanges);\n+    }\n+    finally { field.SetValue(inner, saved); }\n+    Parallel.For(0, 32, i => Require(comparison.HasChanges && ReferenceEquals(first, changes.First())));\n+    Require(ReferenceEquals(first, changes.Single()));\n+    var same = schema.Compare(new(1), new(1));\n+    Require(!same.Changes.Any() && !same.HasChanges);\n+\n+    var broken = StructureSchema.From<Broken>(\"broken\").Compare(new(1), new(2));\n+    using var iterator = broken.Changes.GetEnumerator();\n+    Require(iterator.MoveNext() && broken.HasChanges && Broken.Reads == 0);\n+    Throws<InvalidOperationException>(() => iterator.MoveNext());\n+    Require(broken.HasChanges && Broken.Reads == 1);\n+    Throws<InvalidOperationException>(() => broken.Changes.ToArray());\n+    Require(Broken.Reads == 1);\n+}\n+\n+static void Links()\n+{\n+    foreach (var fake in new[] { Local.StructureSchema, StructureSchema.From<Local>(\"local\") })\n+        Require(fake.Read(new(new(42))).Values.Single().Value is 42);\n+    var generated = LinksModel.StructureSchema;\n+    var reflection = StructureSchema.From<LinksModel>(\"links\");\n+    var legacy = StructureSchema.From<Legacy>(\"links\");\n+    var legacySelection = legacy.Select(legacy.GetField<string>(\"Link\", \"Host\")).SaveSelection();\n+    var legacyDefinition = legacy.ExportStructure(t => t.Name);\n+    var typed = generated.Select(LinksModel.StructureFields.Link).SaveSelection();\n+    var link = new Uri(\"relative\", UriKind.Relative);\n+    var model = new LinksModel(link, [new Uri(\"https://example.org/a\")]);\n+    foreach (var schema in new[] { generated, reflection })\n+    {\n+        var saved = schema.Select(schema.GetField<Uri?>(\"Link\")).SaveSelection();\n+        Require(typed == saved);\n+        Require(legacyDefinition.Compare(schema.ExportStructure(t => t.Name)).Count > 0);\n+        Throws<StructureSelectionRestoreException>(() => schema.RestoreSelection(legacySelection));\n+        var other = schema == generated ? reflection : generated;\n+        Require(ReferenceEquals(other.RestoreSelection(saved).Read(model).Values.Single().Value, link));\n+        Require(schema.Read(model).Values.Select(v => v.Value).SequenceEqual(new object[] { link, model.Many[0] }));\n+        Require(schema.Compare(model, model with { Link = null }).Changes.Count() == 1);\n+        Require(!schema.Compare(model, model with { Link = new Uri(\"relative\", UriKind.Relative) }).HasChanges);\n+    }\n+}\n+\n+var failures = new List<Exception>();\n+foreach (Action test in new Action[] { Documents, Cache, Links })\n+{\n+    try { test(); }\n+    catch (Exception error) { failures.Add(error); Console.WriteLine(error); }\n+}\n+if (failures.Count != 0) Environment.ExitCode = 1;\n+else Console.WriteLine(\"All checks passed.\");\n+\n [GenerateStructureSchema(\"test\")] internal sealed record Sample(int X);\n+[GenerateStructureSchema(\"links\")] internal sealed record LinksModel(Uri? Link, Uri[] Many);\n+internal sealed record Broken(int A)\n+{\n+    internal static int Reads;\n+    public int Z { get { Reads++; throw new InvalidOperationException(); } }\n+}\n+internal sealed record Legacy(OldAddress Link);\n+internal sealed record OldAddress(string Host);\n+[GenerateStructureSchema(\"local\")] internal sealed record Local(System.Container.Uri Address);\n+namespace System\n+{\n+    internal static class Container\n+    {\n+        internal sealed record Uri(int Number);\n+    }\n+}\ndiff --git a/docs/compatibility.ja.md b/docs/compatibility.ja.md\nindex a819a84..4b451ee 100644\n--- a/docs/compatibility.ja.md\n+++ b/docs/compatibility.ja.md\n@@ -12,6 +12,10 @@\n \n どの版からでも、[復元の前に保存した定義を照合](restart.ja.md)し、既知の入力で結果を確認して別名で保存します。復元できても業務上の意味が変わっている場合があります。\n \n+## 再生成後に URI の項目を確認する\n+\n+ソース生成と Reflection は、メンバーやコレクション要素の `System.Uri` を単一値として扱います。定義を再生成して利用側も再ビルドしてください。以前の選択が `Link.Host` なら、その経路はなくなります。原本を残し、復元前に定義スナップショットを照合します。URI 全体を比較する場合だけ `Link` を選び直します。ホスト名だけを比較する場合は専用の項目を定義して選んでください。JSON の形式は変わりません。`ByKey` で保存できるキーに URI は含まれません。\n+\n ## v1.0 以降の互換性\n \n v1.0 の安定版から [Semantic Versioning](https://semver.org/lang/ja/) に従います。以下はそのときの更新判断です。v0 系では非互換変更に `breaking-change` と移行例を付けます。\ndiff --git a/docs/compatibility.md b/docs/compatibility.md\nindex aeebb56..98a8d42 100644\n--- a/docs/compatibility.md\n+++ b/docs/compatibility.md\n@@ -12,6 +12,10 @@ For an existing app, start with [upgrading from v0.3.0](#upgrade-from-v030), [up\n \n For every route, [compare saved definitions before restoring](restart.md), validate results on known data and save under a new name. A restored selection may now refer to a different business meaning.\n \n+## Review URI fields after regeneration\n+\n+Source generation and Reflection now treat a `System.Uri` member or collection element as one scalar. Regenerate and rebuild together. If you previously selected `Link.Host`, that path no longer exists. Keep the original files and compare definition snapshots before restoring. Reselect `Link` only if comparing the entire URI is appropriate. To compare hosts alone, expose a separate host field and select it explicitly. The JSON format is unchanged, and this does not add support for saving URI keys with `ByKey`.\n+\n ## Compatibility from v1.0 onward\n \n The first stable v1.0 release will adopt [Semantic Versioning](https://semver.org/). The table describes that policy. For v0, we mark incompatible changes with `breaking-change` and provide migration examples.\ndiff --git a/docs/design.ja.md b/docs/design.ja.md\nindex 28fb496..8a8a072 100644\n--- a/docs/design.ja.md\n+++ b/docs/design.ja.md\n@@ -135,6 +135,8 @@ StructureSchema<T>                         入力から独立した定義\n \n 一回の `Read` または `Compare` の結果の中で、取得済みの値や失敗を共有します。差分と左右の詳細を表示するなら、同じ比較の `Changes`、`Before`、`After` を使います。別に `Read` を呼ぶと新しい評価が始まります。[取得回数と失敗の再利用](../tests/ChangeReuse/TreeReuse.cs)\n \n+`Changes` が先頭の差分を返した後は、別の読み取り処理からも `HasChanges` は内部比較に再度問い合わせずに true を返します。途中で列挙をやめたり、後続の評価で例外が発生したりしても同じです。列挙子を取得しただけでは差分の有無は未確定です。差分がないと確定するには、最後まで調べる必要があります。\n+\n [同一の注文を左右に渡すとき](../tests/ChangeReuse/SnapshotSharing.cs)は、選択後も `Compare(order, order)` の `HasChanges` と `Changes`、`VisitChanges` が入力を読まずに変更なしと判断できます。ルートの参照が同じで、入力は不変だからです。取得関数が投げる例外も、左右の詳細で実際にその値が必要になるまで発生しません。詳細の評価は左右で共有します。同値でも別のインスタンスなら、通常どおり比較します。\n \n 先に読んだ注文を後から改訂版と比べるときは、[同じスキーマインスタンスで読んだ二つのツリーを `CompareTrees` に渡します](selection.ja.md#先に読んだ注文と比較する)。スキーマ ID や位置が等しくても、取得関数や照合規則が等しいとは限りません。同じ項目を改めて選んだスキーマも、別の取得元として扱います。\ndiff --git a/docs/design.md b/docs/design.md\nindex 1a95521..cc73423 100644\n--- a/docs/design.md\n+++ b/docs/design.md\n@@ -133,6 +133,8 @@ Building and exploring a schema reads no input data. Evaluation reads the select\n \n One `Read` or `Compare` result shares values and failures already encountered. For changes and details on both sides, use `Changes`, `Before` and `After` from the same comparison. Calling `Read` again starts a new evaluation. See [getter counts and failure reuse](../tests/ChangeReuse/TreeReuse.cs).\n \n+Once `Changes` yields its first change, `HasChanges` returns true without querying the comparison again, even across readers, after early disposal or after a later failure. Merely obtaining an enumerator proves nothing. Only a completed traversal with no changes establishes an empty sequence.\n+\n When you [pass the same order instance twice](../tests/ChangeReuse/SnapshotSharing.cs), `HasChanges` and `Changes` on `Compare(order, order)` and a call to `VisitChanges` can detect that nothing changed without reading the input, even after a selection. The root reference is identical and the input is immutable. Getter exceptions are deferred until you request details that require the value. The two sides share that evaluation. Distinct instances are compared normally even when equal.\n \n To compare a previously read order with a later revision, [pass two trees read by the same schema instance to `CompareTrees`](selection.md#compare-an-order-you-already-read). Identical schema IDs and paths cannot establish that getters and matchers are equivalent. Selecting the same fields again creates a separate source of results.\ndiff --git a/docs/restart.ja.md b/docs/restart.ja.md\nindex b381584..b2eeea9 100644\n--- a/docs/restart.ja.md\n+++ b/docs/restart.ja.md\n@@ -96,6 +96,10 @@ return (Orders.RestoreSelection(OrderSelection.GetRawText()),\n \n アプリが保存済みの設定から一部の版を飛ばして更新する場合も、開発時には中間の版を含めて確認します。ID を別用途に転用する場合は、古い選択を自動で引き継がず、必要な項目を選び直して保存してください。\n \n+## BOM 付きのファイルを読み込む\n+\n+デコードした文字列の先頭に U+FEFF が 1 個あれば、`RestoreSelection` と `StructureDefinitionSnapshot.FromJson` はそれを読み飛ばします。2 個続く場合や先頭の空白の後にある場合は文書全体を拒否します。引用符内の U+FEFF は値の一部として保持します。原因を調べられるように原本を残してください。`SaveSelection` と `ToJson` が返す文字列には従来どおり BOM が付きません。\n+\n ## 保存データに同じ名前が二度書かれていたら\n \n [定義と選択を読み取る検査](../tests/SelectionContracts/StoredDocuments.cs)では、同じ JSON オブジェクトに同名のプロパティが複数あれば、値や記載順にかかわらず文書全体を拒否します。たとえば、明細キーに `\"payload\":\"7\"` と `\"payload\":\"8\"` があれば、どちらの明細を意図したのか判断できません。別々の明細にそれぞれ一つずつ `payload` がある場合は読み込めます。\ndiff --git a/docs/restart.md b/docs/restart.md\nindex 26e7baf..3ae34e5 100644\n--- a/docs/restart.md\n+++ b/docs/restart.md\n@@ -96,6 +96,10 @@ The [order upgrade example](../tests/SelectionContracts/UpdateAudit.cs) adds thr\n \n Test the intermediate versions during development even if a user's settings skip them. If you repurpose an ID, ask users to select the intended fields again and save a separate selection.\n \n+## Read a file with a byte order mark\n+\n+If the decoded string starts with one U+FEFF, `RestoreSelection` and `StructureDefinitionSnapshot.FromJson` skip it. A second mark or a mark after leading whitespace makes the document invalid. Inside a quoted string the character remains data. Keep the original file for diagnostics. `SaveSelection` and `ToJson` still emit JSON without a mark.\n+\n ## Reject duplicate JSON properties\n \n The [saved document tests](../tests/SelectionContracts/StoredDocuments.cs) reject an entire definition or selection if any single JSON object repeats a property name, regardless of values or order. For example, `\"payload\":\"7\"` and `\"payload\":\"8\"` in the same line key would leave the intended line ambiguous. Separate line keys may each have their own `payload`.\ndiff --git a/src/StructuralView.Generator/StructureSchemaGenerator.cs b/src/StructuralView.Generator/StructureSchemaGenerator.cs\nindex 057642b..59b243e 100644\n--- a/src/StructuralView.Generator/StructureSchemaGenerator.cs\n+++ b/src/StructuralView.Generator/StructureSchemaGenerator.cs\n@@ -252,6 +252,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator\n         private readonly INamedTypeSymbol? dictionary = compilation.GetTypeByMetadataName(\"System.Collections.Generic.IReadOnlyDictionary`2\");\n         private readonly INamedTypeSymbol? set = compilation.GetTypeByMetadataName(\"System.Collections.Generic.IReadOnlySet`1\");\n         private readonly INamedTypeSymbol? list = compilation.GetTypeByMetadataName(\"System.Collections.Generic.IReadOnlyList`1\");\n+        private readonly INamedTypeSymbol? uri = compilation.GetTypeByMetadataName(KnownScalarTypes.UriMetadataName);\n         private readonly INamedTypeSymbol? collection = compilation.GetTypeByMetadataName(\"System.Collections.Generic.IReadOnlyCollection`1\");\n         internal List<Node> Nodes { get; } = new();\n         internal bool Failed { get; private set; }\n@@ -586,7 +587,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator\n         private static bool IsFlags(ITypeSymbol type)\n             => type.TypeKind == TypeKind.Enum && type.GetAttributes().Any(a =>\n                 a.AttributeClass?.ToDisplayString() == \"System.FlagsAttribute\");\n-        private static bool IsScalar(ITypeSymbol type)\n+        private bool IsScalar(ITypeSymbol type)\n         {\n             if (IsNullable(type)) type = ((INamedTypeSymbol)type).TypeArguments[0];\n             if (type.TypeKind == TypeKind.Enum) return true;\n@@ -594,7 +595,14 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator\n                 if (current.ContainingAssembly.Name == \"Immutive.StructuralView\" &&\n                     KnownScalarTypes.IsReportValueDefinition(current.ContainingNamespace + \".\" + current.MetadataName))\n                     return true;\n-            return KnownScalarTypes.Contains(type.ContainingNamespace + \".\" + type.MetadataName);\n+            var name = type.ContainingNamespace + \".\" + type.MetadataName;\n+            if (!KnownScalarTypes.Contains(name)) return false;\n+            if (name != KnownScalarTypes.UriMetadataName) return true;\n+\n+            // Resolve in the model compilation. Reference assemblies and runtime assemblies differ.\n+            return SymbolEqualityComparer.Default.Equals(type, uri) &&\n+                type.Locations.All(location => location.IsInMetadata) &&\n+                type.ContainingAssembly.Name is \"System.Runtime\" or \"System.Private.Uri\" or \"System\";\n         }\n         private (ITypeSymbol? Item, ITypeSymbol? MapKey, bool IsSet) Elements(ITypeSymbol type)\n         {\ndiff --git a/src/StructuralView/Definitions.cs b/src/StructuralView/Definitions.cs\nindex 6b4042d..2b9e539 100644\n--- a/src/StructuralView/Definitions.cs\n+++ b/src/StructuralView/Definitions.cs\n@@ -229,7 +229,7 @@ public sealed partial class StructureSchema<T>\n         StructureSelectionDocument<E.FieldSelectionSnapshot>? document;\n         try\n         {\n-            document = JsonSerializer.Deserialize(json, StructureSelectionJsonContext.Default.StructureSelectionDocument);\n+            document = JsonSerializer.Deserialize(SavedJson.Content(json), StructureSelectionJsonContext.Default.StructureSelectionDocument);\n         }\n         catch (Exception error) when (error is JsonException or ArgumentException)\n         {\n@@ -275,6 +275,12 @@ public sealed class StructureSelectionRestoreException : ArgumentException\n     public IReadOnlyList<StructureSelectionError> Errors { get; }\n }\n \n+internal static class SavedJson\n+{\n+    internal static ReadOnlySpan<char> Content(string json)\n+        => json.AsSpan(json.StartsWith('\\uFEFF') ? 1 : 0);\n+}\n+\n // 保存形式ではスキーマ ID を viewId として読み書きする。\n internal sealed record StructureSelectionDocument<TSelection>(string Format, int Version, string ViewId,\n     TSelection Selection);\ndiff --git a/src/StructuralView/Engine/KnownScalarTypes.cs b/src/StructuralView/Engine/KnownScalarTypes.cs\nindex 10e77e2..191b4bd 100644\n--- a/src/StructuralView/Engine/KnownScalarTypes.cs\n+++ b/src/StructuralView/Engine/KnownScalarTypes.cs\n@@ -5,6 +5,8 @@ namespace Immutive.StructuralView.Engine;\n // framework APIs so the netstandard2.0 analyzer can classify .NET 10 models.\n internal static class KnownScalarTypes\n {\n+    internal const string UriMetadataName = \"System.Uri\";\n+\n     internal static bool IsReportValueDefinition(string? metadataName)\n         => metadataName == \"Immutive.StructuralView.StructureReportValue`1\";\n \n@@ -16,5 +18,5 @@ internal static class KnownScalarTypes\n         \"System.Half\" or \"System.Single\" or \"System.Double\" or \"System.Decimal\" or\n         \"System.Numerics.BigInteger\" or \"System.Numerics.Complex\" or\n         \"System.DateTime\" or \"System.DateTimeOffset\" or \"System.DateOnly\" or\n-        \"System.TimeOnly\" or \"System.TimeSpan\" or \"System.Guid\";\n+        \"System.TimeOnly\" or \"System.TimeSpan\" or \"System.Guid\" or UriMetadataName;\n }\ndiff --git a/src/StructuralView/Engine/ReflectionDescriptor.cs b/src/StructuralView/Engine/ReflectionDescriptor.cs\nindex 81fe52b..69f26e8 100644\n--- a/src/StructuralView/Engine/ReflectionDescriptor.cs\n+++ b/src/StructuralView/Engine/ReflectionDescriptor.cs\n@@ -52,7 +52,7 @@ internal static class ReflectionDescriptor\n                 return new(type,SchemaShape.Scalar,[],[]);\n         if(KnownScalarTypes.Contains(type.FullName) &&\n            (type.Assembly==typeof(object).Assembly || type==typeof(System.Numerics.BigInteger) ||\n-            type==typeof(System.Numerics.Complex)))\n+            type==typeof(System.Numerics.Complex) || type==typeof(System.Uri)))\n             return new(type,SchemaShape.Scalar,[],[]);\n \n         var interfaces=type.GetInterfaces().Append(type).Where(x=>x.IsGenericType).Distinct().ToArray();\ndiff --git a/src/StructuralView/StructureDefinitionSnapshot.cs b/src/StructuralView/StructureDefinitionSnapshot.cs\nindex afe566c..020aee2 100644\n--- a/src/StructuralView/StructureDefinitionSnapshot.cs\n+++ b/src/StructuralView/StructureDefinitionSnapshot.cs\n@@ -138,7 +138,7 @@ public sealed class StructureDefinitionSnapshot\n         StructureDefinitionDocument saved;\n         try\n         {\n-            saved = JsonSerializer.Deserialize(json, StructureDefinitionJsonContext.Default.StructureDefinitionDocument)\n+            saved = JsonSerializer.Deserialize(SavedJson.Content(json), StructureDefinitionJsonContext.Default.StructureDefinitionDocument)\n                 ?? throw new ArgumentException(\"The definition snapshot is null.\", nameof(json));\n         }\n         catch (JsonException error)\ndiff --git a/src/StructuralView/StructureTree.cs b/src/StructuralView/StructureTree.cs\nindex 719d1a6..4f698ff 100644\n--- a/src/StructuralView/StructureTree.cs\n+++ b/src/StructuralView/StructureTree.cs\n@@ -441,7 +441,10 @@ public sealed partial class StructureComparison\n         private E.Comparison? pending = owner;\n         private StructureChange? first;\n         private List<StructureChange>? entries;\n-        internal bool? CompletedHasChanges => Volatile.Read(ref pending) is null ? first is not null : null;\n+        // 完了前でも先頭が公開されれば差分あり。差分なしは完了を確認してから判定する。\n+        internal bool? KnownHasChanges => Volatile.Read(ref pending) is null\n+            ? first is not null\n+            : Volatile.Read(ref first) is not null ? true : null;\n \n         public IEnumerator<StructureChange> GetEnumerator()\n         {\n@@ -469,7 +472,11 @@ public sealed partial class StructureComparison\n                 // 内部の比較を同期に使い、リストは 2 件目で初めて作る。\n                 lock (source)\n                 {\n-                    if (index == 0) entry = first ??= new(change, source);\n+                    if (index == 0)\n+                    {\n+                        if (first is null) Volatile.Write(ref first, new(change, source));\n+                        entry = first;\n+                    }\n                     else\n                     {\n                         entries ??= new(4) { first! };\n@@ -489,7 +496,7 @@ public sealed partial class StructureComparison\n     /// <summary>比較に使った変更後の値のツリーです。</summary>\n     public StructureTree After => Volatile.Read(ref after) ?? LazyInitializer.EnsureInitialized(ref after, CreateAfter);\n     /// <summary>最初の差分までを調べます。</summary>\n-    public bool HasChanges => Volatile.Read(ref changes)?.CompletedHasChanges ?? inner.HasChanges;\n+    public bool HasChanges => Volatile.Read(ref changes)?.KnownHasChanges ?? inner.HasChanges;\n     /// <summary>差分を遅延列挙し、取得済みの変更を再利用します。</summary>\n     public IEnumerable<StructureChange> Changes => Volatile.Read(ref changes)\n         ?? CreateChanges();\n"
+}
