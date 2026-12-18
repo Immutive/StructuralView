@@ -68,6 +68,8 @@ A manually defined `Sequence` also has one element definition at each level. A f
 
 The declaration determines whether to compare a value as a scalar or explore its structure. [Source generation and reflection](generated-shapes.md) read the model's attributes. You can also supply [typed rules](type-rules.md) for existing models. Member and element settings take precedence over type defaults, leaving defaults in effect elsewhere. A type that the generator cannot handle never switches to reflection automatically.
 
+Changing a group into a scalar removes the paths used by saved selections of its children. The generator and reflection share [`KnownScalarTypes`](../src/StructuralView/Engine/KnownScalarTypes.cs) for built-in scalars. When adding a type, check for unrelated types with the same name and [restore the same selection across both implementations](../tests/StructuralView.GeneratorTests/GeneratedShapes.cs).
+
 ### What you learn when reading an input
 
 Follow `StructureNode.Children` from the root of a `StructureTree` to reach actual elements. The resulting nodes have one of two kinds (`StructureNodeKind`), `Group` or `Scalar`.
@@ -81,7 +83,7 @@ An order's list of lines becomes a `Group` with one child per line. An empty lis
 | The selection that requested a value | `StructureValue.SelectionIndex` | Zero-based position of the argument to `Select`. Null when reading the full schema. |
 | A label on screen | `StructureDisplayNode.DisplayPath` | `明細・7・単価` in Japanese. Use `GetSourcePath()` for the original position. |
 
-One selection can return many values or none. If you request lines 7 and 8 separately and both are missing, the paths of the two results stop at the same parent list. `SelectionIndex` tells you which request each result belongs to. Avoid using display labels or path strings as persistent field identifiers.
+One selection can return many values or none. If you request lines 7 and 8 separately and both are missing, the paths of the two results stop at the same parent list. [`SelectionIndex`](../src/StructuralView/StructureTree.cs) tells you which request each result belongs to. Avoid using display labels or path strings as persistent field identifiers. See the [tests for missing and multiple results](../tests/SelectionContracts/Program.cs).
 
 `tree.TryGetNode(path, out node)` searches this tree from the root. Positional lookup uses indices from before selection. Keyed lookup uses the same matching rules as comparison. With case-insensitive keys, the original key `"a"` can find `"A"` in the revised tree. The node's path retains the actual spelling `"A"`. Looking up the path of a missing value can return the last parent reached. See the [path and key tests](../tests/ChangeReuse/Program.cs).
 
@@ -133,6 +135,8 @@ Building and exploring a schema reads no input data. Evaluation reads the select
 
 One `Read` or `Compare` result shares values and failures already encountered. For changes and details on both sides, use `Changes`, `Before` and `After` from the same comparison. Calling `Read` again starts a new evaluation. See [getter counts and failure reuse](../tests/ChangeReuse/TreeReuse.cs).
 
+A screen that needs only the first change should not trigger later getters or their exceptions. [`ChangeCache`](../src/StructuralView/StructureTree.cs) shares the changes already read and marks the list complete only after successful enumeration. [Stopping early or encountering a later exception](../tests/ChangeReuse/Program.cs) still allows the next enumeration to reuse the first change.
+
 When you [pass the same order instance twice](../tests/ChangeReuse/SnapshotSharing.cs), `HasChanges` and `Changes` on `Compare(order, order)` and a call to `VisitChanges` can detect that nothing changed without reading the input, even after a selection. The root reference is identical and the input is immutable. Getter exceptions are deferred until you request details that require the value. The two sides share that evaluation. Distinct instances are compared normally even when equal.
 
 To compare a previously read order with a later revision, [pass two trees read by the same schema instance to `CompareTrees`](selection.md#compare-an-order-you-already-read). Identical schema IDs and paths cannot establish that getters and matchers are equivalent. Selecting the same fields again creates a separate source of results.
@@ -153,6 +157,8 @@ You can validate the model's [display defaults and translation keys](display-def
 
 `ForDisplay(style)` applies labels, formats, display order and visibility from `StructureStyle`. Use [`WithElement`](collection-display.md#format-dictionary-values-and-array-elements) for the immediate elements of a repeated field. It leaves descendants and other occurrences of the same type alone. Use `GetCounterpart` to follow a match across sides. Changing the [language or number format](display.md#language-and-number-formats) leaves the original `Changes` intact. The [quote example](display-defaults.md) checks for missing translations before reading data. An explicit `WhereDisplayValue` predicate, however, uses formatted text to decide what to read and compare.
 
+Counting visible rows would omit a shipping change from an audit when the screen hides the fee. Build the display after comparing and keep hidden changes in the total. [`HiddenChangeCount`](../src/StructuralView/StructureDisplayComparison.cs) gives the hidden portion. [Example 49](../site/Scenarios/Case49.cs) shows [how this differs from restricting the comparison](../tests/DisplayContracts/GuideChoices.cs).
+
 One comparison supports [hierarchical displays and long or wide tables](../examples/OrderReview/tables.md). `StructureLayout` controls the output layout. Hidden values and identifying keys can remain in the underlying results. The application must enforce access control.
 
 Each side can have its own display rules. Each change has a single visibility classification. Adding a branch still counts as one change when the display expands it into multiple children. See [tracing changes](display.md#inspect-individual-changes) for matching nodes across sides and accounting for hidden items, and [comparison table layout](rendering.md) for expansion depth. [Display keys](collection-display.md) and the visible depth never change the logical position used in a comparison.
@@ -171,6 +177,8 @@ Define calculated results as `Scalar` fields. The application owns calculations 
 | Can the user select the same fields again? | `SaveSelection` and `RestoreSelection` | Whether saved selections resolve under the current definition and matching rules |
 
 A selection can still resolve after a type or calculation has changed meaning. Rebuild the executable definition in the application, check the compatibility you need, then restore the selection. Update the policy ID when you change what a function does. A tax rate change under the same ID is invisible to a definition comparison. See [restart and migration](restart.md) and [registering calculations again for recursive parts](../tests/ExtensionScopes/Reopen.cs).
+
+To keep saved columns aligned with the screen, [`RestoreSelection`](../src/StructuralView/Definitions.cs) rejects a selection if any request fails. Version 1 cannot distinguish positional and keyed matching for `All` or establish the original rule for `ByKey`. [`PreparedFieldSelection`](../src/StructuralView/Engine/PreparedFieldSelection.cs) rejects [requests that require reselection](../tests/StructuralView.ViewKeys/Program.cs) because current rules cannot establish past intent. [Duplicate JSON properties in the same object](../tests/SelectionContracts/StoredDocuments.cs) also invalidate the whole document.
 
 Keep the rule that matches elements by key separate from the rule that compares their values. A scalar's effective `Equality` policy ID follows its comparer through type, member and element declarations. Adding meaning or units with `WithContract` preserves this ID unless explicitly replaced. Registering a comparer without an ID removes the previous ID to avoid attributing new behavior to an old rule. [Comparison checks](../tests/SelectionContracts/UpdateAudit.cs)
 
