@@ -116,6 +116,21 @@ namespace GeneratedSample
                     session.HasChanges == !expected.SequenceEqual(before.Lines), "command " + step);
             }
 
+            // Force the second-lookup index. A duplicate must not silently select either occurrence.
+            // 2 回目の検索で索引を構築する。重複キーの一方を誤更新しないことを確認する。
+            var many = Enumerable.Range(0, 300).Select(i => new Line(i, 1m, 1)).ToArray();
+            var large = Order.StructureSchema.BeginEdit(new Order(before.Shipping, [.. many, many[299]]));
+            var indexed = large.Fields.Lines;
+            _ = indexed.ByKey(0);
+            Throws<InvalidOperationException>(() => indexed.ByKey(299));
+            Throws<KeyNotFoundException>(() => indexed.ByKey(700));
+            Verify(!large.HasChanges, "indexed rejection");
+            indexed.Add(new Line(700, 2m, 3));
+            indexed.ByKey(700).Quantity.Set(4);
+            Verify(indexed.ByKey(700).Quantity.Value == 4, "addition after indexing");
+            indexed.Remove(700);
+            Verify(!large.HasChanges, "indexed removal");
+
             var basket = new Basket([.. before.Lines]);
             var edit = Basket.StructureSchema.BeginEdit(basket);
             var items = edit.Fields.Items;

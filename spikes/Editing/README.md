@@ -1,8 +1,8 @@
-# Editing spike (#171, P0–P3)
+# Editing spike (#171, P0–P5)
 
 This branch exercises an internal prototype. No package is published. The test driver compiles
 [the shared order](../../tests/OrderExample/Order.cs) and the spike sources in memory using
-the real StructuralView generator. Only the positive and negative editing fixtures opt in.
+the real StructuralView generator. The dedicated consumers opt in with a conditional attribute.
 The regular selection API is also compiled and executed without the editing runtime.
 
 ```sh
@@ -21,8 +21,67 @@ dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net11.0
 
 [Runtime.cs](Runtime.cs) の Cursor は読み取り時に変更ノードを作らない。型付きの入口で受け取った値だけを辞書に保存し、元値に戻したら空の親まで取り除く。値の比較は decimal のスケールと浮動小数点のビットを保つ。独自スカラーの保存時の等価性は未対応。
 
-[Rows.cs](Rows.cs) では元の位置を既存行の ID、セッションで一意な負数を新規行の ID に使う。並び順の配列は構造変更時だけ作る。キー検索は線形で、削除した既存キーは元に戻せるように予約する。行取消は元の位置（範囲外なら末尾）に戻す。行削除でその行の未確定値は破棄する。ランダムな操作 300 回を固定シードで参照リストと照合する。
+[Rows.cs](Rows.cs) では元の位置を既存行の ID、セッションで一意な負数を新規行の ID に使う。並び順の配列は構造変更時だけ作る。キー検索は初回線形で、削除した既存キーは元に戻せるように予約する。行取消は元の位置（範囲外なら末尾）に戻す。行削除でその行の未確定値は破棄する。ランダムな操作 300 回を固定シードで参照リストと照合する。
 
 [生成器](../../src/StructuralView.Generator/StructureSchemaGenerator.Editing.cs) は明示指定した sealed class と record class を対象とする。候補が曖昧な場合は SVGEN002。元の Schema に限り編集を開始できる。元の値を渡す Factory では状態維持の責任を実装者が持つ。コンストラクタの引数との対応は名前と型で判断するため、任意の不変条件や意味上の往復性は自動証明しない。TryBuild は検証済み候補を返すだけで、保存や基準の更新を行わない。
 
-この段階では Runtime と属性をテスト用の同一アセンブリに組み込む。パッケージ境界を越えたアクセシビリティ、任意の型名との衝突、nullable なグループ、キーなしの行、変換済み Schema、入力文字列・エラーの UI 表示、保存失敗、速度・メモリは未検証。公開前に Playground で API を検証する。
+## P4 · Editing, Blazor and the WASM consumer
+
+[Library](Library/Editing.csproj) builds Immutive.StructuralView.Editing without a UI dependency.
+[Blazor](Blazor/Blazor.csproj) consumes its bindings and builds a Razor class library.
+[Web](Web/App.razor) and [Measure](Measure/Program.cs) compile the same order and translations as the existing Playground.
+Only the spike projects define STRUCTURAL_EDITING. The generated Describe method is opt-in via Form = true.
+No package or page is deployed by the spike workflow.
+
+```sh
+dotnet publish spikes/Editing/Web -c Release -o artifacts/editor
+python -m http.server 8181 --bind 127.0.0.1 --directory artifacts/editor/wwwroot
+```
+
+Open [the local editor](http://127.0.0.1:8181/) or run in a separate terminal:
+
+```sh
+python -m pip install -r site/browser-requirements.txt
+python -m playwright install chromium
+python spikes/Editing/browser.py
+```
+
+生成された編集パスを [Form.cs](Library/Form.cs) の UI 非依存の型で接続し、[AutoEditor](Blazor/AutoEditor.razor) がルート直下をタブ、グループをフィールドセット、キー付きリストを表にする。入力の保持には表とセッション内の行 ID を使う。注文固有の処理は初期値、翻訳の補足、入力範囲、新規行の作成、差分の書式、保存の応答。保存先はメモリ内で、失敗時にセッションを置き換えない。
+
+## P5 · Reproduce the measurements
+
+```sh
+DOTNET_TieredCompilation=0 dotnet run --project spikes/Editing/Measure -c Release
+find spikes/Editing/Measure/obj -name '*.g.cs' -path '*/generated/*' -print0 | xargs -0 wc -c
+```
+
+1 万行中 0・1・100 行の数量を 1 → 2 にする。手書き版は [Replace](../../site/Playground/App.razor.cs) と同じ逐次配列置換、生成版は同じ表ハンドルで ByKey を呼び、最後に一度だけ再構築する。毎回出力の一致と、数量と小計の差分件数を確認する。ウォームアップ 3 回後、実行順を交互にした 11 回の各段階の中央値。割当量は当該スレッドの累積割当バイト差で、常駐メモリではない。生成版の開始にはセッション生成、手書き版には既存参照の取得を含む。比較は全変更の列挙まで。DOM、入力変換、UI の再描画、保存は含めない。
+
+### Measurement snapshot
+
+[3bfde62 / Linux runner](https://github.com/Immutive/StructuralView/actions/runs/50305865128/job/155171330450) の計測ジョブ。各セルは **µs / B**。手書き版の再構築は入力に含む。比較は新旧の注文同士で同一の Schema を使用する。
+
+| 行数 | 方式 | 開始 | 入力 | 再構築 | 比較 |
+|---:|---|---:|---:|---:|---:|
+| 0 | 手書き | 0.00 / 0 | 0.00 / 0 | — | 1.30 / 384 |
+| 0 | 生成 | 0.10 / 96 | 0.10 / 152 | 0.10 / 0 | 0.40 / 384 |
+| 1 | 手書き | 0.10 / 0 | 75.80 / 80,232 | — | 6,748.80 / 935,928 |
+| 1 | 生成 | 0.30 / 96 | 146.30 / 1,152 | 756.00 / 242,272 | 6,646.20 / 935,928 |
+| 100 | 手書き | 0.10 / 0 | 7,106.00 / 8,023,200 | — | 6,901.00 / 1,406,592 |
+| 100 | 生成 | 0.50 / 96 | 573.00 / 261,632 | 774.10 / 262,072 | 6,920.30 / 1,406,592 |
+
+1 行では手書き版が時間・割当量ともに有利。100 行では、同じ表ハンドルを使い回して候補を最後に一度だけ作る場合に生成版が有利。256 行以上では 2 回目のキー検索時に元の一覧の索引を作る。しきい値は暫定値。キーの重複検証用集合は行数に合わせて確保する。手書きで一括更新する実装との優劣や、ブラウザーで 1 万行を描画する速度は判定できない。
+
+同じ注文の生成ファイルは読み取り 13,648 B、フォームを含む編集 3,241 B（UTF-8、BOM 込み）。フォーム生成なしの[別計測](https://github.com/Immutive/StructuralView/actions/runs/50305232938/job/155169192349)で編集は 2,666 B。DLL やダウンロード容量とは異なる。
+
+### Adoption boundary
+
+注文固有の非空・非コメント行を比較。既存画面の注文入力部分は App.razor 57–83 行、App.razor.cs 88–117 行、Workshop.cs 51–59 行で計 60 行。試作の Web/App.razor 全体は 52 行で、ほかに編集の属性指定とプロジェクト参照が必要。既存画面には選択や複数の出力形式があり、試作には保存再試行や個別取消がある。比較範囲が異なるので一律の削減率とはみなさない。共通コンポーネントと生成器の開発費もある。
+
+判断案は **編集基盤の試作を継続し、汎用 UI の公開は保留**。制約は、単一階層のグループと表、注文内で一意な項目名、int・decimal・string、アプリ側の新規行 Factory。画面では入力ごとに候補と表示項目を再構築するため、一括計測の効果をそのまま期待できない。大きな表の仮想化、入力確定時の再構築、コンストラクタ検証失敗の UI 表示、同名項目を持つ別モデル、公開 API の絞り込みが次の検証対象。
+
+### Regression checks
+
+- The [first browser run](https://github.com/Immutive/StructuralView/actions/runs/50305865128/job/155171329931) showed “Delivery” in the Japanese UI. The host now starts with the Japanese satellite culture. The test checks both translated field names and language changes while editing.
+- [browser.py](browser.py) also checks that the exact fee survives a failed save followed by a successful retry. The CI artifact contains the static wwwroot and screenshots, with a seven-day retention period.
+- [Examples.cs](Examples.cs) checks that a second lookup in a large table detects an ambiguous key and that newly inserted rows remain accessible after indexing.
