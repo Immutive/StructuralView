@@ -45,7 +45,7 @@ namespace GeneratedSample
             // A manually bound editor and the corresponding schema share the same policy.
             var exact = new ExactAmount();
             var schema = Hidden.StructureSchema;
-            var precise = schema.WithComparer(schema.GetField<decimal>("Amount"), exact, "decimal-bits");
+            var precise = schema.WithComparer(Hidden.StructureFields.Amount, exact, "decimal-bits");
             var amount = new Field<decimal>(new Cursor(), 0, hidden.Original.Amount, exact);
             amount.Set(1.00m);
             var preciseValue = Hidden.Update(hidden.Original, amount.Value);
