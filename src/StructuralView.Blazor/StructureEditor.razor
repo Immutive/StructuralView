@@ -394,7 +394,9 @@
 
     private RenderFragment Control(Item item) => @<div @key="item.Member.Address"
         class="sv-control @(item.Changed ? Options.ChangedClass : null)" data-field="@item.Member.Id"
-        title="@(item.Changed ? L("Before: ", "変更前 ") + item.Before : null)">
+        @oncopy:preventDefault="@(item.Input?.Access.CanCopy == false)"
+        @oncut:preventDefault="@(item.Input?.Access.CanCopy == false)"
+        title="@(item.Changed && item.Input?.Access.CanCopy == true ? L("Before: ", "変更前 ") + item.Before : null)">
         @if (item.Input is { } input)
         {
             <label for="@input.Id">

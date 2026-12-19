@@ -41,8 +41,11 @@
                 <option value="Hidden">@L("Hidden", "非表示")</option>
             </select>
             <label><input id="group-redact" type="checkbox" @bind="hideSite" /> @L("Hide site", "拠点を隠す")</label>
-            <button id="group-move" @onclick="() => deliveries.Fields.Orders.Move(7, 1)">@L("Move order 7", "注文 7 を末尾へ")</button>
-            <button id="group-update" disabled="@(addressMode != EditMode.Editable)"
+            <label><input id="group-no-copy" type="checkbox" @bind="restrictSite" /> @L("Block site copying", "拠点のコピー禁止")</label>
+            <button id="group-remove" disabled="@(addressMode != EditMode.Editable || deliveries.Fields.Orders.Count < 2)"
+                    @onclick="() => deliveries.Fields.Orders.Remove(7)">@L("Remove order 7", "注文 7 を削除")</button>
+            <button id="group-move" disabled="@(deliveries.Fields.Orders.Count < 2)" @onclick="() => deliveries.Fields.Orders.Move(7, 1)">@L("Move order 7", "注文 7 を末尾へ")</button>
+            <button id="group-update" disabled="@(addressMode != EditMode.Editable || deliveries.Fields.Orders.Count < 2)"
                     @onclick="UpdateCity">@L("Update city for order 7", "注文 7 の市区を変更")</button>
         </div>
         <StructureEditor Session="@deliveries" Layout="@Addresses()" Language="@Language" Culture="@Numbers"
@@ -66,7 +69,7 @@
     [Parameter] public bool Japanese { get; set; }
     private bool ja, comma, custom, customInput, accent, cents, round;
     private EditMode addressMode = EditMode.Editable;
-    private bool hideSite;
+    private bool hideSite, restrictSite;
     private readonly EditSession<Deliveries, DeliveriesStructureEditing.Fields0> deliveries =
         Deliveries.StructureSchema.BeginEdit(new Deliveries([new(7, 1, new("Tokyo", "HQ", 2), 10m),
             new(8, 2, new("Osaka", "West", 3), 20m)]));
@@ -84,7 +87,7 @@
             GroupColumns = [column],
             Columns = 2,
             Access = m => new(m.Id == column.Id ? addressMode :
-                m.Id == siteId && hideSite ? EditMode.Hidden : EditMode.Editable),
+                m.Id == siteId && hideSite ? EditMode.Hidden : EditMode.Editable, m.Id != siteId || !restrictSite),
             Translate = (_, name) => ja ? name switch
             {
                 "ShipTo" => "配送先", "City" => "市区", "Site" => "拠点", "Floor" => "階",

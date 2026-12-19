@@ -337,7 +337,7 @@ Finish editing the current cell, then select price and quantity for two rows. Ct
 
 Rows follow session order. Reselect after moving rows or changing column visibility. Start with small tables because all rows are evaluated. Browser paging does not apply.
 
-### Summarize a delivery address in a group column
+### Open details from a group column
 
 The [shipment example](../site/Playground/GeneratedEditorDemo.razor) keeps city, site and floor on each order and shows only city and site in the column. Views without a group column keep their existing layout.
 
