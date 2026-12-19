@@ -10,8 +10,32 @@ internal static class DeclaredValidation
         if (!ok) throw new Exception(message);
     }
 
+    private static async Task CleanRows()
+    {
+        var session = BatchModel.StructureSchema.BeginEdit(new([new(7, 1), new(8, 2)]));
+        session.EnableValidation();
+        BatchRow.Checks = 0;
+        Require(session.Validation!.IsValid && BatchRow.Checks == 2, "Cold validation");
+        var rows = session.Fields.Rows;
+        rows.ByKey(7).Value.Set(-1);
+        Require(session.Validation!.Issues.Single().Targets.Single() == "$/Rows/7/Value" &&
+            BatchRow.Checks == 3, "Only changed row");
+        rows.Move(7, 1);
+        Require(session.Validation!.Issues.Single().Targets.Single() == "$/Rows/7/Value", "Moved violation");
+        rows.ByKey(7).Value.Revert();
+        Require(session.Problems.Count == 0, "Reverted value");
+        BatchRow.Checks = 0;
+        session.Refresh();
+        Require(session.Problems.Count == 0 && BatchRow.Checks == 2, "Refresh discards cache");
+        BatchRow.Checks = 0;
+        Require(await session.CommitAsync((_, _) => Task.FromResult<BatchModel?>(new([new(7, -1)]))) &&
+            BatchRow.Checks == 2, "Commit checks every original row");
+        Require(session.Problems.Count == 1, "New snapshot does not inherit prior clean rows");
+    }
+
     public static async Task Run()
     {
+        await CleanRows();
         var original = new Shipment(new(10, 20), [new(7, 1m, 1), new(8, 2m, 1)], 0, null);
         var edit = Shipment.StructureSchema.BeginEdit(original);
         Require(edit.Validation is null, "Opt-in");
@@ -134,4 +158,14 @@ internal sealed class CheckCandidateAttribute : ValidationAttribute
             throw new Exception("Wrong instance");
         return p.X == 7 ? new ValidationResult("Custom") : ValidationResult.Success;
     }
+}
+
+[GenerateStructureSchema("batch-probe"), GenerateStructureEdits]
+internal sealed record BatchModel(System.Collections.Immutable.ImmutableArray<BatchRow> Rows);
+
+internal sealed record BatchRow([property: StructureSchemaKey] int Id, int Value)
+{
+    internal static int Checks;
+    [StructureRule(nameof(Value))]
+    private static bool Valid(int value) { Checks++; return value >= 0; }
 }

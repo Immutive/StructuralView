@@ -57,6 +57,30 @@ namespace Immutive.StructuralView.Editing
             }
         }
 
+        // Only immutable original rows without a draft can reuse a clean result.
+        // 元の行番号は移動後も一定。追加行、入力エラー、変更のある枝は毎回評価する。
+        internal IEnumerable<(int Id, K Key, TFields Fields, bool Original)> ValidationRows(HashSet<int>? clean)
+        {
+            var node = cursor.Find();
+            var order = (node?.Sequence as Delta)?.Order;
+            if (clean?.Count == original.Count && order == null)
+            {
+                foreach (var (value, row) in PendingRows())
+                    yield return (0, value, row, false);
+                yield break;
+            }
+            for (int i = 0; i < (order?.Count ?? original.Count); i++)
+            {
+                int id = order?[i] ?? i;
+                bool unchanged = id >= 0 && node?.Children?.ContainsKey(id) != true;
+                if (unchanged && clean?.Contains(id) == true) continue;
+                var item = Read(id);
+                yield return (id, key(item), Bind(id, item), unchanged);
+            }
+
+            TFields Bind(int id, T item) => fields(new(item, cursor.Child(id, () => Check(id))));
+        }
+
         public IReadOnlyList<RowChange<K>> Changes()
         {
             if (State is not { } state) return [];

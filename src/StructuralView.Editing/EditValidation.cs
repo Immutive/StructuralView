@@ -7,7 +7,7 @@ namespace Immutive.StructuralView.Editing;
 
 // Schema paths identify validation results. UI controls bind to session addresses.
 // スキーマ上のパスをセッション内の行移動に影響されないアドレスに対応付ける。
-internal sealed class EditValidation<T>(StructureSchema<T> schema)
+internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<string, HashSet<int>>? cleanRows)
 {
     private readonly Dictionary<string, string> addresses = new();
     private readonly Dictionary<string, object?> checkedValues = new();
@@ -24,6 +24,13 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema)
 
     internal IEnumerable<EditProblem> Problems => issues.SelectMany(issue =>
         issue.Targets.Select(path => new EditProblem(addresses.GetValueOrDefault(path, ""), issue.Message, issue.Warning)));
+
+    private HashSet<int>? CleanRows(string address)
+    {
+        if (cleanRows == null) return null;
+        if (!cleanRows.TryGetValue(address, out var rows)) cleanRows.Add(address, rows = new());
+        return rows;
+    }
 
     private IEnumerable<StructureFieldInfo> Children(StructureFieldInfo? parent) => schema.GetFields(parent);
 
@@ -91,11 +98,14 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema)
         {
             var (_, target) = Resolve(member);
             var element = owner.Children(fields[member.Id]).Single(f => !f.IsMapKey);
-            foreach (var key in rows.Keys())
+            var clean = owner.CleanRows(member.Address);
+            foreach (var (id, key, fieldsForRow, original) in rows.ValidationRows(clean))
             {
                 var row = target + "/" + StructureValidation.Escape(Convert.ToString(key, CultureInfo.InvariantCulture)!);
                 owner.addresses.Add(row, member.Address);
-                new Reader(owner, typeof(V), element, row).Read(rows.ByKey(key));
+                var count = owner.issues.Count;
+                new Reader(owner, typeof(V), element, row).Read(fieldsForRow);
+                if (original && count == owner.issues.Count) clean?.Add(id);
             }
         }
     }

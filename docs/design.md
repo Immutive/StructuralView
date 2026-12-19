@@ -258,6 +258,8 @@ Reference `Immutive.StructuralView.Validation` and call `schema.Validate(model)`
 
 Call `edit.EnableValidation()` after `BeginEdit`. Existing `ValidateWith` callbacks remain active. Check `HasInvalidInput` separately because conversion errors defer dependent rules. A successful draft check does not guarantee a successful commit. Rules that need an instance, including custom validation attributes and `IValidatableObject`, run after construction and before saving. Instance errors remain visible until the draft changes or you call `Refresh()`. Use `CommitConfirmedAsync` to accept warnings. It cannot override errors. `TryBuild` remains a construction probe. [Commit and rollback examples](../tests/EditingContracts/DeclaredValidation.cs)
 
+During editing, unchanged original rows with no violations can reuse the last check. Use pure rules and call `Refresh()` if external conditions change. Paste and commit check all rows. Compare `python eng/verify_editing.py --measure` with `python eng/verify_editing.py --measure --validation` to measure repeated Blazor updates after initial rendering.
+
 ## Editing an immutable shipment
 
 Reference both Immutive.StructuralView and Immutive.StructuralView.Editing in the model project. Add GenerateStructureEdits alongside GenerateStructureSchema. This opt-in generates a separate typed editor. The original read API and its dependencies stay unchanged. See [the model](../examples/EditingDomain/Shipment.cs), [the consumer](../tests/EditingContracts/Program.cs) and [the Blazor view](../site/Playground/EditingDemo.razor).

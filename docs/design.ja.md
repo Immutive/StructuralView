@@ -260,6 +260,8 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 
 `BeginEdit` の後で `edit.EnableValidation()` を呼びます。`ValidateWith` の手動ルールも引き続き有効です。変換できない入力に依存するルールは保留するので、`HasInvalidInput` も確認してください。カスタム検証属性や `IValidatableObject` などインスタンスを必要とする検証は構築後、保存前に実行します。そこで検出したエラーは入力を変更するか `Refresh()` を呼ぶまで残ります。`CommitConfirmedAsync` は警告だけを許可します。`TryBuild` は従来どおり構築できるかを調べます。[確定とロールバックの実行例](../tests/EditingContracts/DeclaredValidation.cs)
 
+編集中は、エラーも警告もない未変更の元行に限り、検証結果を再利用します。規則は引数だけで判定し、外部条件が変わる場合は `Refresh()` を呼びます。貼り付けと確定時には全行を検証します。初期描画後の Blazor の更新時間は `python eng/verify_editing.py --measure` と `python eng/verify_editing.py --measure --validation` で比較できます。
+
 ## 不変の出荷データを編集する
 
 モデルのプロジェクトで Immutive.StructuralView と Immutive.StructuralView.Editing を参照し、GenerateStructureSchema と併せて GenerateStructureEdits を指定します。指定した型だけに専用の編集コードを生成します。従来の読み取り API と依存関係は維持されます。[モデル](../examples/EditingDomain/Shipment.cs)、[利用側](../tests/EditingContracts/Program.cs)、[Blazor 画面](../site/Playground/EditingDemo.razor) を参照してください。

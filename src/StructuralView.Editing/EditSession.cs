@@ -9,7 +9,8 @@ public sealed class EditSession<T, TFields> where T : class
 {
     private readonly DefinitionContext context;
     private readonly StructureSchema<T> schema;
-    private Func<EditValidation<T>>? readValidation;
+    private Func<bool, EditValidation<T>>? readValidation;
+    private Dictionary<string, HashSet<int>>? cleanRows;
     private Action<EditValidation<T>, T>? completeValidation;
     private (Draft Draft, long Revision, EditValidation<T> Result)? completed;
     private readonly Func<EditScope<T>, TFields> fields;
@@ -83,7 +84,7 @@ public sealed class EditSession<T, TFields> where T : class
 
     private EditValidation<T>? CurrentValidation =>
         completed is { } last && last.Draft == draft && last.Revision == draft.Revision
-            ? last.Result : readValidation?.Invoke();
+            ? last.Result : readValidation?.Invoke(true);
 
     /// <summary>Declared rules for this draft. Instance errors are available after a build during commit.</summary>
     public StructureValidationResult? Validation => CurrentValidation?.Result;
@@ -104,9 +105,10 @@ public sealed class EditSession<T, TFields> where T : class
         if (draft.Batching) throw new InvalidOperationException("Finish the batch before enabling validation.");
         if (readValidation != null) return;
         if (Fields is not IEditFields) throw new NotSupportedException("Validation requires visitable edit fields.");
-        readValidation = () =>
+        cleanRows = new();
+        readValidation = preview =>
         {
-            var result = new EditValidation<T>(schema);
+            var result = new EditValidation<T>(schema, preview ? cleanRows : null);
             result.Read((IEditFields)(object)Fields!);
             return result;
         };
@@ -123,7 +125,11 @@ public sealed class EditSession<T, TFields> where T : class
         Notify();
     }
 
-    public void Refresh() => draft.Publish();
+    public void Refresh()
+    {
+        cleanRows?.Clear();
+        draft.Publish();
+    }
 
     public PasteResult Paste(EditRange range, string text, Func<Exception, bool>? expected = null)
     {
@@ -136,7 +142,7 @@ public sealed class EditSession<T, TFields> where T : class
             {
                 try { range.Apply(draft, text); }
                 catch (StaleEditException) { throw new EditRange.Rejected(PasteResult.Stale); }
-                var check = readValidation?.Invoke();
+                var check = readValidation?.Invoke(false);
                 if (Combine(check).Any(p => !p.Warning) || !TryBuild(out var candidate, out _, expected))
                     throw new EditRange.Rejected(PasteResult.Invalid);
                 if (check != null) completeValidation!(check, candidate);
@@ -210,7 +216,7 @@ public sealed class EditSession<T, TFields> where T : class
         {
             Notify();
             bool Blocks(EditProblem problem) => !problem.Warning || !confirmed;
-            var check = readValidation?.Invoke();
+            var check = readValidation?.Invoke(false);
             if (check != null && Combine(check).Any(Blocks))
             {
                 completed = (draft, draft.Revision, check);
@@ -228,6 +234,7 @@ public sealed class EditSession<T, TFields> where T : class
             var accepted = await save(candidate, cancellationToken);
             if (accepted is null) return false;
             completed = null;
+            cleanRows?.Clear();
             draft.Expired = true;
             Original = accepted;
             draft = new(context, Notify);
