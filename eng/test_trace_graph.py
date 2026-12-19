@@ -79,3 +79,40 @@ class TraceTests(unittest.TestCase):
         page = (self.root / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("</script><script>bad()", page)
         self.assertIn(r"\u003c/script>", page)
+
+    def test_roslyn_preserves_overloads_shared_workflow_and_test_only_members(self):
+        from trace_roslyn import integrate
+
+        path = "site/Scenarios/Case01.cs"
+        first = {"File": path, "Line": 2, "Kind": "call"}
+        second = dict(first, Line=4)
+        shared = dict(first, File="examples/Workflows/Review.cs")
+        location = {"File": "src/StructuralView/A.cs", "Line": 1}
+        data = dict(sdk="test", key="a", declarations={"M:A.Read(int)": location}, members={
+            "M:A.Read(int)": dict(Signature="A.Read(int)", Uses=[first, second, shared]),
+            "M:A.Read(string)": dict(Signature="A.Read(string)", Uses=[shared])},
+            models=[], review={"M:A.Helper": dict(Signature="A.Helper()", Declaration=location,
+                                                  Tests=[dict(File="tests/A/Test.cs", Line=3)]),
+                               "M:A.Other": dict(Signature="A.Other()", Declaration=location, Tests=[])})
+        graph = self.graph()
+        integrate(graph, data)
+        uses = [e for e in graph["edges"] if e["evidence"] == "roslyn"]
+        self.assertEqual(["internal:M:A.Other", "case:02"], [k for k, _ in graph["issues"]])
+        self.assertEqual([("member:M:A.Read(int)", [2, 4])],
+                         [(e["target"], e["lines"]) for e in uses if e["guided"]])
+        self.assertEqual(2, sum(e["target"] == "member:M:A.Read(int)" for e in uses))
+        self.assertEqual(["test:tests/A/Test.cs"], [e["source"] for e in uses if e["relation"] == "test"])
+        self.assertTrue(all(e["source"] in graph["nodes"] and e["target"] in graph["nodes"] for e in uses))
+
+    def test_analysis_cache_tracks_source_and_sdk_but_not_markdown(self):
+        from trace_roslyn import fingerprint
+
+        self.write("eng/trace_roslyn.py", "")
+        self.write("src/StructuralView/obj/Generated.cs", "")
+        before = fingerprint(self.root, "sdk")
+        self.write(DESIGN, self.design + "\n")
+        self.write("src/StructuralView/obj/Generated.cs", "generated")
+        self.assertEqual(before, fingerprint(self.root, "sdk"))
+        self.assertNotEqual(before, fingerprint(self.root, "new-sdk"))
+        self.write("site/Scenarios/Case01.cs", 'Console.WriteLine("Read");')
+        self.assertNotEqual(before, fingerprint(self.root, "sdk"))

@@ -51,7 +51,7 @@ footer{margin-top:18px}section{scroll-margin-top:10px}
 <select id="kind" aria-label="項目の種類"><option value="">すべての種類</option></select><button id="clear">解除</button></div>
 <section id="view" aria-live="polite"></section>
 <footer>日本語の概念設計・利用例一覧と作業ツリーから生成。期待出力は記録値で、テストの実行結果ではありません。
-公開宣言は同名の候補で、呼び出し先を確定しません。外部利用者や動的参照は調査範囲外です。
+同名候補は未確定です。Roslyn の静的参照は実行を保証しません。外部利用者や動的参照は調査範囲外です。
 ファイルリンクは GitHub の生成元コミットを開きます。未コミットの変更は手元で確認してください。</footer>
 </main>
 <script type="application/json" id="data"><!--GRAPH--></script>
@@ -59,6 +59,7 @@ footer{margin-top:18px}section{scroll-margin-top:10px}
 'use strict';
 const G=JSON.parse(document.getElementById('data').textContent), N=G.nodes;
 const kinds={goal:'採用目的',case:'利用例',requirement:'期待結果',design:'設計判断',api:'API 名',example:'実行例',test:'検証先',symbol:'実装参照',decl:'公開宣言候補'};
+if(G.roslyn)Object.assign(kinds,{member:'公開 API（Roslyn）',model:'モデル側のメソッド',consumer:'その他の利用元',internal:'本体参照なし'});
 const $=id=>document.getElementById(id), view=$('view');
 const ids=kind=>Object.keys(N).filter(id=>N[id].kind===kind);
 const incoming={}, outgoing={};
@@ -70,6 +71,7 @@ const unique=list=>[...new Set(list)];
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const goals=ids('goal'), cases=ids('case');
 $('meta').textContent=G.revision.slice(0,10)+(G.dirty?' ＋ 作業中の変更':'')+'　·　'+goals.length+' 目的　/　'+cases.length+' 例　/　'+Object.keys(N).length+' 項目　/　'+G.edges.length+' 関係';
+if(G.roslyn)$('meta').textContent+='　/　Roslyn · '+G.roslyn.declarations+' 公開宣言 · SDK '+G.roslyn.sdk;
 $('review').textContent+='（'+(G.issues.length+G.removed.length)+'）';
 for(const [key,name] of Object.entries(kinds))$('kind').add(new Option(name,key));
 function source(n,line=n.line){
@@ -98,6 +100,10 @@ function body(id){
  if(n.kind==='example')return '<pre>'+esc(n.code)+'</pre><small>'+esc(n.prompt)+'</small>'+outputs(n);
  return n.text?'<p>'+esc(n.text)+'</p>':'';
 }
+function evidence(e){
+ const type={call:'メンバー',type:'型',constant:'定数',callback:'実装',attribute:'属性',model:'モデル',test:'テスト'};
+ return 'Roslyn · '+type[e.relation]+' · 利用元 L'+e.lines.join(', ');
+}
 function detail(id){
  const n=N[id], inspect='<button class="primary" data-key="'+id+'" data-mode="graph">前後の関係を見る</button> <button data-key="'+id+'" data-mode="impact">外した場合を試す</button>';
  let s='<article><span class="pill">'+kinds[n.kind]+'</span><h2>'+esc(n.title)+'</h2>'+body(id)+source(n)+'<p>'+inspect+'</p></article>';
@@ -106,13 +112,16 @@ function detail(id){
  return s+'<div class="grid">'+list(prev(id,'goal'),'detail')+'</div><article><span class="pill">01　期待結果</span>'+btn(req)+
  '<span class="pill">02　設計と採用理由</span>'+next(id,'design').map(d=>'<p>'+esc(N[d].text)+'</p>'+btn(d)+list(next(d,'symbol'))).join('')+
  '<span class="pill">03　実行例と実装</span>'+source(N[example])+body(example)+btn(api)+
+ (G.roslyn?'<details open><summary>この例の静的参照（Roslyn）</summary>'+
+ outgoing[example].filter(e=>e.guided).map(e=>btn(e.target,evidence(e))).join('')+
+ '<details><summary>この例のその他の参照</summary>'+outgoing[example].filter(e=>!e.guided).map(e=>btn(e.target,evidence(e))).join('')+'</details>'+'</details>':'')+
  '<details><summary>同名の公開宣言候補</summary>'+list(next(api))+'</details>'+
  '<span class="pill">04　回帰検査</span>'+source(N[test],N[req].registration)+
  '<small>　例の登録行または導入検査の入口</small>'+btn(test,'同じ検証先を使う例を調べる')+'</article>';
 }
 function graph(id){
  const n=N[id], focus='<div class="focus"><span class="pill">'+kinds[n.kind]+'</span><h2>'+esc(n.title)+'</h2>'+source(n)+'</div>';
- const side=(edges,dir)=>'<div>'+edges.map(e=>btn(e[dir],e.evidence==='name'?'同名候補（未確定）':(dir==='source'?'参照元 · ':'')+kinds[N[e[dir]].kind])).join('')+'</div>';
+ const side=(edges,dir)=>'<div>'+edges.map(e=>btn(e[dir],e.evidence==='roslyn'?evidence(e):e.evidence==='name'?'同名候補（未確定）':(dir==='source'?'参照元 · ':'')+kinds[N[e[dir]].kind])).join('')+'</div>';
  const jumps=['goal','case'].includes(n.kind)?'<button data-mode="detail" data-key="'+id+'">詳細を読む</button> <button data-mode="impact" data-key="'+id+'">外した場合を試す</button>':'';
  return '<p class="note">参照元 → 選択中の項目 → 関連先　｜　各項目を押すと、その前後をたどれます。</p>'+
  '<div class="graph">'+side(incoming[id],'source')+focus+side(outgoing[id],'target')+'<svg aria-hidden="true"></svg></div>'+jumps+body(id);
@@ -134,7 +143,9 @@ function draw(){
 }
 new ResizeObserver(draw).observe(view);
 function review(){
- return '<h2>要確認の関係</h2><p class="note warn">参照がないことは不要の証明になりません。代替経路、過去の保存形式、外部利用者、回帰テストを確認してください。</p>'+
+ return (G.roslyn?'<p class="note">内部メソッドとプロパティの候補を調べます。動的参照や暗黙の呼び出しは別途確認してください。</p>'+
+ '<details><summary>本体からの参照はないがテストで使う項目</summary>'+list(ids('internal').filter(k=>incoming[k].length))+'</details>':'')+
+ '<h2>要確認の関係</h2><p class="note warn">参照がないことは不要の証明になりません。代替経路、過去の保存形式、外部利用者、回帰テストを確認してください。</p>'+
  (G.issues.map(([id,why])=>id?btn(id,why):'<p>'+esc(why)+'</p>').join('')||'検出なし')+
  '<h2>基準版から消えた関係</h2>'+(G.base?'<small>'+esc(G.base.slice(0,10))+' と比較。改名や移動も含みます。</small>'+
  (G.removed.map(([type,label,num])=>'<div class="box">'+esc(type+'　'+label+' → 例 '+num)+(N['case:'+num]?btn('case:'+num):'　現在の一覧にありません')+'</div>').join('')||'<p>検出なし</p>'):
@@ -154,16 +165,17 @@ function impact(id){
  const paths=cases.map(c=>[c,descendants(c)]);
  const shared=new Set(paths.filter(([c])=>remaining.includes(c)).flatMap(([,s])=>[...s]));
  for(const d of ids('design'))if(!incoming[d].length)for(const x of descendants(d))shared.add(x);
+ for(const k of ids('consumer'))for(const x of descendants(k))shared.add(x);
  const related=unique(paths.filter(([c])=>lost.includes(c)).flatMap(([,s])=>[...s]))
-   .filter(k=>['api','design','test','symbol'].includes(N[k].kind));
+   .filter(k=>['api','design','test','symbol','member','model'].includes(N[k].kind));
  const last=goal?[]:prev(id,'goal').filter(g=>next(g).length===1);
- return '<h2>「'+esc(N[id].title)+'」を外すと？</h2><p class="note warn">文書上の関係だけを使った試算です。ファイルは変更しません。'+
+ return '<h2>「'+esc(N[id].title)+'」を外すと？</h2><p class="note warn">文書上の関係'+(G.roslyn?'と解析対象の静的参照':'')+'を使った試算です。ファイルは変更しません。'+
  (goal?'この目的だけが支える例を仮に除いた場合も表示します。':'他の目的からもこの例を外す前提です。')+'</p>'+
  (goal?'<h2>目的との対応がなくなる例　'+lost.length+'</h2>'+list(lost,'detail')+'<h2>他の目的も支える例　'+kept.length+'</h2>'+list(kept,'detail'):
  '<h2>影響する目的</h2>'+prev(id,'goal').map(g=>btn(g,last.includes(g)?'最後の例を失う':'他の例あり')).join(''))+
  '<h2>他の例から経路が残らない項目</h2><small>削除前に設計の適用範囲、他のテスト、API 互換性と移行手段を調査します。</small>'+
  (list(related.filter(k=>!shared.has(k)))||'<p>該当なし</p>')+
- '<h2>他の例や独立した設計からも参照される項目</h2>'+ (list(related.filter(k=>shared.has(k)))||'<p>該当なし</p>');
+ '<h2>他の例・実務例や独立した設計からも参照される項目</h2>'+ (list(related.filter(k=>shared.has(k)))||'<p>該当なし</p>');
 }
 function filter(){
  const tokens=$('q').value.toLowerCase().trim().split(/\s+/), kind=$('kind').value;

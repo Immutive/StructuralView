@@ -38,6 +38,22 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^1' }}
         run: python eng/dev.py check site --base "$BASE"
+      - name: Check optional trace bindings when the analysis changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- eng/trace_roslyn.py eng/trace_graph.py eng/PlaygroundApi; then exit 0; fi
+          python eng/dev.py trace --roslyn
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          artifacts = Path("artifacts")
+          trace = json.loads((artifacts / "trace/roslyn.json").read_bytes())
+          site = json.loads((artifacts / "playground-api/members.json").read_bytes())
+          if trace["members"] != site:
+              raise SystemExit("Trace and site bindings differ")
+          PY
       - name: Keep the tested site for GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Immutive/StructuralView'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

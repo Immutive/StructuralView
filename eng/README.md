@@ -16,7 +16,7 @@ python eng/dev.py check bookmarks --base origin/main
 | After `python eng/dev.py` | What it does |
 |---|---|
 | `resume` | Read the version, design principles, Git status, last commit and changes. Check issues and PRs separately. |
-| `trace [--base REF]` | Write a trace graph and review findings as HTML and JSON. |
+| `trace [--base REF] [--roslyn]` | Write a trace graph and review findings as HTML and JSON. |
 | `context` | Find design decisions and checks by request, path or Git diff. |
 | `check quick` | Run the pre-build part of [verify.py](verify.py), including the Python tests, project list, paired guides, examples, required setup links and section order. No .NET build. |
 | `check contracts` | Run quick checks, build and exercise the contracts, examples and package. Add `--aot` for the Linux x64 Native AOT path. |
@@ -40,6 +40,11 @@ python eng/dev.py trace --base origin/main
 ```
 
 Run on the checkout you want to inspect. The Japanese view uses the [design](../docs/design.md) and [use-case](../docs/use-cases.md) tables, source, tests and recorded outputs from the working tree. This standard-library command neither fetches nor builds or runs tests. It replaces `artifacts/trace/index.html` and `graph.json`. Open the standalone HTML offline. Check for uncommitted content before sharing. External source links point to HEAD. Keep generated files out of Git.
+
+For signature-level impact analysis run `python eng/dev.py trace --roslyn`. Plain `trace` never starts the SDK. The optional mode builds the .NET 10 Release library, scenarios, workflows and friend tests using the repository SDK. Tests are not executed. Source, project and SDK version changes invalidate the cache. Remove `artifacts/trace/roslyn.json` after changing external build settings or dependencies.
+
+- Example details separate bindings matching the documented name from other references. XML documentation IDs distinguish public overloads. Consumer model methods are separate. Edges with `evidence=roslyn` include use-site lines and reference kinds. Types and interface implementations are included. A binding does not prove execution.
+- Review lists ordinary private/internal methods and properties without detected core references, separating friend-test uses. Virtual members and debugger display references are among the exclusions. Check implicit calls, dynamic and external uses, and unmerged branches before removal. Verify behavior before and after. `--base` compares documented associations only.
 
 - **Explore.** Start with a goal or search for a symbol or path. Follow example 49 to its expectation, rationale, implementation reference and test file shared with example 48. JSON contains the same nodes and edges. Edge evidence distinguishes written associations (`document`), conventions (`convention`) and possible matches (`name`). IDs containing line numbers are local to a snapshot. Declaration hints scan top-level core C# files. Verify overloads and generated code separately.
 - **Review.** Simulate removing a goal or example to see shared links and goals losing their last example. After editing, give `--base REF` a local commit from before the change. It compares associations by example number and goal, design section, example title, API name or test path. Renaming, moving or renumbering can also remove links. Without a base, only the current snapshot is inspected.

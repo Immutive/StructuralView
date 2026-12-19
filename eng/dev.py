@@ -33,6 +33,7 @@ def parser():
     verbs.add_parser("resume", help="作業ツリーの状態と設計の参照先を確認")
     trace = verbs.add_parser("trace", help="作業ツリーから目的・設計・検証のグラフと整理候補を生成")
     trace.add_argument("--base", help="ローカルにある Git 基準版から消えた文書上の関係を確認")
+    trace.add_argument("--roslyn", action="store_true", help="公開 API と内部の静的参照を追加（.NET SDK が必要）")
     context = verbs.add_parser("context", help="変更に関係する設計・実装・利用例を出典付きで抽出")
     context.add_argument("--change", default="", help="変更内容または API 名")
     context.add_argument("--base", help="指定した Git 基準版からの追跡ファイルの変更も検索")
@@ -72,7 +73,7 @@ def execute(args):
         return resume()
     if args.verb == "trace":
         from trace_graph import generate
-        return generate(ROOT, args.base)
+        return generate(ROOT, args.base, args.roslyn)
     if args.verb == "context":
         from design_context import changed_paths, context
         paths = args.path + (changed_paths(ROOT, args.base) if args.base else [])

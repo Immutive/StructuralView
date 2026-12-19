@@ -210,7 +210,7 @@ def render(graph, directory):
     (directory / "index.html").write_text(page, encoding="utf-8")
 
 
-def generate(root, base):
+def generate(root, base, roslyn=False):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=root, encoding="utf-8").strip()
 
@@ -221,6 +221,9 @@ def generate(root, base):
         old = references(*(git("show", sha+":"+p).splitlines() for p in (DESIGN, CASES)))
         now = references(*((root / p).read_text(encoding="utf-8-sig").splitlines() for p in (DESIGN, CASES)))
         graph["removed"] = sorted(old - now)
+    if roslyn:
+        from trace_roslyn import analyze, integrate
+        integrate(graph, analyze(root))
     directory = root / "artifacts/trace"
     render(graph, directory)
     print(f"{directory / 'index.html'}  |  {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
