@@ -252,6 +252,12 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 
 [導入時の確認事項](adoption.ja.md)で、手元のアプリでもこの期間に入力を固定できるかを判断します。
 
+## 時間範囲を検証する
+
+[例 50](../site/Scenarios/Case50.cs) で、終了を 20 に固定して開始を 7 から 33 に変えます。開始の値はどちらも許容範囲内です。33 にすると前後関係の制約に違反し、1 件のエラーに開始と終了の両方が表示されます。
+
+`Immutive.StructuralView.Validation` を参照し、構築済みのモデルに対して `schema.Validate(model)` を呼びます。単項目には DataAnnotations を使います。項目間の条件は bool を返す static メソッドに `StructureRule` を付けて宣言します。引数は属性に指定した項目の順です。トップレベルの非ジェネリックな partial class または partial record に `GenerateStructureValidation` を付けると、コンパイル時にシグネチャを検査し、呼び出しコードを生成します。メタデータの取得には Reflection を使うため、トリミング時はモデルの情報を保持してください。この例では前後関係が不正な場合も構築できるモデルを使っています。
+
 ## 不変の出荷データを編集する
 
 モデルのプロジェクトで Immutive.StructuralView と Immutive.StructuralView.Editing を参照し、GenerateStructureSchema と併せて GenerateStructureEdits を指定します。指定した型だけに専用の編集コードを生成します。従来の読み取り API と依存関係は維持されます。[モデル](../examples/EditingDomain/Shipment.cs)、[利用側](../tests/EditingContracts/Program.cs)、[Blazor 画面](../site/Playground/EditingDemo.razor) を参照してください。

@@ -22,7 +22,7 @@ public static class Samples
         Case40.Example.Run, Case41.Example.Run, Case42.Example.Run,
         Case43.Example.Run, Case44.Example.Run, Case45.Example.Run,
         Case46.Example.Run, Case47.Example.Run, Case48.Example.Run,
-        Case49.Example.Run,
+        Case49.Example.Run, Case50.Example.Run,
     ];
 
     public static string DesktopSource()

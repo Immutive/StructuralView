@@ -245,6 +245,11 @@
       "7": "Unit price · 100 → 7\nSelect · 1 change · 0 hidden\nForDisplay · 2 changes · 1 hidden",
       "sha256": "8942db5d7f567d6105571e34de9ebd655696472fa584644044e02a06421180c4"
     },
+    "50": {
+      "33": "33 ≥ 20 · InvalidRange · $/Start, $/End",
+      "7": "7 < 20 · OK",
+      "sha256": "249d68cbd2d7f0108000a16bbd56e86459cc0a8508e432f139f6f3e2098dc712"
+    },
     "audit": {
       "33": "$.Shelves.Cells[0,1].Units → $.Bins[b].Units = 34 → 36 pieces\n$.Bins[b].Boxes[1] = 1 → 3 · $.Labels KeyEquality\nRemoved $.Bins[A] at [0] · added $.Bins[C] at [1]",
       "7": "$.Shelves.Cells[0,1].Units → $.Bins[b].Units = 8 → 10 pieces\n$.Bins[b].Boxes[1] = 1 → 3 · $.Labels KeyEquality\nRemoved $.Bins[A] at [0] · added $.Bins[C] at [1]",
@@ -561,6 +566,11 @@
       "33": "Unit price · 100 → 33\nSelect · 1 change · 0 hidden\nForDisplay · 2 changes · 1 hidden",
       "7": "Unit price · 100 → 7\nSelect · 1 change · 0 hidden\nForDisplay · 2 changes · 1 hidden",
       "sha256": "8942db5d7f567d6105571e34de9ebd655696472fa584644044e02a06421180c4"
+    },
+    "50": {
+      "33": "33 ≥ 20 · InvalidRange · $/Start, $/End",
+      "7": "7 < 20 · OK",
+      "sha256": "249d68cbd2d7f0108000a16bbd56e86459cc0a8508e432f139f6f3e2098dc712"
     },
     "audit": {
       "33": "$.Shelves.Cells[0,1].Units → $.Bins[b].Units = 34 → 36 pieces\n$.Bins[b].Boxes[1] = 1 → 3 · $.Labels KeyEquality\nRemoved $.Bins[A] at [0] · added $.Bins[C] at [1]",

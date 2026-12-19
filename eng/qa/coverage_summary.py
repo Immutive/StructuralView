@@ -12,10 +12,12 @@ def assembly(project):
     return ET.parse(file).findtext(".//AssemblyName", default=project)
 
 
-def summarize(report, target, *, editing=False):
+def summarize(report, target, *, editing=False, validation=False):
     pending = {assembly("StructuralView"), assembly("StructuralView.Generator")}
     if editing:
         pending.add(assembly("StructuralView.Editing"))
+    if validation:
+        pending.add(assembly("StructuralView.Validation"))
     rows = [f"## {target} の検査範囲", "", "| アセンブリ | 行 | 分岐 |", "|---|---:|---:|"]
     gaps = []
     for package in ET.parse(report).findall("./packages/package"):
