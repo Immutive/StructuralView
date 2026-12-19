@@ -73,7 +73,7 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
                 });
                 Columns.Add(new DataGridTextColumn
                 {
-                    Header = fields[j].Label, CellStyle = style,
+                    Header = fields[j].Label, DisplayIndex = j, CellStyle = style,
                     Binding = new Binding($"[{j}].Text") { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.Explicit }
                 });
             }

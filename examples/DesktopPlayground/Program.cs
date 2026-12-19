@@ -82,14 +82,23 @@ internal static class Program
             }
             void SelectPrices()
             {
+                // Realize the grid before addressing WPF's virtualized cell selection.
+                // WPF の仮想化されたセルを選択する前に、表示列を確定する。
+                rightGrid.Measure(new System.Windows.Size(640, 200));
+                rightGrid.Arrange(new System.Windows.Rect(0, 0, 640, 200));
+                rightGrid.UpdateLayout();
                 leftGrid.ClearSelection();
                 rightGrid.SelectedCells.Clear();
                 for (int i = 0; i < 2; i++)
                     for (int j = 1; j <= 2; j++)
                     {
                         leftGrid.Rows[i].Cells[j].Selected = true;
-                        rightGrid.SelectedCells.Add(new W.DataGridCellInfo(rightGrid.Items[i], rightGrid.Columns[j]));
+                        var column = rightGrid.ColumnFromDisplayIndex(j);
+                        Assert(column.DisplayIndex == j && column == rightGrid.Columns[j] &&
+                            rightGrid.Items.IndexOf(rightGrid.Items[i]) == i, $"Grid coordinate {i},{j}");
+                        rightGrid.SelectedCells.Add(new W.DataGridCellInfo(rightGrid.Items[i], column));
                     }
+                Assert(rightGrid.SelectedCells.Count == 4, "Four distinct cells");
             }
 
             Assert(leftGrid.ColumnCount == 4 && rightGrid.Columns.Count == 4, "Grid shape");
