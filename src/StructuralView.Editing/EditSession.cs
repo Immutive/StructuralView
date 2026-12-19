@@ -38,7 +38,23 @@ public sealed class EditSession<T, TFields> where T : class
         return id;
     }
 
-    public string FieldId(StructureSelection<T> selection)
+    public EditGroupColumn<T> GroupColumn<V>(StructureGroup<T, V> group,
+        Func<Func<StructureSelection<T>, string?>, string> summarize)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        ArgumentNullException.ThrowIfNull(summarize);
+        var placement = group.Placement;
+        placement.Validate(context);
+        if (!placement.HasElementSelectors || !placement.SelectsAll)
+            throw new ArgumentException("Select a group through All() on its table.", nameof(group));
+        var definition = context;
+        return new(definition.Find(placement.Prefix).Reference.FieldId.Value,
+            field => Identify(definition, field), summarize);
+    }
+
+    public string FieldId(StructureSelection<T> selection) => Identify(context, selection);
+
+    private static string Identify(DefinitionContext context, StructureSelection<T> selection)
     {
         var bound = selection.Bind(context);
         if (bound.ElementSelectors.Any(s => !s.SelectsAll))

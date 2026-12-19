@@ -12,7 +12,10 @@ internal sealed record Item(EditMember Member, string Label, string Tab, string 
 {
     internal string? TableAddress { get; init; }
     internal object? RowKey { get; init; }
-    internal bool Invalid => Input?.Invalid == true || Error != null;
+    internal Item[]? Children { get; init; }
+    internal EditAccess Access { get; init; }
+    internal string? ParentAddress { get; init; }
+    internal bool Invalid => Children?.Any(i => i.Invalid) == true || Input?.Invalid == true || Error != null;
     internal bool Pending => Changed || Invalid;
 }
 
@@ -26,6 +29,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
     private readonly Dictionary<string, ElementReference> elements;
     private readonly string prefix;
     private string group = "";
+    private EditMember? detail;
     private string? table;
     private string? row, tableAddress;
     private object? rowKey;
@@ -68,7 +72,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
     private EditAccess Access(EditMember m) => layout.Access?.Invoke(m) ?? new(EditMode.Editable);
     private string Name(EditMember m) => layout.Translate?.Invoke(m, m.Label(language)) ?? m.Label(language);
     private FieldStyle Style(EditMember m) => styles.GetValueOrDefault(m.Id) ?? new();
-    private string Tab(FieldStyle style) => style.Tab ?? (table != null ? table : General);
+    private string Tab(FieldStyle style) => detail != null ? table! : style.Tab ?? (table != null ? table : General);
     private string Panel(FieldStyle style) => style.Group ?? (layout.Flatten ? "" : group);
     private static string Join(string left, string right) => left.Length == 0 ? right : left + " / " + right;
 
@@ -95,7 +99,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         Register(Tab(style));
         Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style, input, null,
             Exact(field.OriginalValue), Exact(field.Value), field.IsChanged, nullable,
-            nullable && field.Value is null && field.InvalidText == null, Clear, Undo, Scalar<V>.Type, error) { TableAddress = tableAddress, RowKey = rowKey });
+            nullable && field.Value is null && field.InvalidText == null, Clear, Undo, Scalar<V>.Type, error) { TableAddress = tableAddress, RowKey = rowKey, ParentAddress = detail?.Address });
     }
 
     public void Display<V>(EditMember m, Func<V> read)
@@ -108,23 +112,42 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         catch (ArgumentException) { text = "—"; }
         Register(Tab(style));
         Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style,
-            null, text, null, null, false, false, false, null, null, null, null) { TableAddress = tableAddress, RowKey = rowKey });
+            null, text, null, null, false, false, false, null, null, null, null) { TableAddress = tableAddress, RowKey = rowKey, ParentAddress = detail?.Address });
     }
 
     public void Group(EditMember m, IEditFields fields)
     {
+        var column = table == null ? null : layout.GroupColumns.FirstOrDefault(c => c.Id == m.Id);
         var previous = (group, trail, parent);
+        var start = Items.Count;
+        if (column != null)
+        {
+            if (detail != null) throw new NotSupportedException("Nested group columns are not supported.");
+            detail = m;
+        }
         var ancestor = parent;
         parent = () => ancestor().Restrict(Access(m));
         group = Join(group, Name(m));
         trail = Join(trail, Name(m));
         fields.Visit(this);
+        var access = column == null ? default : parent();
         (group, trail, parent) = previous;
+        if (column == null) return;
+        detail = null;
+        var children = Items.GetRange(start, Items.Count - start).OrderBy(x => x.Style.Order).ToArray();
+        Items.RemoveRange(start, children.Length);
+        if (!access.Visible || children.Length == 0) return;
+        string label = Name(m);
+        var summary = column.Format(id => children.FirstOrDefault(x => x.Member.Id == id)?.Input?.Binding.Cell);
+        Items.Add(new(m, label, table!, Panel(new()), table, row, Join(trail, label), new(), null, summary,
+            null, null, children.Any(x => x.Changed), false, false, null, null, null, null)
+            { TableAddress = tableAddress, RowKey = rowKey, Children = children, Access = access });
     }
 
     public void Table<K, V, R>(EditMember m, EditRows<K, V, R> rows, bool scalarRows)
         where K : notnull where R : IEditFields
     {
+        if (detail != null) throw new NotSupportedException("A group column cannot contain another table.");
         var previous = (table, row, trail, parent, group, tableAddress, rowKey);
         var ancestor = parent;
         Func<EditAccess> policy = () => ancestor().Restrict(Access(m));

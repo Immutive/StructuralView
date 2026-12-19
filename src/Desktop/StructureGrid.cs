@@ -7,7 +7,7 @@ namespace Immutive.StructuralView.WinForms;
 namespace Immutive.StructuralView.Wpf;
 #endif
 
-/// <summary>Native cell selection over a flat, keyed collection. All operations run on the UI thread.</summary>
+/// <summary>Native cell selection over a keyed collection. All operations run on the UI thread.</summary>
 public sealed partial class StructureGrid
 {
     private StructureEditor.Entry?[][] data = [];
@@ -19,15 +19,21 @@ public sealed partial class StructureGrid
 
     public static StructureGrid Create<T, F, V>(EditSession<T, F> session, StructureRepeat<T, V> repeat,
         Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
+        where T : class where F : IEditFields => CreateWithGroups(session, repeat, [], access, culture);
+
+    public static StructureGrid CreateWithGroups<T, F, V>(EditSession<T, F> session, StructureRepeat<T, V> repeat,
+        IReadOnlyList<EditGroupColumn<T>> columns, Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
         where T : class where F : IEditFields
     {
         ArgumentNullException.ThrowIfNull(session);
         var id = session.RepeatId(repeat);
         culture ??= CultureInfo.CurrentCulture;
         var grid = new StructureGrid();
+        var formats = columns.Count == 0 ? null : columns.ToDictionary(c => c.Id,
+            c => new Func<Func<string, EditCell?>, string>(c.Format));
         void Update(object? sender, EventArgs args)
         {
-            var visitor = new StructureEditor.Visitor(access, culture, session.IsSaving, session.Problems, id);
+            var visitor = new StructureEditor.Visitor(access, culture, session.IsSaving, session.Problems, id, formats);
             session.Fields.Visit(visitor);
             grid.Render(visitor.Rows);
         }
@@ -38,10 +44,40 @@ public sealed partial class StructureGrid
         return grid;
     }
 
+    private string? opened;
+    private StructureEditor? editor;
+
+    /// <summary>Open the current group cell. The grid owns the returned editor.</summary>
+    public StructureEditor? OpenCurrentGroup()
+    {
+        var (row, col) = Position();
+        if (refreshing || At(row, col) is not { Children: { } children, Access.Focusable: true } item) return null;
+        if (opened == item.Address) return editor;
+        CloseDetail();
+        opened = item.Address;
+        editor = StructureEditor.Detail();
+        editor.Render(children);
+        ShowDetail(item.Label, editor);
+        return editor;
+    }
+
+    private void ClosedDetail()
+    {
+        editor?.Dispose();
+        editor = null;
+        var address = opened;
+        opened = null;
+        if (refreshing || detach == null) return;
+        for (int r = 0; r < data.Length; r++)
+            for (int c = 0; c < data[r].Length; c++)
+                if (data[r][c]?.Address == address) { ReturnFocus(r, c); return; }
+    }
+
     private void DetachGrid()
     {
         detach?.Invoke();
         detach = null;
+        CloseDetail();
         paste = null;
         data = [];
         revision++;
@@ -61,6 +97,12 @@ public sealed partial class StructureGrid
         {
             data = next;
             DisplayRows(fields, rebuild);
+            if (opened != null)
+            {
+                var group = rows.SelectMany(r => r).FirstOrDefault(i => i.Address == opened);
+                if (group is { Access.Focusable: true, Children: { } children }) editor!.Render(children);
+                else CloseDetail();
+            }
         }
         finally { refreshing = false; }
     }

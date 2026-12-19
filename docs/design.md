@@ -336,3 +336,20 @@ In the [Windows Playground](../examples/DesktopPlayground/Program.cs), `Shipment
 Finish editing the current cell, then select price and quantity for two rows. Ctrl+C and Ctrl+V transfer the selected rectangle as tab-separated values. Select the same dimensions for paste. CopySelection returns null when copying is unavailable. PasteSelection returns a PasteResult. Keys, computed columns, gaps, denied access, conversion failures and validation errors prevent partial writes. Read-only input columns can still be copied with permission.
 
 Rows follow session order. Reselect after moving rows or changing column visibility. Start with small tables because all rows are evaluated. Browser paging does not apply.
+
+### Summarize a delivery address in a group column
+
+The [shipment example](../site/Playground/GeneratedEditorDemo.razor) keeps city, site and floor on each order and shows only city and site in the column. Views without a group column keep their existing layout.
+
+```csharp
+var address = Deliveries.StructureFields.Orders.All().ShipTo;
+var column = session.GroupColumn(address.Source,
+    text => text(address.City) + (text(address.Site) is { } site ? " · " + site : ""));
+var layout = new EditorLayout<Deliveries> { GroupColumns = [column] };
+```
+
+The text resolver uses formatted inputs for the current row. It returns null for hidden, copy-restricted, malformed or unrelated fields. Avoid reading the raw model separately in the summary callback. Changing the floor counts as a change even when the summary stays the same. A summary has no inverse parser, so the entire clipboard rectangle is rejected if it includes the group column.
+
+Blazor opens details below the table. Use Field to order inputs or replace individual controls. On [Windows](../examples/DesktopPlayground/Program.cs), pass the same columns to StructureGrid.CreateWithGroups to open a separate window. Use groups directly on the row. Tables inside these groups are unsupported.
+
+Closing the detail keeps the shared draft. Read-only groups allow viewing. Disabling or hiding the group closes the detail. Moving a row preserves its target. Removing the row or starting a save closes the detail. Failed saves retain the draft.

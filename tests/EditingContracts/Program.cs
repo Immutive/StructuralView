@@ -305,6 +305,26 @@ Check(lines.Changes().Select(c => c.Operation).SequenceEqual([RowOperation.Remov
     "Survivors keep relative order");
 lines.RevertAll();
 Check(lines.Changes().Count == 0, "Clear row review");
+var deliveries = Deliveries.StructureSchema.BeginEdit(new Deliveries([new(7, 1, new("Tokyo", "HQ", 2), 10m)]));
+var orders = Deliveries.StructureFields.Orders;
+var address = orders.All().ShipTo;
+var column = deliveries.GroupColumn(address.Source, text => text(address.Site) ?? "Restricted");
+var site = deliveries.Fields.Orders.ByKey(7).ShipTo.Site;
+var canCopy = true;
+var boundSite = site.Bind(() => new(EditMode.Editable, canCopy), x => x, x => (true, x));
+string Summary() => column.Format(id => id == site.Id ? boundSite : null);
+Check(Summary() == "HQ" && column.Format(_ => null) == "Restricted", "Current group only");
+canCopy = false;
+Check(Summary() == "Restricted", "No copying through group text");
+canCopy = true;
+site.SetInput("draft", _ => (false, ""));
+Check(Summary() == "Restricted", "No invalid text in summaries");
+try
+{
+    deliveries.GroupColumn(orders.ByKey(7).ShipTo.Source, _ => "");
+    throw new Exception("Row selector used as a group column");
+}
+catch (ArgumentException) { }
 Console.WriteLine("Editing contracts passed");
 
 sealed class InspectEditor : IEditVisitor

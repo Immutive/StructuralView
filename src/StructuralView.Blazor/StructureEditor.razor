@@ -11,10 +11,14 @@
 
 @{
     var view = Project();
-    var pending = view.Items.Where(i => i.Pending).ToArray();
+    var leaves = Options.GroupColumns.Count == 0 ? view.Items : Leaves(view.Items).ToList();
+    var opened = openAddress == null ? null : view.Items.FirstOrDefault(i =>
+        i.Member.Address == openAddress && i.Children != null && i.Access.Focusable && !edit.IsSaving);
+    if (opened == null) openAddress = null;
+    var pending = leaves.Where(i => i.Pending).ToArray();
     var problems = view.Problems;
-    var errors = view.Items.Where(i => i.Invalid).ToArray();
-    var changes = view.Items.Count(i => i.Changed) + view.Operations.Count;
+    var errors = leaves.Where(i => i.Invalid).ToArray();
+    var changes = leaves.Count(i => i.Changed) + view.Operations.Count;
     var tabs = view.Tabs;
     var current = tab != null && tabs.Contains(tab) ? tab : tabs.FirstOrDefault();
     var visible = view.Items.Where(i => (!Options.Tabs || i.Tab == current) && (!onlyChanges || i.Pending));
@@ -33,7 +37,7 @@
             {
                 var items = view.Items.Where(i => i.Tab == name);
                 <button type="button" class="sv-tab" aria-pressed="@Pressed(!review && current == name)"
-                        @onclick="() => { tab = name; review = false; }">@name @Count(items)</button>
+                        @onclick="() => { tab = name; review = false; openAddress = null; }">@name @Count(items)</button>
             }
         }
         <button type="button" class="sv-review" aria-pressed="@Pressed(review)" @onclick="() => review = !review">
@@ -55,7 +59,7 @@
         {
             <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.Message)</p>
         }
-        else if (!view.Items.Any(i => i.Member.Address == problem.Target))
+        else if (!leaves.Any(i => i.Member.Address == problem.Target))
         {
             <p role="alert">@L("A restricted or unavailable field needs attention.", "現在表示できない項目に確認が必要です。")</p>
         }
@@ -105,7 +109,7 @@
                 else
                 {
                     var columns = panel.DistinctBy(i => i.Member.Id).ToArray();
-                    var targets = columns.Where(i => i.Input != null).ToArray();
+                    var targets = columns.Where(i => i.Input != null || i.Children != null).ToArray();
                     var lines = panel.GroupBy(i => i.RowKey).Select(g => g.ToArray()).ToArray();
                     var address = panel.Key.TableAddress!;
                     var page = Page(view, address, panel.Key.Panel, current, ref lines);
@@ -157,7 +161,15 @@
                                     <td>
                                         @if (line.FirstOrDefault(i => i.Member.Id == column.Member.Id) is { } item)
                                         {
-                                            @Control(item)
+                                            @if (item.Children is { } kids)
+                                            {
+                                                <button type="button" class="sv-group-cell @(item.Changed ? Options.ChangedClass : null)"
+                                                        @ref="elements[GroupId(item)]" aria-expanded="@Pressed(item == opened)"
+                                                        disabled="@(!item.Access.Focusable)" @onclick="() => Open(item)">
+                                                    @(string.IsNullOrEmpty(item.Display) ? item.Label : item.Display) @Count(kids)
+                                                </button>
+                                            }
+                                            else { @Control(item) }
                                         }
                                     </td>
                                 }
@@ -169,6 +181,16 @@
                 }
             </fieldset>
         }
+    }
+    @if (!review && opened?.Children is { } children)
+    {
+        <fieldset class="sv-group-detail" @key="opened.Member.Address">
+            <legend>@opened.Path @Count(children)</legend>
+            <button type="button" class="sv-close-group" @ref="closeButton" @onclick="() => Close(opened)">@L("Close", "閉じる")</button>
+            <div class="sv-fields" style="--sv-columns:@Math.Clamp(Options.Columns, 1, 8)">
+                @foreach (var child in children) { @Control(child) }
+            </div>
+        </fieldset>
     }
     <div class="sv-actions">
         <button type="button" class="sv-reset" disabled="@(!dirty || edit.IsSaving)" @onclick="Reset">@L("Reset all", "すべて元に戻す")</button>
@@ -205,8 +227,32 @@
     private readonly Dictionary<string, ElementReference> elements = new();
     private string L(string en, string ja) => Language.TwoLetterISOLanguageName == "ja" ? ja : en;
     private static string Pressed(bool value) => value ? "true" : "false";
+    private string? openAddress;
+    private ElementReference closeButton;
+    private bool focusClose;
+    private string GroupId(Item item) => prefix + "group-" + item.Member.Address;
+    private void Open(Item item)
+    {
+        openAddress = item.Member.Address;
+        focusClose = true;
+    }
+    private void Close(Item item)
+    {
+        Reveal(item);
+        target = GroupId(item);
+    }
+    private static IEnumerable<Item> Leaves(IEnumerable<Item> items)
+    {
+        foreach (var item in items)
+            if (item.Children is { } children)
+            {
+                foreach (var child in children) yield return child;
+            }
+            else yield return item;
+    }
     private string Count(IEnumerable<Item> items)
     {
+        if (Options.GroupColumns.Count > 0) items = Leaves(items);
         int changed = items.Count(i => i.Changed), invalid = items.Count(i => i.Invalid);
         return changed + invalid == 0 ? "" :
             L($"{changed} changed · {invalid} {(invalid == 1 ? "error" : "errors")}", $"変更 {changed} 件・エラー {invalid} 件");
@@ -219,7 +265,8 @@
             lines = lines.Where(line => window.Keys.Contains(line[0].RowKey!)).ToArray();
             return window.Page;
         }
-        int reveal = target == null ? -1 : Array.FindIndex(lines, line => line.Any(i => i.Input?.Id == target));
+        int reveal = target == null ? -1 : Array.FindIndex(lines, line => line.Any(i => i.Input?.Id == target ||
+            (i.Children != null && (GroupId(i) == target || i.Children.Any(c => c.Input?.Id == target)))));
         var page = pages.Get(address, panel, Options.Tabs ? current ?? "" : "", onlyChanges, Options.PageSize, lines.Length, reveal);
         if (page.Last > 0) lines = lines.Skip(page.Start).Take(page.Size).ToArray();
         return page;
@@ -265,11 +312,22 @@
         edit = next;
         edit.Changed += Changed;
         review = onlyChanges = false;
-        tab = target = notice = null;
+        tab = target = notice = openAddress = null;
     }
     private bool ExternalUpdate => Session == null &&
         (!ReferenceEquals(Schema?.Schema, definition) || !ReferenceEquals(Value, source));
-    private void Changed(object? sender, EventArgs args) => _ = InvokeAsync(() => { revision++; notice = null; StateHasChanged(); });
+    private void Changed(object? sender, EventArgs args)
+    {
+        // A synchronous save can replace row addresses before another render runs.
+        bool saving = edit.IsSaving;
+        _ = InvokeAsync(() =>
+        {
+            if (saving) openAddress = null;
+            revision++;
+            notice = null;
+            StateHasChanged();
+        });
+    }
     public void Dispose()
     {
         revision++;
@@ -290,11 +348,17 @@
         revision++;
         ranges.Clear();
         pages.Reveal = item;
+        openAddress = item.ParentAddress;
         target = item.Input?.Id;
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         pages.Reveal = null;
+        if (focusClose)
+        {
+            focusClose = false;
+            if (openAddress != null) await closeButton.FocusAsync();
+        }
         if (target is { } id)
         {
             target = null;

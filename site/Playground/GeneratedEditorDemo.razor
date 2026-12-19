@@ -31,6 +31,23 @@
         <StructureEditor Schema="@DeliveryOptions.StructureSchema.Editor()" Value="@initial" OnCommit="@AcceptOptions"
                          Language="@Language" Culture="@Numbers" Layout="@DeliveryLayout()" />
     </details>
+    <details id="group-demo">
+        <summary>@L("Open a delivery address from a cell", "セルから配送先を開く")</summary>
+        <div class="sv-actions">
+            <select id="group-mode" aria-label="@L("Address access", "配送先の権限")" @bind="addressMode">
+                <option value="Editable">@L("Editable", "編集可能")</option>
+                <option value="ReadOnly">@L("Read only", "参照のみ")</option>
+                <option value="Disabled">@L("Disabled", "無効")</option>
+                <option value="Hidden">@L("Hidden", "非表示")</option>
+            </select>
+            <label><input id="group-redact" type="checkbox" @bind="hideSite" /> @L("Hide site", "拠点を隠す")</label>
+            <button id="group-move" @onclick="() => deliveries.Fields.Orders.Move(7, 1)">@L("Move order 7", "注文 7 を末尾へ")</button>
+            <button id="group-update" disabled="@(addressMode != EditMode.Editable)"
+                    @onclick="UpdateCity">@L("Update city for order 7", "注文 7 の市区を変更")</button>
+        </div>
+        <StructureEditor Session="@deliveries" Layout="@Addresses()" Language="@Language" Culture="@Numbers"
+                         OnCommit="@SaveDeliveries" />
+    </details>
     <details id="auto-large">
         <summary>@L("10,000 parcels · 50 per page", "荷物 1 万件・1 ページ 50 件")</summary>
         @if (large == null)
@@ -48,6 +65,33 @@
 @code {
     [Parameter] public bool Japanese { get; set; }
     private bool ja, comma, custom, customInput, accent, cents, round;
+    private EditMode addressMode = EditMode.Editable;
+    private bool hideSite;
+    private readonly EditSession<Deliveries, DeliveriesStructureEditing.Fields0> deliveries =
+        Deliveries.StructureSchema.BeginEdit(new Deliveries([new(7, 1, new("Tokyo", "HQ", 2), 10m),
+            new(8, 2, new("Osaka", "West", 3), 20m)]));
+    private void UpdateCity() => deliveries.Fields.Orders.ByKey(7).ShipTo.City.Set("Kyoto");
+    private static Task<Deliveries?> SaveDeliveries(Deliveries value, CancellationToken token) =>
+        Task.FromResult<Deliveries?>(value);
+    private EditorLayout<Deliveries> Addresses()
+    {
+        var address = Deliveries.StructureFields.Orders.All().ShipTo;
+        var column = deliveries.GroupColumn(address.Source,
+            text => text(address.City) + (text(address.Site) is { } site ? " · " + site : ""));
+        var siteId = deliveries.FieldId(address.Site);
+        return new EditorLayout<Deliveries>
+        {
+            GroupColumns = [column],
+            Columns = 2,
+            Access = m => new(m.Id == column.Id ? addressMode :
+                m.Id == siteId && hideSite ? EditMode.Hidden : EditMode.Editable),
+            Translate = (_, name) => ja ? name switch
+            {
+                "ShipTo" => "配送先", "City" => "市区", "Site" => "拠点", "Floor" => "階",
+                "Orders" => "注文", "Price" => "単価", "Quantity" => "数量", _ => name
+            } : name
+        }.Field(address.Site, new(Order: -1));
+    }
     private readonly EditorLayout<Shipment> paged = new() { Tabs = false, PageSize = 50 };
     private EditSession<Shipment, ShipmentStructureEditing.Fields0>? large;
     private bool reject;

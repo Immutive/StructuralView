@@ -55,3 +55,9 @@ public enum Service { Economy, Priority }
 [GenerateStructureSchema("delivery-options"), GenerateStructureEdits]
 public sealed record DeliveryOptions(bool Insured, Service Service, DateOnly ShipDate, int? Days,
     Handling Handling);
+
+[GenerateStructureSchema("deliveries"), GenerateStructureEdits]
+public sealed record Deliveries(ImmutableArray<Delivery> Orders);
+
+public sealed record Delivery([property: StructureSchemaKey] int Id, int Quantity, Destination ShipTo, decimal Price);
+public sealed record Destination(string City, string Site, int Floor);

@@ -41,7 +41,9 @@ public sealed partial class StructureEditor
         unsubscribe = null;
     }
 
-    private void Render(List<Entry> items)
+    internal static StructureEditor Detail() => new() { unsubscribe = () => { } };
+
+    internal void Render(List<Entry> items)
     {
         updating = true;
         try
@@ -90,12 +92,14 @@ public sealed partial class StructureEditor
     internal sealed record Entry(string Id, string Address, string Group, string Label, string Text, bool Boolean,
         EditCell? Cell, Action? Revert, EditAccess Access, string? Original, string? Error, string Undo)
     {
+        internal List<Entry>? Children { get; init; }
         internal string Caption => Label + (Original == null ? "" : " ✎") + (Error == null ? "" : " !");
         internal string Detail => string.Join(" · ", new[] { Original, Error }.Where(s => s != null));
     }
 
     internal sealed class Visitor(Func<EditMember, EditAccess>? access, CultureInfo culture,
-        bool saving, IReadOnlyList<EditProblem> problems, string? tableId = null) : IEditVisitor
+        bool saving, IReadOnlyList<EditProblem> problems, string? tableId = null,
+        IReadOnlyDictionary<string, Func<Func<string, EditCell?>, string>>? summaries = null) : IEditVisitor
     {
         internal List<Entry> Items { get; } = [];
         internal List<Entry[]> Rows { get; } = [];
@@ -134,7 +138,32 @@ public sealed partial class StructureEditor
             Items.Add(new(m.Id, m.Address, group, m.Label(culture), text, false, null, null, rule, null, null, ""));
         }
 
-        public void Group(EditMember m, IEditFields fields) => Visit(m, m.Label(culture), fields);
+        public void Group(EditMember m, IEditFields fields)
+        {
+            if (!collecting || insideGroup) { Visit(m, m.Label(culture), fields); return; }
+            if (summaries == null || !summaries.TryGetValue(m.Id, out var format))
+                throw new NotSupportedException("Configure each group in the row as a column.");
+            var policy = parent().Restrict(Access(m));
+            if (!policy.Visible) return;
+            int first = Items.Count;
+            insideGroup = true;
+            Visit(m, m.Label(culture), fields);
+            insideGroup = false;
+            var children = Items.GetRange(first, Items.Count - first);
+            if (children.Count == 0) return;
+            Items.RemoveRange(first, children.Count);
+            var text = format(id => children.FirstOrDefault(c => c.Id == id)?.Cell);
+            int changed = children.Count(x => x.Original != null);
+            int errors = children.Count(x => x.Error != null);
+            string? changes = changed == 0 ? null : $"✎ {changed}";
+            string? issues = errors == 0 ? null : $"! {errors}";
+            string caption = string.IsNullOrEmpty(text) ? m.Label(culture) : text;
+            Items.Add(new(m.Id, m.Address, group, m.Label(culture),
+                $"{caption} ↗ {changes} {issues}".TrimEnd(), false, null, null,
+                saving ? new(EditMode.Disabled) : policy, changes, issues, "") { Children = children });
+        }
+
+        private bool insideGroup;
 
         private void Visit(EditMember m, string name, IEditFields fields)
         {
@@ -152,8 +181,9 @@ public sealed partial class StructureEditor
         {
             if (tableId != null)
             {
+                if (collecting) throw new NotSupportedException("Nested tables are not supported.");
                 if (tableId != m.Id) return;
-                if (!scalarRows) throw new NotSupportedException("A desktop grid requires flat rows.");
+                if (!scalarRows && summaries == null) throw new NotSupportedException("A desktop grid requires flat rows.");
                 if (!parent().Restrict(Access(m)).Visible) return;
                 collecting = true;
                 foreach (var key in rows.Keys())

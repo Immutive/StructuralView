@@ -30,6 +30,33 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
         ItemsSource = null;
     }
 
+    private Window? detailWindow;
+    private (int, int) Position() => CurrentCell.IsValid ? (Items.IndexOf(CurrentItem), Columns.IndexOf(CurrentColumn)) : (-1, -1);
+    private void ShowDetail(string title, StructureEditor control)
+    {
+        var window = new Window { Title = title, Width = 580, Height = 330, ShowInTaskbar = false, Content = control };
+        if (Window.GetWindow(this) is { } owner) window.Owner = owner;
+        detailWindow = window;
+        window.Closed += (_, _) => { detailWindow = null; ClosedDetail(); };
+        window.Show();
+    }
+    private void CloseDetail() => detailWindow?.Close();
+    private void ReturnFocus(int row, int col)
+    {
+        CurrentCell = new DataGridCellInfo(Items[row], Columns[col]);
+        ScrollIntoView(Items[row], Columns[col]);
+        Focus();
+    }
+
+    protected override void OnPreviewMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseLeftButtonUp(e);
+        if (e.OriginalSource is DependencyObject source &&
+            ItemsControl.ContainerFromElement(this, source) is DataGridRow row &&
+            row.Item == CurrentItem && SelectedCells.Count == 1)
+            OpenCurrentGroup();
+    }
+
     private sealed class Value : INotifyPropertyChanged
     {
         public string Text { get; set; } = "";
@@ -73,7 +100,7 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
                 });
                 Columns.Add(new DataGridTextColumn
                 {
-                    Header = fields[j].Label, DisplayIndex = j, CellStyle = style,
+                    Header = fields[j].Label, DisplayIndex = j, CellStyle = style, IsReadOnly = fields[j].Children != null,
                     Binding = new Binding($"[{j}].Text") { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.Explicit }
                 });
             }
@@ -101,6 +128,11 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
+        if (editing < 0 && e.Key == Key.Enter && OpenCurrentGroup() != null)
+        {
+            e.Handled = true;
+            return;
+        }
         if (editing < 0 && ((Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.C or Key.V or Key.Insert) ||
             (Keyboard.Modifiers == ModifierKeys.Shift && e.Key == Key.Insert)))
         {

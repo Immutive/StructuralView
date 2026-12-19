@@ -338,3 +338,20 @@ EditorLayout は配置・入力部品・権限を定義します。FieldStyle �
 セルの編集を確定してから、単価と数量を 2 行分選択してください。Ctrl+C と Ctrl+V は選択中の長方形をタブ区切りで転送します。貼り付けには同じ行数・列数を選びます。CopySelection はコピーできない場合に null を返し、PasteSelection は結果を PasteResult で返します。キー・計算列を含む範囲、飛び飛びの選択、権限違反、変換や検証の失敗では一部の値だけを反映しません。読み取り専用の入力列もコピー権限があればコピーできます。
 
 表示順はセッションの行順です。行移動や列の表示変更後は範囲を選び直します。全行を評価するため、まず小規模な表で使用してください。ブラウザー版のページ分割は適用されません。
+
+### 配送先をグループ列にまとめる
+
+[出荷データの例](../site/Playground/GeneratedEditorDemo.razor)は、注文ごとに市区・拠点・階を保持し、市区と拠点だけを列に表示します。グループを指定しない画面では従来の配置を維持します。
+
+```csharp
+var address = Deliveries.StructureFields.Orders.All().ShipTo;
+var column = session.GroupColumn(address.Source,
+    text => text(address.City) + (text(address.Site) is { } site ? " · " + site : ""));
+var layout = new EditorLayout<Deliveries> { GroupColumns = [column] };
+```
+
+要約関数の text は対象行の入力欄の書式を使います。非表示、コピー禁止、変換エラー、対象外の項目には null を返します。生のモデルを別途参照して制限を迂回しないでください。要約が変わらない階の変更も件数に含めます。グループ列の文字列は貼り付けで分解できないため、その列を含む範囲の転送は全体を拒否します。
+
+Blazor ではセルを開くと表の下に詳細を表示します。詳細の順序や入力部品は Field で指定できます。[Windows](../examples/DesktopPlayground/Program.cs) では StructureGrid.CreateWithGroups に同じ列定義を渡し、別ウィンドウで表示します。各行に直接属するグループが対象です。詳細内にさらに表を置くことはできません。
+
+フォームを閉じても同じ下書きを保持します。読み取り専用でも参照でき、無効・非表示に切り替えると閉じます。行の移動後も同じ項目を追跡します。行の削除や保存開始時には詳細を閉じ、保存に失敗しても下書きは保持します。

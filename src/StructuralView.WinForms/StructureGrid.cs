@@ -20,6 +20,32 @@ public sealed partial class StructureGrid : DataGridView
         base.Dispose(disposing);
     }
 
+    private Form? detailWindow;
+    private (int, int) Position() => CurrentCell is { } cell ? (cell.RowIndex, cell.ColumnIndex) : (-1, -1);
+    private void ShowDetail(string title, StructureEditor control)
+    {
+        var window = new Form { Text = title, Width = 580, Height = 330, ShowInTaskbar = false };
+        detailWindow = window;
+        control.Dock = DockStyle.Fill;
+        window.Controls.Add(control);
+        window.FormClosed += (_, _) => { detailWindow = null; ClosedDetail(); };
+        if (FindForm() is { } owner) window.Show(owner);
+        else window.Show();
+    }
+    private void CloseDetail() => detailWindow?.Close();
+    private void ReturnFocus(int row, int col)
+    {
+        CurrentCell = Rows[row].Cells[col];
+        Focus();
+    }
+
+    protected override void OnCellClick(DataGridViewCellEventArgs e)
+    {
+        base.OnCellClick(e);
+        if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && Position() == (e.RowIndex, e.ColumnIndex))
+            OpenCurrentGroup();
+    }
+
     private void DisplayRows(StructureEditor.Entry[] fields, bool rebuild)
     {
         if (rebuild)
@@ -28,7 +54,9 @@ public sealed partial class StructureGrid : DataGridView
             Rows.Clear();
             Columns.Clear();
             foreach (var field in fields)
-                Columns.Add(new DataGridViewTextBoxColumn { HeaderText = field.Label, SortMode = DataGridViewColumnSortMode.NotSortable });
+                Columns.Add(field.Children != null
+                    ? new DataGridViewButtonColumn { HeaderText = field.Label }
+                    : new DataGridViewTextBoxColumn { HeaderText = field.Label, SortMode = DataGridViewColumnSortMode.NotSortable });
             if (data.Length > 0) Rows.Add(data.Length);
             ClearSelection();
         }
@@ -37,7 +65,7 @@ public sealed partial class StructureGrid : DataGridView
             {
                 var cell = Rows[i].Cells[j];
                 var entry = data[i][j];
-                cell.ReadOnly = entry?.Access.CanEdit != true;
+                cell.ReadOnly = entry?.Cell == null || !entry.Access.CanEdit;
                 cell.Value = entry?.Text;
                 cell.ToolTipText = entry?.Detail ?? "";
                 cell.ErrorText = entry?.Error ?? "";
@@ -64,6 +92,7 @@ public sealed partial class StructureGrid : DataGridView
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (!IsCurrentCellInEditMode && keyData == Keys.Enter && OpenCurrentGroup() != null) return true;
         if (!IsCurrentCellInEditMode && keyData is (Keys.Control | Keys.C) or (Keys.Control | Keys.V)
             or (Keys.Control | Keys.Insert) or (Keys.Shift | Keys.Insert))
         {
