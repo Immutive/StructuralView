@@ -41,6 +41,7 @@ internal static class TraceAnalysis
     {
         var inventory = new Inventory();
         var models = new List<object>();
+        var features = new List<object>();
         var declarations = new SortedDictionary<string, Location>(StringComparer.Ordinal);
         var candidates = new SortedDictionary<string, Member>(StringComparer.Ordinal);
         var used = new HashSet<string>();
@@ -77,6 +78,10 @@ internal static class TraceAnalysis
                             if (model.GetSymbolInfo(call).Symbol is not IMethodSymbol method) continue;
                             var target = (method.ReducedFrom ?? method).OriginalDefinition;
                             var owner = target.ContainingAssembly.Name;
+                            if ((owner is "Immutive.StructuralView.Validation" or "Immutive.StructuralView.Editing") &&
+                                target.GetDocumentationCommentId() is string featureId)
+                                features.Add(new { Id = owner + ":" + featureId,
+                                    Signature = target.ToDisplayString(), Site = At(call) });
                             if (owner == "Playground.Core" || owner == compilation.AssemblyName &&
                                 target.Locations.Any(l => l.SourceTree?.FilePath.EndsWith(".g.cs", StringComparison.Ordinal) == true))
                                 models.Add(new { Id = owner + ":" + target.GetDocumentationCommentId(),
@@ -133,6 +138,6 @@ internal static class TraceAnalysis
         var review = candidates.Where(p => !used.Contains(p.Key)).ToDictionary(p => p.Key,
             p => new { p.Value.Signature, p.Value.Declaration, Tests = tested.GetValueOrDefault(p.Key, [])
                 .OrderBy(x => x.File, StringComparer.Ordinal).ThenBy(x => x.Line) });
-        File.WriteAllText(Path.Combine(folder, "source.json"), JsonSerializer.Serialize(new { declarations, review, models }));
+        File.WriteAllText(Path.Combine(folder, "source.json"), JsonSerializer.Serialize(new { declarations, review, models, features }));
     }
 }

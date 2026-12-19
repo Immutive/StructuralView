@@ -177,7 +177,8 @@ def build(root, revision, dirty=False):
     # Names are search hints, never a proof of binding or call reachability.
     names = sorted({row[4] for row in rows}, key=len, reverse=True)
     token = re.compile(r"\b(" + "|".join(names) + r")(?:Attribute)?\b")
-    for file in sorted((root / "src/StructuralView").glob("*.cs")):
+    sources = ("StructuralView", "StructuralView.Editing", "StructuralView.Validation")
+    for file in sorted(f for name in sources for f in (root / "src" / name).glob("*.cs")):
         path = file.relative_to(root).as_posix()
         for i, line in enumerate(read(path).splitlines(), 1):
             if line.strip().startswith("public "):

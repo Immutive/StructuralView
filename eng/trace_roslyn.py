@@ -87,6 +87,9 @@ def integrate(graph, data):
             bind(key, hit, hit["Kind"])
         if not member["Uses"]:
             graph["issues"].append([key, "掲載例の参照なし。公開契約と外部利用を確認"])
+    for item in data.get("features", []):
+        key = add("feature:" + item["Id"], "member", item["Signature"], {})
+        bind(key, item["Site"], "call")
     for item in data["models"]:
         key = add("model:" + item["Id"], "model", item["Signature"], {})
         bind(key, item["Site"], "model")

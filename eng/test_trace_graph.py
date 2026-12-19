@@ -42,6 +42,15 @@ class TraceTests(unittest.TestCase):
     def graph(self):
         return build(self.root, "rev")
 
+    def test_separate_feature_assemblies_supply_public_declaration_hints(self):
+        self.write("src/StructuralView/A.cs", "internal int Read(int value) => value;")
+        for package in ("StructuralView.Editing", "StructuralView.Validation"):
+            self.write(f"src/{package}/Api.cs", "public static int Read(int value) => value;")
+        result = self.graph()
+        self.assertEqual([], result["issues"])
+        self.assertEqual(2, sum(e["source"] == "api:Read" and e["evidence"] == "name"
+                                for e in result["edges"]))
+
     def test_many_to_many_and_reverse_lookup(self):
         result = self.graph()
         self.assertEqual([], result["issues"])
@@ -91,12 +100,14 @@ class TraceTests(unittest.TestCase):
         data = dict(sdk="test", key="a", declarations={"M:A.Read(int)": location}, members={
             "M:A.Read(int)": dict(Signature="A.Read(int)", Uses=[first, second, shared]),
             "M:A.Read(string)": dict(Signature="A.Read(string)", Uses=[shared])},
+            features=[dict(Id="Validation:M:V.Validate()", Signature="V.Validate()", Site=first)],
             models=[], review={"M:A.Helper": dict(Signature="A.Helper()", Declaration=location,
                                                   Tests=[dict(File="tests/A/Test.cs", Line=3)]),
                                "M:A.Other": dict(Signature="A.Other()", Declaration=location, Tests=[])})
         graph = self.graph()
         integrate(graph, data)
         uses = [e for e in graph["edges"] if e["evidence"] == "roslyn"]
+        self.assertTrue(any(e["source"] == "example:01" and e["target"] == "feature:Validation:M:V.Validate()" for e in uses))
         self.assertEqual(["internal:M:A.Other", "case:02"], [k for k, _ in graph["issues"]])
         self.assertEqual([("member:M:A.Read(int)", [2, 4])],
                          [(e["target"], e["lines"]) for e in uses if e["guided"]])

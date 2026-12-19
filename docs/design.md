@@ -32,6 +32,7 @@ Numbers refer to [use cases and regression tests](use-cases.md). An example can 
 | **Reuse calculations and decisions** | Implementing pricing per screen leads to conflicting charges and repeated price lookups. | Choose [where rules apply](#additions-and-their-scope) and [reuse results](#evaluation-and-reuse). Charge different rates for parts and labor with the same ID. | 01, 02, 03, 04, 05, 06, 07, 13, 14, 15, 16, 34, 38, 39, 40, 41 |
 | **Carry settings forward** | Moving columns or changing keys can silently redirect saved selections. | [Check selections on restore](#application-responsibilities-for-calculations-and-persistence) to distinguish fields you can reopen from those the user must repair. | 12, 19, 23, 24, 25, 26, 27, 46, 47 |
 | **Present one result to different audiences** | Rounding and layout can obscure why a Japanese operations screen and an English audit report differ. | Trace changes through different [displays and outputs](#display-and-output). Explain a difference even when the rounded prices look identical. | 11, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 43, 44, 45, 49 |
+| **Validate input before saving** | Start and end can each be within bounds but in the wrong order. | [Validate a time window](#validate-a-time-window) and flag both fields when the start exceeds the end. | 50 |
 
 ## Library and application responsibilities
 
