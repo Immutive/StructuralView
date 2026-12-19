@@ -1,0 +1,23 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<section class="summary" aria-live="polite">
+    <strong>@(Japanese ? "抽出結果の集計" : "Filtered summary")</strong>
+    <output id="matches">@Items.Count</output> ·
+    @(Japanese ? "合計" : "Total") <output id="sum">@Items.Sum(p => p.Total).ToString("0.00", CultureInfo.InvariantCulture)</output>
+    @if (Items.FirstOrDefault() is { } first)
+    {
+        <div class="tools">
+            <span id="featured">@(Japanese ? "先頭の商品" : "First match") · @first.Name</span>
+            <button id="raise" disabled="@(first.Price > 999998)" @onclick="() => Raise.InvokeAsync(first.Id)">@(Japanese ? "単価を +1" : "Price +1")</button>
+        </div>
+    }
+    <small>@(Japanese ? "全ページの有効な入力値を集計します。行の追加・移動は集計を閉じて操作できます。" : "Uses valid values on all pages. Close linked views to add or move rows.")</small>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Product> Items { get; set; } = default!;
+    [Parameter] public bool Japanese { get; set; }
+    [Parameter] public EventCallback<int> Raise { get; set; }
+}

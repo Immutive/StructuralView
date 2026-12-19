@@ -1,0 +1,28 @@
+@using System.Globalization
+@using Immutive.StructuralView.Blazor
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="price-stepper">
+    <button type="button" class="minus" disabled="@(Next(-1) is null)" aria-label="@(Input.Label + " −1")" @onclick="() => Step(-1)">−</button>
+    <input data-path="@Input.Path" aria-label="@Input.Label" autocomplete="off" inputmode="decimal"
+           aria-invalid="@(Input.Invalid ? "true" : "false")" value="@Input.Text"
+           @oninput="e => Input.Submit.InvokeAsync(e.Value?.ToString() ?? string.Empty)" />
+    <button type="button" class="plus" disabled="@(Next(1) is null)" aria-label="@(Input.Label + " +1")" @onclick="() => Step(1)">+</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public EditorInput Input { get; set; } = default!;
+    private decimal? Number => !Input.Invalid && decimal.TryParse(Input.Text, NumberStyles.AllowDecimalPoint,
+        CultureInfo.InvariantCulture, out var amount) ? amount : null;
+
+    private string? Next(int delta)
+    {
+        if (Number is not { } amount) return null;
+        var value = (amount + delta).ToString(CultureInfo.InvariantCulture);
+        return Input.CanSubmit(value) ? value : null;
+    }
+
+    private Task Step(int delta) => Next(delta) is { } value
+        ? Input.Submit.InvokeAsync(value) : Task.CompletedTask;
+}

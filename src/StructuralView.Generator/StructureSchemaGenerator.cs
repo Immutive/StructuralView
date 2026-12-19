@@ -58,6 +58,7 @@ public sealed partial class StructureSchemaGenerator : IIncrementalGenerator
         var root = graph.Build(type, null);
         if (root is null || graph.Failed) return;
         var source = Emit(type, companion, owners.All(t => t.DeclaredAccessibility == Accessibility.Public), id!, root, graph.Nodes);
+        EmitEditing(output, root, companion, graph.Nodes);
         output.AddSource(type.ToDisplayString().Replace("@", "") + ".StructureSchema.g.cs", source);
     }
 

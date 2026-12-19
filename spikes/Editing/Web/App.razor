@@ -1,0 +1,78 @@
+@using System.Globalization
+@using Immutive.StructuralView
+@using Immutive.StructuralView.Blazor
+@using Microsoft.AspNetCore.Components.Web
+
+<header><strong>StructuralView</strong><span>EDITING LAB　/　#171</span></header>
+<div class="modes"><a href="./">注文 / Order</a><a href="?store=50">配送設定 / Store</a><a href="?store=10000">10,000 行 / Stress</a></div>
+@if (size != 0)
+{
+    <StoreEditor Restricted="restricted" Model="model" Layout="StoreLayout" />
+    <aside>シミュレーション / Synthetic data · @size</aside>
+}
+else
+{
+<AutoEditor TitleJa="注文の編集" TitleEn="Edit order" Model="model" />
+<aside><label><input id="fail" type="checkbox" @bind="fail" /> 保存失敗を再現 / Simulate a failed save</label>
+<label><input id="conflict" type="checkbox" @bind="conflict" /> 保存競合を再現 / Simulate a conflict</label>
+<span>メモリ内のみ / In memory</span></aside>
+}
+
+@code {
+    [Microsoft.AspNetCore.Components.Inject] private Microsoft.AspNetCore.Components.NavigationManager Navigation { get; set; } = default!;
+    private static readonly EditorLayout StoreLayout = new(
+        new Dictionary<string, string[]> { [""] = ["Products"], ["Products"] = ["Name", "Total", "Price", "Handling"] },
+        new Dictionary<string, Func<string, string>> { ["Delivery"] = path => path.Split('/')[^1] });
+
+    private int size;
+    private bool fail, conflict, restricted;
+    private EditorModel model = default!;
+    protected override void OnInitialized()
+    {
+        restricted = new Uri(Navigation.Uri).Query == "?store=restricted";
+        size = restricted ? 50 : new Uri(Navigation.Uri).Query switch { "?store=50" => 50, "?store=10000" => 10000, _ => 0 };
+        if (size != 0) { model = StoreLab.Open(size, new Uri(Navigation.Uri).Fragment == "#full", restricted); return; }
+        var schema = Order.StructureSchema;
+        var session = schema.BeginEdit(OrderCase.Before());
+        int nextId = 9;
+        var labels = schema.GetDescendants().Where(f => f.MemberId != null)
+            .ToDictionary(f => f.MemberId!);
+        Order Candidate() => session.TryBuild(out var value, out _) ? value : throw new InvalidOperationException();
+        string Label(string path, bool ja)
+        {
+            string id = path.Split('/')[^1];
+            return (id, ja) switch
+        {
+            ("Id", _) => "ID",
+            ("Quantity", true) => "数量",
+            _ => labels.TryGetValue(id, out var field)
+                ? field.GetDisplayName(CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US")) : id
+            };
+        }
+        MarkupString Compare(bool ja)
+        {
+            var culture = CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US");
+            var style = new StructureStyle
+            {
+                Culture = culture, UICulture = culture, DifferencesOnly = true,
+                Layout = new StructureLayout.Flat() { ChangedSubtreeDepth = null }
+            }.WithMember<Line>(nameof(Line.Quantity), new() { Label = _ => Label("Quantity", ja) });
+            return (MarkupString)schema.Compare(session.Original, Candidate()).RenderHtml(style);
+        }
+        async Task<SaveResult> Save()
+        {
+            var snapshot = Candidate();
+            await Task.Delay(50);
+            if (conflict) return SaveResult.Conflict;
+            if (fail) return SaveResult.Failed;
+            session = schema.BeginEdit(snapshot);
+            return SaveResult.Saved;
+        }
+        model = new(() => session.Fields.Describe(session.Original).OrderBy(p => p is Immutive.StructuralView.Editing.Group ? 0 : 1).ToArray(), () => session.HasChanges,
+            () => session.Revert(), Label, Compare, Save,
+            new Dictionary<string, Action> { [nameof(Order.Lines)] = () =>
+                session.Fields.Lines.Add(new Line(nextId++, 10m, 1)) },
+            (cell, text) => decimal.TryParse(text, NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture, out var n) && n is >= 0 and <= 999999);
+    }
+}

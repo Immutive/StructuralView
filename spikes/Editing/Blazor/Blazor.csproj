@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Immutive.StructuralView.Blazor</AssemblyName>
+    <RootNamespace>Immutive.StructuralView.Blazor</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <ProjectReference Include="../Library/Editing.csproj" />
+  </ItemGroup>
+</Project>

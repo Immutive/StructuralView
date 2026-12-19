@@ -1,0 +1,346 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@using System.Globalization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Immutive.StructuralView.Editing
+@namespace Immutive.StructuralView.Blazor
+
+@{
+    renderVersion++;
+    var parts = Arrange("", Model.Describe());
+    var dirty = Model.Changed();
+    domain = Model.Validate?.Invoke(ja) ?? none;
+}
+<section data-revision="@revision" lang="@(ja ? "ja" : "en")" class="@(outline ? "outline" : "fill")">
+    <div class="tools">
+        <h1>@T(TitleJa, TitleEn)</h1>
+        @if (Alternate is not null)
+        {
+            <button id="layout" aria-pressed="@Pressed(custom)" @onclick="() => custom = !custom">@T("比較レイアウト", "Compare layout")</button>
+        }
+        <button id="highlight" @onclick="() => outline = !outline">@T("強調表示", "Highlight") · @(outline ? "✎" : "■")</button>
+        <button id="lang" @onclick="() => ja = !ja">@(ja ? "English" : "日本語")</button>
+    </div>
+    <fieldset disabled="@busy">
+        <nav aria-label="@T("編集項目", "Editor sections")">
+            @foreach (var part in parts)
+            {
+                <button id="tab-@part.Id" aria-pressed="@Pressed(tab == part.Id)" @onclick="() => tab = part.Id">
+                    @Name(part.Id) @Badge(part)
+                </button>
+            }
+            <button id="review" aria-pressed="@Pressed(tab == null)" @onclick="() => tab = null">@T("変更確認", "Review") @(dirty ? "●" : "")</button>
+        </nav>
+        @if (tab is null)
+        {
+            <h2>@T("保存前の差分", "Changes before saving")</h2>
+            @if (Invalid)
+            {
+                <p role="alert">@T("入力エラーを修正してください。", "Correct the input errors.")</p>
+                <button id="locate" @onclick="() => Locate(parts)">@T("エラーのあるページへ", "Show first error")</button>
+            }
+            else if (!dirty) { <p>@T("変更はありません。", "No changes.")</p> }
+            else { <div class="scroll" id="diff">@Model.Compare(ja)</div> }
+        }
+        else if (parts.First(p => p.Id == tab) is Table source)
+        {
+            var table = SelectRows?.Invoke(source) ?? source;
+            int last = Math.Max(0, (table.Count - 1) / PageSize);
+            page = Math.Min(last, page);
+            int start = page * PageSize;
+            int stop = Math.Min(table.Count, start + PageSize);
+            var visible = Enumerable.Range(start, stop - start).Select(table.At).ToArray();
+            var cells = visible.Select(row => Arrange(table.Id, row.Cells).Where(c => Access(table.Id, c.Id).Read).ToArray()).ToArray();
+            @if (TableTools != null)
+            {
+                @TableTools(new GridContext(table, ja, FirstPage, (i,id,value) => EditFromView(table,i,id,value),
+                    (i,id) => BoundField(table,i,id)))
+            }
+            <div class="tools">
+                <h2>@Name(table.Id) · @table.Count</h2>
+                @if (table.Removed > 0) { <span>@T("削除", "Removed") @table.Removed</span> }
+                @if (AllowRows && !table.IsView && Model.Add.TryGetValue(table.Id, out var add))
+                {
+                    <button id="add" @onclick="() => { Change(add); page = table.Count / PageSize; }">＋ @T("追加", "Add")</button>
+                }
+                <button id="copy-grid" disabled="@(Invalid || table.Count == 0)" @onclick="() => Copy(table)">@T("全ページの対象列をコピー", "Copy columns · all pages")</button>
+                <button id="reset-table" @onclick="() => Clear(table.Id, table.Reset)">@T("表を戻す", "Reset table")</button>
+            </div>
+            <input type="hidden" id="paste-grid" @onchange="e => Paste(table, e.Value?.ToString())" />
+            <output id="clipboard-status" aria-live="polite">@clipboardStatus</output>
+            @if (last > 0)
+            {
+                <div class="paging">
+                    <button id="first" disabled="@(page == 0)" @onclick="() => page = 0">« @T("先頭", "First")</button>
+                    <button id="prev" disabled="@(page == 0)" @onclick="() => page--">‹ @T("前", "Back")</button>
+                    <output id="range">@(start + 1)–@stop / @table.Count</output>
+                    <button id="next" disabled="@(page == last)" @onclick="() => page++">@T("次", "Next") ›</button>
+                    <button id="last" disabled="@(page == last)" @onclick="() => page = last">@T("末尾", "Last") »</button>
+                </div>
+            }
+            <div class="scroll">
+                <table>
+                    <thead><tr>
+                        @foreach (var col in cells.FirstOrDefault() ?? Array.Empty<Part>())
+                        {
+                            <th scope="col">@Name(table.Id + "/" + col.Id)</th>
+                        }
+                        <th scope="col">@T("操作", "Actions")</th>
+                    </tr></thead>
+                    <tbody>
+                        @for (int index = start; index < stop; index++)
+                        {
+                            int i = index;
+                            var row = visible[i - start];
+                            var prefix = $"{table.Id}/{row.Token}";
+                            @if (table.GroupAt is { } groupAt && (i == start || groupAt(i) != groupAt(i - 1)))
+                            {
+                                <tr class="group-row"><th colspan="@(row.Cells.Length + 1)">@groupAt(i)</th></tr>
+                            }
+                            <tr @key="row.Token" data-row="@row.Token">
+                                @foreach (var col in cells[i - start].Cast<Cell>())
+                                {
+                                    <td @key="col.Id">@Control(col, prefix)</td>
+                                }
+                                <td class="actions">
+                                    @if (AllowRows)
+                                    {
+                                    @if (row.Added || row.Moved) { <strong>@(row.Added ? "+" : "↕")</strong> }
+                                    <button class="up" aria-label="@T("上へ", "Up")" disabled="@(table.IsView || i == 0)" @onclick="() => Change(() => row.Move(i - 1))">↑</button>
+                                    <button class="down" aria-label="@T("下へ", "Down")" disabled="@(table.IsView || i + 1 == table.Count)" @onclick="() => Change(() => row.Move(i + 1))">↓</button>
+                                    <button class="undo-row" @onclick="() => Clear(prefix, row.Restore)">@T("戻す", "Undo")</button>
+                                    <button class="remove" @onclick="() => Clear(prefix, row.Remove)">@T("削除", "Delete")</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else if (parts.First(p => p.Id == tab) is Group group)
+        {
+            @if (Layout is { } layout && layout.Panels.TryGetValue(group.Id, out var panel))
+            {
+                @foreach (var block in EditorLayout.Fields(group, group.Id).GroupBy(f => panel(f.Parent + "/" + f.Cell.Id)))
+                {
+                    <fieldset class="group comparison">
+                        <legend>@Name(block.Key)</legend>
+                        <div class="panel-grid" data-panel="@block.Key">
+                            @foreach (var field in block)
+                            {
+                                var key = field.Parent + "/" + field.Cell.Id;
+                                var caption = string.Join(" · ", key.Split('/').Skip(1).Select(Name));
+                                <div @key="key"><strong>@caption</strong>
+                                    @Control(field.Cell, field.Parent, caption)
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                }
+            }
+            else
+            {
+                @Section(group, group.Id)
+            }
+        }
+        else if (parts.First(p => p.Id == tab) is Cell scalar)
+        {
+            @Control(scalar, scalar.Id)
+        }
+        <footer>
+            <span role="status" id="status">@(Invalid ? T("入力エラー", "Invalid input") :
+                status == -2 ? T("保存先が更新されました。入力を保持しています。", "Conflict. Edits retained.") :
+                status == 1 ? T("保存しました", "Saved") : status == -1 ? T("保存失敗・再試行できます", "Save failed. Retry.") :
+                dirty ? T("未保存の変更", "Unsaved changes") : T("変更なし", "No changes"))</span>
+            <button id="reset" @onclick="() => { Clear(string.Empty, Model.Reset); page = 0; }">@T("すべて戻す", "Reset all")</button>
+            <button id="save" disabled="@(!dirty || Invalid || tab != null)" @onclick="Save">@T("保存", "Save")</button>
+        </footer>
+    </fieldset>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public EditorModel Model { get; set; } = default!;
+    [Parameter] public string TitleJa { get; set; } = "編集";
+    [Parameter] public string TitleEn { get; set; } = "Edit";
+    [Parameter] public Func<Table,Table>? SelectRows { get; set; }
+    [Parameter] public RenderFragment<GridContext>? TableTools { get; set; }
+    [Parameter] public Action? RevealAll { get; set; }
+    [Parameter] public Func<string, RenderFragment<EditorInput>?>? InputTemplate { get; set; }
+    [Parameter] public RenderFragment<FieldView>? FieldTemplate { get; set; }
+    [Parameter] public Func<string,string,ColumnAccess>? ColumnPolicy { get; set; }
+    [Parameter] public bool AllowRows { get; set; } = true;
+    private ColumnAccess Access(string table, string id) => ColumnPolicy?.Invoke(table,id) ?? new(true,true,true);
+    private RenderFragment BoundField(Table table, int index, string id)
+    {
+        var row = table.At(index);
+        return Control(row.Cells.OfType<Cell>().Single(c => c.Id == id), $"{table.Id}/{row.Token}");
+    }
+    private void FirstPage() { page = 0; StateHasChanged(); }
+    private void EditFromView(Table table, int index, string id, string value)
+    {
+        if (busy || Access(table.Id,id) is not { Read: true, Edit: true }) return;
+        var row = table.At(index);
+        var cell = row.Cells.OfType<Cell>().Single(c => c.Id == id && c.TrySet != null);
+        Input($"{table.Id}/{row.Token}/{cell.Id}", cell, value);
+        StateHasChanged();
+    }
+    [Parameter] public EditorLayout? DefaultLayout { get; set; }
+    [Parameter] public EditorLayout? Alternate { get; set; }
+    private bool ja = true, busy, outline, custom;
+    private EditorLayout? Layout => custom ? Alternate : DefaultLayout;
+    private Part[] Arrange(string parent, Part[] parts) => Layout?.Arrange(parent, parts) ?? parts;
+    private int status, revision, page;
+    private const int PageSize = 25;
+    private static readonly IReadOnlyDictionary<string, string> none = new Dictionary<string, string>();
+    private IReadOnlyDictionary<string, string> domain = none;
+    private bool Invalid => errors.Count > 0 || domain.Count > 0;
+
+    private RenderFragment Section(Group group, string path) => @<fieldset class="group" data-group="@path">
+        <legend>@Name(path)</legend>
+        @foreach (var part in Arrange(path, group.Children))
+        {
+            var child = path + "/" + part.Id;
+            if (part is Group nested)
+            {
+                @Section(nested, child)
+            }
+            else if (part is Cell value)
+            {
+                <div><strong>@Name(child)</strong>@Control(value, path)</div>
+            }
+            else
+            {
+                throw new NotSupportedException("Place repeating tables at the root of the spike model.");
+            }
+        }
+    </fieldset>;
+    private string? tab;
+    private readonly Dictionary<string, string> raw = new();
+    private readonly HashSet<string> errors = new();
+    protected override void OnInitialized() => tab = Model.Describe().First().Id;
+    private string Name(string id) => Model.Label(id, ja);
+    private string T(string japanese, string english) => ja ? japanese : english;
+    private static string Pressed(bool active) => active ? "true" : "false";
+    private static string Text(object? value) => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+    private string Badge(Part part)
+    {
+        static int Count(Part part) => part switch
+        {
+            Group g => g.Children.Sum(Count),
+            Table t when t.Changed => 1,
+            Cell c when c.Changed => 1,
+            _ => 0
+        };
+        int changes = Count(part);
+        int invalid = errors.Union(domain.Keys).Count(k => k.StartsWith(part.Id + "/", StringComparison.Ordinal));
+        return (changes > 0 ? (part is Table ? "✎" : $"✎ {changes}") : "") + (invalid > 0 ? $" ! {invalid}" : "");
+    }
+    private RenderFragment Control(Cell cell, string prefix, string? caption = null)
+    {
+        var key = prefix + "/" + cell.Id;
+        var path = key;
+        if (prefix.Split('/') is [var table, var token] && int.TryParse(token, out _))
+        {
+            path = table + "/" + cell.Id;
+            var access = Access(table, cell.Id);
+            if (!access.Read) return _ => { };
+            if (!access.Edit) cell = cell with { TrySet = null, Restore = null };
+        }
+        var content = DefaultControl(cell, key, path, caption);
+        if (FieldTemplate is null) return content;
+        return FieldTemplate(new(key, cell.Changed, errors.Contains(key) || domain.ContainsKey(key), content)
+        {
+            Label = caption ?? Name(key),
+            OriginalHint = OriginalHint(cell)
+        });
+    }
+    private string? OriginalHint(Cell cell) => cell.Changed
+        ? T("変更前の値　", "Original value · ") + Text(cell.Original) : null;
+    private RenderFragment DefaultControl(Cell cell, string key, string path, string? caption) => @<div class="control" data-field="@cell.Id">
+        @if (cell.TrySet is null)
+        {
+            <output>@(Invalid && cell.Id != "Id" ? "—" : Text(cell.Value))</output>
+        }
+        else
+        {
+            var invalid = errors.Contains(key) || domain.ContainsKey(key);
+            <div class="@(cell.Changed ? "changed" : "")" title="@OriginalHint(cell)">
+                @if (InputTemplate?.Invoke(path) is { } render)
+                {
+                    @render(BindInput(cell, key, caption ?? Name(key), invalid))
+                }
+                else
+                {
+                    <input data-path="@key" aria-label="@(caption ?? Name(key))" aria-invalid="@Pressed(invalid)" autocomplete="off"
+                           inputmode="@(cell.Value is int ? "numeric" : cell.Value is decimal ? "decimal" : "text")"
+                           value="@raw.GetValueOrDefault(key, Text(cell.Value))" @oninput="e => Input(key, cell, e.Value?.ToString() ?? string.Empty)" />
+                }
+                @if (cell.Changed || errors.Contains(key))
+                {
+                    <button class="undo" @onclick="() => Clear(key, cell.Restore!)">↶ @Text(cell.Original)</button>
+                }
+            </div>
+            @if (invalid) { <small role="alert">@(errors.Contains(key) ? T("入力を確認してください", "Check value") : domain[key])</small> }
+        }
+    </div>;
+    private long renderVersion;
+    private EditorInput BindInput(Cell cell, string key, string label, bool invalid)
+    {
+        var version = renderVersion;
+        return new(key, label, raw.GetValueOrDefault(key, Text(cell.Value)), invalid,
+            text => version == renderVersion && !busy && Model.Accept(cell, text) && cell.CanSet?.Invoke(text) == true,
+            EventCallback.Factory.Create<string>(this, value =>
+            {
+                // A delayed widget callback must never edit a replacement row or session.
+                if (version == renderVersion) Input(key, cell, value);
+            }));
+    }
+    private void Input(string key, Cell cell, string text)
+    {
+        if (busy) return;
+        status = 0;
+        revision++;
+        raw[key] = text;
+        if (Model.Accept(cell, text) && cell.TrySet!(text)) errors.Remove(key);
+        else errors.Add(key);
+    }
+    private void Change(Action action)
+    {
+        action();
+        status = 0;
+    }
+    private void Clear(string prefix, Action action)
+    {
+        Change(action);
+        foreach (string k in raw.Keys.Where(k => prefix.Length == 0 || k == prefix ||
+                     k.StartsWith(prefix + "/", StringComparison.Ordinal)).ToArray())
+        {
+            raw.Remove(k);
+            errors.Remove(k);
+        }
+    }
+    private void Locate(Part[] parts)
+    {
+        RevealAll?.Invoke();
+        var path = errors.Concat(domain.Keys).Order(StringComparer.Ordinal).First().Split('/');
+        tab = path[0];
+        if (parts.First(p => p.Id == tab) is Table table &&
+            int.TryParse(path[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int token))
+            page = Math.Max(0, table.Locate(token)) / PageSize;
+    }
+    private async Task Save()
+    {
+        if (busy || Invalid || tab != null || !Model.Changed()) return;
+        busy = true;
+        try
+        {
+            var result = await Model.Save();
+            if (result != SaveResult.Saved) { status = result == SaveResult.Conflict ? -2 : -1; return; }
+            raw.Clear();
+            status = 1;
+        }
+        finally { busy = false; }
+    }
+}

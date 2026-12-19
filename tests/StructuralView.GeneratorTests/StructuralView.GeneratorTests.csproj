@@ -4,6 +4,8 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../tests/OrderExample/Order.cs" LogicalName="Spike.Order.cs" />
+    <EmbeddedResource Include="../../spikes/Editing/*.cs" LogicalName="Spike.%(Filename)%(Extension)" />
     <Compile Remove="GeneratedShapes.cs" />
     <EmbeddedResource Include="GeneratedShapes.cs" LogicalName="GeneratedShapes.cs" />
     <ProjectReference Include="../../src/StructuralView/StructuralView.csproj" />

@@ -1,0 +1,89 @@
+name: Editing spike
+on:
+  pull_request:
+    paths:
+      - 'spikes/Editing/**'
+      - 'src/StructuralView/**'
+      - 'src/StructuralView.Generator/**'
+      - 'tests/StructuralView.GeneratorTests/**'
+permissions:
+  contents: read
+jobs:
+  editing:
+    if: github.head_ref == 'spike/171-immutable-editing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - run: dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
+      - run: dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net11.0
+      - run: dotnet run --project spikes/Editing/Consumer -c Release
+      - name: Compare hand-written and generated orders in a separate consumer
+        env:
+          DOTNET_TieredCompilation: '0'
+        run: |
+          dotnet run --project spikes/Editing/Measure -c Release
+          find spikes/Editing/Measure/obj -name '*.g.cs' -path '*/generated/*' -print0 | xargs -0 wc -c
+
+      - name: Compare display output, elapsed microseconds and allocated bytes
+        env:
+          DOTNET_TieredCompilation: '0'
+        run: |
+          set -o pipefail
+          for variant in before after after2 before2; do
+            mode=--display
+            if [[ $variant == before* ]]; then mode=--full; fi
+            dotnet run --no-build --project spikes/Editing/Measure -c Release -- "$mode" | tee "$RUNNER_TEMP/$variant.log"
+          done
+          test "$(grep -c '^HASH ' "$RUNNER_TEMP/after.log")" = 12
+          for variant in after after2 before2; do
+            diff <(grep '^HASH ' "$RUNNER_TEMP/before.log") <(grep '^HASH ' "$RUNNER_TEMP/$variant.log")
+          done
+
+  browser:
+    # Use identical UI and test code. Choose full or sparse projection in the same binary.
+    if: github.head_ref == 'spike/171-immutable-editing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Publish the review experiment
+        run: dotnet publish spikes/Editing/Web -c Release -o "$RUNNER_TEMP/editor"
+      - name: Exercise the published application
+        run: |
+          set -o pipefail
+          python -m pip install -r site/browser-requirements.txt
+          python -m playwright install --with-deps chromium
+          python -m http.server 8181 --bind 127.0.0.1 --directory "$RUNNER_TEMP/editor/wwwroot" >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          mkdir -p "$RUNNER_TEMP/editor/screens"
+          python spikes/Editing/browser-grid.py
+          FULL=1 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control.log"
+          python spikes/Editing/browser.py | tee "$RUNNER_TEMP/current.log"
+          python spikes/Editing/browser.py | tee "$RUNNER_TEMP/current2.log"
+          FULL=1 python spikes/Editing/browser.py | tee "$RUNNER_TEMP/control2.log"
+          for variant in current current2 control2; do
+            diff <(grep '^REVIEW ' "$RUNNER_TEMP/control.log" | sed -E 's/median_ms=.* html_rows=/html_rows=/') \
+                 <(grep '^REVIEW ' "$RUNNER_TEMP/$variant.log" | sed -E 's/median_ms=.* html_rows=/html_rows=/')
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: editing-preview
+          path: |
+            ${{ runner.temp }}/editor/screens
+            ${{ runner.temp }}/editor/wwwroot
+          retention-days: 7
