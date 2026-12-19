@@ -98,7 +98,7 @@ StructureSchema<T>                         入力から独立した定義
 
 **どの単位を変更として扱うかは、定義を作るときに決めます。** 生成方法や画面ごとに価格の内訳が変わると、同じ改訂を監査しても変更箇所が一致しません。単一値として比較するか、さらに展開するかを決めるのは宣言側です。[生成と Reflection](generated-shapes.ja.md) はモデルに指定した属性を読みます。既存モデルでは [型付きの規則](type-rules.ja.md) も指定できます。メンバーや要素に対する指定を型の既定よりも優先し、設定していない項目には既定を残します。生成できない型を自動で Reflection に切り替えることはありません。 [例 01](../site/Scenarios/Case01.cs)・[例 02](../site/Scenarios/Case02.cs)・[例 06](../site/Scenarios/Case06.cs)・[例 07](../site/Scenarios/Case07.cs)
 
-ある型をグループから単一値に変えると、子項目を選んでいた保存データの参照先がなくなります。生成器と Reflection は標準の単一値型を [`KnownScalarTypes`](../src/StructuralView/Engine/KnownScalarTypes.cs) で共有します。型を追加するときは、同名の別型を区別できるか、[両方式で同じ選択を復元できるか](../tests/StructuralView.GeneratorTests/GeneratedShapes.cs)を確認します。
+ある型をグループから単一値に変えると、子項目を選んでいた保存データの参照先がなくなります。生成器と Reflection は標準の単一値型を [`KnownScalarTypes`](../src/StructuralView/Engine/KnownScalarTypes.cs) で共有します。型を追加するときは、同名の別型を区別できるか、[両方式で同じ選択を復元できるか](../tests/StructuralView.GeneratorTests/GeneratedShapes.cs)を確認します。 [例 01](../site/Scenarios/Case01.cs) では在庫数を単一値として選びます。[例 06](../site/Scenarios/Case06.cs) では型と項目の指定で、変更箇所が価格全体から内訳に変わります。[生成と Reflection の照合](../tests/StructuralView.GeneratorTests/Program.cs)では両方の形を検査します。
 
 ### 入力を読むと決まること
 
@@ -165,7 +165,7 @@ StructureSchema<T>                         入力から独立した定義
 
 **同じ時点の結果を共有します。** 保存の要否を調べた後で監査や再表示のたびに取得し直すと、同じ計算や失敗を繰り返します。一回の `Read` または `Compare` の結果の中で、取得済みの値や失敗を共有します。差分と左右の詳細を表示するなら、同じ比較の `Changes`、`Before`、`After` を使います。別に `Read` を呼ぶと新しい評価が始まります。[取得回数と失敗の再利用](../tests/ChangeReuse/TreeReuse.cs) [例 03](../site/Scenarios/Case03.cs)・[例 34](../site/Scenarios/Case34.cs)
 
-差分を一件だけ確認する画面で、後続の取得処理やその例外まで発生させる必要はありません。[`ChangeCache`](../src/StructuralView/StructureTree.cs) は読み取った変更を共有し、列挙が最後まで成功したときだけ一覧を確定します。[途中終了と例外の後の再列挙](../tests/ChangeReuse/Program.cs)でも、先に取得した変更を再利用します。
+差分を一件だけ確認する画面で、後続の取得処理やその例外まで発生させる必要はありません。[`ChangeCache`](../src/StructuralView/StructureTree.cs) は読み取った変更を共有し、列挙が最後まで成功したときだけ一覧を確定します。[途中終了と例外の後の再列挙](../tests/ChangeReuse/Program.cs)でも、先に取得した変更を再利用します。 [例 03](../site/Scenarios/Case03.cs) は数量の保存を決めるために `HasChanges` を調べ、差分の有無と照合します。判定後に詳細を開いても取得と比較を繰り返さないことを [CheckCaching](../tests/SelectionContracts/Program.cs) で検査します。
 
 [同一の注文を左右に渡すとき](../tests/ChangeReuse/SnapshotSharing.cs)は、選択後も `Compare(order, order)` の `HasChanges` と `Changes`、`VisitChanges` が入力を読まずに変更なしと判断できます。ルートの参照が同じで、入力は不変だからです。取得関数が投げる例外も、左右の詳細で実際にその値が必要になるまで発生しません。詳細の評価は左右で共有します。同値でも別のインスタンスなら、通常どおり比較します。
 
@@ -208,7 +208,7 @@ StructureSchema<T>                         入力から独立した定義
 
 **保存した指定の復元と業務規則の互換性を別々に検査します。** 削除された列は元の指定順で利用者に知らせます。復元できた列についても、計算規則の変更を見落とさないようにします。選択を復元できても、型や計算の意味が変わっていることがあります。アプリが実行可能な定義を組み立て、必要な互換性を確認してから選択を復元します。関数の意味を変えたら規則 ID も更新します。同じ ID のまま税率だけを変えると、定義比較では検出できません。[再起動と移行の例](restart.ja.md)・[再帰する部品の計算を再登録する例](../tests/ExtensionScopes/Reopen.cs) [例 23](../site/Scenarios/Case23.cs)・[例 25](../site/Scenarios/Case25.cs)・[例 27](../site/Scenarios/Case27.cs)・[例 47](../site/Scenarios/Case47.cs)
 
-保存した列と画面の列がずれないよう、[`RestoreSelection`](../src/StructuralView/Definitions.cs) は有効な指定だけを返しません。形式 1 の `All` は位置照合とキー照合を区別できず、`ByKey` でも元の規則を確認できません。[`PreparedFieldSelection`](../src/StructuralView/Engine/PreparedFieldSelection.cs) は現在の規則から推測せず、[再選択が必要な指定](../tests/StructuralView.ViewKeys/Program.cs)を拒否します。[同じオブジェクト内の JSON プロパティの重複](../tests/SelectionContracts/StoredDocuments.cs)も文書全体のエラーです。
+保存した列と画面の列がずれないよう、[`RestoreSelection`](../src/StructuralView/Definitions.cs) は有効な指定だけを返しません。形式 1 の `All` は位置照合とキー照合を区別できず、`ByKey` でも元の規則を確認できません。[`PreparedFieldSelection`](../src/StructuralView/Engine/PreparedFieldSelection.cs) は現在の規則から推測せず、[再選択が必要な指定](../tests/StructuralView.ViewKeys/Program.cs)を拒否します。[同じオブジェクト内の JSON プロパティの重複](../tests/SelectionContracts/StoredDocuments.cs)も文書全体のエラーです。 [例 23](../site/Scenarios/Case23.cs) で送料を削除すると、単価が有効でも[保存した選択全体の復元](../tests/SelectionContracts/Program.cs)に失敗します。[例 25](../site/Scenarios/Case25.cs) では[元の列番号で修正箇所をまとめて示します](../tests/SelectionContracts/SelectionScreen.cs)。
 
 要素をキーで照合する規則と、値の比較規則を分けます。型、メンバー、要素で有効な `Equality` の規則 ID は比較器と一緒に単一値の契約に残します。`WithContract` で意味や単位を追加しても、比較 ID は明示的に上書きするまで保持します。比較器を ID なしで再指定したときは、古い ID で新しい処理を識別してしまわないように比較 ID を消します。[比較規則の検査](../tests/SelectionContracts/UpdateAudit.cs)
 
