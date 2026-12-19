@@ -1,0 +1,153 @@
+using System.Globalization;
+using Immutive.StructuralView.Editing;
+using Immutive.StructuralView.Inputs;
+
+#if WINFORMS
+namespace Immutive.StructuralView.WinForms;
+#else
+namespace Immutive.StructuralView.Wpf;
+#endif
+
+/// <summary>Native session view. Create, update and dispose on the owning UI thread.</summary>
+public sealed partial class StructureEditor
+{
+    private Action? unsubscribe;
+    private bool updating;
+    private string? writing;
+    private readonly List<Line> lines = [];
+
+    public static StructureEditor Create<T, F>(EditSession<T, F> session,
+        Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
+        where T : class where F : IEditFields
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var view = new StructureEditor();
+        culture ??= CultureInfo.CurrentCulture;
+        void RefreshView(object? sender, EventArgs args)
+        {
+            var visitor = new Visitor(access, culture, session.IsSaving, session.Problems);
+            session.Fields.Visit(visitor);
+            view.Render(visitor.Items);
+        }
+        RefreshView(null, EventArgs.Empty);
+        session.Changed += RefreshView;
+        view.unsubscribe = () => session.Changed -= RefreshView;
+        return view;
+    }
+
+    private void Detach()
+    {
+        unsubscribe?.Invoke();
+        unsubscribe = null;
+    }
+
+    private void Render(List<Entry> items)
+    {
+        updating = true;
+        try
+        {
+            if (!lines.Select(x => x.Entry.Address).SequenceEqual(items.Select(x => x.Address)))
+            {
+                lines.Clear();
+                foreach (var item in items) lines.Add(new(this, item));
+                ReplaceLines();
+            }
+            for (int i = 0; i < items.Count; i++)
+            {
+                var line = lines[i];
+                line.Entry = items[i];
+                line.ShowValue(items[i].Address != writing);
+            }
+        }
+        finally { updating = false; }
+    }
+
+    // Keep the active spelling (e.g. "1.") while projecting the typed value to other views.
+    // 入力中の表記を保ちながら、別の画面には変換済みの値を通知する。
+    private void Input(Line line, string text)
+    {
+        if (updating || unsubscribe == null || !lines.Contains(line) || line.Entry.Cell is not { } cell) return;
+        if (!cell.Access.CanEdit) { RenderCurrent(line); return; }
+        writing = line.Entry.Address;
+        try { cell.Input(text); }
+        finally { writing = null; }
+    }
+
+    private void RenderCurrent(Line line)
+    {
+        if (updating || unsubscribe == null || !lines.Contains(line)) return;
+        updating = true;
+        try { line.ShowValue(true); }
+        finally { updating = false; }
+    }
+
+    private void Undo(Line line)
+    {
+        if (unsubscribe != null && lines.Contains(line) && line.Entry.Cell?.Access.CanEdit == true)
+            line.Entry.Revert?.Invoke();
+    }
+
+    private sealed record Entry(string Address, string Group, string Label, string Text, bool Boolean,
+        EditCell? Cell, Action? Revert, EditAccess Access, string? Original, string? Error, string Undo)
+    {
+        internal string Caption => Label + (Original == null ? "" : " ✎") + (Error == null ? "" : " !");
+        internal string Detail => string.Join(" · ", new[] { Original, Error }.Where(s => s != null));
+    }
+
+    private sealed class Visitor(Func<EditMember, EditAccess>? access, CultureInfo culture,
+        bool saving, IReadOnlyList<EditProblem> problems) : IEditVisitor
+    {
+        internal List<Entry> Items { get; } = [];
+        private bool Japanese => culture.TwoLetterISOLanguageName == "ja";
+        private string group = "";
+        private Func<EditAccess> parent = () => new(EditMode.Editable);
+        private EditAccess Access(EditMember m) => access?.Invoke(m) ?? new(EditMode.Editable);
+        private string Path(string name) => group.Length == 0 ? name : group + " / " + name;
+
+        public void Field<V>(EditMember m, EditField<V> field, bool nullable)
+        {
+            var ancestor = parent;
+            EditAccess Policy() => ancestor().Restrict(Access(m)).Restrict(new(saving ? EditMode.Disabled : EditMode.Editable));
+            var cell = field.Bind(Policy, v => Scalar<V>.Format(v, culture),
+                Scalar<V>.Supported ? s => Scalar<V>.Parse(s, culture) : null);
+            var rule = cell.Access;
+            if (!rule.Visible) return;
+            var error = cell.IsInvalid ? (Japanese ? "入力形式を確認してください" : "Invalid input") :
+                problems.FirstOrDefault(p => p.Target == m.Address)?.Message;
+            string? before = cell.IsChanged ? (Japanese ? "元の値 " : "Original ") +
+                (field.OriginalValue is null ? "null" : Scalar<V>.Format(field.OriginalValue, culture)) : null;
+            Items.Add(new(m.Address, group, m.Label(culture), cell.Text!, typeof(V) == typeof(bool),
+                cell, field.Revert, rule, before, error, Japanese ? "元に戻す" : "Undo"));
+        }
+
+        public void Display<V>(EditMember m, Func<V> read)
+        {
+            var rule = parent().Restrict(Access(m)).Restrict(new(EditMode.ReadOnly));
+            if (!rule.Visible) return;
+            string text;
+            try { text = Scalar<V>.Format(read(), culture); }
+            catch (ArgumentException) { text = "—"; }
+            Items.Add(new(m.Address, group, m.Label(culture), text, false, null, null, rule, null, null, ""));
+        }
+
+        public void Group(EditMember m, IEditFields fields) => Visit(m, m.Label(culture), fields);
+
+        private void Visit(EditMember m, string name, IEditFields fields)
+        {
+            var ancestor = parent;
+            var previous = group;
+            parent = () => ancestor().Restrict(Access(m));
+            group = Path(name);
+            fields.Visit(this);
+            group = previous;
+            parent = ancestor;
+        }
+
+        public void Table<K, T, F>(EditMember m, EditRows<K, T, F> rows, bool scalarRows)
+            where K : notnull where F : IEditFields
+        {
+            if (!parent().Restrict(Access(m)).Visible) return;
+            foreach (var key in rows.Keys()) Visit(m, $"{m.Label(culture)} [{key}]", rows.ByKey(key));
+        }
+    }
+}

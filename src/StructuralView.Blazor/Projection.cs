@@ -1,3 +1,4 @@
+using Immutive.StructuralView.Inputs;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Immutive.StructuralView.Editing;

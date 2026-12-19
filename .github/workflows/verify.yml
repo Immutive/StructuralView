@@ -106,6 +106,9 @@ jobs:
           python eng/compat.py "$RUNNER_TEMP"/feed/*.nupkg \
             --baseline "$RUNNER_TEMP/$file" --binary-baseline "$RUNNER_TEMP/$binary" \
             --report-baseline "$RUNNER_TEMP/$report"
+      - name: Exercise WinForms and WPF controls from a clean local package feed
+        if: matrix.suite == 'contracts' && runner.os == 'Windows'
+        run: python eng/verify_desktop.py
       - name: Exercise Editing and Blazor packages from a separate model and application
         if: matrix.suite == 'contracts' && runner.os == 'Linux'
         run: python eng/verify_editing.py

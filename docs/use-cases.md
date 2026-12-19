@@ -103,3 +103,9 @@ To combine several operations in one application, [open a complete workflow](wor
 [Edit a filtered table](design.md) in the Playground. Paste 8 and 2 into the first product to see both cells stay unchanged. Retry with 7 and 2 to update the detail and total together.
 
 Enter 1e- in a parcel price in the [generated shipment editor](design.md). Switch languages, layout and input components, then follow the error to the original field without losing the incomplete input.
+
+The [Windows Playground](../examples/DesktopPlayground/Program.cs) changes the shipment price from 5 to 12 in WinForms and reverts it to 5 in WPF. Set it to 9 programmatically and save. The next reset restores 9. Run this on Windows. Append ` -- --check` for the automated check.
+
+```shell
+dotnet run --project examples/DesktopPlayground -c Release
+```

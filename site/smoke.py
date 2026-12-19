@@ -738,6 +738,11 @@ def check_app(page, base):
         at(selector).fill(value)
         at(selector).press("Tab")
 
+    desktop = at("#windows-editor")
+    desktop.locator("summary").click()
+    expect(desktop).to_contain_text("FormsEditor.Create(session")
+    expect(desktop).to_contain_text("WpfEditor.Create(session")
+    desktop.locator("summary").click()
     check_pages(page)
     expect(at("#count")).to_have_text("2 changes")
     at("#draft-batch").click()

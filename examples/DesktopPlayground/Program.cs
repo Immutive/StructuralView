@@ -1,0 +1,116 @@
+using System.Globalization;
+using System.Windows.Automation;
+using System.Windows.Forms.Integration;
+using EditingDomain;
+using Immutive.StructuralView.Editing;
+using FormsEditor = Immutive.StructuralView.WinForms.StructureEditor;
+using WpfEditor = Immutive.StructuralView.Wpf.StructureEditor;
+using W = System.Windows.Controls;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main(string[] args)
+    {
+        Application.EnableVisualStyles();
+        var shipment = new Shipment(new(10, 20), [new(7, 5m, 2), new(8, 6m, 1)], 1m, "Box");
+        var session = Shipment.StructureSchema.BeginEdit(shipment);
+        var price = session.FieldId(Shipment.StructureFields.Parcels.All().Price);
+        var mode = EditMode.Editable;
+        EditAccess Policy(EditMember member) => new(member.Id == price ? mode : EditMode.Editable);
+        session.ValidateWith(f => f.Fee.Value < 0 ? [f.Fee.Problem("Negative fee")] : []);
+
+        // Both native controls observe one session on the same UI thread.
+        // 同じ UI スレッドで二つの画面が一つのセッションを購読する。
+        using var forms = FormsEditor.Create(session, Policy, CultureInfo.InvariantCulture);
+        using var wpf = WpfEditor.Create(session, Policy, CultureInfo.InvariantCulture);
+        if (args.Contains("--check"))
+        {
+            Check();
+            return;
+        }
+
+        using var window = new Form { Text = "Shipment — WinForms / WPF", Width = 1140, Height = 740 };
+        var split = new SplitContainer { Dock = DockStyle.Fill, Width = 1100, SplitterDistance = 550 };
+        forms.Dock = DockStyle.Fill;
+        split.Panel1.Controls.Add(forms);
+        split.Panel2.Controls.Add(new ElementHost { Dock = DockStyle.Fill, Child = wpf });
+        var actions = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
+        var update = new Button { Text = "Set price to 12", AutoSize = true };
+        update.Click += (_, _) => session.Fields.Parcels.ByKey(7).Price.Set(12m);
+        var reset = new Button { Text = "Reset all", AutoSize = true };
+        reset.Click += (_, _) => session.Revert();
+        var save = new Button { Text = "Save in memory", AutoSize = true };
+        var status = new System.Windows.Forms.Label { AutoSize = true };
+        save.Click += async (_, _) =>
+        {
+            try
+            {
+                var accepted = await session.CommitAsync((value, _) => Task.FromResult<Shipment?>(value));
+                status.Text = accepted ? "Saved" : "No changes or invalid input";
+            }
+            catch (ArgumentException) { status.Text = "Check the delivery interval"; }
+        };
+        actions.Controls.AddRange(new Control[] { update, reset, save, status });
+        window.Controls.Add(split);
+        window.Controls.Add(actions);
+        Application.Run(window);
+
+        void Check()
+        {
+            var panel = (FlowLayoutPanel)forms.Controls[0];
+            var stack = (W.StackPanel)((W.ScrollViewer)wpf.Content).Content;
+            IEnumerable<TextBox> Left(string name) => panel.Controls.OfType<FlowLayoutPanel>()
+                .SelectMany(p => p.Controls.OfType<TextBox>()).Where(b => b.AccessibleName == name);
+            IEnumerable<W.TextBox> Right(string name) => stack.Children.OfType<W.StackPanel>()
+                .SelectMany(p => p.Children.OfType<W.TextBox>()).Where(b => AutomationProperties.GetName(b) == name);
+            static void Assert(bool ok, string message)
+            {
+                if (!ok) throw new InvalidOperationException(message);
+            }
+            Assert(Left("Id").First().ReadOnly && Right("Total").First().IsReadOnly, "Key or calculation editable");
+            Left("Price").First().Text = "12";
+            Assert(Right("Price").First().Text == "12" && Right("Total").First().Text == "24" &&
+                shipment.Parcels[0].Price == 5 && session.HasChanges, "WinForms to WPF");
+            var row = (W.StackPanel)Right("Price").First().Parent;
+            Assert(row.Children.OfType<W.TextBlock>().Any(t => t.Text.Contains("Original 5")), "Original missing");
+            row.Children.OfType<W.Button>().Single().RaiseEvent(new System.Windows.RoutedEventArgs(W.Button.ClickEvent));
+            Assert(!session.HasChanges && Left("Price").First().Text == "5", "Field undo");
+            Right("Price").Last().Text = "1e-";
+            Assert(Left("Price").Last().Text == "1e-" && session.HasInvalidInput, "Incomplete input");
+            Right("Price").Last().Text = "17";
+            Assert(!session.HasInvalidInput && Left("Price").Last().Text == "17", "Correction");
+            session.Fields.Fee.Set(-1m);
+            Assert(((W.StackPanel)Right("Fee").Single().Parent).Children.OfType<W.TextBlock>()
+                .Any(t => t.Text.Contains("Negative fee")), "Missing validation");
+            session.Revert();
+            session.Fields.Parcels.ByKey(7).Price.Set(9m);
+            Assert(Left("Price").First().Text == "9" && Right("Price").First().Text == "9", "External write");
+            mode = EditMode.ReadOnly;
+            session.Refresh();
+            Assert(Left("Price").First().ReadOnly && Right("Price").First().IsReadOnly, "Read only");
+            mode = EditMode.Disabled;
+            session.Refresh();
+            Assert(!Left("Price").First().Enabled && !Right("Price").First().IsEnabled, "Disabled");
+            mode = EditMode.Hidden;
+            session.Refresh();
+            Assert(!Left("Price").Any() && !Right("Price").Any(), "Hidden");
+            mode = EditMode.Editable;
+            session.Refresh();
+            Assert(!session.CommitAsync((_, _) => Task.FromResult<Shipment?>(null)).GetAwaiter().GetResult()
+                && session.HasChanges, "Rejected save");
+            Assert(session.CommitAsync((v, _) => Task.FromResult<Shipment?>(v)).GetAwaiter().GetResult()
+                && !session.HasChanges, "Save");
+            Left("Price").First().Text = "13";
+            session.Revert();
+            Assert(Right("Price").First().Text == "9", "New baseline");
+            var detached = Right("Price").First();
+            wpf.Dispose();
+            session.Fields.Parcels.ByKey(7).Price.Set(11m);
+            Assert(detached.Text == "9" && Left("Price").First().Text == "11", "Detach");
+            forms.Dispose();
+            session.Refresh();
+            Console.WriteLine("WinForms + WPF: 5 -> 12 -> 5 -> 9 (saved)");
+        }
+    }
+}

@@ -320,3 +320,11 @@ For flat tables on inactive tabs, PendingRows enumerates rows containing edits o
 Use `new EditorLayout<Shipment> { PageSize = 50 }` to show 50 rows per page. Zero (the default) shows all rows. Each view tracks its own page. Clipboard row numbers start at 1 on the current page. Reselect the range after navigation. Review, save and reset include other pages. Selecting an error opens its page. The [shipment example](../site/Playground/GeneratedEditorDemo.razor) lets you retry a failed save without losing edits.
 
 For simple tables, the editor scans keys in storage order and builds controls only for the current page and rows with edits or invalid input. Reading keys is linear in the row count. Policies or validation may require full evaluation, but the page still bounds the rendered rows.
+
+## Edit the same shipment on Windows
+
+In a .NET 10 Windows app, reference Immutive.StructuralView.WinForms or Immutive.StructuralView.Wpf for the chosen UI. The [Windows Playground](../examples/DesktopPlayground/Program.cs) hosts both in one window for comparison. Each package depends only on Editing and its transitive dependencies among StructuralView libraries.
+
+Pass the same session to both StructureEditor.Create methods. IEditVisitor enumerates the generated fields. Group and row keys become headings. Scalar fields use text boxes and non-nullable booleans use checkboxes. The session shares invalid input, original values, validation, undo and the save baseline. Each view owns its controls and focus. Large grids and rectangular paste are not supported here.
+
+Update the session, deliver notifications and dispose controls on the same UI thread. Call Refresh on the session when application state changes. Apply visibility rules to derived fields and authorize again at persistence. Dispose both controls when closing the window to unsubscribe.

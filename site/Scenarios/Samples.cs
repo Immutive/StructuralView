@@ -25,6 +25,12 @@ public static class Samples
         Case49.Example.Run,
     ];
 
+    public static string DesktopSource()
+    {
+        using var reader = new System.IO.StreamReader(typeof(Samples).Assembly.GetManifestResourceStream("DesktopExample")!);
+        return reader.ReadToEnd();
+    }
+
     public static int Count => Examples.Length;
 
     public static string Run(int number, int input)

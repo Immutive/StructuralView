@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 
-namespace Immutive.StructuralView.Blazor;
+namespace Immutive.StructuralView.Inputs;
 
 // Text entry deliberately avoids grouping separators and lossy display rounding.
 internal static class Scalar<V>

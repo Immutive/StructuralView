@@ -25,4 +25,7 @@
   <Project Path="tests/StructuralView.MetadataAcceptance/StructuralView.MetadataAcceptance.csproj" />
   <Project Path="tests/StructuralView.ViewKeys/StructuralView.ViewKeys.csproj" />
   <Project Path="tests/TypedPricing/TypedPricing.csproj" />
+  <Project Path="src/StructuralView.WinForms/StructuralView.WinForms.csproj" />
+  <Project Path="src/StructuralView.Wpf/StructuralView.Wpf.csproj" />
+  <Project Path="examples/DesktopPlayground/DesktopPlayground.csproj" />
 </Solution>

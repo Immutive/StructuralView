@@ -103,3 +103,9 @@ dotnet run --project tests/SelectionContracts -c Release -f net10.0
 Playground で[抽出した表を編集](design.ja.md)できます。先頭の商品に 8 と 2 を貼り付けると両方のセルが元のまま残ります。7 と 2 で再試行すると詳細と合計が連動します。
 
 [生成した出荷編集画面](design.ja.md)で単価に 1e- を入力し、言語・配置・入力部品を変更します。未完成の入力を保持したまま、エラー一覧から対象へ移動できます。
+
+[Windows Playground](../examples/DesktopPlayground/Program.cs) は出荷データの単価 5 を WinForms で 12 に変更し、WPF で 5 に戻します。プログラムから 9 に変更して保存すると、次の取消では 9 に戻ります。Windows で次のコマンドを実行します。自動検査には末尾に ` -- --check` を付けます。
+
+```shell
+dotnet run --project examples/DesktopPlayground -c Release
+```
