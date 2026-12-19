@@ -147,6 +147,8 @@ internal static class Program
             using var grouped = WpfGrid.CreateView(deliveries, orders.Source, [column], orderView, AddressPolicy, CultureInfo.InvariantCulture);
             filterOrders = true;
             deliveries.Refresh();
+            for (int j = 0; j < grouped.Columns.Count; j++)
+                Assert(grouped.ColumnFromDisplayIndex(j) == grouped.Columns[j], $"Column after refresh {j}");
             Assert(Summary(0).Contains("Osaka") && leftOrders.Rows[0].HeaderCell.Value?.ToString() == "Multiple"
                 && rightOrders.Items.Count == 2 && remote.Text == "Kyoto", "Independent row order");
             deliveries.Fields.Orders.ByKey(8).Price.Set(5m);

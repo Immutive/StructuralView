@@ -109,6 +109,9 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
                     Binding = new Binding($"[{j}].Text") { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.Explicit }
                 });
             }
+            // Initialize the display map before a refresh can clear unrealized columns.
+            // 初回描画前に列を再構築する場合も、先に表示順を確定しておく。
+            if (Columns.Count != 0) _ = ColumnFromDisplayIndex(0);
             values = data.Select(row => row.Select(_ => new Value()).ToArray()).ToArray();
             ItemsSource = values;
         }
