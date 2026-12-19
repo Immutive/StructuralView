@@ -53,6 +53,9 @@ public sealed partial class StructureGrid
         var (row, col) = Position();
         if (refreshing || At(row, col) is not { Children: { } children, Access.Focusable: true } item) return null;
         if (opened == item.Address) return editor;
+        // When switching rows the new selection already owns focus.
+        // 別の行を開く場合は、前の詳細を閉じても選択を戻さない。
+        opened = null;
         CloseDetail();
         opened = item.Address;
         editor = StructureEditor.Detail();
@@ -67,7 +70,7 @@ public sealed partial class StructureGrid
         editor = null;
         var address = opened;
         opened = null;
-        if (refreshing || detach == null) return;
+        if (address == null || refreshing || detach == null) return;
         for (int r = 0; r < data.Length; r++)
             for (int c = 0; c < data[r].Length; c++)
                 if (data[r][c]?.Address == address) { ReturnFocus(r, c); return; }

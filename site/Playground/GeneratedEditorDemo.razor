@@ -40,6 +40,7 @@
                 <option value="Disabled">@L("Disabled", "無効")</option>
                 <option value="Hidden">@L("Hidden", "非表示")</option>
             </select>
+            <label><input id="group-pages" type="checkbox" @bind="pageOrders" /> @L("One order per page", "1 ページに 1 注文")</label>
             <label><input id="group-redact" type="checkbox" @bind="hideSite" /> @L("Hide site", "拠点を隠す")</label>
             <label><input id="group-no-copy" type="checkbox" @bind="restrictSite" /> @L("Block site copying", "拠点のコピー禁止")</label>
             <button id="group-remove" disabled="@(addressMode != EditMode.Editable || deliveries.Fields.Orders.Count < 2)"
@@ -68,6 +69,7 @@
 @code {
     [Parameter] public bool Japanese { get; set; }
     private bool ja, comma, custom, customInput, accent, cents, round;
+    private bool pageOrders;
     private EditMode addressMode = EditMode.Editable;
     private bool hideSite, restrictSite;
     private readonly EditSession<Deliveries, DeliveriesStructureEditing.Fields0> deliveries =
@@ -85,6 +87,7 @@
         return new EditorLayout<Deliveries>
         {
             GroupColumns = [column],
+            PageSize = pageOrders ? 1 : 0,
             Columns = 2,
             Access = m => new(m.Id == column.Id ? addressMode :
                 m.Id == siteId && hideSite ? EditMode.Hidden : EditMode.Editable, m.Id != siteId || !restrictSite),
@@ -93,7 +96,8 @@
                 "ShipTo" => "配送先", "City" => "市区", "Site" => "拠点", "Floor" => "階",
                 "Orders" => "注文", "Price" => "単価", "Quantity" => "数量", _ => name
             } : name
-        }.Field(address.Site, new(Order: -1));
+        }.Field(address.Site, new(Order: -1))
+         .Field(address.Floor, new(Group: L("Building", "建物")));
     }
     private readonly EditorLayout<Shipment> paged = new() { Tabs = false, PageSize = 50 };
     private EditSession<Shipment, ShipmentStructureEditing.Fields0>? large;

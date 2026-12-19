@@ -45,7 +45,9 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
     {
         CurrentCell = new DataGridCellInfo(Items[row], Columns[col]);
         ScrollIntoView(Items[row], Columns[col]);
-        Focus();
+        UpdateLayout();
+        if (Columns[col].GetCellContent(Items[row])?.Parent is DataGridCell cell) cell.Focus();
+        else Focus();
     }
 
     protected override void OnPreviewMouseLeftButtonUp(MouseButtonEventArgs e)

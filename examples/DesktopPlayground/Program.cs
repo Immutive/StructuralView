@@ -140,6 +140,23 @@ internal static class Program
             addressMode = EditMode.ReadOnly;
             deliveries.Refresh();
             Assert(city.ReadOnly && remote.IsReadOnly, "Group read only");
+            // Replace the open detail, then close the replacement after a row move.
+            // 別の行の詳細に切り替え、行を移動してから閉じる。
+            leftOrders.CurrentCell = leftOrders.Rows[0].Cells[addressIndex];
+            rightOrders.CurrentCell = new W.DataGridCellInfo(rightOrders.Items[0], rightOrders.Columns[addressIndex]);
+            var nextLeft = leftOrders.OpenCurrentGroup() ?? throw new Exception("Missing second WinForms detail");
+            var nextRight = rightOrders.OpenCurrentGroup() ?? throw new Exception("Missing second WPF detail");
+            Assert(leftOrders.CurrentCell?.RowIndex == 0 && rightOrders.CurrentItem == rightOrders.Items[0],
+                "Switching details must preserve the new cell");
+            deliveries.Fields.Orders.Move(8, 1);
+            nextLeft.FindForm()!.Close();
+            System.Windows.Window.GetWindow(nextRight)!.Close();
+            Assert(leftOrders.CurrentCell == leftOrders.Rows[1].Cells[addressIndex] &&
+                rightOrders.CurrentItem == rightOrders.Items[1] && rightOrders.CurrentColumn == rightOrders.Columns[addressIndex],
+                "Return to the moved address cell");
+            Console.WriteLine("Group navigation: switch and restore moved cell");
+            leftAddress = leftOrders.OpenCurrentGroup() ?? throw new Exception("Reopen WinForms detail");
+            rightAddress = rightOrders.OpenCurrentGroup() ?? throw new Exception("Reopen WPF detail");
             addressMode = EditMode.Disabled;
             deliveries.Refresh();
             Assert(leftAddress.IsDisposed && !rightAddress.IsEnabled && leftOrders.OpenCurrentGroup() == null,
@@ -149,6 +166,7 @@ internal static class Program
             Assert(leftOrders.ColumnCount == 3 && rightOrders.Columns.Count == 3, "Hide group");
             addressMode = EditMode.Editable;
             deliveries.Refresh();
+            deliveries.Fields.Orders.Move(7, 1);
             leftOrders.ClearSelection();
             foreach (DataGridViewCell cell in leftOrders.Rows[0].Cells)
                 if (cell is DataGridViewButtonCell || !cell.ReadOnly) cell.Selected = true;

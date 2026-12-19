@@ -350,6 +350,6 @@ var layout = new EditorLayout<Deliveries> { GroupColumns = [column] };
 
 The text resolver uses formatted inputs for the current row. It returns null for hidden, copy-restricted, malformed or unrelated fields. Avoid reading the raw model separately in the summary callback. Changing the floor counts as a change even when the summary stays the same. A summary has no inverse parser, so the entire clipboard rectangle is rejected if it includes the group column.
 
-Blazor opens details below the table. Use Field to order inputs or replace individual controls. On [Windows](../examples/DesktopPlayground/Program.cs), pass the same columns to StructureGrid.CreateWithGroups to open a separate window. Use groups directly on the row. Tables inside these groups are unsupported.
+Blazor opens details below the table. Use Field to order inputs or replace individual controls. Fields with the same FieldStyle.Group heading appear together with their change and error counts. Changing pages keeps the detail bound to the original order. Closing it returns to the page that now contains that order and focuses its cell. On [Windows](../examples/DesktopPlayground/Program.cs), pass the same columns to StructureGrid.CreateWithGroups to open a separate window. Use groups directly on the row. Tables inside these groups are unsupported.
 
 Closing the detail keeps the shared draft. Read-only groups allow viewing. Disabling or hiding the group closes the detail. Moving a row preserves its target. Removing the row or starting a save closes the detail. Failed saves retain the draft.

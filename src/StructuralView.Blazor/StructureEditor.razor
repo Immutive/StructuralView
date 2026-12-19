@@ -187,9 +187,17 @@
         <fieldset class="sv-group-detail" @key="opened.Member.Address">
             <legend>@opened.Path @Count(children)</legend>
             <button type="button" class="sv-close-group" @ref="closeButton" @onclick="() => Close(opened)">@L("Close", "閉じる")</button>
-            <div class="sv-fields" style="--sv-columns:@Math.Clamp(Options.Columns, 1, 8)">
-                @foreach (var child in children) { @Control(child) }
-            </div>
+            @foreach (var sectionItems in children.GroupBy(i => i.Style.Group ?? ""))
+            {
+                @if (sectionItems.Key.Length == 0) { @DetailFields(sectionItems) }
+                else
+                {
+                    <fieldset @key="sectionItems.Key">
+                        <legend>@sectionItems.Key @Count(sectionItems)</legend>
+                        @DetailFields(sectionItems)
+                    </fieldset>
+                }
+            }
         </fieldset>
     }
     <div class="sv-actions">
@@ -250,6 +258,9 @@
             }
             else yield return item;
     }
+    private RenderFragment DetailFields(IEnumerable<Item> children) => @<div class="sv-fields" style="--sv-columns:@Math.Clamp(Options.Columns, 1, 8)">
+        @foreach (var child in children) { @Control(child) }
+    </div>;
     private string Count(IEnumerable<Item> items)
     {
         if (Options.GroupColumns.Count > 0) items = Leaves(items);
