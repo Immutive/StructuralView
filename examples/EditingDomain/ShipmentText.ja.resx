@@ -8,4 +8,8 @@
   <data name="Parcel_Quantity" xml:space="preserve"><value>数量</value></data>
   <data name="Parcel_Total" xml:space="preserve"><value>金額</value></data>
   <data name="Parcel_Quantity_Range" xml:space="preserve"><value>{0}は{1}～{2}の範囲で指定してください。</value></data>
+  <data name="Destination_City" xml:space="preserve"><value>市区</value></data>
+  <data name="Destination_Site" xml:space="preserve"><value>拠点</value></data>
+  <data name="Destination_Floor" xml:space="preserve"><value>階</value></data>
+  <data name="Destination_Floor_Range" xml:space="preserve"><value>{0}は{1}～{2}の範囲で指定してください。</value></data>
 </root>

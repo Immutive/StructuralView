@@ -36,7 +36,7 @@ public sealed partial class StructureSchemaGenerator
         b.AppendLine("if (validation) EnableValidation(); } }");
         b.AppendLine($"{visibility} static class {companion}Editing {{");
         b.AppendLine($"public static {session} BeginEdit(this {Api}StructureSchema<{model}> schema, {model} original, bool validation = true) => new(schema, original, validation);");
-        b.AppendLine($"public static {Api}Editing.EditDefinition<{model}, Fields0> Editor(this {Api}StructureSchema<{model}> schema, bool validation = true) => new(schema, value => BeginEdit(schema, value, validation));");
+        b.AppendLine($"public static {Api}Editing.EditDefinition<{model}, Fields0> Editor(this {Api}StructureSchema<{model}> schema) => new(schema, value => BeginEdit(schema, value));");
 
         foreach (var node in nodes)
         {
