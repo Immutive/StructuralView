@@ -12,7 +12,7 @@
 @{
     var view = Project();
     var pending = view.Items.Where(i => i.Pending).ToArray();
-    var problems = edit.Problems;
+    var problems = view.Problems;
     var errors = view.Items.Where(i => i.Invalid).ToArray();
     var changes = view.Items.Count(i => i.Changed) + view.Operations.Count;
     var tabs = view.Items.Select(i => i.Tab).Distinct().ToArray();
@@ -51,7 +51,18 @@
     }
     @foreach (var problem in problems)
     {
-        <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.Message)</p>
+        @if (problem.Target.Length == 0)
+        {
+            <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.Message)</p>
+        }
+        else if (!view.Items.Any(i => i.Member.Address == problem.Target))
+        {
+            <p role="alert">@L("A restricted or unavailable field needs attention.", "現在表示できない項目に確認が必要です。")</p>
+        }
+        else if (problem.Warning)
+        {
+            <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.Message)</p>
+        }
     }
     @if (view.Locked && !edit.IsSaving)
     {
@@ -78,7 +89,7 @@
     }
     else
     {
-        @foreach (var panel in visible.OrderBy(i => i.Style.Order).GroupBy(i => (i.Panel, i.Table)))
+        @foreach (var panel in visible.OrderBy(i => i.Style.Order).GroupBy(i => (i.Panel, i.Table, i.TableAddress)))
         {
             <fieldset>
                 <legend>@(panel.Key.Table ?? (panel.Key.Panel.Length == 0 ? view.General : panel.Key.Panel)) @Count(panel)</legend>
@@ -94,15 +105,40 @@
                 else
                 {
                     var columns = panel.DistinctBy(i => i.Member.Id).ToArray();
+                    var targets = columns.Where(i => i.Input != null).ToArray();
+                    var lines = panel.GroupBy(i => i.RowKey).Select(g => g.ToArray()).ToArray();
+                    var range = Selection(panel.Key.TableAddress, panel.Key.Panel);
+                    @if (targets.Length > 0)
+                    {
+                        <details class="sv-range">
+                            <summary>@L("Copy or paste a range", "範囲のコピーと貼り付け")</summary>
+                            <div class="sv-actions">
+                                <label>@L("First row", "開始行") <input type="number" min="1" max="@lines.Length" @bind="range.FromRow" /></label>
+                                <label>@L("Last row", "終了行") <input type="number" min="1" max="@lines.Length" @bind="range.ToRow" /></label>
+                                <label>@L("From", "開始列")
+                                    <select @bind="range.FromColumn">
+                                    @for (int n = 0; n < targets.Length; n++) { <option value="@(n+1)">@targets[n].Label</option> }
+                                    </select>
+                                </label>
+                                <label>@L("To", "終了列")
+                                    <select @bind="range.ToColumn">
+                                    @for (int n = 0; n < targets.Length; n++) { <option value="@(n+1)">@targets[n].Label</option> }
+                                    </select>
+                                </label>
+                                <button type="button" class="sv-copy" @onclick="() => Transfer(range, lines, targets, true)">@L("Copy", "コピー")</button>
+                                <button type="button" class="sv-paste" @onclick="() => Transfer(range, lines, targets, false)">@L("Paste", "貼り付け")</button>
+                            </div>
+                        </details>
+                    }
                     <div class="sv-scroll">
                         <table class="sv-table">
                             <thead><tr><th scope="col">@L("Row", "行")</th>
                             @foreach (var column in columns) { <th scope="col">@column.Label</th> }
                             </tr></thead>
                             <tbody>
-                            @foreach (var line in panel.GroupBy(i => i.Row))
+                            @foreach (var line in lines)
                             {
-                                <tr><th scope="row">@line.Key @Count(line)</th>
+                                <tr><th scope="row">@line.First().Row @Count(line)</th>
                                 @foreach (var column in columns)
                                 {
                                     <td>
@@ -124,7 +160,7 @@
     <div class="sv-actions">
         <button type="button" class="sv-reset" disabled="@(!dirty || edit.IsSaving)" @onclick="Reset">@L("Reset all", "すべて元に戻す")</button>
         <button type="button" class="sv-save" disabled="@(!edit.HasChanges || edit.HasInvalidInput || edit.IsSaving ||
-                view.Locked || errors.Length != 0 || problems.Any(p => !p.Warning) || OnCommit == null)"
+                ExternalUpdate || view.Locked || errors.Length != 0 || problems.Any(p => !p.Warning) || OnCommit == null)"
                 @onclick="() => Save(warnings)">
             @(warnings ? L("Accept warnings and save", "警告を確認して保存") : L("Save", "保存"))
         </button>
@@ -162,10 +198,11 @@
         return changed + invalid == 0 ? "" :
             L($"{changed} changed · {invalid} errors", $"変更 {changed} 件・エラー {invalid} 件");
     }
-    private Projection<T, TFields> Project() => new(edit, Options, prefix, Language, Culture, elements);
+    private Projection<T, TFields> Project() => new(edit, Options, prefix, Language, Culture, elements, ProblemText);
 
     protected override void OnParametersSet()
     {
+        revision++;
         if (Session == null)
         {
             if (Schema == null || Value == null) throw new InvalidOperationException("Supply Session or Schema and Value.");
@@ -191,8 +228,16 @@
         review = onlyChanges = false;
         tab = target = notice = null;
     }
-    private void Changed(object? sender, EventArgs args) => _ = InvokeAsync(() => { notice = null; StateHasChanged(); });
-    public void Dispose() { if (edit != null) edit.Changed -= Changed; }
+    private bool ExternalUpdate => Session == null &&
+        (!ReferenceEquals(Schema?.Schema, definition) || !ReferenceEquals(Value, source));
+    private void Changed(object? sender, EventArgs args) => _ = InvokeAsync(() => { revision++; notice = null; StateHasChanged(); });
+    public void Dispose()
+    {
+        revision++;
+        if (edit != null) edit.Changed -= Changed;
+        ranges.Clear();
+        elements.Clear();
+    }
     private async Task Leave(LocationChangingContext context)
     {
         if (!await JS.InvokeAsync<bool>("confirm", L("Discard unsaved edits?", "未保存の変更を破棄しますか？")))
@@ -220,14 +265,18 @@
     }
     private async Task Save(bool confirmed)
     {
-        if (OnCommit == null || edit.IsSaving) return;
+        if (ExternalUpdate || OnCommit == null || edit.IsSaving) return;
         var current = Project();
         if (current.Locked || current.Items.Any(i => i.Invalid)) return;
         try
         {
             var ok = confirmed ? await edit.CommitConfirmedAsync(OnCommit.Invoke) : await edit.CommitAsync(OnCommit.Invoke);
             notice = ok ? L("Saved", "保存しました") : L("Save rejected", "保存されませんでした");
-            if (ok) review = onlyChanges = false;
+            if (ok)
+            {
+                if (Session == null && ReferenceEquals(edit.Original, Value)) source = Value;
+                review = onlyChanges = false;
+            }
         }
         catch (Exception e) when (e is ArgumentException or OperationCanceledException || ExpectedError?.Invoke(e) == true)
         {
@@ -256,7 +305,28 @@
                 <input @ref="input.Element" id="@input.Id" type="checkbox" checked="@(input.Text == bool.TrueString)"
                     @onchange="e => input.Input(e.Value?.ToString() ?? string.Empty)" />
             }
-            else if (item.Kind!.IsEnum && !item.Kind.IsDefined(typeof(FlagsAttribute), false))
+            else if (item.Kind!.IsEnum && item.Kind.IsDefined(typeof(FlagsAttribute), false) &&
+                     Flags.Options(item.Kind).Any() && !input.Invalid)
+            {
+                var options = Flags.Options(item.Kind).ToArray();
+                var bits = Flags.Read(item.Kind, input);
+                <div role="group" aria-label="@item.Label">
+                    @foreach (var option in options)
+                    {
+                        <label>
+                            <input @ref="input.Element" type="checkbox" id="@(input.Id + "-" + option.Bit)"
+                                   checked="@((bits & option.Bit) != 0)"
+                                   @onchange="e => Flags.Toggle(item.Kind, input, option.Bit, e.Value is true)" />
+                            @(Options.Translate?.Invoke(item.Member, option.Name) ?? option.Name)
+                        </label>
+                    }
+                    @if ((bits & ~options.Aggregate(0UL, (b, o) => b | o.Bit)) != 0)
+                    {
+                        <small>@L("Unknown bits retained", "未知のビットを保持")</small>
+                    }
+                </div>
+            }
+            else if (item.Kind.IsEnum && !item.Kind.IsDefined(typeof(FlagsAttribute), false))
             {
                 <select @ref="input.Element" id="@input.Id" value="@input.Text" @onchange="e => input.Input(e.Value?.ToString() ?? string.Empty)">
                     @if (!Enum.GetNames(item.Kind).Contains(input.Text))
@@ -271,12 +341,17 @@
             }
             else
             {
-                <input @ref="input.Element" id="@input.Id" value="@input.Text" placeholder="@item.Style.Placeholder"
+                <input @ref="input.Element" id="@input.Id" type="@(item.Kind == typeof(DateOnly) ? "date" : "text")"
+                    value="@input.Text" placeholder="@item.Style.Placeholder"
                     aria-invalid="@Pressed(input.Invalid)" @onchange="e => input.Input(e.Value?.ToString() ?? string.Empty)" />
             }
             @if (item.Style.Hint != null) { <small>@item.Style.Hint</small> }
             @if (item.Nullable && input.Access.CanEdit)
             {
+                @if (item.Unset && item.Kind == typeof(string))
+                {
+                    <button type="button" class="sv-empty" @onclick="() => input.Input(string.Empty)">@L("Empty string", "空文字列")</button>
+                }
                 <button type="button" class="sv-null" disabled="@item.Unset" @onclick="() => item.Clear!()">
                     @(item.Unset ? L("Unset", "未設定") : L("Set null", "未設定にする"))
                 </button>

@@ -15,6 +15,7 @@
         <label><input id="auto-layout" type="checkbox" @bind="custom" /> @L("Regroup", "再配置")</label>
         <label><input id="auto-template" type="checkbox" @bind="customInput" /> @L("Custom price", "単価の独自入力")</label>
         <label><input id="auto-units" type="checkbox" @bind="cents" /> @L("Cents", "セント表示")</label>
+        <label><input id="auto-round" type="checkbox" @bind="round" /> @L("Round fee display", "送料を丸めて表示")</label>
         <label><input id="auto-accent" type="checkbox" @bind="accent" /> @L("Outline changes", "枠で強調")</label>
         <select id="auto-access" aria-label="@L("Price access", "単価の操作権限")" @bind="mode">
             <option value="Editable">@L("Editable", "編集可能")</option>
@@ -24,16 +25,17 @@
         </select>
         <button id="auto-batch" disabled="@(mode != EditMode.Editable)" @onclick="Update">@L("Update both prices", "単価を一括変更")</button>
     </div>
-    <StructureEditor Session="@session" Layout="@Layout()" OnCommit="@Accept" Language="@Language" Culture="@Numbers" />
+    <StructureEditor ProblemText="@TranslateProblem" Session="@session" Layout="@Layout()" OnCommit="@Accept" Language="@Language" Culture="@Numbers" />
     <details id="auto-minimal">
         <summary>@L("Delivery options · minimal configuration", "配送オプション・最小構成")</summary>
-        <StructureEditor Schema="@DeliveryOptions.StructureSchema.Editor()" Value="@initial" OnCommit="@AcceptOptions" />
+        <StructureEditor Schema="@DeliveryOptions.StructureSchema.Editor()" Value="@initial" OnCommit="@AcceptOptions"
+                         Language="@Language" Culture="@Numbers" Layout="@DeliveryLayout()" />
     </details>
 </section>
 
 @code {
     [Parameter] public bool Japanese { get; set; }
-    private bool ja, comma, custom, customInput, accent, cents;
+    private bool ja, comma, custom, customInput, accent, cents, round;
     private EditMode mode = EditMode.Editable;
     private readonly DeliveryOptions initial = new(false, Service.Economy, new(2026, 12, 20), null, Handling.Fragile);
     private readonly EditSession<Shipment, ShipmentStructureEditing.Fields0> session =
@@ -41,7 +43,14 @@
     private CultureInfo Language => CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US");
     private CultureInfo Numbers => CultureInfo.GetCultureInfo(comma ? "de-DE" : "en-US");
     private string L(string en, string jp) => ja ? jp : en;
-    protected override void OnInitialized() => ja = Japanese;
+    protected override void OnInitialized()
+    {
+        ja = Japanese;
+        session.ValidateWith(f => f.Window.Start.Value >= f.Window.End.Value
+            ? [f.Window.End.Problem("interval")] : []);
+    }
+    private string TranslateProblem(EditProblem problem) => problem.Message == "interval"
+        ? L("End must follow start", "終了は開始より後に指定してください") : problem.Message;
     private static Task<Shipment?> Accept(Shipment value, CancellationToken token) => Task.FromResult<Shipment?>(value);
     private static Task<DeliveryOptions?> AcceptOptions(DeliveryOptions value, CancellationToken token) =>
         Task.FromResult<DeliveryOptions?>(value);
@@ -54,12 +63,20 @@
         <input @ref="input.Element" id="@input.Id" aria-label="@input.Label" aria-invalid="@(input.Invalid ? "true" : "false")"
                value="@input.Text" @onchange="e => input.Input(e.Value?.ToString() ?? string.Empty)" />
     </div>;
+    private EditorLayout<DeliveryOptions> DeliveryLayout() => new()
+    {
+        Translate = (_, name) => ja ? name switch
+        {
+            "Days" => "日数", "Handling" => "取扱指定", "Fragile" => "割れ物", "Upright" => "天地無用",
+            "Insured" => "保険", "Service" => "配送種別", "Economy" => "通常", "Priority" => "優先",
+            "ShipDate" => "出荷日", _ => name
+        } : name
+    };
     private EditorLayout<Shipment> Layout()
     {
         var fields = Shipment.StructureFields;
         var price = fields.Parcels.All().Price;
         string priceId = session.FieldId(price);
-        string endId = session.FieldId(fields.Window.End);
         string totalId = session.FieldId(fields.Parcels.All().Total);
         var options = new EditorLayout<Shipment>
         {
@@ -74,8 +91,8 @@
                 "Fee" => "送料", "Id" => "番号", _ => name
             } : name,
             Access = m => new(m.Id == priceId || m.Id == totalId ? mode : EditMode.Editable),
-            Error = m => m.Id == endId && session.Fields.Window.Start.Value >= session.Fields.Window.End.Value
-                ? L("End must follow start", "終了は開始より後に指定してください") : null
+            Error = m => m.Id == session.Fields.Fee.Id && session.Fields.Fee.Value < 0
+                ? L("Fee cannot be negative", "送料は 0 以上で指定してください") : null
         };
         options.Field(price, new(Order: -2, Label: cents ? L("Price (¢)", "単価（セント）") : null,
             Template: customInput ? Price : null));
@@ -87,6 +104,9 @@
                 .Field(fields.Window.End, new(tab, panel, -1))
                 .Field(fields.Note, new(tab, panel, Hint: L("Optional", "任意"), Placeholder: L("Note", "備考")));
         }
+        if (round)
+            options.Convert(session.Fields.Fee, (v, c) => v.ToString("F3", c),
+                (s, c) => (decimal.TryParse(s, NumberStyles.Float, c, out var v), v));
         if (cents)
             options.Convert(session.Fields.Parcels.ByKey(7).Price,
                 (v, c) => (v * 100m).ToString("G29", c),

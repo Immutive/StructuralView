@@ -303,8 +303,8 @@ Editor() pairs the schema with the typed session factory. To share a session, su
 |---|---|
 | Text and numbers | Text entry without digit grouping. Culture-aware decimal and exponent input |
 | Boolean and enum | Checkbox and select. Unknown enum values are retained |
-| Flags | Comma-separated names when marked StructureSchemaScalar |
-| Date and duration | Round-trip text with ISO date formats |
+| Flags | Checkboxes for named single bits. Unknown bits survive toggles |
+| Date and duration | Date input for DateOnly and round-trip text with ISO date formats |
 | Nullable | Unset control. Conversion errors, null and zero remain distinct |
 | Required groups and keyed lists | Groups and tables with read-only keys and computed values |
 | Other | Unsupported scalar conversions are read-only. Unsupported editable shapes produce SVGEN002 |
@@ -312,3 +312,5 @@ Editor() pairs the schema with the typed session factory. To share a session, su
 EditorLayout controls placement, input components and access. Combine FieldStyle Tab, Group and Order with Columns and Flatten. Templates receive EditorInput with text, validation state and guarded input. Bind Element to the focus target. Convert pairs display units with input conversion. Untouched values retain their precision. Language controls labels and Culture controls value formatting. Actions support English and Japanese. Labels come from the schema and Translate.
 
 Review lists visible fields that differ under schema comparison and structural row operations. Apply visibility rules to derived fields, row keys and messages too. Access and ShowRow control presentation. Authorize saves at the persistence boundary and guard host actions that remove a component or tab. The built-in leave prompt covers Blazor navigation and browser unload.
+
+Use Copy or paste a range to select the first and last visible rows (one-based) and columns. Keys and computed columns are excluded. Custom inputs share the same conversion and access rules. Reselect if the session changes while reading the clipboard. Browser clipboard permission is required. Attach validation results with the field’s Problem method to navigate to an input across tabs. Counts distinguish errors from changes.

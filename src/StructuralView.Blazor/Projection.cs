@@ -9,6 +9,8 @@ internal sealed record Item(EditMember Member, string Label, string Tab, string 
     string? Before, string? After, bool Changed, bool Nullable, bool Unset, Action? Clear, Action? Undo,
     Type? Kind, string? Error)
 {
+    internal string? TableAddress { get; init; }
+    internal object? RowKey { get; init; }
     internal bool Invalid => Input?.Invalid == true || Error != null;
     internal bool Pending => Changed || Invalid;
 }
@@ -24,18 +26,26 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
     private readonly string prefix;
     private string group = "";
     private string? table;
-    private string? row;
+    private string? row, tableAddress;
+    private object? rowKey;
     private string trail = "";
     private Func<EditAccess> parent = () => new(EditMode.Editable);
+    internal IReadOnlyList<EditProblem> Problems { get; }
+    private readonly Dictionary<string, string> errors = new();
     internal List<Item> Items { get; } = [];
     internal List<string> Operations { get; } = [];
     internal bool Locked { get; private set; }
     internal string General => language.TwoLetterISOLanguageName == "ja" ? "基本" : "General";
 
     internal Projection(EditSession<T, F> session, EditorLayout<T> layout, string prefix,
-        CultureInfo language, CultureInfo culture, Dictionary<string, ElementReference> elements)
+        CultureInfo language, CultureInfo culture, Dictionary<string, ElementReference> elements,
+        Func<EditProblem, string>? translate)
     {
         this.elements = elements;
+        Problems = session.Problems;
+        foreach (var problem in Problems)
+            if (!problem.Warning && problem.Target.Length > 0)
+                errors.TryAdd(problem.Target, translate?.Invoke(problem) ?? problem.Message);
         (this.layout, this.session, this.prefix, this.language, this.culture) =
             (layout, session, prefix, language, culture);
         foreach (var entry in layout.Styles) styles[session.FieldId(entry.Selection)] = entry.Style;
@@ -63,7 +73,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         (bool, V) Parse(string value) => converter == null ? Scalar<V>.Parse(value, culture) : converter.Parse(value, culture);
         var cell = field.Bind(Policy, Format, converter != null || Scalar<V>.Supported ? Parse : null);
         if (!cell.Access.CanEdit && field.IsChanged) Locked = true;
-        string? error = layout.Error?.Invoke(m);
+        string? error = errors.GetValueOrDefault(m.Address) ?? layout.Error?.Invoke(m);
         var input = new EditorInput(new(elements, prefix + m.Address.Replace('/', '-'), label, cell, error));
         void Clear() { if (nullable && cell.Access.CanEdit) field.Set(default!); }
         void Undo() { if (cell.Access.CanEdit) field.Revert(); }
@@ -71,7 +81,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
             value is string { Length: 0 } ? "\"\"" : Scalar<V>.Format(value, culture);
         Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style, input, null,
             Exact(field.OriginalValue), Exact(field.Value), field.IsChanged, nullable,
-            nullable && field.Value is null && field.InvalidText == null, Clear, Undo, Scalar<V>.Type, error));
+            nullable && field.Value is null && field.InvalidText == null, Clear, Undo, Scalar<V>.Type, error) { TableAddress = tableAddress, RowKey = rowKey });
     }
 
     public void Display<V>(EditMember m, Func<V> read)
@@ -83,7 +93,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         try { text = Scalar<V>.Format(read(), culture); }
         catch (ArgumentException) { text = "—"; }
         Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style,
-            null, text, null, null, false, false, false, null, null, null, null));
+            null, text, null, null, false, false, false, null, null, null, null) { TableAddress = tableAddress, RowKey = rowKey });
     }
 
     public void Group(EditMember m, IEditFields fields)
@@ -100,11 +110,12 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
     public void Table<K, V, R>(EditMember m, EditRows<K, V, R> rows)
         where K : notnull where R : IEditFields
     {
-        var previous = (table, row, trail, parent, group);
+        var previous = (table, row, trail, parent, group, tableAddress, rowKey);
         var ancestor = parent;
         Func<EditAccess> policy = () => ancestor().Restrict(Access(m));
         var name = Name(m);
         table = Join(trail, name);
+        tableAddress = m.Address;
         group = "";
         foreach (var delta in rows.Changes())
         {
@@ -127,9 +138,10 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
             string caption = key.ToString()!;
             parent = () => layout.ShowRow?.Invoke(m, caption) == false ? default : policy();
             row = caption;
+            rowKey = key;
             trail = $"{table} [{caption}]";
             rows.ByKey(key).Visit(this);
         }
-        (table, row, trail, parent, group) = previous;
+        (table, row, trail, parent, group, tableAddress, rowKey) = previous;
     }
 }

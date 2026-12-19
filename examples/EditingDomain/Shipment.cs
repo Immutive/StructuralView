@@ -54,4 +54,4 @@ public enum Service { Economy, Priority }
 
 [GenerateStructureSchema("delivery-options"), GenerateStructureEdits]
 public sealed record DeliveryOptions(bool Insured, Service Service, DateOnly ShipDate, int? Days,
-    [property: StructureSchemaScalar] Handling Handling);
+    Handling Handling);

@@ -24,3 +24,6 @@
 .sv-editor .sv-diff td { white-space: pre-wrap; overflow-wrap: anywhere }
 .sv-editor :focus-visible { outline: 3px solid #216fd2; outline-offset: 2px }
 @container (max-width: 34rem) { .sv-editor .sv-fields { grid-template-columns: 1fr } }
+.sv-editor .sv-range input[type=number] { width: 5em }
+.sv-editor .sv-range summary { cursor: pointer }
+.sv-editor [role=group] label { margin-inline-end: 1em }

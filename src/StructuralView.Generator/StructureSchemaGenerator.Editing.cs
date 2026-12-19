@@ -108,7 +108,7 @@ public sealed partial class StructureSchemaGenerator
                     if (parameters.Contains(m)) b.AppendLine($"public {t} {name} => {value};");
                     args[m] = read;
                 }
-                else if (m.Kind == Kind.Scalar)
+                else if (m.Kind is Kind.Scalar or Kind.Flags)
                 {
                     b.AppendLine($"public {Api}Editing.EditField<{t}> {name} => scope.Field<{t}>({j}, {id}, {value});");
                     var nullable = m.Type.NullableAnnotation == NullableAnnotation.Annotated ||

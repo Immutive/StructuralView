@@ -29,6 +29,12 @@ public sealed class EditField<T>
         Func<string, (bool Success, T Value)>? parse = null) =>
         EditCell.Bind(cursor.Draft, this, access, format, parse);
 
+    public EditProblem Problem(string message, bool warning = false)
+    {
+        _ = cursor.Find(); // Reject stale row and generation before attaching a diagnostic.
+        return new(Address, message, warning);
+    }
+
     public void Set(T value)
     {
         cursor.CheckField(id);
