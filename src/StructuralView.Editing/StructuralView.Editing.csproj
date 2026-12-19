@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../StructuralView/StructuralView.csproj" />
+    <ProjectReference Include="../StructuralView.Validation/StructuralView.Validation.csproj" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Update="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>

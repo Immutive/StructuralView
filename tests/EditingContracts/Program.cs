@@ -14,6 +14,7 @@ static void Reject(Action action)
 }
 
 await ValidationBaseline.Run();
+await DeclaredValidation.Run();
 Check(typeof(Shipment).Assembly != typeof(Program).Assembly, "Separate application");
 Check(!typeof(StructureSchema).Assembly.GetReferencedAssemblies().Any(a =>
     a.Name!.Contains("Editing") || a.Name.Contains("AspNetCore")), "Core dependency");
@@ -362,8 +363,8 @@ internal static class ValidationBaseline
             return Task.FromResult<Shipment?>(value);
         }
         edit.Fields.Window.Start.Set(30);
-        // P0 reproducer. Replace this assertion when pre-build validation lands in P3.
-        // P3 の構築前検証で、この再現条件を拒否結果の検査に置き換える。
+        // A session without opt-in retains its original behavior.
+        // 宣言的検証を有効にしない場合は既存動作を保つ。
         try
         {
             await edit.CommitAsync(Save);

@@ -30,7 +30,11 @@ public static class StructureValidation
 {
     [RequiresUnreferencedCode("Preserve model members, validation attributes and rule methods.")]
     public static StructureValidationResult Validate<T>(this StructureSchema<T> schema, T model,
-        bool useGeneratedRules = true)
+        bool useGeneratedRules = true) => ValidateSnapshot(schema, model, useGeneratedRules, null);
+
+    [RequiresUnreferencedCode("Preserve model members, validation attributes and rule methods.")]
+    internal static StructureValidationResult ValidateSnapshot<T>(StructureSchema<T> schema, T model,
+        bool useGeneratedRules, IReadOnlyDictionary<string, object?>? checkedValues)
     {
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(model);
@@ -43,10 +47,9 @@ public static class StructureValidation
         {
             if (!active.Add(instance)) throw new InvalidOperationException($"Cycle at {path}");
             var type = instance.GetType();
-            var available = type.GetMembers(BindingFlags.Public | BindingFlags.Instance)
-                .Where(m => m is FieldInfo || m is PropertyInfo { GetMethod.IsPublic: true } p && p.GetIndexParameters().Length == 0)
-                .Where(m => !m.IsDefined(typeof(StructureSchemaIgnoreAttribute)))
-                .ToDictionary(m => m.GetCustomAttribute<StructureSchemaMemberIdAttribute>()?.Id ?? m.Name);
+            var available = Members(type);
+            bool AlreadyChecked(string target, object? value) =>
+                checkedValues != null && checkedValues.TryGetValue(target, out var prior) && Equals(prior, value);
             var values = new Dictionary<string, (Type Type, object? Value, string Path)>();
             var context = new ValidationContext(instance);
             foreach (var field in schema.GetFields(parent))
@@ -59,7 +62,8 @@ public static class StructureValidation
                 var target = path + "/" + Escape(field.MemberId ?? field.Id);
                 values.Add(member.Name, (declared, value, target));
                 foreach (var attribute in member.GetCustomAttributes<ValidationAttribute>())
-                    Check(attribute, new ValidationContext(instance) { MemberName = member.Name }, value, target);
+                    if (!ValueOnly(attribute) || !AlreadyChecked(target, value))
+                        Check(attribute, new ValidationContext(instance) { MemberName = member.Name }, value, target);
                 if (value is null || field.Kind == StructureFieldKind.Scalar) continue;
                 if (field.Kind == StructureFieldKind.Group) Walk(value, field, target);
                 else if (value is IEnumerable rows)
@@ -88,7 +92,8 @@ public static class StructureValidation
                     }
                 }
             }
-            EvaluateRules(type, values, issues, useGeneratedRules);
+            EvaluateRules(type, values, issues, useGeneratedRules, rule =>
+                !rule.Members.All(name => values.TryGetValue(name, out var v) && AlreadyChecked(v.Path, v.Value)));
             foreach (var attr in type.GetCustomAttributes<ValidationAttribute>())
                 Check(attr, context, instance, path);
             if (instance is IValidatableObject validatable)
@@ -111,17 +116,32 @@ public static class StructureValidation
         }
     }
 
+    [RequiresUnreferencedCode("Preserve schema members.")]
+    internal static Dictionary<string, MemberInfo> Members(Type type) =>
+        type.GetMembers(BindingFlags.Public | BindingFlags.Instance)
+            .Where(m => m is FieldInfo || m is PropertyInfo { GetMethod.IsPublic: true } p && p.GetIndexParameters().Length == 0)
+            .Where(m => !m.IsDefined(typeof(StructureSchemaIgnoreAttribute)))
+            .ToDictionary(m => m.GetCustomAttribute<StructureSchemaMemberIdAttribute>()?.Id ?? m.Name);
+
+    // Only built-in, context-free attributes may run before construction.
+    // 元のモデルを候補としてカスタム属性に渡さない。
+    internal static bool ValueOnly(ValidationAttribute attribute) =>
+        attribute.GetType().Assembly == typeof(RequiredAttribute).Assembly &&
+        attribute is RequiredAttribute or RangeAttribute or RegularExpressionAttribute or StringLengthAttribute
+            or MinLengthAttribute or MaxLengthAttribute or LengthAttribute;
+
     // Rule evaluation consumes typed values only. No model instance is needed.
     // 項目間ルールは型と値だけで判定し、モデルの構築を必要としない。
     [RequiresUnreferencedCode("Preserve validation rule methods.")]
     internal static void EvaluateRules(Type type,
         IReadOnlyDictionary<string, (Type Type, object? Value, string Path)> values,
-        List<StructureViolation> issues, bool useGeneratedRules)
+        List<StructureViolation> issues, bool useGeneratedRules, Func<StructureRuleAttribute, bool> include)
     {
         foreach (var rule in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
         {
             if (rule.GetCustomAttribute<StructureRuleAttribute>() is not { } attr) continue;
             var parameters = rule.GetParameters();
+            if (!include(attr)) continue;
             if (!rule.IsStatic || rule.IsGenericMethod || rule.ReturnType != typeof(bool) ||
                 attr.Members.Count == 0 || parameters.Length != attr.Members.Count ||
                 attr.Members.Where((name, i) => !values.TryGetValue(name, out var v) || v.Type != parameters[i].ParameterType).Any())
@@ -144,5 +164,5 @@ public static class StructureValidation
         }
     }
 
-    private static string Escape(string segment) => segment.Replace("~", "~0").Replace("/", "~1");
+    internal static string Escape(string segment) => segment.Replace("~", "~0").Replace("/", "~1");
 }

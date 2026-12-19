@@ -6,23 +6,26 @@ namespace EditingDomain;
 [GenerateStructureSchema("shipment"), GenerateStructureEdits]
 public sealed record Shipment(DeliveryWindow Window, ImmutableArray<Parcel> Parcels, decimal Fee, string? Note);
 
-public sealed record Parcel([property: StructureSchemaKey] int Id, decimal Price, int Quantity)
+public sealed record Parcel([property: StructureSchemaKey] int Id, decimal Price, [property: System.ComponentModel.DataAnnotations.Range(1, 999)] int Quantity)
 {
     public decimal Total => Price * Quantity;
 }
 
-// Validate the whole interval once when the candidate is built.
-// 候補を作る時点で、期間全体を一度検証する。
-public sealed class DeliveryWindow
+// Share the ordering rule between the draft and the constructor.
+// 編集途中とコンストラクタで同じ前後関係の制約を使う。
+[GenerateStructureValidation]
+public sealed partial class DeliveryWindow
 {
     public int Start { get; }
     public int End { get; }
+    [StructureRule(nameof(Start), nameof(End), Code = "InvalidRange", ErrorMessage = "Start must precede end.")]
+    private static bool Ordered(int start, int end) => start < end;
     public DeliveryWindow(int start) : this(start, checked(start + 1)) { }
 
     [StructureConstructor]
     public DeliveryWindow(int start, int end)
     {
-        if (start >= end) throw new ArgumentOutOfRangeException(nameof(start));
+        if (!Ordered(start, end)) throw new ArgumentOutOfRangeException(nameof(start));
         Start = start;
         End = end;
     }

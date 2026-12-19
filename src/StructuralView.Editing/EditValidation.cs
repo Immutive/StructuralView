@@ -1,0 +1,102 @@
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using System.Globalization;
+
+namespace Immutive.StructuralView.Editing;
+
+// Schema paths identify validation results. UI controls bind to session addresses.
+// スキーマ上のパスをセッション内の行移動に影響されないアドレスに対応付ける。
+internal sealed class EditValidation<T>(StructureSchema<T> schema)
+{
+    private readonly Dictionary<string, string> addresses = new();
+    private readonly Dictionary<string, object?> checkedValues = new();
+    private readonly List<StructureViolation> issues = [];
+
+    [RequiresUnreferencedCode("Preserve validation metadata.")]
+    internal void Read(IEditFields fields) => new Reader(this, typeof(T), null, "$").Read(fields);
+
+    [RequiresUnreferencedCode("Preserve validation metadata.")]
+    internal void Complete(T candidate) =>
+        issues.AddRange(StructureValidation.ValidateSnapshot(schema, candidate, true, checkedValues).Issues);
+
+    internal StructureValidationResult Result => new(issues);
+
+    internal IEnumerable<EditProblem> Problems => issues.SelectMany(issue =>
+        issue.Targets.Select(path => new EditProblem(addresses.GetValueOrDefault(path, ""), issue.Message, issue.Warning)));
+
+    private IEnumerable<StructureFieldInfo> Children(StructureFieldInfo? parent) => schema.GetFields(parent);
+
+    [RequiresUnreferencedCode("Preserve validation metadata.")]
+    private sealed class Reader(EditValidation<T> owner, Type type, StructureFieldInfo? parent, string path) : IEditVisitor
+    {
+        private readonly Dictionary<string, StructureFieldInfo> fields = owner.Children(parent).ToDictionary(f => f.Id);
+        private readonly Dictionary<string, MemberInfo> members = StructureValidation.Members(type);
+        private readonly Dictionary<string, (Type Type, object? Value, string Path)> values = new();
+
+        internal void Read(IEditFields source)
+        {
+            source.Visit(this);
+            // A conversion error defers dependent rules. Calculated values require a built instance.
+            // 変換できない値に依存する規則は保留し、計算項目は構築後に検証する。
+            StructureValidation.EvaluateRules(type, values, owner.issues, true,
+                rule => rule.Members.All(values.ContainsKey));
+        }
+
+        private (MemberInfo Member, string Path) Resolve(EditMember field)
+        {
+            var id = fields[field.Id].MemberId ?? throw new NotSupportedException(field.Id);
+            var target = path + "/" + StructureValidation.Escape(id);
+            owner.addresses.Add(target, field.Address);
+            return (members[id], target);
+        }
+
+        public void Field<V>(EditMember member, EditField<V> field, bool nullable)
+        {
+            var (info, target) = Resolve(member);
+            if (field.InvalidText is not null) return;
+            var value = field.Value;
+            values.Add(info.Name, (typeof(V), value, target));
+            owner.checkedValues.Add(target, value);
+            foreach (var attribute in info.GetCustomAttributes<ValidationAttribute>())
+            {
+                if (!StructureValidation.ValueOnly(attribute)) continue;
+                var context = new ValidationContext(this) { DisplayName = info.Name, MemberName = info.Name };
+                if (attribute.GetValidationResult(value, context) is { } result)
+                    owner.issues.Add(new(attribute.GetType().Name, result.ErrorMessage ?? info.Name, [target], false));
+            }
+        }
+
+        public void Display<V>(EditMember member, Func<V> read)
+        {
+            var (info, target) = Resolve(member);
+            // Calling a calculated display accessor can reconstruct the invalid model.
+            if (info.IsDefined(typeof(StructureSchemaKeyAttribute)))
+            {
+                var value = read();
+                values.Add(info.Name, (typeof(V), value, target));
+                owner.checkedValues.Add(target, value);
+            }
+        }
+
+        public void Group(EditMember member, IEditFields group)
+        {
+            var (info, target) = Resolve(member);
+            var child = info is PropertyInfo p ? p.PropertyType : ((FieldInfo)info).FieldType;
+            new Reader(owner, child, fields[member.Id], target).Read(group);
+        }
+
+        public void Table<K, V, F>(EditMember member, EditRows<K, V, F> rows, bool scalarRows)
+            where K : notnull where F : IEditFields
+        {
+            var (_, target) = Resolve(member);
+            var element = owner.Children(fields[member.Id]).Single(f => !f.IsMapKey);
+            foreach (var key in rows.Keys())
+            {
+                var row = target + "/" + StructureValidation.Escape(Convert.ToString(key, CultureInfo.InvariantCulture)!);
+                owner.addresses.Add(row, member.Address);
+                new Reader(owner, typeof(V), element, row).Read(rows.ByKey(key));
+            }
+        }
+    }
+}
