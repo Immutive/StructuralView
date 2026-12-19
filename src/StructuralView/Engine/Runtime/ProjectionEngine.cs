@@ -271,7 +271,8 @@ internal static class ProjectionEngine
 
     private static SourceTree Build(ProjectionSource source,bool changesOnly)
     {
-        if (source.Before is not StructureNode.Group && source.After is not StructureNode.Group)
+        if ((changesOnly && source.OrderOnly) ||
+            (source.Before is not StructureNode.Group && source.After is not StructureNode.Group))
             return new(source, []);
         ImmutableArray<SourceTree>.Builder? children = null;
         foreach (var child in source.EnumerateChildren(changesOnly))
@@ -306,7 +307,7 @@ internal static class ProjectionEngine
     {
         if (side == ProjectionSide.Before)
         {
-            coverage.BeforeRows = new(ReferenceEqualityComparer.Instance);
+            coverage.BeforeRows = new(rows.Count, ReferenceEqualityComparer.Instance);
             foreach (var row in rows)
                 if (row.Source.After is not null) coverage.BeforeRows.Add(row.Source, coverage.BeforeRows.Count);
             return;
@@ -376,7 +377,7 @@ internal static class ProjectionEngine
             return [new(tree.Source,origin,root ? [] : [new(origin.Node.Segment,"",origin)],[],null)];
         // Use the actual source-side order for unordered groups too. Alignment
         // enumerates object matches by comparison ID, not source display order.
-        var children = new List<(SourceTree Tree, ProjectionRule Rule, int Position)>(
+        var children = new List<(SourceTree Tree, ProjectionRule Rule, int Position, ProjectionOrigin Origin)>(
             Math.Min(tree.Children.Length, group.Children.Length));
         Dictionary<StructureNode,int>? order = null;
         if (group.Layout is null && group.Kind is not (GroupKind.Sequence or GroupKind.KeyedSequence))
@@ -393,7 +394,7 @@ internal static class ProjectionEngine
                 ?? order![item.Node];
             sorted &= !childRule.Order.HasValue &&
                 (children.Count == 0 || children[^1].Position < position);
-            children.Add((child,childRule,position));
+            children.Add((child,childRule,position,item));
         }
         if (!sorted)
             children.Sort(static (x,y) =>
@@ -406,6 +407,18 @@ internal static class ProjectionEngine
         var output=ImmutableArray.CreateBuilder<ProjectedNode>(children.Count);
         foreach(var child in children)
         {
+            // A terminal row already has its final position. Avoid a temporary
+            // subtree and a second node for WithPosition, including empty groups.
+            if (child.Tree.Children.IsEmpty && rule.Shape != ProjectionShape.AsEntries &&
+                child.Rule is { Ignore: false, Flatten: false, Shape: ProjectionShape.Original } &&
+                child.Tree.Source.DirectChange is not Change.Reordered)
+            {
+                Mark(child.Tree.Source,coverage,true);
+                var item = child.Origin;
+                output.Add(new ProjectedNode(child.Tree.Source,item,[new(item.Node.Segment,"",item)],[],
+                    output.Count,DisplayKey:rule.DisplayKey ?? (rule.Shape == ProjectionShape.AsList ? ListKey : null)));
+                continue;
+            }
             foreach(var row in Render(child.Tree,side,rules,coverage,false,group.Kind,child.Rule))
                 output.Add(rule.Shape == ProjectionShape.AsEntries
                     ? Entry(row,output.Count) : row.WithPosition(output.Count,

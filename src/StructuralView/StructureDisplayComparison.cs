@@ -42,6 +42,7 @@ public sealed class StructureDisplayChange
 public sealed partial class StructureDisplayComparison
 {
     private readonly E.ProjectedComparison comparison;
+    private readonly bool fullyPaired;
     private readonly Dictionary<E.ProjectedNode, DisplayTreeBuilder.Item> visible;
 
     internal StructureDisplayComparison(E.ProjectedComparison comparison, IEnumerable<StructureChange> changes,
@@ -71,6 +72,7 @@ public sealed partial class StructureDisplayComparison
         PartiallyVisibleChangeCount = summary.Partial;
         UnrepresentedChangeCount = summary.UnrepresentedVisible;
         int pairs = rows.Count(row => row.Before is not null && row.After is not null);
+        fullyPaired = pairs == rows.Length;
         visible = new(rows.Length + pairs);
         foreach (var pair in rows)
         {
@@ -160,6 +162,17 @@ public sealed partial class StructureDisplayComparison
 
     private IEnumerable<(StructureDisplayNode? Before, StructureDisplayNode? After)> Enumerate(E.ComparisonRowOrder order)
     {
+        // Only one-sided rows require insertion relative to the next match.
+        if (fullyPaired)
+        {
+            bool after = order == E.ComparisonRowOrder.After;
+            foreach (var node in (after ? After : Before).EnumerateNodes())
+            {
+                var peer = visible[node.Inner].Counterpart;
+                yield return after ? (peer, node) : (node, peer);
+            }
+            yield break;
+        }
         foreach (var pair in E.ProjectionTraversal.EnumerateRows(comparison, order))
             yield return (pair.Before is { } b ? visible[b].Result : null,
                           pair.After is { } a ? visible[a].Result : null);
