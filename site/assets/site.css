@@ -573,3 +573,13 @@ article .try-it:hover { background: #dceaff }
 .product-grid textarea { display: block; width: 100%; padding: 8px; border: 1px dashed #507481; border-radius: 6px }
 .product-grid .modified { background: #fff2ce; font-weight: bold }
 .product-grid [aria-invalid=true], .product-grid .grid-error { color: #9e2c11; border: 2px solid #9e2c11 }
+.product-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) }
+.product-grid .grid-tools { margin: 3px 0 }
+.product-grid :is(button, input:not([type=checkbox]), select) { border: 1px solid #c2cedb; border-radius: 6px; padding: 5px 9px }
+.product-grid button { color: var(--link); background: white; font-weight: 550 }
+.product-grid button:hover:not(:disabled) { background: var(--soft) }
+.product-grid #grid-save { color: white; background: var(--link) }
+.product-grid .grid-tools input[type=number] { width: 5.5em }
+.product-grid td input { text-align: right; font-variant-numeric: tabular-nums }
+.product-grid input[aria-invalid=true] { border-color: #9e2c11 }
+.product-grid #grid-result { color: var(--muted); min-height: 1.6em }

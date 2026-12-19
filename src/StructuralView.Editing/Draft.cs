@@ -54,6 +54,9 @@ internal sealed class Draft(DefinitionContext context, Action notify)
 internal sealed class Cursor(Draft draft, DefinitionPath path, Cursor? parent = null, int index = 0, Action? check = null)
 {
     internal Draft Draft => draft;
+    // Member slots and session row IDs identify a target independently of its display position.
+    internal string Address(int slot) => parent is null ? slot.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        : parent.Address(index) + "/" + slot.ToString(System.Globalization.CultureInfo.InvariantCulture);
     internal Cursor Member(int slot, string id, bool repeated = false)
     {
         DefinitionPath child = new([.. path.Steps, id]);

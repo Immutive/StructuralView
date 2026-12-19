@@ -238,4 +238,33 @@ first.Price.Input("501");
 Check(!await grid.CommitAsync((_, _) => throw new Exception("Warning")) &&
     await grid.CommitConfirmedAsync((v, _) => Task.FromResult<Dispatch?>(v)) &&
     grid.Paste(pair, "5\t1") == PasteResult.Stale, "Confirmed warning and expired view");
+var guarded = new ProductEditor();
+var firstRow = guarded.Bind(1, 7);
+Check(guarded.Session.Paste(new([[firstRow.Price, guarded.Bind(1, 7).Price]]), "2\t4") ==
+    PasteResult.Shape && firstRow.Price.Text == "5", "No duplicate target");
+guarded.SetExpress(true);
+Check(guarded.Session.Problems.Any(p => p.Message == "carrier") &&
+    !guarded.Carriers.Contains("Ground") && guarded.MaxFee == 10, "Required and options");
+guarded.SelectCarrier("Ground");
+Check(guarded.Session.Fields.Carrier.Value == null, "Unavailable choice");
+guarded.SelectCarrier("Air");
+Check(!guarded.Session.Problems.Any() && guarded.Session.Paste(new([[firstRow.Fee]]), "11") ==
+    PasteResult.Invalid && firstRow.Fee.Text == "1", "Conditional bounds");
+firstRow.Price.Input("6");
+int clone = guarded.Duplicate(1, 7)!.Value;
+var copied = guarded.Bind(1, clone);
+firstRow.Price.Input("4");
+Check(copied.Price.Text == "6" && copied.Id != firstRow.Id, "Duplicate takes a snapshot");
+var nested = guarded.Session.Fields.Depots.ByKey(1).Products;
+nested.Move(clone, 0);
+Check(nested.Keys()[0] == clone && copied.Price.Input("3"), "Move within nested group");
+nested.Revert(clone);
+Check(nested.Count == 2 && new EditRange([[copied.Price]]).Copy() is null, "Undo duplicate");
+var interval = schema.BeginEdit(original);
+EditCell Number(EditField<int> field) => field.Bind(() => new(EditMode.Editable), n => n.ToString(),
+    s => (int.TryParse(s, out var n), n));
+var times = new EditRange([[Number(interval.Fields.Window.Start), Number(interval.Fields.Window.End)]]);
+Check(interval.Paste(times, "25\t24", e => e is ArgumentOutOfRangeException) == PasteResult.Invalid &&
+    !interval.HasChanges && interval.Paste(times, "25\t30") == PasteResult.Applied,
+    "Validate complete interval with the domain constructor");
 Console.WriteLine("Editing contracts passed");

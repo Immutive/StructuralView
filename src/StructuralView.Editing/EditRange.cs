@@ -49,7 +49,7 @@ public sealed class EditRange
 
     internal void Apply(Draft draft, string text)
     {
-        var inputs = Decode(text);
+        var inputs = Decode(text, rows.Length, rows[0].Length);
         if (inputs.Count != rows.Length || inputs.Any(r => r.Count != rows[0].Length))
             throw new Rejected(PasteResult.Shape);
         void Check()
@@ -62,6 +62,9 @@ public sealed class EditRange
                 }
         }
         Check();
+        var destinations = new HashSet<string>(StringComparer.Ordinal);
+        if (rows.Any(row => row.Any(cell => !destinations.Add(cell.Address))))
+            throw new Rejected(PasteResult.Shape);
         for (int i = 0; i < rows.Length; i++)
             for (int j = 0; j < rows[i].Length; j++)
             {
@@ -73,13 +76,14 @@ public sealed class EditRange
         Check(); // Evaluate against the complete candidate, independent of column order.
     }
 
-    private static List<List<string>> Decode(string text)
+    private static List<List<string>> Decode(string text, int height, int width)
     {
         var result = new List<List<string>>();
         var row = new List<string>();
         int i = 0;
         while (true)
         {
+            if (result.Count >= height || row.Count >= width) throw new Rejected(PasteResult.Shape);
             var value = new StringBuilder();
             if (i < text.Length && text[i] == '"')
             {

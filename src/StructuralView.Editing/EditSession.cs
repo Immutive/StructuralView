@@ -11,6 +11,7 @@ public sealed class EditSession<T, TFields> where T : class
     private readonly Func<EditScope<T>, TFields> fields;
     private readonly Func<EditScope<T>, T> build;
     private Draft draft;
+    private Func<TFields, IEnumerable<EditProblem>>? validate;
     private EditScope<T> Root => new(Original, new Cursor(draft, new([])));
 
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -35,7 +36,6 @@ public sealed class EditSession<T, TFields> where T : class
     public event EventHandler? Changed;
     private void Notify() => Changed?.Invoke(this, EventArgs.Empty);
     public void Revert() => Root.Revert();
-    private Func<TFields, IEnumerable<EditProblem>>? validate;
     public IReadOnlyList<EditProblem> Problems => validate?.Invoke(Fields).ToArray() ?? [];
 
     public void ValidateWith(Func<TFields, IEnumerable<EditProblem>> rules)
@@ -49,24 +49,24 @@ public sealed class EditSession<T, TFields> where T : class
 
     public void Refresh() => draft.Publish();
 
-    public PasteResult Paste(EditRange range, string text)
+    public PasteResult Paste(EditRange range, string text, Func<Exception, bool>? expected = null)
     {
         ArgumentNullException.ThrowIfNull(range);
         ArgumentNullException.ThrowIfNull(text);
         if (IsSaving) return PasteResult.Denied;
         try
         {
-            Batch(_ =>
+            Batch(fields =>
             {
-                range.Apply(draft, text);
-                if (Problems.Any(p => !p.Warning)) throw new EditRange.Rejected(PasteResult.Invalid);
+                try { range.Apply(draft, text); }
+                catch (StaleEditException) { throw new EditRange.Rejected(PasteResult.Stale); }
+                if (Problems.Any(p => !p.Warning) || !TryBuild(out _, out _, expected))
+                    throw new EditRange.Rejected(PasteResult.Invalid);
             });
             return PasteResult.Applied;
         }
         catch (EditRange.Rejected e) { return e.Reason; }
-        catch (StaleEditException) { return PasteResult.Stale; }
     }
-
 
     /// <summary>Coalesce synchronous writes. An exception restores the prior draft.</summary>
     public void Batch(Action<TFields> update)

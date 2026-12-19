@@ -43,7 +43,7 @@ public sealed class Label
 }
 
 [GenerateStructureSchema("dispatch"), GenerateStructureEdits]
-public sealed record Dispatch(ImmutableArray<Depot> Depots);
+public sealed record Dispatch(ImmutableArray<Depot> Depots, bool Express = false, string? Carrier = null);
 
 public sealed record Depot([property: StructureSchemaKey] int Id, ImmutableArray<Product> Products);
 

@@ -13,6 +13,34 @@ public sealed class ProductEditor
             new(2, [new(7, "Bag", 3m, 1)])]));
     public EditAccess Access { get; private set; } = new(EditMode.Editable);
     public bool LimitFee { get; private set; } = true;
+    private int nextKey = 100;
+    public bool Express => Session.Fields.Express.Value;
+    public IReadOnlyList<string> Carriers => Express ? ["Air", "Courier"] : ["Ground", "Courier"];
+    public int MaxFee => Express ? 10 : 100;
+
+    public void SetExpress(bool value)
+    {
+        if (Access.CanEdit) Session.Fields.Express.Set(value);
+    }
+
+    public void SelectCarrier(string? value)
+    {
+        if (Access.CanEdit && (value is null || Carriers.Contains(value))) Session.Fields.Carrier.Set(value);
+    }
+
+    // Copy the current typed values, never the draft identity or validation errors.
+    // 現在の型付きの値だけを複製し、行の識別子や入力エラーは引き継がない。
+    public int? Duplicate(int depot, int key)
+    {
+        if (!Access.CanEdit) return null;
+        var products = Session.Fields.Depots.ByKey(depot).Products;
+        var row = products.ByKey(key);
+        if (products.Count >= 10 || row.Price.InvalidText != null || row.Fee.InvalidText != null) return null;
+        int id = checked(nextKey++);
+        products.Add(new(id, $"{row.Name.Value} ({id})", row.Price.Value, row.Fee.Value));
+        return id;
+    }
+
     public ProductEditor() => Session.ValidateWith(Validate);
 
     public void SetAccess(EditAccess access, bool limitFee)
@@ -35,7 +63,7 @@ public sealed class ProductEditor
                 ? EditMode.ReadOnly : EditMode.Editable)),
             n => n.ToString(CultureInfo.InvariantCulture),
             text => (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var n) &&
-                     n is >= 0 and <= 100, n));
+                     n >= 0 && n <= MaxFee, n));
         return new(depot, key, item.Name.Value, price, fee,
             () => Access.Visible ? item.Price.Value + item.Fee.Value : 0m);
     }
@@ -65,6 +93,8 @@ public sealed class ProductEditor
             if (fields.HasChanges) yield return new("", "locked");
             yield break;
         }
+        if (Express && fields.Carrier.Value is null || fields.Carrier.Value is { } carrier && !Carriers.Contains(carrier))
+            yield return new("grid-carrier", "carrier");
         foreach (var d in fields.Depots.Keys())
         {
             var products = fields.Depots.ByKey(d).Products;
@@ -77,7 +107,7 @@ public sealed class ProductEditor
                 if (!names.Add(p.Name.Value)) yield return new(target, "duplicate");
                 if (p.Price.InvalidText != null || p.Price.Value is < 0 or > 1000)
                     yield return new(target, "price");
-                if (p.Fee.InvalidText != null || p.Fee.Value is < 0 or > 100)
+                if (p.Fee.InvalidText != null || p.Fee.Value < 0 || p.Fee.Value > MaxFee)
                     yield return new($"fee-{d}-{k}", "fee");
                 if (LimitFee && p.Fee.IsChanged && p.Price.Value >= 8)
                     yield return new(target, "locked");

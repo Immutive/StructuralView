@@ -22,6 +22,8 @@ public sealed class EditField<T>
     public bool IsChanged => cursor.Find()?.Values?.ContainsKey(index) == true;
     public string? InvalidText => cursor.Find()?.Invalid?.GetValueOrDefault(index);
 
+    internal string Address => cursor.Address(index);
+
     public EditCell Bind(Func<EditAccess> access, Func<T, string> format,
         Func<string, (bool Success, T Value)>? parse = null) =>
         EditCell.Bind(cursor.Draft, this, access, format, parse);

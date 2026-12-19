@@ -26,11 +26,12 @@ public sealed class EditCell
     private readonly Func<bool> changed;
     private readonly Func<bool> invalid;
     internal bool IsText { get; }
+    internal string Address { get; }
 
-    internal EditCell(Draft owner, Func<EditAccess> access, Func<string> display,
+    private EditCell(Draft owner, string address, Func<EditAccess> access, Func<string> display,
         Func<string, bool>? write, Func<bool> changed, Func<bool> invalid, bool text)
-        => (Owner, this.access, this.display, this.write, this.changed, this.invalid, IsText) =
-            (owner, access, display, write, changed, invalid, text);
+        => (Owner, Address, this.access, this.display, this.write, this.changed, this.invalid, IsText) =
+            (owner, address, access, display, write, changed, invalid, text);
 
     public EditAccess Access => access();
     public string? Text => Access.Visible ? display() : null;
@@ -50,7 +51,7 @@ public sealed class EditCell
             var current = policy();
             return parse is null ? current.Restrict(new(EditMode.ReadOnly)) : current;
         }
-        return new(owner, Access, () => field.InvalidText ?? format(field.Value),
+        return new(owner, field.Address, Access, () => field.InvalidText ?? format(field.Value),
             parse is null ? null : s => field.SetInput(s, parse), () => field.IsChanged,
             () => field.InvalidText != null, typeof(T) == typeof(string));
     }

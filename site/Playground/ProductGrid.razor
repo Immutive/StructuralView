@@ -34,6 +34,25 @@
     @if (editor.Access.Visible)
     {
         <div class="grid-tools">
+            <label><input type="checkbox" id="grid-express" checked="@editor.Express" disabled="@(!editor.Access.CanEdit)"
+                          @onchange="e => editor.SetExpress((bool)e.Value!)" /> @T("Express", "速達")</label>
+            <label>@T("Carrier", "配送方法") @(editor.Express ? "*" : "")
+                <select id="grid-carrier" value="@(editor.Session.Fields.Carrier.Value ?? string.Empty)"
+                        required="@editor.Express" disabled="@(!editor.Access.CanEdit)" @onchange="Carrier">
+                    <option value="">@T("Choose", "未選択")</option>
+                    @if (editor.Session.Fields.Carrier.Value is { } old && !editor.Carriers.Contains(old))
+                    {
+                        <option disabled value="@old">@CarrierName(old) @T("(unavailable)", "（対象外）")</option>
+                    }
+                    @foreach (var carrier in editor.Carriers)
+                    {
+                        <option value="@carrier">@CarrierName(carrier)</option>
+                    }
+                </select>
+            </label>
+            <span>@T("Fee limit", "手数料上限") @editor.MaxFee</span>
+        </div>
+        <div class="grid-tools">
             <label>@T("Product", "商品") <input id="grid-search" @bind="filter" @bind:after="ResetPage" /></label>
             <label>@T("Min price", "最低単価") <input type="number" min="0" @bind="minimum" @bind:after="ResetPage" /></label>
             <label><input type="checkbox" @bind="sort" @bind:after="ResetPage" /> @T("Sort by amount", "金額順")</label>
@@ -72,6 +91,11 @@
             @{ var detail = editor.Bind(selected.Depot, selected.Id); }
             <span>@T("Detail", "詳細") · @detail.Name @T("price", "単価")</span>
             @Input(detail.Price, "grid-detail", T("Detail price", "詳細の単価"))
+            <button id="grid-duplicate" disabled="@(!editor.Access.CanEdit || detail.Price.IsInvalid || detail.Fee.IsInvalid ||
+                editor.Session.Fields.Depots.ByKey(selected.Depot).Products.Count >= 10)" @onclick="Duplicate">
+                @T("Duplicate product", "商品を複製")
+            </button>
+            <button id="grid-revert" disabled="@(!editor.Access.CanEdit)" @onclick="RevertRow">@T("Revert product", "商品単位で戻す")</button>
         </div>
         <div class="grid-tools">
             <label>@T("First row", "開始行") <input id="grid-start" type="number" min="1" max="@rows.Length" @bind="start" /></label>
@@ -142,7 +166,31 @@
         start <= i && i <= end && columns != (price ? "fee" : "price") ? "selected" : null;
     private void SelectAll(int count) => (start, end) = (1, count);
     private void ResetPage() => (start, end, page) = (1, 1, 0);
-    private void Reset() { editor.Session.Revert(); ResetPage(); status = ""; }
+    private void Carrier(ChangeEventArgs e) =>
+        editor.SelectCarrier(e.Value?.ToString() is { Length: > 0 } v ? v : null);
+    private string CarrierName(string value) => value switch
+    {
+        "Ground" => T("Ground", "陸送"),
+        "Air" => T("Air", "航空便"),
+        _ => T("Courier", "宅配便")
+    };
+    private void Duplicate()
+    {
+        if (editor.Duplicate(selected.Depot, selected.Id) is int id)
+        {
+            selected = (selected.Depot, id);
+            Reveal($"price-{selected.Depot}-{id}");
+        }
+    }
+    private void RevertRow()
+    {
+        if (!editor.Access.CanEdit) return;
+        var old = selected;
+        selected = (1, 7);
+        editor.Session.Fields.Depots.ByKey(old.Depot).Products.Revert(old.Id);
+        ResetPage();
+    }
+    private void Reset() { selected = (1, 7); editor.Session.Revert(); ResetPage(); status = ""; }
     private void Paste(EditRange? range, string? value)
     {
         if (range == null || value == null) return;
@@ -159,7 +207,8 @@
     {
         "high" => T("Check price above 500", "500 を超える単価を確認"),
         "price" => T("Enter a price from 0 to 1000", "単価は 0〜1000 で入力"),
-        "fee" => T("Enter a fee from 0 to 100", "手数料は 0〜100 で入力"),
+        "fee" => T($"Enter a fee from 0 to {editor.MaxFee}", $"手数料は 0〜{editor.MaxFee} で入力"),
+        "carrier" => T("Choose an available carrier", "利用できる配送方法を選択"),
         _ => T("Resolve the locked edit before saving", "保存前に編集制限を解除するか変更を取り消してください")
     };
     private void ChangeMode(ChangeEventArgs e) =>
@@ -169,6 +218,7 @@
     private void ChangeLimit(ChangeEventArgs e) => editor.SetAccess(editor.Access, (bool)e.Value!);
     private void Reveal(string target)
     {
+        if (target == "grid-carrier") { focus = target; return; }
         filter = "";
         minimum = 0;
         int i = Array.FindIndex(Rows(), r => target.EndsWith($"-{r.Depot}-{r.Id}", StringComparison.Ordinal));
@@ -178,7 +228,12 @@
     {
         if (focus is { } id) { focus = null; await JS.InvokeVoidAsync("focusProductCell", id); }
     }
-    private Task Save() => editor.Session.CommitConfirmedAsync((v, _) => Task.FromResult<Dispatch?>(v));
+    private Task Save()
+    {
+        static Task<Dispatch?> Accept(Dispatch v, CancellationToken _) => Task.FromResult<Dispatch?>(v);
+        return editor.Session.Problems.Any(p => p.Warning)
+            ? editor.Session.CommitConfirmedAsync(Accept) : editor.Session.CommitAsync(Accept);
+    }
     protected override void OnInitialized() => editor.Session.Changed += Refresh;
     private void Refresh(object? sender, EventArgs args) => _ = InvokeAsync(() =>
     {
