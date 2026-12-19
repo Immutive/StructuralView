@@ -50,7 +50,6 @@ internal sealed class CatalogPlan<TSource>
         CatalogVariantDescriptor? Variant=null, IInspectionEquality? Policy=null)
     {
         internal Type BasicType => Variant?.BasicType??Type;
-        internal bool IsNumeric => CatalogNumericType.IsNumeric(BasicType);
     }
 
     // Unlike leaf-derived metadata this includes empty groups and repeated
@@ -467,7 +466,6 @@ internal sealed class CatalogPlan<TSource>
         // Both roots share a single inspection, including its key index and failures.
         private readonly Lazy<StructureNode> logical = owner.policyFields.Length == 0
             ? root : new(() => ApplyPolicies(root.Value, owner.policyFields, 0));
-        internal StructureNode Root => root.Value;
         internal StructureNode LogicalRoot => logical.Value;
 
         private Dictionary<StructureNode.Group, Dictionary<Binding.Filter, DeferredInspectionList<bool>>>? filters;

@@ -116,7 +116,6 @@ internal sealed record KeyRule<T,TKey>(MemberInfo First, MemberInfo? Second,
     Func<IKeyAccessorSource<T>,Func<T,TKey>> BindKey) : IKeyRule<T> where TKey:notnull
 {
     public Type KeyType => typeof(TKey);
-    internal IInspectionEquality Policy => InspectionIdentity.CreateTyped(Comparer,PolicyId);
     public TPlan Bind<TPlan>(IKeyAccessorSource<T> accessors,IKeyPlanFactory<T,TPlan> factory)
         => factory.Keyed(BindKey(accessors),Comparer,PolicyId,
             Second is null?accessors.GetKeyFormatter(First):null,Second is null?First:null);
