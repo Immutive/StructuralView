@@ -37,7 +37,7 @@ edit.Batch(fields =>
 
 `ShipmentEditSession` is generated. Use `var` for local variables. To let Blazor own the session, use `<StructureEditor Schema="@Shipment.StructureSchema.Editor()" Value="@shipment" OnCommit="@Save" />`. Both validate declared rules by default. If you previously kept annotations on an unvalidated draft, opt out explicitly with `BeginEdit(shipment, validation: false)`.
 
-**Show one issue in two languages.** Apply `[StructuralResource(typeof(ShipmentText))]` to a [model](../examples/EditingDomain/Shipment.cs). Set a default with `[assembly: StructuralResource(typeof(ShipmentText))]` and override it on individual types. Use matching keys in the [neutral](../examples/EditingDomain/ShipmentText.resx) and [Japanese](../examples/EditingDomain/ShipmentText.ja.resx) files.
+**Show one issue in two languages.** Apply `[StructureDisplayResource(typeof(ShipmentText))]` to a [model](../examples/EditingDomain/Shipment.cs). Set a default with `[assembly: StructureDisplayResource(typeof(ShipmentText))]` and override it on individual types. Use matching keys in the [neutral](../examples/EditingDomain/ShipmentText.resx) and [Japanese](../examples/EditingDomain/ShipmentText.ja.resx) files.
 
 | Use | Resource key | English example |
 |---|---|---|

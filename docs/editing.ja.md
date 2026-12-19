@@ -37,7 +37,7 @@ edit.Batch(fields =>
 
 `ShipmentEditSession` は自動生成される型です。ローカル変数なら `var` も使えます。Blazor で画面に編集状態を管理させる場合は `<StructureEditor Schema="@Shipment.StructureSchema.Editor()" Value="@shipment" OnCommit="@Save" />` と書けます。どちらも宣言した規則を既定で検証します。従来、属性を付けたまま検証を行わなかったコードは `BeginEdit(shipment, validation: false)` を明示してください。
 
-**同じ違反を日英で表示する**　[配送モデル](../examples/EditingDomain/Shipment.cs)の型に `[StructuralResource(typeof(ShipmentText))]` を指定します。全モデルの既定値には `[assembly: StructuralResource(typeof(ShipmentText))]` を使い、例外だけ型に指定します。[既定言語](../examples/EditingDomain/ShipmentText.resx)と[日本語](../examples/EditingDomain/ShipmentText.ja.resx)のキーをそろえます。
+**同じ違反を日英で表示する**　[配送モデル](../examples/EditingDomain/Shipment.cs)の型に `[StructureDisplayResource(typeof(ShipmentText))]` を指定します。全モデルの既定値には `[assembly: StructureDisplayResource(typeof(ShipmentText))]` を使い、例外だけ型に指定します。[既定言語](../examples/EditingDomain/ShipmentText.resx)と[日本語](../examples/EditingDomain/ShipmentText.ja.resx)のキーをそろえます。
 
 | 対象 | リソースキー | 日本語の例 |
 |---|---|---|

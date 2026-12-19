@@ -24,22 +24,17 @@ public sealed class StructureDisplayAttribute : Attribute
     public StructureCollectionDisplay CollectionDisplay { get; init; }
 }
 
-/// <summary>この型またはアセンブリで宣言する項目と列挙値の表示名に使うリソースを指定します。</summary>
+/// <summary>この型またはアセンブリで宣言する項目・列挙値の表示名と検証メッセージに使うリソースを指定します。</summary>
 /// <param name="resourceType">名前空間と型名が埋め込みリソースの基底名に対応する型。</param>
 [AttributeUsage(AttributeTargets.Assembly | AttributeTargets.Class | AttributeTargets.Struct |
     AttributeTargets.Interface | AttributeTargets.Enum, Inherited = false)]
-public class StructureDisplayResourceAttribute(Type resourceType) : Attribute
+public sealed class StructureDisplayResourceAttribute(Type resourceType) : Attribute
 {
-    /// <summary>表示名を検索するリソースの型です。</summary>
+    /// <summary>表示名と検証メッセージを検索するリソースの型です。</summary>
     public Type ResourceType { get; } = resourceType ?? throw new ArgumentNullException(nameof(resourceType));
-    /// <summary>{Type}、{Member}、{Id}、{Namespace} を使ってキーを組み立てます。既定は {Type}_{Member} です。</summary>
+    /// <summary>{Type}、{Member}、{Id}、{Namespace} を使って表示名のキーを組み立てます。既定は {Type}_{Member} です。</summary>
     public string KeyPattern { get; init; } = E.DisplayResourcePattern.Default;
 }
-
-/// <summary>項目名と検証メッセージに共通のリソースを指定します。型の指定がアセンブリより優先されます。</summary>
-[AttributeUsage(AttributeTargets.Assembly | AttributeTargets.Class | AttributeTargets.Struct |
-    AttributeTargets.Interface | AttributeTargets.Enum, Inherited = false)]
-public sealed class StructuralResourceAttribute(Type resourceType) : StructureDisplayResourceAttribute(resourceType);
 
 /// <summary>個別の項目または列挙値の表示名に使うキーを指定します。</summary>
 /// <param name="key">他の項目と共用できるリソースキー。</param>

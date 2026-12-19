@@ -6,7 +6,7 @@ namespace EditingDomain;
 [GenerateStructureSchema("shipment"), GenerateStructureEdits]
 public sealed record Shipment(DeliveryWindow Window, ImmutableArray<Parcel> Parcels, decimal Fee, string? Note);
 
-[StructuralResource(typeof(ShipmentText))]
+[StructureDisplayResource(typeof(ShipmentText))]
 public sealed record Parcel([property: StructureSchemaKey] int Id, decimal Price, [property: System.ComponentModel.DataAnnotations.Range(1, 999)] int Quantity)
 {
     public decimal Total => Price * Quantity;
@@ -14,7 +14,7 @@ public sealed record Parcel([property: StructureSchemaKey] int Id, decimal Price
 
 // Share the ordering rule between the draft and the constructor.
 // 編集途中とコンストラクタで同じ前後関係の制約を使う。
-[StructuralResource(typeof(ShipmentText))]
+[StructureDisplayResource(typeof(ShipmentText))]
 public sealed partial class DeliveryWindow
 {
     public int Start { get; }
@@ -64,7 +64,7 @@ public sealed record DeliveryOptions(bool Insured, Service Service, DateOnly Shi
 public sealed record Deliveries(ImmutableArray<Delivery> Orders);
 
 public sealed record Delivery([property: StructureSchemaKey] int Id, int Quantity, Destination ShipTo, decimal Price);
-[StructuralResource(typeof(ShipmentText))]
+[StructureDisplayResource(typeof(ShipmentText))]
 public sealed record Destination(string City, string Site,
     [property: System.ComponentModel.DataAnnotations.Range(1, 99, ErrorMessage = "Choose a floor from 1 to 99.")] int Floor);
 

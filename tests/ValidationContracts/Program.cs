@@ -2,7 +2,7 @@ using Immutive.StructuralView;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 
-[assembly: StructuralResource(typeof(ValidationContracts.Common))]
+[assembly: StructureDisplayResource(typeof(ValidationContracts.Common))]
 
 static void Check(bool ok, string message)
 {
@@ -70,7 +70,7 @@ public sealed record Order([property: Required, StringLength(5), RegularExpressi
 
 public sealed record Row([property: StructureSchemaKey] int Id, Window Period);
 
-[StructuralResource(typeof(ValidationContracts.Times))]
+[StructureDisplayResource(typeof(ValidationContracts.Times))]
 public sealed partial record Window([property: Range(0, 100)] int Start, int End)
 {
     [StructureRule(nameof(Start), nameof(End), Code = "InvalidRange")]

@@ -9,7 +9,7 @@ namespace Scenarios.Case50;
 
 internal sealed class WindowText;
 
-[StructuralResource(typeof(WindowText))]
+[StructureDisplayResource(typeof(WindowText))]
 [GenerateStructureSchema("window"), GenerateStructureEdits, GenerateStructureValidation]
 internal sealed partial class Window
 {

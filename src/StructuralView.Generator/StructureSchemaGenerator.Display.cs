@@ -30,9 +30,7 @@ public sealed partial class StructureSchemaGenerator
         internal DisplayFiles Files { get; set; } = null!;
 
         private static AttributeData? DefaultResource(ISymbol member)
-            => Attribute(member.ContainingType, "StructuralResource")
-                ?? Attribute(member.ContainingType, "StructureDisplayResource")
-                ?? Attribute(member.ContainingAssembly, "StructuralResource")
+            => Attribute(member.ContainingType, "StructureDisplayResource")
                 ?? Attribute(member.ContainingAssembly, "StructureDisplayResource");
 
         private static INamedTypeSymbol? ResourceType(AttributeData? resource)

@@ -8,17 +8,13 @@ namespace Immutive.StructuralView;
 // 表示用の情報だけを保持し、モデルや編集セッション、検証時の言語を保持しない。
 internal sealed record ValidationText(StructureResourceKey Template, MemberInfo? Member = null, object? First = null, object? Second = null)
 {
-    private static StructuralResourceAttribute? Defaults(Type type) =>
-        type.GetCustomAttribute<StructuralResourceAttribute>(false)
-        ?? type.Assembly.GetCustomAttribute<StructuralResourceAttribute>();
-
     internal static ValidationText? Rule(Type type, string code) =>
-        Defaults(type) is { } source ? new(new StructureResourceKey(source.ResourceType, type.Name + "_" + code)) : null;
+        Engine.ReflectionPresentation.DefaultResource(type) is { } source ? new(new StructureResourceKey(source.ResourceType, type.Name + "_" + code)) : null;
 
     internal static ValidationText? For(MemberInfo member, ValidationAttribute attribute)
     {
         var type = member as Type ?? member.DeclaringType!;
-        var source = Defaults(type);
+        var source = Engine.ReflectionPresentation.DefaultResource(type);
         string code = attribute.GetType().Name;
         if (code.EndsWith("Attribute", StringComparison.Ordinal)) code = code[..^9];
         var resource = attribute.ErrorMessageResourceType ?? source?.ResourceType;
