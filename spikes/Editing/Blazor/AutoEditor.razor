@@ -50,19 +50,20 @@
             int start = page * PageSize;
             int stop = Math.Min(table.Count, start + PageSize);
             var visible = Enumerable.Range(start, stop - start).Select(table.At).ToArray();
-            var cells = visible.Select(row => Arrange(table.Id, row.Cells)).ToArray();
+            var cells = visible.Select(row => Arrange(table.Id, row.Cells).Where(c => Access(table.Id, c.Id).Read).ToArray()).ToArray();
             @if (TableTools != null)
             {
-                @TableTools(new GridContext(table, ja, FirstPage, (i,id,value) => EditFromView(table,i,id,value)))
+                @TableTools(new GridContext(table, ja, FirstPage, (i,id,value) => EditFromView(table,i,id,value),
+                    (i,id) => BoundField(table,i,id)))
             }
             <div class="tools">
                 <h2>@Name(table.Id) · @table.Count</h2>
                 @if (table.Removed > 0) { <span>@T("削除", "Removed") @table.Removed</span> }
-                @if (!table.IsView && Model.Add.TryGetValue(table.Id, out var add))
+                @if (AllowRows && !table.IsView && Model.Add.TryGetValue(table.Id, out var add))
                 {
                     <button id="add" @onclick="() => { Change(add); page = table.Count / PageSize; }">＋ @T("追加", "Add")</button>
                 }
-                <button id="copy-grid" disabled="@(Invalid || table.Count == 0)" @onclick="() => Copy(table)">@T("全ページの編集列をコピー", "Copy editable columns · all pages")</button>
+                <button id="copy-grid" disabled="@(Invalid || table.Count == 0)" @onclick="() => Copy(table)">@T("全ページの対象列をコピー", "Copy columns · all pages")</button>
                 <button id="reset-table" @onclick="() => Clear(table.Id, table.Reset)">@T("表を戻す", "Reset table")</button>
             </div>
             <input type="hidden" id="paste-grid" @onchange="e => Paste(table, e.Value?.ToString())" />
@@ -102,11 +103,14 @@
                                     <td @key="col.Id">@Control(col, prefix)</td>
                                 }
                                 <td class="actions">
+                                    @if (AllowRows)
+                                    {
                                     @if (row.Added || row.Moved) { <strong>@(row.Added ? "+" : "↕")</strong> }
                                     <button class="up" aria-label="@T("上へ", "Up")" disabled="@(table.IsView || i == 0)" @onclick="() => Change(() => row.Move(i - 1))">↑</button>
                                     <button class="down" aria-label="@T("下へ", "Down")" disabled="@(table.IsView || i + 1 == table.Count)" @onclick="() => Change(() => row.Move(i + 1))">↓</button>
                                     <button class="undo-row" @onclick="() => Clear(prefix, row.Restore)">@T("戻す", "Undo")</button>
                                     <button class="remove" @onclick="() => Clear(prefix, row.Remove)">@T("削除", "Delete")</button>
+                                    }
                                 </td>
                             </tr>
                         }
@@ -146,6 +150,7 @@
         }
         <footer>
             <span role="status" id="status">@(Invalid ? T("入力エラー", "Invalid input") :
+                status == -2 ? T("保存先が更新されました。入力を保持しています。", "Conflict. Edits retained.") :
                 status == 1 ? T("保存しました", "Saved") : status == -1 ? T("保存失敗・再試行できます", "Save failed. Retry.") :
                 dirty ? T("未保存の変更", "Unsaved changes") : T("変更なし", "No changes"))</span>
             <button id="reset" @onclick="() => { Clear(string.Empty, Model.Reset); page = 0; }">@T("すべて戻す", "Reset all")</button>
@@ -161,9 +166,19 @@
     [Parameter] public Func<Table,Table>? SelectRows { get; set; }
     [Parameter] public RenderFragment<GridContext>? TableTools { get; set; }
     [Parameter] public Action? RevealAll { get; set; }
+    [Parameter] public RenderFragment<FieldView>? FieldTemplate { get; set; }
+    [Parameter] public Func<string,string,ColumnAccess>? ColumnPolicy { get; set; }
+    [Parameter] public bool AllowRows { get; set; } = true;
+    private ColumnAccess Access(string table, string id) => ColumnPolicy?.Invoke(table,id) ?? new(true,true,true);
+    private RenderFragment BoundField(Table table, int index, string id)
+    {
+        var row = table.At(index);
+        return Control(row.Cells.OfType<Cell>().Single(c => c.Id == id), $"{table.Id}/{row.Token}");
+    }
     private void FirstPage() { page = 0; StateHasChanged(); }
     private void EditFromView(Table table, int index, string id, string value)
     {
+        if (busy || Access(table.Id,id) is not { Read: true, Edit: true }) return;
         var row = table.At(index);
         var cell = row.Cells.OfType<Cell>().Single(c => c.Id == id && c.TrySet != null);
         Input($"{table.Id}/{row.Token}/{cell.Id}", cell, value);
@@ -220,7 +235,19 @@
         int invalid = errors.Union(domain.Keys).Count(k => k.StartsWith(part.Id + "/", StringComparison.Ordinal));
         return (changes > 0 ? (part is Table ? "✎" : $"✎ {changes}") : "") + (invalid > 0 ? $" ! {invalid}" : "");
     }
-    private RenderFragment Control(Cell cell, string prefix, string? caption = null) => @<div class="control" data-field="@cell.Id">
+    private RenderFragment Control(Cell cell, string prefix, string? caption = null)
+    {
+        var key = prefix + "/" + cell.Id;
+        if (prefix.Split('/') is [var table, var token] && int.TryParse(token, out _))
+        {
+            var access = Access(table, cell.Id);
+            if (!access.Read) return _ => { };
+            if (!access.Edit) cell = cell with { TrySet = null, Restore = null };
+        }
+        var content = DefaultControl(cell, prefix, caption);
+        return FieldTemplate?.Invoke(new(key, cell.Changed, errors.Contains(key) || domain.ContainsKey(key), content)) ?? content;
+    }
+    private RenderFragment DefaultControl(Cell cell, string prefix, string? caption) => @<div class="control" data-field="@cell.Id">
         @if (cell.TrySet is null)
         {
             <output>@(Invalid && cell.Id != "Id" ? "—" : Text(cell.Value))</output>
@@ -243,6 +270,7 @@
     </div>;
     private void Input(string key, Cell cell, string text)
     {
+        if (busy) return;
         status = 0;
         revision++;
         raw[key] = text;
@@ -279,7 +307,8 @@
         busy = true;
         try
         {
-            if (!await Model.Save()) { status = -1; return; }
+            var result = await Model.Save();
+            if (result != SaveResult.Saved) { status = result == SaveResult.Conflict ? -2 : -1; return; }
             raw.Clear();
             status = 1;
         }

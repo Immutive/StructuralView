@@ -5,12 +5,23 @@
 @using Microsoft.AspNetCore.Components
 
 <AutoEditor TitleJa="配送設定" TitleEn="Store settings" DefaultLayout="DefaultLayout" Alternate="Layout" Model="Model"
-            SelectRows="SelectRows" RevealAll="ClearFilters">
+            ColumnPolicy="Policy" AllowRows="@(!Restricted)" SelectRows="SelectRows" RevealAll="ClearFilters">
+    <FieldTemplate Context="field">
+        @if (cards && field.Path.EndsWith("/Price", StringComparison.Ordinal))
+        {
+            <div class="price-card" data-modified="@(field.Changed ? "yes" : "no")">
+                <span aria-hidden="true">@(field.Invalid ? "!" : field.Changed ? "✎" : "◇")</span>
+                @field.Content
+            </div>
+        }
+        else { @field.Content }
+    </FieldTemplate>
     <TableTools Context="grid">
         @{
             bool ja = grid.Japanese;
         }
         <div class="tools queries">
+            <button id="cards" aria-pressed="@(cards ? "true" : "false")" @onclick="() => cards = !cards">@(ja ? "単価の装飾" : "Style prices")</button>
             <button id="views" aria-pressed="@(linked ? "true" : "false")"
                     @onclick="() => { linked = !linked; ClearFilters(); grid.ResetPage(); }">@(ja ? "集計と絞り込み" : "Linked views")</button>
             @if (linked)
@@ -36,6 +47,14 @@
         </div>
         @if (linked)
         {
+            @if (selection.Items.Count > 0)
+            {
+                <div id="detail" class="tools" @key="selection.Items[0].Id">
+                    <strong>@(ja ? "商品詳細" : "Product detail") · @selection.Items[0].Id</strong>
+                    <span>@(ja ? "単価" : "Price")</span>
+                    @grid.Field(0, "Price")
+                </div>
+            }
             <ProductSummary Items="selection.Items" Japanese="ja" Raise="id => Raise(grid, id)" />
         }
     </TableTools>
@@ -50,7 +69,15 @@
     private readonly TableView<Product> selection = new();
     private string needle = "", sort = "";
     private decimal? minimum;
-    private bool linked, group;
+    private bool linked, group, cards;
+    [Parameter] public bool Restricted { get; set; }
+    private ColumnAccess Policy(string table, string column) => !Restricted || table != "Products"
+        ? new(true,true,true) : column switch
+        {
+            "Name" => new(false,false,false),
+            "Price" => new(true,true,false),
+            _ => new(true,false,true)
+        };
 
     private void Raise(GridContext grid, int productId)
     {

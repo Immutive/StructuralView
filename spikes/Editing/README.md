@@ -169,3 +169,11 @@ No rows are created. Single-line plain text uses native input editing. Save stil
 checks domain rules. Text with a formula prefix is exported with a leading apostrophe.
 Use a secure browser context with clipboard permission. The test uses Chromium's
 clipboard, not the Excel desktop application or XLSX files.
+
+## 複数の表示と外観の差し替え（#171）
+
+`?store=50` で商品一覧から「集計と絞り込み」を開く。商品詳細は抽出結果の先頭の単価を表と同じ入力処理に結び付ける。「単価の装飾」はアプリが FieldTemplate で生成済みの入力欄を包む例。入力途中の文字列とエラーは同じ行・項目で共有し、集計には最後の有効値を使う。
+
+`?store=restricted` は列ごとに表示・編集・表のコピーを制限する例。商品名をモデルに入れず、単価を編集可能、手数料をコピー可能にする。アプリの信頼境界で値の提供と保存の可否を判定する必要がある。ブラウザー内の制御だけで閲覧済みの値の持ち出しを防ぐことはできない。
+
+注文例では保存失敗と競合の応答を模擬する。成功まで元値と入力を保持する。実際のストレージでの競合検出・解消はアプリの責務。再現手順は [browser-grid.py](browser-grid.py) と [browser.py](browser.py) を参照。

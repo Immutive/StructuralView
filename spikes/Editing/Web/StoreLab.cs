@@ -34,12 +34,12 @@ internal sealed class DeliveryWindow
 
 internal static class StoreLab
 {
-    internal static EditorModel Open(int count, bool full)
+    internal static EditorModel Open(int count, bool full, bool restricted)
     {
         // Start with the same immutable window in both services to check logical path isolation.
         var shared = new DeliveryWindow(10, 20);
         var initial = new StoreSettings(new(new(5, shared), new(12, shared)),
-            Enumerable.Range(1, count).Select(i => new Product(i, $"SKU-{i:00000}", 5m, 0.25m)).ToArray());
+            Enumerable.Range(1, count).Select(i => new Product(i, restricted ? "" : $"SKU-{i:00000}", 5m, 0.25m)).ToArray());
         var schema = StoreSettings.StructureSchema;
         var session = schema.BeginEdit(initial);
         int next = count + 1;
@@ -98,10 +98,10 @@ internal static class StoreLab
                 $"STORE_PHASE {Stopwatch.GetElapsedTime(start, built).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(built, compared).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(compared, projected).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(projected, paired).TotalMilliseconds:F2} {Stopwatch.GetElapsedTime(paired, rendered).TotalMilliseconds:F2} {changes} {rows} {html.Length}"));
             return (MarkupString)html;
         }
-        Task<bool> Save()
+        Task<SaveResult> Save()
         {
             session = schema.BeginEdit(Build());
-            return Task.FromResult(true);
+            return Task.FromResult(SaveResult.Saved);
         }
         return new(() => session.Fields.Describe(session.Original).OrderBy(p => p.Id == "Delivery" ? 0 : 1).ToArray(),
             () => session.HasChanges, () => session.Revert(), Label, Compare, Save,

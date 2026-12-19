@@ -13,7 +13,7 @@ public partial class AutoEditor
     private async Task Copy(Table table)
     {
         var lines = Enumerable.Range(0, table.Count).Select(index =>
-            string.Join("\t", Editable(table, table.At(index)).Select(cell => Encode(cell.Value))));
+            string.Join("\t", Editable(table, table.At(index)).Where(c => Access(table.Id,c.Id) is { Read: true, Copy: true }).Select(cell => Encode(cell.Value))));
         try
         {
             await JS.InvokeVoidAsync("navigator.clipboard.writeText", string.Join("\r\n", lines));
@@ -56,6 +56,7 @@ public partial class AutoEditor
             for (int j = 0; j < rows[i].Length; j++)
             {
                 var cell = columns[start + j];
+                if (Access(table.Id,cell.Id) is not { Read: true, Edit: true }) return;
                 var value = rows[i][j];
                 if (!Model.Accept(cell, value) || cell.CanSet?.Invoke(value) != true) return;
                 edits.Add(($"{table.Id}/{row.Token}/{cell.Id}", cell, value));

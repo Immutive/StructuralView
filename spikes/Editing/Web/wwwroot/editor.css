@@ -12,3 +12,6 @@
 .queries input,.queries select{min-width:0;max-width:10rem}.queries select{padding:.55rem;border:1px solid #bbcbd4;background:white;border-radius:.45rem}
 .summary{background:#eff8f5;border:1px solid #a5d5cb;padding:1rem;margin:.8rem 0;box-shadow:none}.summary output{font-size:1.3rem;font-weight:650;color:#08594e}.summary small{color:#3f5561}
 .group-row th{background:#e8f1f6;color:#264354;text-align:left}
+.price-card{display:flex;align-items:center;gap:.45rem;padding:.4rem .6rem;border-radius:.7rem;background:#edf4fa;color:#1e516e}
+.price-card[data-modified=yes]{background:#fff4da;color:#724a00;box-shadow:inset 3px 0 #bd7300}
+#detail{margin-top:.8rem;padding:.8rem 1rem;border:1px solid #bbcbd4;border-radius:.7rem}
