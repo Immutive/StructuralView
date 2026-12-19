@@ -13,6 +13,8 @@ public sealed record FieldStyle(string? Tab = null, string? Group = null, int Or
 /// <summary>Presentation is keyed by schema placement. Row identity is provided separately.</summary>
 public sealed class EditorLayout<T> where T : class
 {
+    /// <summary>Rows per table page. Zero (default) keeps all rows on one page.</summary>
+    public int PageSize { get; init; }
     public int Columns { get; init; } = 1;
     public bool Tabs { get; init; } = true;
     public bool Flatten { get; init; }

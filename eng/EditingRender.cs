@@ -16,10 +16,13 @@ foreach (int count in args.Contains("--measure") ? new[] { 50, 10000 } : new[] {
     var original = new Shipment(new(1, 2), [.. Enumerable.Range(1, count).Select(i => new Parcel(i, 5, 1))], 0m, "Box");
     var optimized = await Render(original, false);
     var baseline = await Render(original, true);
+    var page = await Render(original, false, count == 50 ? 5 : 50);
+    var reference = await Render(original, true, count == 50 ? 5 : 50);
+    if (!page.SequenceEqual(reference)) throw new Exception("Visible table differs from full evaluation.");
     if (!optimized.SequenceEqual(baseline)) throw new Exception("Hidden table changed the rendered form.");
 }
 
-async Task<List<string>> Render(Shipment original, bool full)
+async Task<List<string>> Render(Shipment original, bool full, int size = 0)
 {
     var session = Shipment.StructureSchema.BeginEdit(original);
     await using var renderer = new HtmlRenderer(services, services.GetRequiredService<ILoggerFactory>());
@@ -29,18 +32,25 @@ async Task<List<string>> Render(Shipment original, bool full)
     {
         ["Session"] = session, ["WarnOnLeave"] = false,
         ["Language"] = System.Globalization.CultureInfo.InvariantCulture,
-        ["Layout"] = full ? new EditorLayout<Shipment> { Access = _ => new(EditMode.Editable) } : null
+        ["Layout"] = new EditorLayout<Shipment>
+        {
+            Tabs = size == 0, PageSize = size, Access = full ? _ => new(EditMode.Editable) : null
+        }
     });
     var root = await renderer.Dispatcher.InvokeAsync(() => renderer.RenderComponentAsync<Editor>(parameters));
     List<string> output = [];
     void Capture()
     {
         var html = Regex.Replace(root.ToHtmlString(), "sv-[0-9a-f]{32}-", "sv-id-");
-        if (html.Contains("sv-table") || !html.Contains("Parcels")) throw new Exception("Wrong tab.");
+        if ((size == 0 ? html.Contains("sv-table") :
+            Regex.Matches(html, "scope=\"row\"").Count != size) || !html.Contains("Parcels")) throw new Exception("Wrong tab.");
         output.Add(html);
     }
-    var price = session.Fields.Parcels.ByKey(7).Price;
-    foreach (var field in new[] { session.Fields.Fee, price })
+    var price = session.Fields.Parcels.ByKey(size == 0 ? 7 : original.Parcels.Length).Price;
+    var fields = new List<EditField<decimal>> { session.Fields.Fee };
+    if (size > 0) fields.Add(session.Fields.Parcels.ByKey(1).Price);
+    fields.Add(price);
+    foreach (var field in fields)
     {
         var times = new List<double>();
         var bytes = new List<long>();
@@ -55,7 +65,7 @@ async Task<List<string>> Render(Shipment original, bool full)
                 Capture();
             });
         }
-        Console.WriteLine($"rows={original.Parcels.Length} full={full} {field.Id} " +
+        Console.WriteLine($"rows={original.Parcels.Length} size={size} full={full} field={fields.IndexOf(field)} {field.Id} " +
             $"{times.Skip(2).Order().ElementAt(3):F3} ms {bytes.Skip(2).Order().ElementAt(3)} B");
     }
     await renderer.Dispatcher.InvokeAsync(() =>

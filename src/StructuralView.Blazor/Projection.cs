@@ -33,6 +33,9 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
     internal IReadOnlyList<EditProblem> Problems { get; }
     private readonly Dictionary<string, string> errors = new();
     private readonly string? selected;
+    private readonly TablePages pages;
+    private readonly bool changesOnly;
+    internal Dictionary<string, (TablePages.Page Page, HashSet<object> Keys)> Windows { get; } = new();
     internal List<string> Tabs { get; } = [];
     private void Register(string name)
     {
@@ -45,9 +48,11 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
 
     internal Projection(EditSession<T, F> session, EditorLayout<T> layout, string prefix,
         CultureInfo language, CultureInfo culture, Dictionary<string, ElementReference> elements,
-        Func<EditProblem, string>? translate, string? selected)
+        Func<EditProblem, string>? translate, string? selected, TablePages pages, bool changesOnly)
     {
         this.selected = selected;
+        this.pages = pages;
+        this.changesOnly = changesOnly;
         this.elements = elements;
         Problems = session.Problems;
         foreach (var problem in Problems)
@@ -144,14 +149,37 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         }
         // A hidden flat table needs only the fields that contribute to counters and review.
         // Arbitrary policy or validation callbacks may depend on unedited siblings.
-        bool sparse = scalarRows && layout.Tabs && rows.Count > 0 && layout.Access == null &&
+        bool simple = scalarRows && rows.Count > 0 && layout.Access == null &&
             layout.ShowRow == null && layout.Error == null && Problems.Count == 0 &&
-            !styles.Values.Any(s => s.Tab != null) && (selected ?? Tabs.FirstOrDefault()) is { } active &&
+            !styles.Values.Any(s => s.Tab != null);
+        bool sparse = simple && layout.Tabs && (selected ?? Tabs.FirstOrDefault()) is { } active &&
             active != table;
-        if (sparse)
+        if (sparse || (simple && changesOnly && layout.PageSize > 0))
         {
             Register(table);
             foreach (var pending in rows.PendingRows()) VisitRow(pending.Key, pending.Fields);
+        }
+        else if (simple && layout.PageSize > 0 && rows.Count > layout.PageSize &&
+            !styles.Values.Any(s => s.Group != null))
+        {
+            // Preserve model order for review, and project pending rows exactly once.
+            // 確認画面の順序を維持し、ページ外の変更・エラーも一度だけ集計する。
+            var pending = rows.PendingRows().Select(x => x.Key).ToHashSet();
+            var keys = rows.Keys();
+            int reveal = -1;
+            if (pages.Reveal is { } target && target.TableAddress == m.Address && target.RowKey is K wanted)
+                for (int i = 0; i < keys.Count; i++)
+                    if (EqualityComparer<K>.Default.Equals(keys[i], wanted)) { reveal = i; break; }
+            var page = pages.Get(m.Address, "", layout.Tabs ? table : "", false, layout.PageSize, rows.Count, reveal);
+            var shown = new HashSet<object>();
+            Windows[m.Address] = (page, shown);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                var key = keys[i];
+                if (i >= page.Start && i - page.Start < page.Size) shown.Add(key);
+                else if (!pending.Contains(key)) continue;
+                VisitRow(key, rows.ByKey(key));
+            }
         }
         else
         {

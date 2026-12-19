@@ -107,6 +107,19 @@
                     var columns = panel.DistinctBy(i => i.Member.Id).ToArray();
                     var targets = columns.Where(i => i.Input != null).ToArray();
                     var lines = panel.GroupBy(i => i.RowKey).Select(g => g.ToArray()).ToArray();
+                    var address = panel.Key.TableAddress!;
+                    var page = Page(view, address, panel.Key.Panel, current, ref lines);
+                    @if (page.Last > 0)
+                    {
+                        <div class="sv-actions sv-pages">
+                            <button type="button" class="sv-prev" disabled="@(page.Index == 0)" @onclick="() => Move(page, page.Index - 1)">@L("Previous", "前へ")</button>
+                            <label>@L("Page", "ページ")
+                                <input type="number" min="1" max="@(page.Last + 1)" @bind:get="(page.Index + 1)" @bind:set="(int n) => Move(page, Math.Max(1, n) - 1)" />
+                                / @(page.Last + 1)
+                            </label>
+                            <button type="button" class="sv-next" disabled="@(page.Index == page.Last)" @onclick="() => Move(page, page.Index + 1)">@L("Next", "次へ")</button>
+                        </div>
+                    }
                     var range = Selection(panel.Key.TableAddress, panel.Key.Panel);
                     @if (targets.Length > 0)
                     {
@@ -138,7 +151,7 @@
                             <tbody>
                             @foreach (var line in lines)
                             {
-                                <tr><th scope="row">@line.First().Row @Count(line)</th>
+                                <tr @key="line[0].RowKey"><th scope="row">@line.First().Row @Count(line)</th>
                                 @foreach (var column in columns)
                                 {
                                     <td>
@@ -198,10 +211,30 @@
         return changed + invalid == 0 ? "" :
             L($"{changed} changed · {invalid} {(invalid == 1 ? "error" : "errors")}", $"変更 {changed} 件・エラー {invalid} 件");
     }
+    private TablePages pages = new();
+    private TablePages.Page Page(Projection<T, TFields> view, string address, string panel, string? current, ref Item[][] lines)
+    {
+        if (view.Windows.TryGetValue(address, out var window))
+        {
+            lines = lines.Where(line => window.Keys.Contains(line[0].RowKey!)).ToArray();
+            return window.Page;
+        }
+        int reveal = target == null ? -1 : Array.FindIndex(lines, line => line.Any(i => i.Input?.Id == target));
+        var page = pages.Get(address, panel, Options.Tabs ? current ?? "" : "", onlyChanges, Options.PageSize, lines.Length, reveal);
+        if (page.Last > 0) lines = lines.Skip(page.Start).Take(page.Size).ToArray();
+        return page;
+    }
+    private void Move(TablePages.Page page, int index)
+    {
+        revision++;
+        ranges.Clear();
+        notice = null;
+        page.Move(index);
+    }
     private Projection<T, TFields> Project()
     {
         Projection<T, TFields> Build(string? selected) =>
-            new(edit, Options, prefix, Language, Culture, elements, ProblemText, selected);
+            new(edit, Options, prefix, Language, Culture, elements, ProblemText, selected, pages, onlyChanges);
         var view = Build(tab);
         return tab != null && !view.Tabs.Contains(tab) ? Build(null) : view;
     }
@@ -241,6 +274,7 @@
     {
         revision++;
         if (edit != null) edit.Changed -= Changed;
+        pages = new();
         ranges.Clear();
         elements.Clear();
     }
@@ -253,10 +287,14 @@
     {
         tab = item.Tab;
         review = onlyChanges = false;
+        revision++;
+        ranges.Clear();
+        pages.Reveal = item;
         target = item.Input?.Id;
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        pages.Reveal = null;
         if (target is { } id)
         {
             target = null;

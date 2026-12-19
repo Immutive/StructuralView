@@ -31,11 +31,30 @@
         <StructureEditor Schema="@DeliveryOptions.StructureSchema.Editor()" Value="@initial" OnCommit="@AcceptOptions"
                          Language="@Language" Culture="@Numbers" Layout="@DeliveryLayout()" />
     </details>
+    <details id="auto-large">
+        <summary>@L("10,000 parcels · 50 per page", "荷物 1 万件・1 ページ 50 件")</summary>
+        @if (large == null)
+        {
+            <button type="button" @onclick="Load">@L("Load parcels", "荷物を読み込む")</button>
+        }
+        else
+        {
+            <StructureEditor Session="@large" Layout="@paged" OnCommit="@SavePage" Language="@Language" Culture="@Numbers" />
+            <label><input id="auto-reject" type="checkbox" @bind="reject" /> @L("Simulate a failed save", "保存失敗を再現")</label>
+        }
+    </details>
 </section>
 
 @code {
     [Parameter] public bool Japanese { get; set; }
     private bool ja, comma, custom, customInput, accent, cents, round;
+    private readonly EditorLayout<Shipment> paged = new() { Tabs = false, PageSize = 50 };
+    private EditSession<Shipment, ShipmentStructureEditing.Fields0>? large;
+    private bool reject;
+    private void Load() => large = Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20),
+        [.. Enumerable.Range(1, 10000).Select(i => new Parcel(i, i, 1))], 0m, "Box"));
+    private Task<Shipment?> SavePage(Shipment value, CancellationToken token) =>
+        Task.FromResult<Shipment?>(reject ? null : value);
     private EditMode mode = EditMode.Editable;
     private readonly DeliveryOptions initial = new(false, Service.Economy, new(2026, 12, 20), null, Handling.Fragile);
     private readonly EditSession<Shipment, ShipmentStructureEditing.Fields0> session =
