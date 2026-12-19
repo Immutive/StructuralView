@@ -15,11 +15,7 @@ public sealed partial class StructureSchemaGenerator
     {
         var model = TypeName(root.Type);
         var recursive = nodes.Any(n => n.NeedsDeclaration);
-        // A real member hides the extension. Keep the two entry points together in that case.
-        bool conflict = root.Type.Name is "StructureSchema" or "StructureFields" ||
-            root.Type.TypeKind == TypeKind.Interface && root.Type.AllInterfaces.Any(HasEntryPoint);
-        for (var type = root.Type; type is not null; type = type.BaseType)
-            conflict |= HasEntryPoint(type);
+        bool conflict = EntryPointConflict(root.Type);
         if (!conflict) b.AppendLine($"    extension({model}) {{");
         Property($"{Api}StructureSchema<{model}>", conflict ? "Schema" : "StructureSchema", "node0.Value.Schema",
             "入力を読み取り、比較するための共通のスキーマです。");
@@ -381,6 +377,16 @@ public sealed partial class StructureSchemaGenerator
         void Method(string code, string? body = null)
             => b.AppendLine("        /// <summary>要素の範囲を指定します。</summary>")
                 .AppendLine(body is null ? $"        public {code};" : $"        public {code} {{ {body} }}");
+    }
+
+    private static bool EntryPointConflict(INamedTypeSymbol root)
+    {
+        // A real member hides the extension. Keep the two entry points together in that case.
+        bool conflict = root.Name is "StructureSchema" or "StructureFields" ||
+            root.TypeKind == TypeKind.Interface && root.AllInterfaces.Any(HasEntryPoint);
+        for (var type = root; type is not null; type = type.BaseType)
+            conflict |= HasEntryPoint(type);
+        return conflict;
     }
 
     private static bool HasEntryPoint(INamedTypeSymbol type)

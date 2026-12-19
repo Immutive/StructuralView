@@ -249,3 +249,23 @@ Both programs also run [exhaustive checks on small inputs](combination-tests.md)
 ```
 
 Use [the adoption checklist](adoption.md) to decide whether this lifetime fits your application.
+
+## Editing an immutable shipment
+
+Reference both Immutive.StructuralView and Immutive.StructuralView.Editing in the model project. Add GenerateStructureEdits alongside GenerateStructureSchema. This opt-in generates a separate typed editor. The original read API and its dependencies stay unchanged. See [the model](../examples/EditingDomain/Shipment.cs), [the consumer](../tests/EditingContracts/Program.cs) and [the Blazor view](../site/Playground/EditingDemo.razor).
+
+```csharp
+var edit = Shipment.StructureSchema.BeginEdit(shipment);
+edit.Batch(fields =>
+{
+    var row = fields.Parcels.ByKey(7);
+    row.Quantity.Set(3);
+    row.Price.Set(5.00m);
+});
+```
+
+Use sealed classes with a matching public constructor, scalar fields, required groups and keyed IReadOnlyList or ImmutableArray rows. Keys are read-only. StructureConstructor selects an overload. A StructureFactory receives the original to preserve hidden state. The generator rejects unsupported shapes with SVGEN002.
+
+One writer serializes changes. Batch is synchronous and rolls back on exceptions in its callback. Changed runs on the notifying thread once per completed batch with writes, including programmatic updates. Dispatch UI work with InvokeAsync and unsubscribe on disposal. Save start and finish also notify. Keep handlers nonthrowing.
+
+Schema equality removes equivalent edits. SetInput retains invalid text separately from the last typed value. TryBuild reconstructs changed branches and accepts a predicate for expected domain exceptions. CommitAsync blocks writes while saving. Return the accepted model to advance the baseline and reacquire field handles. Returning null on conflict, cancellation by exception and failed saves preserve the draft.

@@ -251,3 +251,23 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 ```
 
 [導入時の確認事項](adoption.ja.md)で、手元のアプリでもこの期間に入力を固定できるかを判断します。
+
+## 不変の出荷データを編集する
+
+モデルのプロジェクトで Immutive.StructuralView と Immutive.StructuralView.Editing を参照し、GenerateStructureSchema と併せて GenerateStructureEdits を指定します。指定した型だけに専用の編集コードを生成します。従来の読み取り API と依存関係は維持されます。[モデル](../examples/EditingDomain/Shipment.cs)、[利用側](../tests/EditingContracts/Program.cs)、[Blazor 画面](../site/Playground/EditingDemo.razor) を参照してください。
+
+```csharp
+var edit = Shipment.StructureSchema.BeginEdit(shipment);
+edit.Batch(fields =>
+{
+    var row = fields.Parcels.ByKey(7);
+    row.Quantity.Set(3);
+    row.Price.Set(5.00m);
+});
+```
+
+対応する型は公開コンストラクタを持つ sealed クラスです。単一値、必須グループ、キー付きの IReadOnlyList と ImmutableArray を扱えます。キーは読み取り専用です。オーバーロードは StructureConstructor で選択します。非公開の状態は StructureFactory で元のインスタンスから引き継ぎます。非対応の構造は SVGEN002 で診断します。
+
+書き込みは直列に実行します。Batch は同期処理で、コールバックが例外を送出した場合は開始前に戻します。プログラムから更新した場合も、変更を含む一括処理の完了時に Changed が同じスレッドで一度発生します。保存の開始と終了も通知します。購読側で例外を処理し、画面の更新は InvokeAsync で実行します。破棄時には購読を解除します。
+
+Schema で同値と判定した変更は残りません。SetInput は変換できない文字列と直前の型付きの値を別々に保持します。TryBuild は変更された枝を再構築します。想定するドメイン例外は述語で指定できます。CommitAsync は保存中の変更を拒否します。保存先が返した承認済みモデルに基準が移ったら、項目を再取得してください。競合で null が返った場合や、キャンセル・失敗で例外が発生した場合は Draft が残ります。

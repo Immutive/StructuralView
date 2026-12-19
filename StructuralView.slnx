@@ -1,13 +1,16 @@
 <Solution>
   <Project Path="benchmarks/StructuralView.Benchmarks/StructuralView.Benchmarks.csproj" />
+  <Project Path="examples/EditingDomain/EditingDomain.csproj" />
   <Project Path="examples/OrderReview/OrderReview.csproj" />
   <Project Path="examples/OrderTree/OrderTree.csproj" />
   <Project Path="examples/ViewComposition/ViewComposition.csproj" />
   <Project Path="examples/Workflows/Workflows.csproj" />
   <Project Path="src/StructuralView/StructuralView.csproj" />
   <Project Path="src/StructuralView.Generator/StructuralView.Generator.csproj" />
+  <Project Path="src/StructuralView.Editing/StructuralView.Editing.csproj" />
   <Project Path="tests/ChangeReuse/ChangeReuse.csproj" />
   <Project Path="tests/DisplayContracts/DisplayContracts.csproj" />
+  <Project Path="tests/EditingContracts/EditingContracts.csproj" />
   <Project Path="tests/ExtensionScopes/ExtensionScopes.csproj" />
   <Project Path="tests/OrderExample/OrderExample.csproj" />
   <Project Path="tests/RenderContracts/RenderContracts.csproj" />

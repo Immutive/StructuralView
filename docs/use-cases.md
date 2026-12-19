@@ -97,3 +97,5 @@ Cases 01–39 follow the [original inventory](https://github.com/Immutive/Struct
 - Where generated, handwritten and reflection-based schemas support the same operation, the tests compare values, differences, saved data and restoration on the same inputs. The cases cover specific inputs and make no general performance guarantees. See [combination tests](combination-tests.md) and [benchmarks](../benchmarks/README.md).
 
 To combine several operations in one application, [open a complete workflow](workflows.md).
+
+[Editing an immutable shipment](design.md) uses a separate model assembly. EditingContracts verifies programmatic updates, cancellation and persistence.

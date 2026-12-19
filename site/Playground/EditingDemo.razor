@@ -1,0 +1,55 @@
+@using EditingDomain
+@using Immutive.StructuralView.Editing
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@implements IDisposable
+
+<section class="panel" id="edit-session">
+    <h2>@T("Shipment · editing session", "出荷明細 · 編集セッション")</h2>
+    <p>@T("Change quantity or run a batch. The total listens to session changes. Saving updates this demo in memory.",
+          "数量を入力するか、一括更新を実行してください。合計はセッションの変更通知で更新されます。保存先はメモリ内です。")</p>
+    <label>@T("Quantity", "数量")
+        <input id="draft-quantity" value="@(Quantity.InvalidText ?? Quantity.Value.ToString())"
+               aria-invalid="@(edit.HasInvalidInput ? "true" : "false")" @onchange="SetQuantity" />
+    </label>
+    @if (edit.HasInvalidInput)
+    {
+        <span role="alert">@T("Enter a positive integer. Total uses the last valid quantity.", "正の整数を入力してください。合計には直前の有効な数量を使います。")</span>
+    }
+    <p>@T("Unit price", "単価") @edit.Fields.Parcels.ByKey(7).Price.Value ·
+       @T("Total", "合計") <output id="draft-total">@total</output> ·
+       @T("Saved quantity", "保存済み数量") <span id="draft-original">@edit.Original.Parcels[0].Quantity</span></p>
+    <button id="draft-batch" disabled="@(edit.HasInvalidInput || Quantity.Value == int.MaxValue)" @onclick="Increase">@T("Add 1 to quantity and price", "数量と単価を各 1 増やす")</button>
+    <button id="draft-reset" disabled="@(!edit.HasChanges && !edit.HasInvalidInput)" @onclick="edit.Revert">@T("Reset shipment", "出荷明細を元に戻す")</button>
+    <button id="draft-save" disabled="@(!edit.HasChanges || edit.HasInvalidInput || edit.IsSaving)" @onclick="Save">@T("Save shipment", "出荷明細を保存")</button>
+</section>
+
+@code {
+    [Parameter] public bool Japanese { get; set; }
+    private string T(string en, string ja) => Japanese ? ja : en;
+    private readonly EditSession<Shipment, ShipmentStructureEditing.Fields0> edit =
+        Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20), [new(7, 5m, 1)], 5m, null));
+    private EditField<int> Quantity => edit.Fields.Parcels.ByKey(7).Quantity;
+    private decimal total;
+    protected override void OnInitialized()
+    {
+        total = edit.Original.Parcels[0].Total;
+        edit.Changed += Refresh;
+    }
+    private void Refresh(object? sender, EventArgs args) => _ = InvokeAsync(() =>
+    {
+        var line = edit.Fields.Parcels.ByKey(7);
+        total = line.Quantity.Value * line.Price.Value;
+        StateHasChanged();
+    });
+    private void Increase() => edit.Batch(fields =>
+    {
+        var line = fields.Parcels.ByKey(7);
+        line.Quantity.Set(checked(line.Quantity.Value + 1));
+        line.Price.Set(line.Price.Value + 1m);
+    });
+    private void SetQuantity(ChangeEventArgs e) => Quantity.SetInput(e.Value?.ToString() ?? "",
+        text => (int.TryParse(text, out var n) && n > 0, n));
+    private Task Save() => edit.CommitAsync((candidate, _) => Task.FromResult<Shipment?>(candidate));
+    public void Dispose() => edit.Changed -= Refresh;
+}

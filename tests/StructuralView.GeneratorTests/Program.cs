@@ -11,9 +11,61 @@ var failures = new List<string>();
 var passed = 0;
 var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
     .Select(path => MetadataReference.CreateFromFile(path)).Cast<MetadataReference>()
+    .Append(MetadataReference.CreateFromFile(typeof(GenerateStructureEditsAttribute).Assembly.Location))
     .Append(MetadataReference.CreateFromFile(typeof(StructureSchema).Assembly.Location)).ToArray();
 var options = new CSharpParseOptions(LanguageVersion.CSharp14);
 var serial = 0;
+Run("編集を明示したモデルだけで型付き更新を生成し、読み取りの出力を維持", () =>
+{
+    const string source = """
+        using Immutive.StructuralView;
+        using System.Collections.Generic;
+        namespace GeneratedSample;
+        public sealed record Line([property: StructureSchemaKey] int Id, int Quantity);
+        public sealed record Address(string City);
+        [GenerateStructureSchema("order"), GenerateStructureEdits]
+        public sealed record Order(Address Ship, IReadOnlyList<Line> Lines);
+        """;
+    var plain = Generate(source.Replace(", GenerateStructureEdits", "")).Result;
+    var edited = Generate(source).Result;
+    Assert(plain.GeneratedTrees.Length > 0 && edited.GeneratedTrees.Length == plain.GeneratedTrees.Length + 1 &&
+        plain.GeneratedTrees.All(t => edited.GeneratedTrees.Any(e => e.ToString() == t.ToString())), "read schema changed");
+    const string probe = """
+        public static class Probe
+        {
+            public static void Run()
+            {
+                var edit = Order.StructureSchema.BeginEdit(new Order(new("A"), new Line[] { new(1, 4) }));
+                edit.Fields.Ship.City.Set("B");
+                edit.Fields.Lines.ByKey(1).Quantity.Set(2);
+                if (!edit.TryBuild(out var order, out _) || order.Lines[0].Quantity != 2 || order.Ship.City != "B")
+                    throw new System.Exception();
+            }
+        }
+        """;
+    Execute(source + "\n" + probe);
+    foreach (var invalid in new[] { "Quantity.Set(\"bad\")", "Id.Set(3)" })
+        Assert(Generate(source + "\n" + probe.Replace("Quantity.Set(2)", invalid)).Compilation
+            .GetDiagnostics().Any(d => d.Severity == DiagnosticSeverity.Error), invalid);
+});
+
+Run("状態を失う可能性のあるモデルでは編集の生成を拒否", () =>
+{
+    foreach (var model in new[] {
+        "sealed class A { public int X { get; } public int Y { get; } public A(int x) {} public A(int x,int y) {} }",
+        "sealed class A { private int hidden; public int X {get;} public A(int x) {} }",
+        "sealed record A(int Revert);",
+        "sealed record A(System.Collections.Generic.IReadOnlyList<B> Items); public sealed record B(int X);",
+        "sealed record A(int[] Values);",
+        "sealed record A(B? Child); public sealed record B(int X);",
+        "sealed record A(int X) { [StructureFactory] public static A Make(int x) => new(x); }"
+    })
+    {
+        var result = Generate("using Immutive.StructuralView; [GenerateStructureSchema(\"a\"),GenerateStructureEdits] public " + model).Result;
+        Assert(result.Diagnostics.Any(d => d.Id == "SVGEN002") &&
+            !result.GeneratedTrees.Any(t => t.FilePath.EndsWith(".Editing.g.cs")), model);
+    }
+});
 
 Run("生成した矩形配列・Flags・相互再帰と明示した単一値を型付きで選択し、Reflection と照合", () =>
 {

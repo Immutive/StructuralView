@@ -97,3 +97,5 @@ dotnet run --project tests/SelectionContracts -c Release -f net10.0
 - 生成、手書き、Reflection で同じ操作ができる範囲では、同一入力で値、差分、保存と復元の結果を照合します。利用場面の実行だけで、すべての入力や性能を保証することはできません。[組合せテスト](combination-tests.ja.md)・[性能の測定](../benchmarks/README.ja.md)
 
 複数の操作を一つのアプリで組み合わせる場合は[実務例](workflows.ja.md)を開いてください。
+
+[不変の出荷データの編集](design.ja.md) では別アセンブリにモデルを定義します。EditingContracts でプログラムからの変更、取消、保存を検証します。
