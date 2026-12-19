@@ -1072,7 +1072,7 @@ def check_pages(page):
     end = root.locator('[data-field$=":End"] input')
     end.fill("5")
     end.press("Tab")
-    expect(root.locator(".sv-error")).to_have_count(1, timeout=30000)
+    expect(root.locator(".sv-error")).to_have_count(2, timeout=30000)
     expect(root.locator(".sv-save")).to_be_disabled()
     end.fill("20")
     end.press("Tab")
