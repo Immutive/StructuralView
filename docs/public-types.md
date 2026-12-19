@@ -18,7 +18,7 @@ Typical operations by phase include [`Define` and `From`](schema-sources.md), [`
 
 | Operation | Cases | Public types |
 |---|---|---|
-| Definition | 01, 39, 46 | `GenerateStructureSchemaAttribute`, `StructureFlags`, `StructureGrid<,>` |
+| Definition | 01, 39, 46, 50 | `GenerateStructureSchemaAttribute`, `StructureFlags`, `StructureGrid<,>` |
 | Definition | 01, 06 | `StructureSchemaIgnoreAttribute`, `StructureSchemaKeyAttribute`, `StructureSchemaMemberIdAttribute`, `StructureSchemaScalarAttribute`, `StructureSchemaStructureAttribute` |
 | Definition | 02, 07 | `StructureRules`, `StructureTypeRules<>`, `StructureMemberRules<,>`, `StructureElementRules<,>` |
 | Definition | 13, 15, 39 | `StructureSchema`, `StructureSchema<>`, `StructureBuilder<>` |

@@ -18,7 +18,7 @@
 
 | 操作 | 利用場面 | 公開型 |
 |---|---|---|
-| 定義 | 01・39・46 | `GenerateStructureSchemaAttribute`、`StructureFlags`、`StructureGrid<,>` |
+| 定義 | 01・39・46・50 | `GenerateStructureSchemaAttribute`、`StructureFlags`、`StructureGrid<,>` |
 | 定義 | 01・06 | `StructureSchemaIgnoreAttribute`、`StructureSchemaKeyAttribute`、`StructureSchemaMemberIdAttribute`、`StructureSchemaScalarAttribute`、`StructureSchemaStructureAttribute` |
 | 定義 | 02・07 | `StructureRules`、`StructureTypeRules<>`、`StructureMemberRules<,>`、`StructureElementRules<,>` |
 | 定義 | 13・15・39 | `StructureSchema`、`StructureSchema<>`、`StructureBuilder<>` |
