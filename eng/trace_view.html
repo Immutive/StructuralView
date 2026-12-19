@@ -59,6 +59,7 @@ footer{margin-top:18px}section{scroll-margin-top:10px}
 'use strict';
 const G=JSON.parse(document.getElementById('data').textContent), N=G.nodes;
 const kinds={goal:'採用目的',case:'利用例',requirement:'期待結果',design:'設計判断',api:'API 名',example:'実行例',test:'検証先',symbol:'実装参照',decl:'公開宣言候補'};
+if(Object.values(N).some(n=>n.kind==='proposal'))kinds.proposal='要件案';
 if(G.roslyn)Object.assign(kinds,{member:'公開 API（Roslyn）',model:'モデル側のメソッド',consumer:'その他の利用元',internal:'本体参照なし'});
 const $=id=>document.getElementById(id), view=$('view');
 const ids=kind=>Object.keys(N).filter(id=>N[id].kind===kind);
@@ -85,7 +86,8 @@ function btn(id,subtitle='',mode='graph'){
 }
 function list(keys,mode='graph'){return keys.map(k=>btn(k,'',mode)).join('')}
 function home(){
- return '<h2>どの判断を支えたいですか？</h2><div class="cards">'+goals.map(id=>
+ const proposals=ids('proposal');
+ return (proposals.length?'<h2>採用前の要件案　'+proposals.length+'</h2><p>関連例と検証先は提案者の指定です。実装済みの利用例やテストの合格には数えません。</p><div class="grid">'+list(proposals)+'</div>':'')+'<h2>どの判断を支えたいですか？</h2><div class="cards">'+goals.map(id=>
  '<button data-key="'+id+'" data-mode="detail"><span class="pill">'+next(id).length+' 例</span><b>'+esc(N[id].title)+'</b>'+esc(N[id].issue)+'</button>').join('')+
  '</div><details><summary>ライブラリとアプリの責務</summary>'+G.scope.map(([area,lib,app])=>
  '<h2>'+esc(area)+'</h2><div class="grid"><div><b>StructuralView</b><p>'+esc(lib)+'</p></div><div><b>アプリ</b><p>'+esc(app)+'</p></div></div>').join('')+'</details>'+
@@ -95,6 +97,7 @@ function outputs(n){
  return Object.entries(n.outputs).map(([k,v])=>'<details><summary>入力 '+esc(k)+' の期待出力</summary><pre>'+esc(v)+'</pre></details>').join('');
 }
 function body(id){
+ if(N[id].kind==='proposal')return '<p>'+esc(N[id].text)+'</p>'+G.issues.filter(([key])=>key===id).map(([,why])=>'<p class="note warn">'+esc(why)+'</p>').join('');
  const n=N[id];
  if(n.kind==='goal')return '<div class="grid"><div><b>業務上の課題</b><p>'+esc(n.issue)+'</p></div><div><b>確かめること</b><p>'+esc(n.check)+'</p></div></div>';
  if(n.kind==='example')return '<pre>'+esc(n.code)+'</pre><small>'+esc(n.prompt)+'</small>'+outputs(n);
@@ -168,11 +171,13 @@ function impact(id){
  for(const k of ids('consumer'))for(const x of descendants(k))shared.add(x);
  const related=unique(paths.filter(([c])=>lost.includes(c)).flatMap(([,s])=>[...s]))
    .filter(k=>['api','design','test','symbol','member','model'].includes(N[k].kind));
+ const proposals=unique(lost.flatMap(c=>prev(c,'proposal')));
  const last=goal?[]:prev(id,'goal').filter(g=>next(g).length===1);
  return '<h2>「'+esc(N[id].title)+'」を外すと？</h2><p class="note warn">文書上の関係'+(G.roslyn?'と解析対象の静的参照':'')+'を使った試算です。ファイルは変更しません。'+
  (goal?'この目的だけが支える例を仮に除いた場合も表示します。':'他の目的からもこの例を外す前提です。')+'</p>'+
  (goal?'<h2>目的との対応がなくなる例　'+lost.length+'</h2>'+list(lost,'detail')+'<h2>他の目的も支える例　'+kept.length+'</h2>'+list(kept,'detail'):
  '<h2>影響する目的</h2>'+prev(id,'goal').map(g=>btn(g,last.includes(g)?'最後の例を失う':'他の例あり')).join(''))+
+ (proposals.length?'<h2>関連例を見直す要件案</h2>'+list(proposals):'')+
  '<h2>他の例から経路が残らない項目</h2><small>削除前に設計の適用範囲、他のテスト、API 互換性と移行手段を調査します。</small>'+
  (list(related.filter(k=>!shared.has(k)))||'<p>該当なし</p>')+
  '<h2>他の例・実務例や独立した設計からも参照される項目</h2>'+ (list(related.filter(k=>shared.has(k)))||'<p>該当なし</p>');

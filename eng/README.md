@@ -16,7 +16,7 @@ python eng/dev.py check bookmarks --base origin/main
 | After `python eng/dev.py` | What it does |
 |---|---|
 | `resume` | Read the version, design principles, Git status, last commit and changes. Check issues and PRs separately. |
-| `trace [--base REF] [--roslyn]` | Write a trace graph and review findings as HTML and JSON. |
+| `trace [--base REF] [--roslyn] [--proposal FILE]` | Write a trace graph and review findings as HTML and JSON. |
 | `context` | Find design decisions and checks by request, path or Git diff. |
 | `check quick` | Run the pre-build part of [verify.py](verify.py), including the Python tests, project list, paired guides, examples, required setup links and section order. No .NET build. |
 | `check contracts` | Run quick checks, build and exercise the contracts, examples and package. Add `--aot` for the Linux x64 Native AOT path. |
@@ -37,6 +37,18 @@ Add `--full` to `check site` or `check browser` to exercise every input, search 
 ```sh
 python eng/dev.py trace
 python eng/dev.py trace --base origin/main
+```
+
+To review proposed requirements, save an issue body locally as UTF-8. Include the table below once with a blank line after it. Use なし for no related cases and a repository-relative path or 未登録 for the test. Duplicate IDs and unknown cases fail. Missing or unregistered tests are review items. Proposed relationships do not indicate acceptance or passing tests. The report includes the table contents. Check before sharing.
+
+```sh
+python eng/dev.py trace --proposal ../issue.md
+```
+
+```text
+| 要件 | ゴール | 受入条件 | 関連例 | 検証先 |
+|---|---|---|---|---|
+| E01 | 同じ対象を編集する | 移動後も元の明細に反映する | 09, 48 | 未登録 |
 ```
 
 Run on the checkout you want to inspect. The Japanese view uses the [design](../docs/design.md) and [use-case](../docs/use-cases.md) tables, source, tests and recorded outputs from the working tree. This standard-library command neither fetches nor builds or runs tests. It replaces `artifacts/trace/index.html` and `graph.json`. Open the standalone HTML offline. Check for uncommitted content before sharing. External source links point to HEAD. Keep generated files out of Git.

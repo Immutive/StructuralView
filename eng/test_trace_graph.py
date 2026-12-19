@@ -116,3 +116,25 @@ class TraceTests(unittest.TestCase):
         self.assertNotEqual(before, fingerprint(self.root, "new-sdk"))
         self.write("site/Scenarios/Case01.cs", 'Console.WriteLine("Read");')
         self.assertNotEqual(before, fingerprint(self.root, "sdk"))
+
+    def add(self, *rows):
+        from trace_proposal import HEADER, integrate
+        graph = self.graph()
+        integrate(graph, self.root, "\n".join((HEADER, "|---|---|---|---|---|", *rows)))
+        return graph
+
+    def test_proposed_relationships_are_distinct(self):
+        graph = self.add("| E01 | Pick | Check | 01, 02 | tests/A/Test.cs |",
+                         "| E02 | Save | Check | なし | 未登録 |",
+                         "| E03 | Copy | Check | 01 | tests/other.cs |")
+        self.assertEqual(["proposal:E02", "proposal:E03"], [key for key, _ in graph["issues"]])
+        self.assertEqual(["case:01", "case:02", "test:tests/A/Test.cs"],
+                         [e["target"] for e in graph["edges"] if e["source"] == "proposal:E01"])
+        self.assertEqual(2, sum(v["kind"] == "goal" for v in graph["nodes"].values()))
+
+    def test_invalid_proposals(self):
+        row = "| E01 | Pick | Check | 01 | tests/A/Test.cs |"
+        for rows in [(), (row, row), (row.replace(" 01 ", " 99 "),),
+                     (row.replace("tests/", "../"),), ("| E02 |",)]:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                self.add(*rows)

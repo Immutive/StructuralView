@@ -16,7 +16,7 @@ python eng/dev.py check bookmarks --base origin/main
 | `python eng/dev.py` に続ける指定 | 確認すること |
 |---|---|
 | `resume` | 開発版、設計の原則、Git の状態、最後のコミットと差分を表示します。Issue と PR は別途照合します。 |
-| `trace [--base REF] [--roslyn]` | 目的とコードの関係、整理候補を HTML と JSON に出力します。 |
+| `trace [--base REF] [--roslyn] [--proposal FILE]` | 目的とコードの関係、整理候補を HTML と JSON に出力します。 |
 | `context` | 変更内容、ファイル、Git 差分から設計と検証先を検索します。 |
 | `check quick` | [verify.py](verify.py) のビルド前までの検査。Python のテスト、プロジェクト一覧、日英の原稿と実例、必須の準備へのリンク、節の対応を確認します。.NET のビルドは不要です。 |
 | `check contracts` | 軽量検査に続いてビルドし、仕様、実行例と配布物を検査します。`--aot` を付けると Linux x64 の Native AOT を検査します。 |
@@ -37,6 +37,18 @@ python eng/dev.py check bookmarks --base origin/main
 ```sh
 python eng/dev.py trace
 python eng/dev.py trace --base origin/main
+```
+
+採用前の要件を調べる場合は、Issue 本文を UTF-8 でローカルに保存します。次の表を一つ含め、表の後に空行を置きます。関連例がなければ「なし」、検証先はリポジトリ相対パスまたは「未登録」です。重複 ID・不明な例はエラー、未登録・存在しない検証先は整理候補です。要件案は採用済みの目的やテスト結果に含めません。出力に表の内容を含むため共有範囲に注意してください。
+
+```sh
+python eng/dev.py trace --proposal ../issue.md
+```
+
+```text
+| 要件 | ゴール | 受入条件 | 関連例 | 検証先 |
+|---|---|---|---|---|
+| E01 | 同じ対象を編集する | 移動後も元の明細に反映する | 09, 48 | 未登録 |
 ```
 
 日本語の[概念設計](../docs/design.ja.md)と[利用例一覧](../docs/use-cases.ja.md)、コード、テスト、記録済みの期待出力を作業ツリーから読みます。必要な版を手元に用意してから実行します。Git の自動取得、ビルド、テスト実行はありません。標準ライブラリで `artifacts/trace/index.html` と `graph.json` を上書きします。HTML は単体で開けます。未コミットの内容も含むので共有前に確認します。外部リンクは HEAD のファイルを開きます。生成物はコミットしません。
