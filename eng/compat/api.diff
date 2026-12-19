@@ -21,7 +21,8 @@
 + Immutive.StructuralView.StructureSelectionKind.All = 1
 + Immutive.StructuralView.StructureSelectionKind.ByIndex = 2
 + Immutive.StructuralView.StructureSelectionKind.ByKey = 3
-+ [System.AttributeUsageAttribute(System.AttributeTargets.Assembly | System.AttributeTargets.Class | System.AttributeTargets.Struct | System.AttributeTargets.Enum | System.AttributeTargets.Interface, Inherited = false)] public sealed class Immutive.StructuralView.StructureDisplayResourceAttribute : System.Attribute
++ [System.AttributeUsageAttribute(System.AttributeTargets.Assembly | System.AttributeTargets.Class | System.AttributeTargets.Struct | System.AttributeTargets.Enum | System.AttributeTargets.Interface, Inherited = false)] public class Immutive.StructuralView.StructureDisplayResourceAttribute : System.Attribute
++ [System.AttributeUsageAttribute(System.AttributeTargets.Assembly | System.AttributeTargets.Class | System.AttributeTargets.Struct | System.AttributeTargets.Enum | System.AttributeTargets.Interface, Inherited = false)] public sealed class Immutive.StructuralView.StructuralResourceAttribute : Immutive.StructuralView.StructureDisplayResourceAttribute
 + [System.AttributeUsageAttribute(System.AttributeTargets.Class | System.AttributeTargets.Struct | System.AttributeTargets.Property | System.AttributeTargets.Field | System.AttributeTargets.Interface, Inherited = false)] public sealed class Immutive.StructuralView.StructureSchemaScalarAttribute : System.Attribute
 + [System.AttributeUsageAttribute(System.AttributeTargets.Class | System.AttributeTargets.Struct | System.AttributeTargets.Property | System.AttributeTargets.Field | System.AttributeTargets.Interface, Inherited = false)] public sealed class Immutive.StructuralView.StructureSchemaStructureAttribute : System.Attribute
 + [System.AttributeUsageAttribute(System.AttributeTargets.Property | System.AttributeTargets.Field, Inherited = false)] public sealed class Immutive.StructuralView.StructureDisplayAttribute : System.Attribute
@@ -36,6 +37,7 @@
 + [node: System.Diagnostics.CodeAnalysis.NotNullWhenAttribute(true)] public bool Immutive.StructuralView.StructureNode.TryGetNode(Immutive.StructuralView.StructurePath relativePath, out Immutive.StructuralView.StructureNode? node)
 + [node: System.Diagnostics.CodeAnalysis.NotNullWhenAttribute(true)] public bool Immutive.StructuralView.StructureTree.TryGetNode(Immutive.StructuralView.StructurePath path, out Immutive.StructuralView.StructureNode? node)
 + protected Immutive.StructuralView.StructureField<T, TValue>.StructureField(Immutive.StructuralView.StructureField<T, TValue> field)
++ public Immutive.StructuralView.StructuralResourceAttribute.StructuralResourceAttribute(System.Type resourceType)
 + public Immutive.StructuralView.StructureAddedField<T, TValue> Immutive.StructuralView.StructureScalarBuilder<T>.Scalar<TValue>(string id, System.Func<T, TValue> read, [System.Func<System.Globalization.CultureInfo, string?>? label = null], [Immutive.StructuralView.StructureFieldContract? contract = null])
 + public Immutive.StructuralView.StructureAddedField<TItem, TValue> Immutive.StructuralView.StructureViewFields<TItem, TView>.Get<TValue>(Immutive.StructuralView.StructureField<TView, TValue> field)
 + public Immutive.StructuralView.StructureAddedField<TItem> Immutive.StructuralView.StructureViewFields<TItem, TView>.Get(Immutive.StructuralView.StructureSelection<TView> field)
