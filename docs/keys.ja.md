@@ -34,7 +34,7 @@ dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
 
 ## 照合キーを属性で宣言する
 
-注文の型に `[GenerateStructureSchema]` を付け、明細の `Id` に `[property: StructureSchemaKey]` を付けます。ID は注文の中で重複しない値にします。
+注文の型に `[GenerateStructureSchema("orders")]` を付け、明細の `Id` に `[property: StructureSchemaKey]` を付けます。ID は注文の中で重複しない値にします。
 
 ```csharp
 [GenerateStructureSchema("orders")]
@@ -93,6 +93,8 @@ var ignore = source.WithKey(originalRows, code, StringComparer.OrdinalIgnoreCase
 
 コード `a` の明細だけがあるとき、`ByKey("A")` で探すと `exact` は欠損、`ignore` は取得成功になります。照合規則を表す `policyId` を変えることで、その違いを保存した設定から検出できます。単価などの値の比較規則と、表示言語や書式はそれぞれ別に指定できます。
 
+たとえば `ByKey("A")` の単価だけを選び、変更前後ともコードは `a`、単価は 100 → 120 とします。`ignore` では単価の変更 1 件、`exact` では両側とも指定したキーがなく、どちらの単価も読みません。
+
 <a id="商品コードで価格表と出荷対象を調べる"></a>
 
 ## 辞書と集合をキーで調べる
@@ -112,10 +114,12 @@ var ignore = source.WithKey(originalRows, code, StringComparer.OrdinalIgnoreCase
 ### 選択方法と対応範囲
 
 - 商品の販売価格をすべて選ぶには `fields.Products.All().Price`、出荷対象のうち商品 A だけを選ぶには `fields.Codes.ByKey("A")` を使います。値や表示文字列で絞るには `Where` や `WhereDisplayValue` を使います。辞書と集合には位置で指定する `ByIndex` はありません。
-- 生成器は `IReadOnlyDictionary<TKey, TValue>`、`IReadOnlySet<T>` と、それらを実装する `Dictionary<TKey, TValue>` や `HashSet<T>` などに対応します。辞書のキーは null 非許容の単一値、値は単一値または null 非許容のオブジェクトです。集合の要素には単一値を使います。オブジェクトの集合、リストやタプルを直接値に持つ辞書、再帰する辞書などは `SVGEN002` で知らせます。
+- 生成器は `IReadOnlyDictionary<TKey, TValue>`、`IReadOnlySet<T>` と、それらを実装する `Dictionary<TKey, TValue>` や `HashSet<T>` などに対応します。辞書のキーは null 非許容の単一値、値は単一値または null 非許容のオブジェクトです。集合の要素には単一値を使います。オブジェクトの集合、リストやタプルを直接値に持つ辞書などは `SVGEN002` で知らせます。
 - 実行時には入力からキーの比較器を取得します。比較器を特定できない独自実装や、対応しない並べ替え規則を使うと `NotSupportedException` になります。たとえば `SortedDictionary<string, decimal>` では `StringComparer.Ordinal` または `StringComparer.OrdinalIgnoreCase` を指定します。
 - 手書きでは、定価表に `DictionaryValues`、商品の定義を渡す台帳に `Dictionary`、出荷対象に `SetValues` を使います。Reflection を使う場合は `StructureSchema.From<Stock>("stock")` から `GetRepeat<Product>("Products")` などで取得できます。
 - `All()` と、文字列・`Guid`・列挙型・8〜64 ビットの整数のキーを指定した `ByKey` は保存・復元できます。null のキーや条件関数を含む選択の保存は `NotSupportedException` になります。辞書や集合の比較器は入力から取得するので、選択の JSON には含まれません。
+
+**辞書の値が名前のあるモデルなら、その型に戻れます。** `[GenerateStructureSchema("branch")]` を付けた `record Branch(Dictionary<string, Branch> Children, int Stock);` は生成できます。末端は空の辞書にします。`[GenerateStructureSchema("x")] record Model(Dictionary<int, List<int>> Items);` のように辞書の値が直接リストになると `SVGEN002` が出ます。リストを持つレコードを一つ挟んでください。型が再帰しても、入力中のオブジェクトから祖先への参照は作れません。[生成できる例](../tests/ExtensionScopes/RecursiveMap.cs)・[診断例](../tests/StructuralView.GeneratorTests/Program.cs)
 
 ### キーの有無と照合規則
 
@@ -224,6 +228,8 @@ catch (StructureSelectionRestoreException error)
 
 `StructureValue.SelectionIndex` はこの例では `0, 1, 1, 2, 3, 3` です。選択せずに全体を読んだ場合だけ `null` になります。指定ごとに空の結果も保持するには、[注文の例](../tests/StructuralView.ViewKeys/Program.cs)のように一括で読み取った値をまとめます。
 
+`requests` は表の順に並べた 4 件の `StructureSelection<Shipment[]>` の配列です。`input` には [`CheckOrigins`](../tests/SelectionContracts/SelectionScreen.cs) の `before` を使います。出荷 1 に明細 7（100 × 2）と明細 8（150 × 3）があり、出荷 2 は空です。先頭の単価が欠損しても `columns[1]` には数量が 2 件入ります。
+
 ```csharp
 var selected = schema.Select(requests);
 var results = selected.Read(input).Values.ToLookup(v => v.SelectionIndex!.Value);
@@ -235,6 +241,8 @@ var columns = requests.Select((_, index) => results[index].ToArray()).ToArray();
 <a id="db-で明細キーと項目-id-を別々に管理する"></a>
 
 ## 要素のキーと項目 ID を別々に保存する
+
+対象の一覧と整数キーが決まった画面なら、必要な ID、照合規則とキーを個別に保存できます。利用者が階層を選べる場合は[要素指定ごとに保存](selection-parts.ja.md)するか、[選択全体をまとめて保存](restart.ja.md)します。
 
 [列設定の例](../tests/SelectionContracts/StoredColumns.cs) では、アプリが明細型、整数のキー、数量と単価の型を把握し、画面で指定された項目を実行時に結び付けます。保存した定義と現在の定義を比較し、変更があれば利用者に確認します。項目と親の ID を照合してから `ByKey` と `Get` で選択を作るため、選択の JSON を分解する必要はありません。
 
@@ -303,3 +311,5 @@ public sealed record StockProduct(decimal Price);
 [配送オプションの例](../tests/StructuralView.GeneratorTests/ShapeContracts.cs) は、符号付きの `[Flags]` 列挙型を扱います。[生成コード](generated-shapes.ja.md) と Reflection は有効な各ビットを集合の要素として扱い、名前のないビットも検出します。例えば追跡と冷凍を残し、値 4 のビットだけを外すと、4 の削除が 1 件になります。空集合は 0 件です。全ビットの `All()` も特定のビットの `ByKey(Delivery.Frozen)` も保存できます。[保存と復元の例](../tests/StructuralView.ViewKeys/FlagSelections.cs)では、辞書の複合値のキーや通常の列挙型のキーも扱います。v0.3.0 と設定を共用するときは[互換性の注意点](compatibility.ja.md#v030-から更新する)を確認してください。
 
 オプションをまとめて 1 件の変更として扱う場合は、手書きの `Scalar` で列挙値を取得します。ビットの追加・削除の一覧が必要な画面とは、比較する単位が変わります。
+
+同じ照合規則で別の名前を表示するには[表示キーを設定](collection-display.ja.md)します。

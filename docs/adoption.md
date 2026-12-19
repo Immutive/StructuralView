@@ -4,6 +4,10 @@
 
 If your reports and change history share fields, try [producing both in two languages](quick-start.md) with the released package. For a one-off lookup, a direct property or a LINQ query is often enough.
 
+See [which examples support your goals](design.md#business-problems-and-adoption-goals) and [what the application handles](design.md#library-and-application-responsibilities).
+
+**Check your project first.** v0.4.0 ships a `net10.0` library. A .NET 8 or .NET Framework project cannot reference it directly, even with a newer SDK. We test .NET 10 and 11. For generated fields, build the model with C# 14 or later. For an external type, [compare reflection and explicit getters](schema-sources.md) and check the deployment constraints. [Installation requirements](overview.md)
+
 | What you need | What to try |
 |---|---|
 | Map an order to a DTO | Use a constructor or mapper if all you need is a different shape. |

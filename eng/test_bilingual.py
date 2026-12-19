@@ -32,6 +32,17 @@ class BilingualTests(unittest.TestCase):
             with self.subTest(before=before), self.assertRaises(RuntimeError):
                 check_pair(self.page)
 
+    def test_selection_diagram_is_translated_but_output_is_shared(self):
+        page = self.page.with_name("selection.md")
+        other = page.with_suffix(".ja.md")
+        page.write_text("[日本語](selection.ja.md)\n```text\nPrice\n```\n" + self.example, encoding="utf-8")
+        translation = "[English](selection.md)\n```text\n単価\n```\n" + self.example
+        other.write_text(translation, encoding="utf-8")
+        check_pair(page)
+        other.write_text(translation.replace("\n7\n", "\n8\n"), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "期待値"):
+            check_pair(page)
+
     def test_key_attribute_is_taken_from_the_runnable_order(self):
         docs = Path(__file__).resolve().parents[1] / "docs"
         for suffix in (".md", ".ja.md"):

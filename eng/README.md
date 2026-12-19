@@ -6,6 +6,9 @@ Run [dev.py](dev.py) from the repository root with Python 3.12 and Git. Commands
 
 ```sh
 python eng/dev.py resume
+python eng/dev.py trace
+python eng/dev.py context --change "HiddenChangeCount"
+python eng/dev.py context --path site/Scenarios/Case49.cs
 python eng/dev.py check quick
 python eng/dev.py check bookmarks --base origin/main
 ```
@@ -13,6 +16,8 @@ python eng/dev.py check bookmarks --base origin/main
 | After `python eng/dev.py` | What it does |
 |---|---|
 | `resume` | Read the version, design principles, Git status, last commit and changes. Check issues and PRs separately. |
+| `trace [--base REF] [--roslyn] [--proposal FILE]` | Write a trace graph and review findings as HTML and JSON. |
+| `context` | Find design decisions and checks by request, path or Git diff. |
 | `check quick` | Run the pre-build part of [verify.py](verify.py), including the Python tests, project list, paired guides, examples, required setup links and section order. No .NET build. |
 | `check contracts` | Run quick checks, build and exercise the contracts, examples and package. Add `--aot` for the Linux x64 Native AOT path. |
 | `check bookmarks --base REF` | Check old guide paths, heading IDs and explicit anchors against the working tree. Uses the site packages for Markdown. |
@@ -23,9 +28,51 @@ python eng/dev.py check bookmarks --base origin/main
 | `check published` | Read the live Pages site over HTTPS. Verify URLs, language and revision against HEAD before testing the published app. No deployment. |
 | `check pr NUMBER` | With authenticated GitHub CLI, check a clean checkout, a same-repository PR to main, fast-forward ancestry, merge status and the latest Verify run. Review comments and recheck the head before integrating. |
 
-`REF` defaults to local `origin/main`. No fetch is implicit. Use a known previous commit when both refs point at the same revision. CI uses the PR base or the previous main commit. Keep old anchors with `<a id="old-heading"></a>`. The check applies the current renderer to both sets of sources. If routing or slug generation changes, also compare the generated sites.
+For `check bookmarks` and `check site`, `REF` defaults to local `origin/main`. No fetch is implicit. Use a known previous commit when both refs point at the same revision. CI uses the PR base or the previous main commit. Keep old anchors with `<a id="old-heading"></a>`. The check applies the current renderer to both sets of sources. If routing or slug generation changes, also compare the generated sites.
 
 Add `--full` to `check site` or `check browser` to exercise every input, search destination and four viewport widths locally. Ordinary CI tests every example at 7 and 33 in Chromium and checks all inputs in .NET. These checks do not measure usability.
+
+## Trace goals and review possible retirements
+
+```sh
+python eng/dev.py trace
+python eng/dev.py trace --base origin/main
+```
+
+To review proposed requirements, save an issue body locally as UTF-8. Include the table below once with a blank line after it. Use なし for no related cases and a repository-relative path or 未登録 for the test. Duplicate IDs and unknown cases fail. Missing or unregistered tests are review items. Proposed relationships do not indicate acceptance or passing tests. The report includes the table contents. Check before sharing.
+
+```sh
+python eng/dev.py trace --proposal ../issue.md
+```
+
+```text
+| 要件 | ゴール | 受入条件 | 関連例 | 検証先 |
+|---|---|---|---|---|
+| E01 | 同じ対象を編集する | 移動後も元の明細に反映する | 09, 48 | 未登録 |
+```
+
+Run on the checkout you want to inspect. The Japanese view uses the [design](../docs/design.md) and [use-case](../docs/use-cases.md) tables, source, tests and recorded outputs from the working tree. This standard-library command neither fetches nor builds or runs tests. It replaces `artifacts/trace/index.html` and `graph.json`. Open the standalone HTML offline. Check for uncommitted content before sharing. External source links point to HEAD. Keep generated files out of Git.
+
+For signature-level impact analysis run `python eng/dev.py trace --roslyn`. Plain `trace` never starts the SDK. The optional mode builds the .NET 10 Release library, scenarios, workflows and friend tests using the repository SDK. Tests are not executed. Source, project and SDK version changes invalidate the cache. Remove `artifacts/trace/roslyn.json` after changing external build settings or dependencies.
+
+- Example details separate bindings matching the documented name from other references. XML documentation IDs distinguish public overloads. Consumer model methods are separate. Edges with `evidence=roslyn` include use-site lines and reference kinds. Types and interface implementations are included. A binding does not prove execution.
+- Review lists ordinary private/internal methods and properties without detected core references, separating friend-test uses. Virtual members and debugger display references are among the exclusions. Check implicit calls, dynamic and external uses, and unmerged branches before removal. Verify behavior before and after. `--base` compares documented associations only.
+
+- **Explore.** Start with a goal or search for a symbol or path. Follow example 49 to its expectation, rationale, implementation reference and test file shared with example 48. JSON contains the same nodes and edges. Edge evidence distinguishes written associations (`document`), conventions (`convention`) and possible matches (`name`). IDs containing line numbers are local to a snapshot. Declaration hints scan top-level core C# files. Verify overloads and generated code separately.
+- **Review.** Simulate removing a goal or example to see shared links and goals losing their last example. After editing, give `--base REF` a local commit from before the change. It compares associations by example number and goal, design section, example title, API name or test path. Renaming, moving or renumbering can also remove links. Without a base, only the current snapshot is inspected.
+- **Decide.** Check nearby design text, workflows, external consumers, persisted settings, compatibility and previous defects. Restore missing links. Before consolidating tests, check that the replacement catches the same failure. Review any retirement with its migration plan. Nothing is deleted.
+
+Review findings do not fail the command. Invalid table formats and missing base revisions can stop generation with a nonzero exit code. Check the exit status and file timestamp before relying on existing output.
+
+## Trace a decision
+
+`context --change` searches Japanese guides, API names, public declarations and Playground descriptions. Results include file names and line numbers. Repeat `--path` for repository-relative paths. Use `--base REF` for tracked changes between a commit and the working tree. Supply untracked paths explicitly. Combine these options as needed. No matches returns exit code 1. Check the source and implementation before drawing conclusions.
+
+The default uses the standard library and returns up to 1,800 characters. For an exact token cap, run `python -m pip install tiktoken` in a virtual environment and use `--budget 1024`. Try 1,536 for compatibility work. The cap covers citations and text in o200k_base tokens. First use needs network access or a cached dictionary.
+
+`--roslyn` also searches signatures and reference locations in `artifacts/playground-api/members.json`. Regenerate it with the [site checks](../site/README.md) for the current checkout. These references cover example consumers only and do not establish execution.
+
+When linking implementation code from the [design guide](../docs/design.md), use a backticked identifier as the link label and link to a test on the same line. `check quick` checks identifier text, bilingual associations and the registered test for any Case linked on the same line. Check symbol resolution and meaning separately.
 
 ## Publish an existing release to NuGet.org
 

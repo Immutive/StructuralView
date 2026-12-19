@@ -26,6 +26,8 @@ After the quote example, the program prints `価格が回復した商品 7` (“
 
 ## Search by text and check the direction of a change
 
+In [the runnable search](../tests/TypedPricing/PriceRecovery.cs), `Price` is an alias for `StructureReportValue<decimal>`. For each `Modified` change `c`, test `c.Before?.Value is Price.Error && c.After?.Value is Price.Value`. Error → number counts as recovery. Number → error is a new failure. Error → different error still needs attention. An exception thrown by a getter interrupts evaluation. It does not create a `Price.Error`.
+
 - Use `WhereDisplayValue` to search the text shown on screen. A match on either side of the comparison includes the product. Products 7, 9 and 10 qualify here.
 - [`PriceRecovery.Check`](../tests/TypedPricing/PriceRecovery.cs) first filters `Changes` to `Modified` entries because the products also changed order. Count a recovery only when `Before` holds a `StructureReportValue<decimal>.Error` and `After` holds a `Value`. Matching just the text would include placeholders and new errors.
 - For pending prices, use `Where` with the `Unavailable` reason code. The same products match in any display language. Inspect `Before` and `After` to determine the direction of the change.
@@ -51,3 +53,5 @@ In the regular quote view, one rule compares both purchase and sale prices to tw
 To keep the supplier's own type in the values you read, see the [`WithVariant` example](type-rules.md#preserve-a-custom-state-type-through-comparison-and-display).
 
 The app defines price conversion and rounding. Its comparison rule IDs are `cent/v1` for amounts rounded to cents and `exact/v1` for exact comparison.
+
+For a domain type you already own, [declare its normal numeric type and states](type-rules.md).

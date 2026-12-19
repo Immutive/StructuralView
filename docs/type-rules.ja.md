@@ -6,6 +6,14 @@ Reflection の `StructureSchema.From<T>(id, configure)` で既存のモデルに
 
 ## 宣言型の既定とメンバーごとの例外
 
+| 決めたいこと | 指定例 |
+|---|---|
+| 単一値かグループか | `AsScalar()` で `Money` を一つの値にする |
+| 二つの価格が等しいか | `Equality(cents, "cent/v1")` でセント単位の規則を指定する |
+| どの要素を対応付けるか | 価格の比較規則とは独立にキーを選ぶ |
+| 何桁見せるか | 表示書式で指定する |
+| 価格未着を許すか | 通常の数値型と取り得る状態を決める |
+
 仕入額は端数まで監査し、販売額はセント単位で比べます。どちらも `Money` 型のまま取得します。[コンソールアプリ](package-usage.ja.md)の `Program.cs` に貼り付けてください。
 
 ```csharp
@@ -24,9 +32,9 @@ var cents = EqualityComparer<Money>.Create(
 
 var audit = StructureSchema.From<Quote>("quote", rules =>
 {
-    rules.For<Money>().AsScalar().Equality(cents);
+    rules.For<Money>().AsScalar().Equality(cents, "cent/v1");
     var quote = rules.For<Quote>();
-    quote.Member(x => x.Purchase).Equality(EqualityComparer<Money>.Default);
+    quote.Member(x => x.Purchase).Equality(EqualityComparer<Money>.Default, "exact/v1");
     quote.Member(x => x.Reference).Include();
     quote.Member(x => x.Comment).Ignore();
 });
@@ -53,6 +61,8 @@ sealed record Quote(
 `Cent` で丸めると 100.001 も 100.002 も 100.00 なので、変更は `purchase` だけです。販売額の端数も比べる `strict` では 2 件、元の `audit` では 1 件です。
 
 `For<Money>()` は宣言型が `Money` の全項目に適用します。`Member` と `GetField` は型変換を挟まずに直接のメンバーを選びます。`GetField` はモデルに宣言した ID を使います。
+
+その場で比較するなら `Equality(cents)` でも指定できます。[保存した定義を照合](restart.ja.md)する場合は例のように規則 ID を付け、意味を変えたら ID も更新します。同じ ID で関数の内容だけ変えても検出できません。
 
 ### どの規則を優先するか
 
@@ -149,3 +159,5 @@ sealed record Quote(Rate Price);
 dotnet run --project tests/TypedPricing -c Release -f net10.0
 dotnet run --project tests/TypedPricing -c Release -f net11.0
 ```
+
+価格が回復したのか新たなエラーなのかを判断するには[変更前後の状態を調べます](price-recovery.ja.md)。

@@ -2,6 +2,8 @@
 
 [English](public-types.md) ・ [ガイド一覧](README.ja.md)
 
+**メンバーの仕様を知りたい場合**は次の API 索引で使用例を探し、[利用中のパッケージ](distribution.ja.md)に付属する XML ドキュメントでシグネチャと契約を確認します。**実装方法を決めたい場合**は[利用場面と期待結果](use-cases.ja.md)から選びます。複数の型が並ぶ行の番号は、そのグループの利用例を示します。
+
 [Playground の API 索引](https://immutive.github.io/StructuralView/ja/docs/public-types/)でオーバーロード、プロパティ、属性、列挙値を探せます。例えば `StructureChangeKind.Reordered` で検索して `changes` を開き、運転手向けの表と事務所だけが確認するメモを見比べてください。番号を選ぶとブラウザーで C# が動きます。名前を選ぶと [.NET で結果を記録した実務例](workflows.ja.md)のソースと実行コマンドを確認できます。[実行例やテストからの呼び出し](../eng/ApiUsage/README.ja.md)も調べられます。
 
 型名でこのページを検索し、表の番号から[利用場面と実行例](use-cases.ja.md)を参照してください。例えば、`StructureDisplayComparison` を使っている場合、表示位置から変更を調べるには [30 の表示ツリー](../tests/DisplayContracts/DisplayTree.cs)、並べ替えた明細の一部だけが見えるときは [43 の表示順](../tests/DisplayContracts/DisplayOrder.cs) を確認します。
@@ -11,6 +13,8 @@
 表の後で、[項目を選んで結果を識別する方法](#項目を選び結果を識別する)と[矩形配列の型に ID を割り当てる方法](#矩形配列の型に-id-を割り当てる)を紹介します。
 
 表は `Immutive.StructuralView` の公開型を主な操作ごとに一度ずつ掲載します。`<>` と `<,>` は型引数が一つと二つの型を区別します。生成器がモデル側に追加する型・診断は[別アセンブリの利用と互換性の検査](compatibility.ja.md)で扱います。
+
+操作の代表例は、定義の [`Define` と `From`](schema-sources.ja.md)、選択・評価・比較の [`Select`、`Read`、`Compare`](selection.ja.md)、表示の [`ForDisplay`](display.ja.md)、出力の [`RenderMarkdown`、`WriteJson`](rendering.ja.md) です。
 
 | 操作 | 利用場面 | 公開型 |
 |---|---|---|
@@ -51,3 +55,5 @@
 `ExportStructure` で定義を保存するときは、異なる CLR 型にそれぞれ固有の固定 ID を割り当てます。型引数だけが違うと `Type.Name` が同じになることがあります。[`CheckGridTypeIds`](../tests/StructuralView.ViewKeys/MapAndCoordinate.cs) の在庫表 `int[,]` には三つの ID が必要です。アプリは数量を `int`、座標を `IReadOnlyList<int>`、各次元の下限と長さを `IReadOnlyList<(int LowerBound, int Length)>` で識別し、順に `quantity`、`coordinate`、`shape` を割り当てます。
 
 この割り当てはこのモデル専用です。同じインターフェイスを実装する型がほかにもあれば、別の ID を割り当ててください。実行例では保存した定義を生成・手書き・Reflection の三つの定義と照合し、選択を復元して座標 `(0, 1)` の数量 6 を取得します。
+
+更新後も同じ契約で使えるかは[版ごとの変更点](compatibility.ja.md)で確認します。

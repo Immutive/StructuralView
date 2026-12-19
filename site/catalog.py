@@ -5,7 +5,7 @@ import re
 from markdown_it import MarkdownIt
 
 from content import REPOSITORY, _highlight, _plain
-from navigation import EXAMPLE_GUIDES, guides
+from navigation import EXTRA_GUIDES, guides
 
 
 # Short picker titles and field labels. Instructions and observations come from the guide.
@@ -27,6 +27,28 @@ LABELS = {
 }
 
 
+def _task(cell, ja):
+    # The link at the end doubles as the return path from the Playground.
+    # 表の末尾のリンクを Playground の戻り先にも使う。
+    text, _, link = cell.rpartition(" · ")
+    match = re.fullmatch(r"\[`(\w+)`\]\(([^#)]+?)(\.ja)?\.md(#[^)]*)?\)", link)
+    if not text.strip() or not match or bool(match[3]) != ja:
+        raise ValueError(f"Missing goal or localized API guide: {cell}")
+    api, target, _, section = match.groups()
+    route = EXTRA_GUIDES.get(target.removeprefix("../") + ".md", f"docs/{target}/")
+    if route not in {path for path, _, _ in guides(ja)}:
+        raise ValueError(f"Unknown task guide: {link}")
+    return text, api, route, section or ""
+
+
+def _return_link(task, sample, ja):
+    _, api, route, section = task
+    if api not in sample["Search"].split():
+        raise ValueError(f"Example does not mention {api} for {route}")
+    labels = {path: title for path, title, _ in guides(ja)}
+    return dict(Guide=("ja/" if ja else "") + route + section, GuideTitle=labels[route])
+
+
 def _rows(root, stem, columns, ja):
     """Both guide languages must identify the same examples in the same order."""
     guides = []
@@ -43,11 +65,12 @@ def _rows(root, stem, columns, ja):
             row = [part.strip() for part in line[1:-1].split("|")]
             if not line.endswith("|") or len(row) != columns or not all(row):
                 raise ValueError(f"Invalid {path.name} row: {line}")
+            row[2] = _task(row[2], suffix == ".ja.md")
             rows.append(row)
         guides.append(rows)
 
     def identity(row):
-        return (row[0], row[-1]) if stem == "use-cases" else row[0]
+        return row[0], row[2][1:3], row[-1] if stem == "use-cases" else None
 
     if not guides[0] or list(map(identity, guides[0])) != list(map(identity, guides[1])):
         raise ValueError(f"Match the English and Japanese {stem} rows and source links.")
@@ -86,8 +109,7 @@ def entries(root, revision, ja):
 
     result = []
     blob = f"{REPOSITORY}/blob/{revision}/"
-    labels = {route: name for route, name, _ in guides(ja)}
-    for number, title, _, source in rows:
+    for number, title, goal, source in rows:
         path = cases / f"Case{number}.cs"
         example, prompts = _example(path, f"Scenarios.Case{number}", "Example", ja, True)
         test = re.fullmatch(r"\[\S[^\]]*\]\(\.\./((?:tests/[\w.]+/[\w.]+\.cs|eng/verify_usage\.py))\)", source)
@@ -96,10 +118,8 @@ def entries(root, revision, ja):
                 or (number == "39") != (target.name == "verify_usage.py")):
             raise ValueError(f"Missing verification source for Case{number}")
         result.append(dict(Title=title.replace("`", ""), Input=prompts["Input"], Hint=prompts["Try"],
-                           **example, Source=blob + path.relative_to(root).as_posix(), Test=blob + test[1]))
-        if key := EXAMPLE_GUIDES.get(int(number)):
-            route = f"docs/{key}/"
-            result[-1].update(Guide=("ja/" if ja else "") + route, GuideTitle=labels[route])
+                           **example, **_return_link(goal, example, ja),
+                           Source=blob + path.relative_to(root).as_posix(), Test=blob + test[1]))
     return result
 
 
@@ -146,6 +166,8 @@ def workflows(root, revision, ja, results):
         title, label = labels[int(ja)]
         path = folder / (name + ".cs")
         example, prompts = _example(path, "Workflows", name, ja, False)
+        example.update(_return_link(goal, example, ja))
+        goal = goal[0]
         action, goal = (_plain(md.parseInline(text)[0]).strip() for text in (action, goal))
         if not action or not goal:
             raise ValueError(f"Missing workflow instructions for {key}.")

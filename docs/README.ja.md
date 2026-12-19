@@ -14,6 +14,8 @@
 
 ## 一度の比較で日英のレポートを作る
 
+初めてなら、[入門のアプリ](quick-start.ja.md)を動かし、[同じ入力で見方を変える図](concepts.ja.md)を試してから、[手元の型に合う定義方法](schema-sources.ja.md)を選べます。属性で生成した定義が目的に合えば、入門だけで使い始められます。
+
 [サンプル一式](https://immutive.github.io/StructuralView/assets/FirstView.zip)を展開し、`dotnet run` で実行できます。
 
 1. [属性でモデルを宣言する](quick-start.ja.md#モデルを宣言して変更前後を比べる)　スキーマ全体を一度だけ比較します。
@@ -21,6 +23,11 @@
 3. [結果を確認する](quick-start.ja.md#実行結果を確認する)　同じ比較結果から、現在の設定と変更点をそれぞれ日英で表示します。
 
 ## やりたいことから探す
+
+- **差分**　[並べ替えた要素を照合する](keys.ja.md) → [比較範囲を決める](selection.ja.md)
+- **帳票**　[表示名と言語を決める](display-defaults.ja.md) → [表に出力する](rendering.ja.md)
+- **設定の復元**　[保存した選択を戻す](restart.ja.md) → [定義の変更に対応する](stable-ids.ja.md)
+- **既存クラス**　[属性のない型を使う](views.ja.md#属性が一つもないモデルを使う) → [型ごとの規則を決める](type-rules.ja.md)
 
 | 目的 | 最初に読むページ |
 |---|---|

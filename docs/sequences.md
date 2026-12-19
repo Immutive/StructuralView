@@ -71,6 +71,36 @@ The handwritten schema above has ID `discounts`, so it cannot restore selections
 
 The [discounts and fees example](../examples/OrderReview/Adjustments.cs) stores discounts in a `decimal[]` and fees in an `IReadOnlyList<decimal?>`. It selects the second discount and first fee. It saves that selection with a generated schema, then restores it with handwritten and reflection-based schemas that use the same IDs.
 
+Run this separate `Program.cs`. Both definitions use `rates`, `discount` and `Fees`. One saved selection reads the second discount and first fee in that order.
+
+```csharp
+using Immutive.StructuralView;
+
+var generated = Rates.StructureSchema;
+var settings = generated.Select(Rates.StructureFields.Discounts.ByIndex(1),
+    Rates.StructureFields.Fees.ByIndex(0)).SaveSelection();
+var manual = StructureSchema.Define<Rates>("rates", b =>
+{
+    b.RepeatValues<int[], int>("discount", x => x.Discounts);
+    b.RepeatValues<IReadOnlyList<decimal?>, decimal?>("Fees", x => x.Fees);
+});
+var restored = manual.RestoreSelection(settings);
+foreach (var value in restored.Read(new Rates([10, 20], [7m])).Values)
+    Console.WriteLine(value.Value);
+
+[GenerateStructureSchema("rates")]
+public record Rates(
+    [property: StructureSchemaMemberId("discount")] int[] Discounts,
+    IReadOnlyList<decimal?> Fees);
+```
+
+```text
+20
+7
+```
+
+Swap the discounts to `[20, 10]`. The same index now returns 10. To follow an item when it moves, [match by a stable key](keys.md).
+
 | First fee | Status | Value |
 |---|---|---|
 | Amount pending | `Present` | `null` |

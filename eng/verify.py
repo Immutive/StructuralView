@@ -10,6 +10,7 @@ import re
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from design_context import check_design
 from verify_cases import PACKAGE_CASE, check_report, index
 from verify_docs import verify_docs
 from verify_matrix import TARGETS, check_targets, launch
@@ -157,6 +158,7 @@ def preflight():
     verify_docs(ROOT)
     run(sys.executable, "site/navigation.py")
     cases = index(ROOT)
+    check_design(ROOT, cases)
     if cases != index(ROOT, "docs/use-cases.ja.md"):
         raise RuntimeError("日英の利用場面の番号と実行例が一致しません。")
     guides = {
@@ -175,6 +177,9 @@ def preflight():
             from verify_usage import GUIDE, blocks
             examples.extend(blocks((ROOT / GUIDE).read_text(encoding="utf-8"), "csharp"))
         text = (ROOT / document).read_text(encoding="utf-8")
+        if document in ("docs/overview.md", "docs/selection.md"):
+            from verify_guides import standalone
+            examples.append(standalone(text))  # Compiled and run against both target frameworks.
         if folder == TREE and (ROOT / TREE / "order.txt").read_text(encoding="utf-8") not in text:
             raise RuntimeError("ツリーの出力例とテストデータが一致しません。")
         for code in re.findall(r"```csharp\n(.*?)```", text, re.S):

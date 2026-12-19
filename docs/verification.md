@@ -4,6 +4,12 @@
 
 To try the package in an app, start with the [new app guide](package-usage.md). The steps here cover verification from source. Check out the repository with Git and run [standard verification](#standard-verification).
 
+| Goal | What to run and what to check |
+|---|---|
+| Try the package | Run [the quick start](quick-start.md) with one SDK. Verify two changes in both languages. |
+| Reproduce a CI result | Use the same commit, OS and runtimes. [Run the repository checks](#standard-verification) on both targets. |
+| Evaluate a release candidate | Check the [package contents](distribution.md), [additional evidence](assurance.md) and published app on your own target. |
+
 ## Match tests to use cases
 
 For each project and target framework, `python3 eng/verify.py` compares the [use case list](use-cases.md) with the numbers and source files reported by the tests. A gap or duplicate in the list, missing example or skipped use case fails the check. The cross-assembly example runs after packaging.
@@ -19,7 +25,7 @@ The log reports counts and targets after execution. Standard checks run on Windo
 | Check | .NET 10 | .NET 11 |
 |---|---|---|
 | Console test projects | 14 | 14 |
-| Complete guide programs in separate apps | 11 | 11 |
+| Complete guide programs in separate apps | 18 | 18 |
 | Public type inventory from the package | 1 app | 1 app |
 | Translations in a separate assembly | 1 app | 1 app |
 | Order, tree and composition examples using the package | 3 | 3 |
@@ -34,6 +40,7 @@ The [documentation checks](../eng/verify_docs.py) validate Markdown relative lin
 The [overview and installation guide](overview.md) supplies the order example for GitHub Pages and offline reading. The checks compare its installation command with the repository README, its code and output with [OrderReview](../examples/OrderReview/Program.cs) and its number formats with [OrderExample](../tests/OrderExample/Program.cs).
 
 The verifier extracts each `Program.cs` from the guides to [type rules and custom states](type-rules.md), [bulk calculations](bulk-pricing.md), [stable IDs](stable-ids.md), [selection components](selection-parts.md), [generated code](generated-shapes.md), [product code filters](filters.md), [display and translation](display-defaults.md), [tables](rendering.md) and [selecting amounts from arrays](sequences.md). It compares the code and expected output in Japanese and English, then runs each shared program once per runtime in its own project referencing only the newly built package. It checks the output against the expected result.
+The checks also run the standalone programs for [copying editable inputs](overview.md#take-snapshots-of-editable-data) and [choosing columns at runtime](selection.md#let-users-choose-fields-at-runtime).
 
 The [order client](../eng/package-resources/ResourceClient/Program.cs) references a DLL containing the [shipping model](../eng/package-resources/ShippingModels/Shipping.cs) and translations. Only the model assembly has default translations. The Japanese file supplies the parcel count and standard shipping labels. The check detects missing translations for the shipping method heading and express delivery, then verifies fallback to the default language. Both generated and reflection-based schemas switch from Japanese to English and back.
 
@@ -106,3 +113,5 @@ Follow the [package inspection procedure](distribution.md) for bundled files and
 3. Copy the SHA-256 from the successful workflow summary into the release notes. Confirm the tag, target commit and attachment before publishing the approved version.
 
 > The workflow leaves tag creation, asset replacement and release publication to the maintainer. If verification after upload fails, keep the release in draft and investigate the discrepancy.
+
+For a downloaded package, [verify the digest or signature for its source](distribution.md#check-a-downloaded-file).

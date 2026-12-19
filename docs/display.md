@@ -8,14 +8,16 @@ To keep a full history, compare the fields first and hide some changes on screen
 
 ## Exclude a field from comparison or hide it on screen?
 
-The [sample order](overview.md#choose-the-fields-to-compare) has two changes. Line 7 costs less and shipping costs more. Compare two ways to show just the price on screen.
+Suppose a reviewer approves unit price discounts while another team sets shipping. The reviewer needs only the price, but an auditor needs both changes from the same order revision. The [sample order](overview.md#choose-the-fields-to-compare) has two changes. Line 7 costs less and shipping costs more. Compare two ways to show just the price on screen.
 
 | Goal | Operation | Changes | Shipping fee |
 |---|---|---|---|
-| Skip shipping | `Select` | 1 | Never read |
-| Hide shipping | `ForDisplay` | 2 | Read once per side |
+| Check price changes only | `Select` | 1 | Never read |
+| Keep both changes for audit and show only the price for review | `ForDisplay` | 2 | Read once per side |
 
 [Compare both results in the Playground](https://immutive.github.io/StructuralView/playground/?case=49&value=50)
+
+**Check permissions before sharing.** Hiding shipping changes the presentation. The comparison can still contain the fee and the original paths can expose real keys. Authorize the data in your app, then inspect what you send, including labels and keys.
 
 Use `schema.Select(line.UnitPrice)` to avoid reading shipping. To keep the change, compare both fields. Then hide the shipping group with `WithMember` or the fee alone with `HiddenPaths`. Hidden amounts remain accessible in the source tree.
 
@@ -34,7 +36,17 @@ dotnet run --project examples/OrderReview -c Release -f net10.0 -- artifacts/exa
 
 ## Build a custom view
 
-In the [complete program](../examples/OrderReview/Program.cs), `tree` is the result of reading the revised order and `comparison` is the result of comparing the two orders. The customer sees the unit price change with shipping hidden.
+Start with [the three selected fields](selection.md#choose-fields-from-the-schema-tree). In [Program.cs](../examples/OrderReview/Program.cs), `tree = selected.Read(after)` is the current order, `comparison = selected.Compare(before, after)` compares two snapshots, and `japanese` sets both cultures to `ja-JP` and the path separator to `・`.
+
+| Selected field | Before → after | After hiding shipping |
+|---|---|---|
+| Shipping | 1200 → 1500.5 | Hidden change |
+| Line 7, unit price | 100 → 50 | Visible change |
+| Line 7, subtotal | 100 → 100 | Unchanged, omitted by the default comparison view |
+
+Only one changed value remains visible on the right. That is why `Single()` works here. For other inputs, iterate with `foreach (var value in screen.After.Values)` to handle zero or many.
+
+The customer sees the new unit price. Use `GetCounterpart` to find the previous price.
 
 ```csharp
 StructureDisplayTree current = tree.ForDisplay(japanese);
@@ -187,6 +199,8 @@ var table = comparison.RenderMarkdown(byShipping);
 
 ## Find elements by display text
 
+Use [the Japanese style from the custom view](#build-a-custom-view). Comparing formatted text includes the number format in the condition.
+
 Here `fields` is `Order.StructureFields` from the [selection example](selection.md).
 
 ```csharp
@@ -209,3 +223,5 @@ var replay = restored.Compare(before, after);
 ```
 
 > On positional record parameters, target the public property with `[property: StructureSchemaIgnore]`. Using `field:` targets the private backing field and leaves the public property in the schema. Even if `[StructureSchemaIgnore]` removes a value as a separate field, a value that also serves as `[StructureSchemaKey]` can appear in row headings and paths. Selecting it with `ByKey` includes the key in saved JSON. Choose identifiers that are safe to share.
+
+Before reusing `saved` across releases, [check the definition and matching rules](restart.md). To share a report, [choose its format and layout](rendering.md).

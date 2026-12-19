@@ -4,6 +4,8 @@
 
 [通常の検証](verification.ja.md)と[比較規則の検査](quality.ja.md)に加え、ビルド環境や使い方が変わっても結果を再現できるかを調べます。
 
+v0.4.0 は[配布コミットの検証](https://github.com/Immutive/StructuralView/actions/runs/50187293959)でジョブの集計と成果物を、[タグからのビルド](https://github.com/Immutive/StructuralView/actions/runs/50188034954)でパッケージの検査を確認できます。成果物には保存期限があります。下表のカバレッジは下限です。実測値は該当ジョブで確認します。参照実装の成功から分かるのは課題を解けることまでです。読者がどこで迷うかは、初見の人に試してもらって確かめます。
+
 ## 普段の変更で確認する範囲
 
 | 調べること | 確認方法 | 検査の限界 |
@@ -53,7 +55,9 @@ python3 eng/first-use/score.py artifacts/candidate/*.nupkg --answer Answer.cs
 
 ### 新旧のパッケージを同じ入力で測る
 
-公開済みの [v0.2.0](https://github.com/Immutive/StructuralView/releases/tag/v0.2.0) の nupkg を `artifacts/baseline` に置き、[SHA-256 を確認](distribution.ja.md#入手したファイルを確かめる)した上で、前述の候補版と比較します。各フォルダーの nupkg は 1 個にします。
+公開済みの [v0.2.0](https://github.com/Immutive/StructuralView/releases/tag/v0.2.0) の nupkg を `artifacts/baseline` に置き、[SHA-256 を確認](distribution.ja.md#v020-の基準を照合する)した上で、前述の候補版と比較します。各フォルダーの nupkg は 1 個にします。
+
+v0.2.0 を固定すると、同じ利用側の処理を繰り返し測れます。差はこの基準からの変化です。直近の変更による影響を調べるには、対象の 2 コミットを同じ環境で測ります。
 
 ```sh
 python3 eng/paired/run.py artifacts/baseline/*.nupkg artifacts/candidate/*.nupkg --quick
@@ -69,3 +73,5 @@ PR と `main` への push は短縮版、手動での Verify は通常版を実�
 [競合比較](../benchmarks/Competitors/README.ja.md)ではソースから生成したライブラリを使い、差分と計算項目の結果、時間、割り当て量を Git に残します。
 
 候補の nupkg 自体に対して外部 4 製品との照合を試す場合は、上記の `eng/paired/run.py` に `--external` を付けます。明細キーは[各製品の設定](../eng/paired/External.cs)と[属性](../eng/paired/Program.cs)で指定します。この追加の照合は手動のローカル実行専用です。`*-probes-external.tsv` は一度の試行で、外部製品の時間を版間の比率には含めません。単価を照合できない条件は `incomparable`、資源上限で省いた条件は `budget` と記録します。
+
+倍率を読むときは[各操作で得られる結果](../benchmarks/Competitors/README.ja.md)をそろえて比較します。

@@ -17,7 +17,7 @@ The [complete example](../examples/OrderTree/Program.cs) uses the [order model a
 
 ## Select by type and member name
 
-When you cannot edit the model, use `StructureSchema.From<T>` to inspect public members and attributes. In the [order model](../tests/OrderExample/Order.cs), `[StructureSchemaKey]` on `Id` identifies each line. Reflection works without `[GenerateStructureSchema]` or `partial`. You can also [assign a key to a model without attributes](views.md#use-a-model-without-attributes).
+When you cannot edit the model, use `StructureSchema.From<T>` to inspect public members and attributes. In the [order model](../tests/OrderExample/Order.cs), `[StructureSchemaKey]` on `Id` identifies each line. Reflection works without `[GenerateStructureSchema("orders")]` or `partial`. You can also [assign a key to a model without attributes](views.md#use-a-model-without-attributes).
 
 ```csharp
 var schema = StructureSchema.From<Order>("orders");
@@ -62,6 +62,16 @@ When a positional record parameter generates a property, write `[property: Struc
 `[field: StructureSchemaIgnore]` targets the private backing field. The [analyzer in the package](../src/StructuralView.Generator/StructureAttributeTargetAnalyzer.cs) reports informational diagnostic `SVGEN004` by default. Even if the build succeeds, the public `InternalCost` property remains in both schemas and its value can still be read. For a public field you declared yourself, apply `[StructureSchemaIgnore]` directly to the field.
 
 ## Print each node
+
+This small `RenderTree` walks the logical tree. Here `tree` is [the revised order](#select-by-type-and-member-name) and `ja` is `CultureInfo.GetCultureInfo("ja-JP")`. Use `selected.Read(after)` if you need only the current values. This example interprets integer keys as line IDs because it knows this model. Other paths can use positions or coordinates.
+
+For a production UI, [use `ForDisplay`](display.md#build-a-custom-view) to apply labels, formats and visibility. To explain a blank value, inspect `value.Status` on `tree.Values` before inspecting `value.Value`.
+
+| Status | What to tell the reader |
+|---|---|
+| `Missing` | The requested element is absent. |
+| `NullAncestor` | A parent object is null. |
+| `Present` with a null value | The field exists and currently holds null. |
 
 Call `RenderTree(tree.Root, ja, ja)` with the root, the culture for labels and the culture for formatting values. Descend into each group and print each scalar in place. The path supplies the line ID.
 
@@ -152,3 +162,5 @@ Even if the line list contains no elements, its node has `GroupKind` equal to `K
 - When dictionary key equality changes, the entire dictionary is `Modified`. Its `change.PolicyChanges` includes `StructureCollectionPolicyChange.KeyEquality`. Other flags distinguish changes in group kind, value comparison and ordering rules. A simple price change or a reorder under unchanged rules yields `None`.
 
 The [navigation and comparison tests](../tests/ChangeReuse/TreeNavigation.cs) cover matching differently spelled keys, preserving original positions after selection and changing multiple policies together.
+
+To show two revisions side by side, [find each display node's counterpart](display.md#build-a-custom-view).

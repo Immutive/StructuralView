@@ -44,7 +44,13 @@ internal sealed record Delivery(decimal Fee);
 internal sealed record Charges(decimal ShippingFee);
 ```
 
-The program prints `900`. Comparing the definitions reports one modification to the fee. The removal and addition of the parent groups appear separately. The path of the restored fee contains `Charges` and `ShippingFee`. Have your app [check the definition changes](restart.md) to decide whether a new type, unit or calculation rule is acceptable. This small example uses `type.Name`. In an application, assign distinct type IDs to distinct types.
+| Operation | What the program observes |
+|---|---|
+| Compare definitions | One `Modified` entry for `delivery-fee` moves the parent from `Delivery` to `Charges`. Removing and adding parent groups produces separate entries. |
+| Restore the selection | The same field ID resolves under `Charges.ShippingFee`. |
+| Read one invoice | The console prints `900`. There is only one data snapshot, so there is no count of changed amounts. |
+
+A stable ID alone cannot establish meaning. Have your app [check the definition changes](restart.md) to decide whether a new type, unit or calculation rule is acceptable. This small example uses `type.Name`. In an application, assign distinct type IDs to distinct types.
 
 ## Choose the identifier for each job
 
@@ -70,3 +76,5 @@ The [executable tests](../tests/SelectionContracts/StableIds.cs) restore selecti
 ```sh
 dotnet run --project tests/SelectionContracts -c Release -f net10.0
 ```
+
+For an application upgrade, [check the selection version and key policies](compatibility.md) too.

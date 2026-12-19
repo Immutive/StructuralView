@@ -47,7 +47,9 @@ Adding `[GenerateStructureSchema("orders")]` to the [order type](../tests/OrderE
 
 From the same order type you can derive a schema for the shipping fee alone or one that adds a tax field. Each has type `StructureSchema<Order>`. `Order.StructureFields` exposes the fields known at generation time.
 
-> **Upgrading to v0.3.0.** Rebuild the model and its consumers together. The generated helpers `RowsN`, `MapRowsN<TKey>` and `RowN` become `RepeatN<TScope>`, `MapN<TKey, TScope>` and `ElementN<TScope>`. `TScope` identifies where the list appears. The number N depends on the model, and a name can gain a trailing `_` to avoid a conflict. Prefer `var` as shown below. For static calls to the dictionary extension method with a named first argument, change `Get(row: …)` to `Get(element: …)`. With the same definition and matching rules, you can restore this order's unit price selection. For a saved `Count` on a nested list or a saved tuple alias, see the [migration guide](compatibility.md).
+Upgrading a model that names generated helper types? [Check the migration steps](compatibility.md#upgrade-from-v020).
+
+Follow line 7 from definition to value in the [order example](selection.md). `Lines.UnitPrice` describes a field common to all lines. `Lines.ByKey(7).UnitPrice` selects the element and field. `Select` makes a schema for that request. Reading the revised order returns 50.
 
 To compare just the unit price of line 7, start with the field.
 
@@ -222,6 +224,8 @@ The settings affect presentation only. Keys and comparison results remain the sa
 
 ## Reuse one value across calculations
 
+Freeze the price list before comparison. For example, give each revision an immutable lookup keyed by its price-list version and product ID. Retain that version with the order for replay. A lazy calculation may run when a user opens details hours later. Reading the live database or clock then can change the answer. [What the lookup benchmark measures](../benchmarks/price-sharing.md)
+
 Suppose a price comes from a price list. If each of three `Scalar` fields looks it up independently, reading the unit price, total and tax takes three lookups for the same price.
 
 The application defines [`PricedLine`](../examples/ViewComposition/PricedLine.cs) with a `Lazy<decimal>` unit price. The total defined by `Scalar` and the tax added by `Extend` share that price. `MapSource` creates a fresh `PricedLine` when evaluating an original line.
@@ -251,3 +255,5 @@ dotnet run --project examples/ViewComposition -c Release -f net10.0
 ```
 
 > When calling generated properties from another namespace, import the model's namespace with `using`. If a type or existing member name conflicts with `StructureFields` or `StructureSchema`, both entry points move to the generated class. For a conflict on `Order`, use `OrderStructure.Schema` and `OrderStructure.StructureFields`. Reflection examples require runtime type metadata and dynamic code generation.
+
+If a caller still cannot find a generated field, [check the references and visibility of both projects](../skills/structuralview/SKILL.md).

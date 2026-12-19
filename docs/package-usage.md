@@ -23,6 +23,10 @@ To use [the GitHub release](overview.md#install-the-published-version) or [a loc
 
 ## Select an element by ID
 
+First run without arguments. `schema.Select(Order.StructureFields.Lines.ByKey(7).UnitPrice)` follows the line even when it moves. `selected.Compare(before, after)` finds one change, 100 → 50. One matching line, one field and one modified price justify the two `Single()` calls on the result. Enumerate when those counts can vary.
+
+The `args.Length == 2` branch only runs in the [second exercise](#restore-the-selection-after-a-restart). It reads the saved definition and selection. Both runs print the same Markdown and write `order.html`.
+
 Replace `OrderGuide/Program.cs` with the complete program below. In the revised order, line 7 moves to second place. Line 8 also changes price. Only line 7 is selected, so you should see one price change.
 
 ```csharp
@@ -114,7 +118,7 @@ The property is called `UnitPrice` in C# and uses `price` as its persistent ID. 
 | Symptom | What to check |
 |---|---|
 | Restore cannot find the package | Check the working directory, the `packages` folder and the exact nupkg version. This command searches only the specified source. |
-| `Order.StructureSchema` is unavailable | Check `dotnet --version`, the package reference on the model project and `[GenerateStructureSchema]`. Import the model namespace if it differs from the caller's. [Generator diagnostics](../src/StructuralView.Generator/README.md) |
+| `Order.StructureSchema` is unavailable | Check `dotnet --version`, the package reference on the model project and `[GenerateStructureSchema("orders")]`. Import the model namespace if it differs from the caller's. [Generator diagnostics](../src/StructuralView.Generator/README.md) |
 | The definition changed or restoration failed | Keep the original JSON. Compare saved IDs and policies with the current definition. [Identify the selections that failed](keys.md) |
 
 To switch the field names between English and Japanese, replace static `StructureDisplayName` labels with [localized labels](display-defaults.md). For a working example that prints English output, see [the two-project guide](../skills/structuralview/SKILL.md).
@@ -131,3 +135,5 @@ The [two-project guide](../skills/structuralview/SKILL.md) puts the model and th
 Each example includes its model definitions, namespace imports and generated property access. The verification script restores from a local folder. It checks the two online guide URLs in the packaged README and verifies that all other links point to files at the package commit. These checks work offline.
 
 To reproduce the checks from a checkout, run `python3 eng/verify_usage.py path/to/Immutive.StructuralView.0.4.0.nupkg` at the repository root. The [script](../eng/verify_usage.py) isolates the working directory and package cache for each SDK and guide.
+
+If your data has no stable ID, [choose how to match elements](keys.md) before saving a preset.

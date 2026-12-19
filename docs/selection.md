@@ -60,6 +60,53 @@ In the [example with two lists of the same type](filters.md), `lines.Where(lines
 
 ## Let users choose fields at runtime
 
+To let a user pick a column before any data arrives, build a menu from the **full** schema. This standalone `Program.cs` uses a [new console app](quick-start.md) with one list. It simulates choosing Price for item 7 and saving a tuple in memory. The two inputs arrive after the choice.
+
+```csharp
+using Immutive.StructuralView;
+using System.Globalization;
+
+var schema = Catalog.StructureSchema;
+var items = schema.GetFields().Single();
+var element = schema.GetFields(items).Single();
+var menu = schema.GetFields(element).Where(f => f.Kind == StructureFieldKind.Scalar).ToArray();
+foreach (var field in menu)
+    Console.WriteLine(field.GetDisplayName(CultureInfo.GetCultureInfo("ja-JP")));
+
+var choice = menu.Single(f => f.MemberId == "price");
+var saved = (choice.SchemaId, choice.Id, Key: 7);
+
+if (!schema.TryGetField(saved.SchemaId, saved.Id, out var column))
+    throw new InvalidOperationException("Choose a column again.");
+var request = schema.GetSelection(column, StructureElementSelector.ByKey(items, saved.Key));
+var selected = schema.Select(request);
+var before = new Catalog([new(7, 50), new(8, 60)]);
+var after = new Catalog([new(8, 60), new(7, 75)]);
+var diff = selected.Compare(before, after);
+foreach (var value in diff.After.Values)
+    Console.WriteLine($"{value.SelectionIndex} -> {value.Value}");
+Console.WriteLine(diff.Changes.Count());
+
+[GenerateStructureSchema("catalog")]
+public record Catalog(Item[] Items);
+public record Item(
+    [property: StructureSchemaKey] int Id,
+    [property: StructureSchemaMemberId("price"), StructureDisplayName("単価")] int Price);
+```
+
+```text
+Id
+単価
+0 -> 75
+1
+```
+
+`Price` is the C# name and `price` the member ID. `単価` is the fixed Japanese label shown here. Save the definition's `(SchemaId, Id)` and the element key `7`. The first request (`SelectionIndex` 0) finds 75 after the reorder. There is one change, from 50 to 75. `Path` locates a value in this input. Display text can change with the language.
+
+Try `"Id"` in place of `"price"`. The same item still has ID 7, so the change count becomes zero. Use `selected.Read(after)` for a single snapshot. For [persistent settings](selection-parts.md), keep the list's identity and matching rule too. Check the saved definition before restoring user choices.
+
+**Applying this to the order example.** Return to [the original order schema](#choose-fields-from-the-schema-tree) for the rest of this guide.
+
 Populate the picker with `schema.GetFields()` and `schema.GetFields(parent)`. Save `StructureFieldInfo.SchemaId` and `Id` together. A field added later can have its own schema ID. If `schema.TryGetField(schemaId, fieldId, out var field)` returns `false`, ask the user to choose again from the current definition.
 
 Keep the complete schema you had before calling `Select` so that the user can change the selection later. Calling `GetSelection` on a schema whose `IsSelected` is `true` throws `InvalidOperationException`.
@@ -80,6 +127,16 @@ To retrieve the dictionary key or array coordinate itself, use the immediate chi
 For selections built with `GetSelection`, `Select` validates the path and selector order before reading any input. A key or predicate type mismatch can raise `ArgumentException` while you construct the selector. Selections that include `Where` or `WhereDisplayValue` contain functions and cannot be saved.
 
 ## Read the results
+
+| What do you need? | Call |
+|---|---|
+| Current values or a tree to reuse | `Read(input)` |
+| A yes or no answer | `Compare(before, after).HasChanges` |
+| A running total in one pass | `VisitValues` for values or `VisitChanges` for differences |
+| Details now or later | Keep one `Compare` result and read `Changes`, `Before` and `After` |
+| Two trees already read by the same schema instance | `CompareTrees` |
+
+With the same immutable reference on both sides, the comparison can skip getters entirely. A clean result does not validate the getters. See [evaluation and reuse](design.md).
 
 In the [field selection example](#choose-fields-from-the-schema-tree), `selected` includes the shipping fee for the order and two fields on line 7, its unit price and subtotal. `after` is the revised order. Its unit price for line 7 is 50.
 

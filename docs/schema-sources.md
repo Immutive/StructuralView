@@ -18,6 +18,10 @@
 | You want to discover public members at runtime | Read the structure and attributes through reflection | Keep public members available at runtime. Check trimming and Native AOT constraints. |
 | You want your own rules for an existing type | Compose getters in C# | Supply field IDs, the matching key and label mappings. The compiler checks the getter types. |
 
+**All three runs use the same annotated `App`.** The generator checks supported shapes at build time. `From` reads public members and the existing key and translation declarations at runtime. `Define` checks your getter types at compile time. You supply IDs, keys and labels and check their meaning with real inputs. For trimming and [Native AOT](verification.md#native-aot), test the published app. Prefer generated or explicit accessors where reflection metadata may be unavailable.
+
+Cannot edit the model? Follow [the unannotated model](views.md#use-a-model-without-attributes) through `From` and `WithKey`, then [label its field with `WithMember`](views.md#choose-labels-and-formatting-at-runtime). Use [type rules](type-rules.md#defaults-by-declared-type-and-overrides-by-member) to share a rule across members. The quick start contains only the generated path. The download below includes all three.
+
 [Download the project](https://immutive.github.io/StructuralView/assets/SchemaSources.zip) and extract it. With the .NET 10 or 11 SDK, run these commands alongside `FirstView.csproj`. The project includes the same immutable `App` and [two .resx files](quick-start.md#name-fields-with-resources) as the quick start.
 
 ```sh

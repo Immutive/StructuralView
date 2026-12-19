@@ -23,6 +23,10 @@ dotnet package add Immutive.StructuralView --project OrderGuide --version 0.4.0 
 
 ## 要素を ID で選ぶ
 
+初回は引数なしで実行します。`schema.Select(Order.StructureFields.Lines.ByKey(7).UnitPrice)` は移動後も明細 7 を追います。`selected.Compare(before, after)` で 100 → 50 の変更を 1 件検出します。一致する明細も選んだ項目も変更も 1 件なので、結果に `Single()` を使えます。件数が変わる場合は列挙します。
+
+`args.Length == 2` の処理は[次の演習](#再起動後に選択を復元する)でだけ実行します。保存した定義と選択を読み込みます。どちらの実行でも同じ Markdown を表示し、`order.html` を書き出します。
+
 `OrderGuide/Program.cs` の内容を次のコードで置き換えます。変更後の注文では明細 7 が 2 番目に移り、明細 8 の金額も変わります。明細 7 だけを選ぶので、変更は 1 件です。
 
 ```csharp
@@ -116,7 +120,7 @@ dotnet run --project OrderGuide -c Release --no-restore -- order-definition.json
 | 症状 | 確認すること |
 |---|---|
 | 復元時にパッケージが見つからない | `packages` の位置、nupkg の版、実行ディレクトリを確認します。`--source` はこの復元で使うパッケージの取得元を限定します。 |
-| `Order.StructureSchema` を参照できない | `dotnet --version` で SDK を確認し、モデル側のパッケージ参照と `[GenerateStructureSchema]` を確認します。モデルが別の名前空間にある場合は、その名前空間も読み込みます。[診断の対処](../src/StructuralView.Generator/README.ja.md) |
+| `Order.StructureSchema` を参照できない | `dotnet --version` で SDK を確認し、モデル側のパッケージ参照と `[GenerateStructureSchema("orders")]` を確認します。モデルが別の名前空間にある場合は、その名前空間も読み込みます。[診断の対処](../src/StructuralView.Generator/README.ja.md) |
 | 定義の変更または復元エラー | 元の JSON を残し、保存した ID や照合規則と現在の定義を比べます。[復元できない項目の特定](keys.ja.md) |
 
 この例は日本語で出力します。英語の項目名と日本語の項目名を切り替える場合は、固定の `StructureDisplayName` を翻訳可能な定義に変えます。[言語ごとの表示名](display-defaults.ja.md) ・ [英語の出力を試す](../skills/structuralview/SKILL.ja.md)
@@ -133,3 +137,5 @@ dotnet run --project OrderGuide -c Release --no-restore -- order-definition.json
 パッケージの取得先をローカルフォルダーに限定し、モデルの宣言、必要な名前空間、生成プロパティを使うコードを各手順に含めました。パッケージの README では日英のオンラインガイドの URL を確認し、それ以外のリンクがパッケージの作成元と同じコミットの資料を指すことを確かめます。この検査はオフラインで実行できます。
 
 開発時はリポジトリのルートで `python3 eng/verify_usage.py path/to/Immutive.StructuralView.0.4.0.nupkg` を実行すると、[検証スクリプト](../eng/verify_usage.py)が SDK と手順ごとに作業場所とパッケージキャッシュを分けて確認します。
+
+手元のデータに固定 ID がなければ、設定を保存する前に[要素の照合方法を選びます](keys.ja.md)。

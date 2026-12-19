@@ -71,6 +71,36 @@ internal sealed record CartLine([property: StructureSchemaKey] int Id, int[] Fee
 
 [割引額と手数料の例](../examples/OrderReview/Adjustments.cs) では、割引額を `decimal[]`、手数料を `IReadOnlyList<decimal?>` に格納します。2 番目の割引額と先頭の手数料だけを選び、生成した定義で保存した選択を同じ ID の手書き定義と Reflection でも復元します。
 
+次の例は独立した `Program.cs` です。両方の定義で `rates`、`discount`、`Fees` を共通にしています。保存した一つの選択から、2 番目の割引額と先頭の手数料を順に読みます。
+
+```csharp
+using Immutive.StructuralView;
+
+var generated = Rates.StructureSchema;
+var settings = generated.Select(Rates.StructureFields.Discounts.ByIndex(1),
+    Rates.StructureFields.Fees.ByIndex(0)).SaveSelection();
+var manual = StructureSchema.Define<Rates>("rates", b =>
+{
+    b.RepeatValues<int[], int>("discount", x => x.Discounts);
+    b.RepeatValues<IReadOnlyList<decimal?>, decimal?>("Fees", x => x.Fees);
+});
+var restored = manual.RestoreSelection(settings);
+foreach (var value in restored.Read(new Rates([10, 20], [7m])).Values)
+    Console.WriteLine(value.Value);
+
+[GenerateStructureSchema("rates")]
+public record Rates(
+    [property: StructureSchemaMemberId("discount")] int[] Discounts,
+    IReadOnlyList<decimal?> Fees);
+```
+
+```text
+20
+7
+```
+
+割引額を `[20, 10]` に並べ替えると、同じ位置で返る値は 10 に変わります。移動後も同じ要素を追うには[固定のキーで照合](keys.ja.md)します。
+
 | 先頭の手数料 | 取得状態 | 値 |
 |---|---|---|
 | 金額は未確定 | `Present` | `null` |

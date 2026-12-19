@@ -64,7 +64,9 @@ internal static class Program
         // Keep the customer style and show shipping only in the staff view.
         // 購入者用の設定はそのまま使い、社内画面でだけ送料を表示する。
         var staff = customer.WithMember(Estimate.StructureFields.Shipping, new() { Hidden = false });
-        foreach (var style in new[] { customer, staff })
+        var originalOrder = customer with { UseDefaultPlacement = false };
+        var raw = customer with { UseDefaults = false };
+        foreach (var style in new[] { customer, staff, originalOrder, raw })
         {
             var view = comparison.ForDisplay(style);
             Console.WriteLine(string.Join("、", view.After.Values.Select(n => n.Name + " " + n.Text)));
@@ -78,10 +80,19 @@ internal static class Program
 フランス語の不足　Freight、Estimate_Tax
 税額 140.00、商品代 1,200.00
 税額 140.00、商品代 1,200.00、送料 200
+商品代 1,200.00、送料 200、税額 140.00
+Net 1200、Shipping 200、Tax 140
 変更は 3 件
 ```
 
-The first line lists the missing French keys. The customer sees the tax and net amount. Staff also see shipping. The underlying comparison still has three changes, including shipping at `$.Shipping`. Switching views preserves the logical tree, comparison and saved selections. Keep the input immutable for as long as you use the results. Hidden values remain accessible through the original results, so your application must enforce access control.
+The first line lists the missing French keys. Read the next four lines in order.
+
+1. `customer` uses the model defaults. Tax appears first and shipping stays hidden.
+2. `staff` overrides visibility for shipping alone.
+3. `originalOrder` uses declaration order and shows shipping, with translated labels and number formats.
+4. `raw` also turns off the label and format defaults. Reuse `customer` to return to the original display.
+
+All four views keep the three changes, including `$.Shipping`. The logical tree and saved selection stay the same. Keep the input immutable while using the results. Enforce access control in your app because the original result retains hidden values.
 
 ## Declare labels and resource keys
 
@@ -135,3 +146,5 @@ In the [estimate with lines](../tests/DisplayContracts/DisplayDefaults.cs), `Off
 When flattening, set `FlattenSeparator = "/"` and `FlattenSeparatorKey = nameof(EstimateLabels.Join)` to prefix the children with the total group's name. The Japanese separator translates to an empty string, giving `合計商品代`. French has no translation for the separator, so it uses `/` and displays `Total/Montant`. Both refer to `$.Total.Net`. Use `FlattenSeparatorResourceType` to change the resource type. A view's `FlattenSeparatorProvider` receives the UI culture. Returning `null` uses the fixed separator or a period if none was specified.
 
 Each setting starts with the attribute default. `WithType` can override it, `WithMember` takes precedence over `WithType`, and `WithPath` has the highest priority. Target the group with `Offer.StructureFields.Total.Source` and the lines with `Offer.StructureFields.Lines.Source`. Set `UseDefaultPlacement = false` to keep the default names and formats while ignoring default placement. `UseDefaults = false` disables the default names and formats as well.
+
+For the labels and values inside a list, [choose how to display each element](collection-display.md).

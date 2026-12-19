@@ -9,6 +9,13 @@ description: Immutive.StructuralView を使う .NET アプリで、モデルと�
 
 既存アプリでは対象プロジェクトの .NET、C#、パッケージの版を確認する。モデルのプロジェクトで生成された定義を利用側で参照し、モデルの名前空間と `Immutive.StructuralView` を読み込む。Native AOT では生成または手書きの定義を使う。
 
+| プロジェクト | 参照先 | 担当する処理 |
+|---|---|---|
+| `Models` | NuGet パッケージ | `Immutive.StructuralView` をインポートし、公開モデルに属性を付けます。モデルをビルドすると生成器が動きます。 |
+| `Review` | `Models` と同じ版のパッケージ、`Models` プロジェクト | `Models` と `Immutive.StructuralView` をインポートし、生成した項目で明細 7 の 100 → 50 を追います。 |
+
+二つの入力を比べるには `selected.Compare(before, after)` を使います。**同じスキーマインスタンス**で別々に `Read` した結果がすでに手元にあるなら、[`CompareTrees`](../../docs/selection.ja.md#先に読み取った結果と比較する) で再利用できます。
+
 ## 新しいプロジェクトで確認する
 
 空の作業ディレクトリで両方のプロジェクトに [NuGet.org の v0.4.0](https://www.nuget.org/packages/Immutive.StructuralView/0.4.0) を追加する。以下のコマンドはすべて同じディレクトリで実行する。
@@ -50,7 +57,7 @@ var saved = schema.Select(Order.StructureFields.Lines.ByKey(7).UnitPrice).SaveSe
 var selected = schema.RestoreSelection(saved);
 var before = new Order([new(7, 100m), new(8, 25m)]);
 var after = new Order([new(8, 40m), new(7, 50m)]);
-var comparison = selected.CompareTrees(selected.Read(before), selected.Read(after));
+var comparison = selected.Compare(before, after);
 
 if (comparison.Changes.Single() is not { Kind: StructureChangeKind.Modified, Path: [_, { Key: 7 }, _] } ||
     comparison.Before.Values.Single().Value is not 100m ||

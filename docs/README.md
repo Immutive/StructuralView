@@ -14,6 +14,8 @@ These guides and the Playground cover **v0.4.0**. [Install the package](overview
 
 ## Produce reports in two languages from one comparison
 
+New here? Start with [a running app](quick-start.md), see [how one input supports multiple views](concepts.md), then [pick a definition for your model](schema-sources.md). Stop after the first page if the generated schema fits.
+
 [Download the example](https://immutive.github.io/StructuralView/assets/FirstView.zip), extract it and run `dotnet run`.
 
 1. [Declare the model with attributes](quick-start.md#declare-the-model-and-compare-two-snapshots). Compare the entire schema once.
@@ -21,6 +23,11 @@ These guides and the Playground cover **v0.4.0**. [Install the package](overview
 3. [Check the output](quick-start.md#check-the-output). Show the current settings and the changes in each language.
 
 ## Find a task
+
+- **Changes** · [Match items after a reorder](keys.md) → [choose the comparison scope](selection.md).
+- **Reports** · [Set labels and language](display-defaults.md) → [export a table](rendering.md).
+- **Saved settings** · [Restore a preset](restart.md) → [handle a changed definition](stable-ids.md).
+- **Existing classes** · [Use an unannotated type](views.md#use-a-model-without-attributes) → [customize its rules](type-rules.md).
 
 | Goal | Start here |
 |---|---|

@@ -83,7 +83,7 @@ Markdown では明細 7、8 の順に数量の変更が「1 ⇒ 2」「3 ⇒ 5�
 
 ## 画面に表示した内容を再利用する
 
-上の例では、`ForDisplay` が表示対象を選び、項目名・表示キー・値・翻訳を確定します。同じ結果から `RenderMarkdown`、`RenderHtml`、`WriteMarkdown`、`WriteHtml` を呼び出せます。`Render` で始まるメソッドは文字列を返します。`Write` で始まるメソッドには `TextWriter` を渡し、呼び出し元で閉じます。入力の取得、値の書式化、リソースの解決をやり直しません。単一のツリーや、比較の `display.Before` と `display.After` も出力できます。比較の片側だけを出力する場合、比較表示に含まれている範囲が対象です。
+[最初の例](#一つの比較から-markdown-と-html-を作る)で再利用するのは `display = comparison.ForDisplay(style)` の結果です。`ForDisplay` が表示対象を選び、項目名・表示キー・値・翻訳を確定します。同じ結果から `RenderMarkdown`、`RenderHtml`、`WriteMarkdown`、`WriteHtml` を呼び出せます。`Render` で始まるメソッドは文字列を返します。`Write` で始まるメソッドには `TextWriter` を渡し、呼び出し元で閉じます。入力の取得、値の書式化、リソースの解決をやり直しません。単一のツリーや、比較の `display.Before` と `display.After` も出力できます。比較の片側だけを出力する場合、比較表示に含まれている範囲が対象です。
 
 再出力では `StructureLayout` を指定して、表の形や追加した枝の展開範囲を変えられます。指定しなければ表示時の配置を使います。左右に異なるスタイルを指定した比較では、配置の既定値は変更後の設定です。表全体の見出しと注記には `ComparisonOrder` で優先する側の文言を使います。左右の項目名、値、パスの区切りはそれぞれの表示を保ちます。
 
@@ -121,6 +121,39 @@ JSON は `blocks` 配列、XML はルート要素 `report` の中に、項目（
 非表示にすると、その項目自体は出力されません。値を表示キーや計算、別のラベルにも使っていれば、そこには現れます。注記には非表示の変更件数が出る場合もあります。出力前にアプリでアクセス権を確認し、書き込みが失敗した場合は途中の出力を破棄してください。選択した項目を保存するには [SaveSelection](restart.ja.md) を使います。レポートから選択や元の型付きの値を復元することはできません。
 
 [4 形式を試す](https://immutive.github.io/StructuralView/ja/playground/?case=35) ・ [C# の実行例](../site/Scenarios/Case35.cs) ・ [エスケープ・配置・非表示の検証](../tests/RenderContracts/StructuredReports.cs)
+
+## 縦持ちと横持ちの表を見比べる
+
+項目ごとに 1 行使うなら縦持ち、複数の要素を同じ列で見比べるなら横持ちが向いています。次の独立した `Program.cs` では変更前の注文を一度読み、`ForDisplay` で表示内容を決めます。二つの出力で変えるのは `shape` だけです。比較表で試す場合は[最初の例](#一つの比較から-markdown-と-html-を作る)の `display.RenderMarkdown(...)` に配置を渡してください。
+
+```csharp
+using System.Globalization;
+using Immutive.StructuralView;
+
+var before = new Order([new(7, 1), new(8, 3)]);
+var view = Order.StructureSchema.Read(before).ForDisplay(
+    new StructureStyle { UICulture = CultureInfo.GetCultureInfo("en-US") });
+foreach (var shape in new[] { StructureTableShape.Long, StructureTableShape.Wide })
+    Console.WriteLine(view.RenderMarkdown(new StructureLayout.Flat(shape)));
+
+[GenerateStructureSchema("orders")]
+public sealed record Order(Line[] Lines);
+public sealed record Line([property: StructureSchemaKey] int Id, int Quantity);
+```
+
+```text
+| Lines | Item | Value |
+| --- | --- | --- |
+| 7 | Id | 7 |
+| 7 | Quantity | 1 |
+| 8 | Id | 8 |
+| 8 | Quantity | 3 |
+
+| Lines | Id | Quantity |
+| --- | --- | --- |
+| 7 | 7 | 1 |
+| 8 | 8 | 3 |
+```
 
 ## 配置と展開範囲
 

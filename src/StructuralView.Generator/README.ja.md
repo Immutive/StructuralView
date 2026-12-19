@@ -4,6 +4,12 @@
 
 `Immutive.StructuralView` パッケージに同梱するソース生成器です。[注文の実行例](../../docs/package-usage.ja.md)では、モデルの宣言から、並べ替え後の明細を比較するところまで試せます。
 
+| 症状 | 調べる順序 |
+|---|---|
+| `StructureFields` が見つからない | モデルのディレクトリで `dotnet --version` を実行します。SDK 10 または 11、C# 14 以降、モデル側のパッケージ参照と `[GenerateStructureSchema("orders")]` を確認し、ビルド時の最初の `SVGEN` 診断を読みます。 |
+| モデル側でしか使えない | [プロジェクトを分ける例](../../skills/structuralview/SKILL.ja.md)で型の公開範囲、プロジェクト参照、二つの名前空間を確認します。 |
+| 特定の項目がない | 公開 getter、除外設定、名前の衝突を確認します。位置パラメーターなら `[property: StructureSchemaKey]` でプロパティに属性を付けます。 |
+
 <a id="注文から単価を選ぶ"></a>
 
 ## 入れ子の項目を型付きで選ぶ

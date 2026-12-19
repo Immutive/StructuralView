@@ -6,6 +6,8 @@ Suppose you need a complete change history but only want to show some changes on
 
 Try it with an order. Line 7 now costs 50 instead of 100. Its quantity doubled. Does the customer pay less for that line? Select the subtotal to find out.
 
+The table compares three selected fields at most. Line 7’s unit price changes, its subtotal stays at 100 and shipping changes if included. Quantity goes from 1 to 2 and feeds the subtotal. We did not select it separately. [Comparing the whole schema](quick-start.md) also checks fields outside this selection.
+
 | Shipping | Changes | Hidden changes | Unit price | Subtotal |
 |---|---:|---:|---|---|
 | Leave out | 1 | 0 | 100 → 50 | 100 → 100 |

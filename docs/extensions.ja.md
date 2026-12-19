@@ -2,6 +2,10 @@
 
 [English](extensions.md) ・ [ガイド一覧](README.ja.md)
 
+計算を一つ足す場合は、[`Extend` で `Scalar` を追加する例](first-schema.ja.md#生成したスキーマを拡張する)から試せます。数量 2、単価 100 の明細なら `line.Quantity * line.UnitPrice` は 200 です。同じ入力で複数の値を計算するときは、計算用の型にまとめられます。
+
+**`Program.cs` は全体を置き換えます。** この例で使う `Order` と `Line` も新しく宣言します。項目を追加して選ぶ部分は `quote.Select(...)` までです。その後で選択の復元と変換回数を確かめます。
+
 見積書に小計と税込額を追加します。[パッケージを追加したアプリ](package-usage.ja.md)の `Program.cs` に次の二つのコードを順に貼り付けます。[実行例](../tests/TypedPricing/Program.cs) ・ [入れ子の値を選ぶ例](../tests/TypedPricing/TypedViews.cs)
 
 ```csharp
@@ -49,6 +53,8 @@ public sealed class Pricing(Line line)
 
 ## 二つの Get が決めること
 
+見積もりの例では、`pricing` は `Extend` で追加した定義を指し、`line7` は元の一覧でキー 7 を選ぶ指定です。元の数量の指定は拡張後にも使えます。追加した小計と税込額は拡張後のスキーマで選んでください。
+
 - `pricing.Get(Pricing.StructureFields.Total)` で、今回追加した計算モデルの税込額を選びます。
 - `line7.Get(total)` で、ID 7 の明細を選びます。
 
@@ -88,3 +94,5 @@ public sealed class Pricing(Line line)
 dotnet run --project tests/TypedPricing -c Release -f net10.0
 dotnet run --project tests/ExtensionScopes -c Release -f net10.0
 ```
+
+複数の一覧に同じ計算を追加するには、[対象の型を使う箇所にまとめて登録](bulk-pricing.ja.md)します。

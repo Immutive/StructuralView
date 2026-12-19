@@ -4,6 +4,14 @@
 
 For an existing app, start with [upgrading from v0.3.0](#upgrade-from-v030), [upgrading from v0.2.0](#upgrade-from-v020) and [using saved selections with an older version](#use-a-saved-selection-with-an-older-version).
 
+| Starting point | Source and build | Settings to verify for v0.4.0 |
+|---|---|---|
+| v0.1 | Review [the v0.2 changes](upgrade-0.2.md), then the two rows below. Rebuild model and callers together. | Keep original files and compare representative inputs. |
+| [v0.2](#upgrade-from-v020) | Change assembly references and named helpers. Regenerate and rebuild every caller. | Check nested fields and key policies. Reselect format 1 `ByKey` and `All` requests. |
+| [v0.3](#upgrade-from-v030) | Align package versions and rebuild. Check repeated enum keys. | Check rule IDs, units and meaning. Delay saving individual enum keys if v0.3 readers remain. |
+
+For every route, [compare saved definitions before restoring](restart.md), validate results on known data and save under a new name. A restored selection may now refer to a different business meaning.
+
 ## Compatibility from v1.0 onward
 
 The first stable v1.0 release will adopt [Semantic Versioning](https://semver.org/). The table describes that policy. For v0, we mark incompatible changes with `breaking-change` and provide migration examples.
@@ -59,6 +67,8 @@ The list helper changed from `Rows1` to `Repeat1<TScope>` and the helper for a s
 | `OrderStructure.Row1 line = lines.ByKey(7);` | `var line = lines.ByKey(7);` |
 
 To pass a selection to another library, you can declare `StructureSelection<Order> price = lines.ByKey(7).Price;`. If a model DLL exposes generated types, replacing it alone can break code compiled against the previous return types. Rebuild callers too.
+
+A dictionary helper `MapRowsN<TKey>` becomes `MapN<TKey, TScope>`. Generated names may have a trailing `_` to avoid a conflict. In a static extension call change the named argument `Get(row: …)` to `Get(element: …)`. The same unit price selection can be restored with matching definitions and key rules. Check the exceptions below for `Count` and tuple aliases.
 
 ### breaking-change — Nested lists and types with no readable members
 
@@ -139,3 +149,5 @@ Even additions fail the check if they differ from the recorded changes. A signat
 For an intentional change, prepare a migration example and the corresponding tests. Run the command above with `--update` to refresh the differences while preserving the baseline files. Review each change with `git diff -- eng/compat` and repeat the check without `--update`.
 
 The script cannot assess diagnostic wording, generated source whitespace or internals, every attribute, or the meaning of arbitrary models and comparers. Use the [runtime checks](verification.md) for value, order, display and persistence behavior.
+
+When a field has moved, [inspect the old and new parent IDs](stable-ids.md) before accepting the migration.

@@ -4,6 +4,8 @@
 
 Alongside [standard verification](verification.md) and [comparison rule tests](quality.md), check that the results are reproducible in different build environments and usage scenarios.
 
+For v0.4.0, use [the verification run on the release commit](https://github.com/Immutive/StructuralView/actions/runs/50187293959) for job summaries and artifacts, and [the tag build](https://github.com/Immutive/StructuralView/actions/runs/50188034954) for the package check. Artifacts can expire. The coverage thresholds below are minimums. Look up measured coverage in that run. Passing the reference solution shows that a task can be solved. Only independent readers can demonstrate where the instructions are confusing.
+
 ## Checks for routine changes
 
 | Question | Method | Limits |
@@ -53,7 +55,9 @@ The [scoring criteria](../eng/first-use/Score.cs) cover restoring the standard f
 
 ### Measure old and new packages with identical inputs
 
-Place the [v0.2.0 release](https://github.com/Immutive/StructuralView/releases/tag/v0.2.0) nupkg in `artifacts/baseline`. [Check its SHA-256](distribution.md#check-a-downloaded-file), then compare it with the candidate above. Keep just one nupkg in each directory.
+Place the [v0.2.0 release](https://github.com/Immutive/StructuralView/releases/tag/v0.2.0) nupkg in `artifacts/baseline`. [Check its SHA-256](distribution.md#verify-the-v020-baseline), then compare it with the candidate above. Keep just one nupkg in each directory.
+
+The fixed v0.2.0 baseline lets us repeat the same consumer workload over time. A difference measures the distance from that baseline. To isolate a recent change, compare the relevant two commits in the same environment.
 
 ```sh
 python3 eng/paired/run.py artifacts/baseline/*.nupkg artifacts/candidate/*.nupkg --quick
@@ -69,3 +73,5 @@ PRs and pushes to `main` use the quick run. Manually dispatching Verify runs the
 The [competitor benchmarks](../benchmarks/Competitors/README.md) use a library built from source. They record the results, timings and allocations for comparisons and calculated fields in Git.
 
 To check the candidate nupkg itself against four external products, pass `--external` to `eng/paired/run.py` above. The line keys come from [product-specific settings](../eng/paired/External.cs) and [model attributes](../eng/paired/Program.cs). This extra check is for manual local runs only. Each `*-probes-external.tsv` contains a single trial. External timings are excluded from the version ratios. The result is `incomparable` when unit prices cannot be compared and `budget` when the resource limit caused the case to be skipped.
+
+When reviewing ratios, [match each operation to the result it produces](../benchmarks/Competitors/README.md).

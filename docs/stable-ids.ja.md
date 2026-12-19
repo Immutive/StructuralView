@@ -44,7 +44,13 @@ internal sealed record Delivery(decimal Fee);
 internal sealed record Charges(decimal ShippingFee);
 ```
 
-実行すると `900` と表示されます。送料の変更は 1 件です。親グループの削除と追加は別に報告されます。復元した送料の位置には `Charges` と `ShippingFee` が残ります。型、単位、計算規則などの変更を許容できるかは、アプリ側で[定義の差分を確認](restart.ja.md)してください。例では使う型が少ないため `type.Name` を使いました。実際には異なる型に同じ ID を付けないようにしてください。
+| 操作 | 結果 |
+|---|---|
+| 定義の比較 | `delivery-fee` の親が `Delivery` から `Charges` に移り、この項目の定義に `Modified` が 1 件出ます。親グループの削除と追加は別に報告されます。 |
+| 選択の復元 | 同じ項目 ID で `Charges.ShippingFee` を参照できます。 |
+| 請求書 1 件の読み取り | `900` と表示します。入力は一つなので金額の変更件数は求めていません。 |
+
+同じ ID でも意味は変わり得ます。型、単位、計算規則などの変更を許容できるかは、アプリ側で[定義の差分を確認](restart.ja.md)してください。例では使う型が少ないため `type.Name` を使いました。実際には異なる型に同じ ID を付けないようにしてください。
 
 ## どの識別子を決めるか
 
@@ -70,3 +76,5 @@ internal sealed record Charges(decimal ShippingFee);
 ```sh
 dotnet run --project tests/SelectionContracts -c Release -f net10.0
 ```
+
+アプリを更新する場合は[保存形式の版とキーの照合規則](compatibility.ja.md)も確認します。

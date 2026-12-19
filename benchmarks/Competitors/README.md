@@ -6,41 +6,7 @@ To notify a customer about an order update, you may only need to know whether an
 
 [Results index](../README.md#comparisons-with-other-implementations) · [Reports by date](results/) · [Workflow history](https://github.com/Immutive/StructuralView/actions/workflows/competitors.yml)
 
-## When to measure
-
-- When you have a release candidate, check [the latest report](../README.md#comparisons-with-other-implementations) against it. If the code being measured or the conditions have changed, measure the proposed release commit.
-- After substantial changes to key matching, lazy evaluation, change enumeration or computed fields, measure a representative commit after integration. Use the same benchmark code and environment to compare versions.
-- When a product version, .NET version, input or validation rule changes, review the meaning of the results and any exclusions. Reuse an existing report for the same commit and conditions.
-
-Run the [dedicated workflow](../../.github/workflows/competitors.yml) manually. Pull requests, pushes, schedules and releases do not start it automatically. Standard CI still runs [performance regression checks](../README.md) and [paired measurements against the published package](../../docs/assurance.md#measure-old-and-new-packages-with-identical-inputs). Ratios against third-party libraries have no bearing on whether a release passes.
-
-## Run and record the benchmarks
-
-Use Linux x64, the [pinned SDK](../../global.json), both the .NET 10 and 11 runtimes and Python 3.10 or later. Run commands from the repository root. The [benchmark project](Competitors.csproj) references the library and generator from the same commit and restores the [locked versions of external packages](packages.lock.json). Those dependencies stay outside the regular solution and the distributed package.
-
-| Goal | Command | Destination |
-|---|---|---|
-| Check how aggregation handles invalid data | `python3 -m unittest discover -s benchmarks/Competitors` | Terminal, no external package restore |
-| Check results and coverage during development | `python3 benchmarks/Competitors/run.py --check` | Terminal, no timing |
-| Review measurements locally | `python3 benchmarks/Competitors/run.py` | `artifacts/competitors/` |
-| Keep a report in Git | `python3 benchmarks/Competitors/run.py --record` | `benchmarks/Competitors/results/` |
-| Validate a saved report | `python3 benchmarks/Competitors/run.py --verify "$REPORT_DIR"` | Terminal, no new measurements |
-
-Set `REPORT_DIR` to the directory for one run, for example `REPORT_DIR=benchmarks/Competitors/results/2026-12-16T233718Z-5d423145fb45`.
-
-For timing, start with a clean working tree and avoid other loads. Each run records the UTC timestamp and commit ID. Once all checks succeed, the script creates a new directory and leaves earlier reports intact.
-
-On GitHub, select the branch or tag in [Actions → Competitors](https://github.com/Immutive/StructuralView/actions/workflows/competitors.yml) and choose **Run workflow**. Review the summary and artifact when the run finishes. One measurement, either local or on GitHub, is sufficient.
-
-For a GitHub run, authenticate the GitHub CLI and set the shell variable `RUN_ID` to the number following `/runs/` in the workflow run URL. Run these commands at the measured commit to download the report into an empty temporary directory and check it.
-
-```sh
-download="$(mktemp -d)" &&
-gh run download "${RUN_ID:?}" --name competitor-report --dir "$download" &&
-python3 benchmarks/Competitors/run.py --verify "$download"/*
-```
-
-For downloaded results, check for a name collision and copy the timestamped directory under `$download` into `benchmarks/Competitors/results/`. A local run with `--record` writes directly there. In both cases add the entire result directory to Git and link it from the [English](../README.md) and [Japanese](../README.ja.md) indexes in the same PR. Recheck saved reports using the aggregation code from the measured commit. If validation rules change, measure again and keep the original tables intact.
+For a changed unit price, start with the difference column. For a calculated amount, start with retrieval. Check which matching or aggregation steps your app must supply. In [the report for 52884938f6e1](results/2026-12-17T233433Z-52884938f6e1/README.md), compare ratios for matching results on the same runtime, input and operation. Leave conditions skipped for resource limits unranked.
 
 ## What the comparison covers
 
@@ -97,3 +63,39 @@ The [measurement code](Program.cs) excludes input construction and preliminary c
 For each of .NET 10 and 11 the runner starts four processes, alternating forward and reverse implementation order. It doubles the iterations for each condition until a batch takes about 2 ms or more, with a limit of 524,288 iterations. After two more warm-up batches, it records the median elapsed time and the median allocated bytes per operation over seven batches. Allocations cover managed memory on the current thread and exclude retained heap size after garbage collection.
 
 The [set of conditions and behavior checks](matrix.py) defines the expected entries. The [report generator](report.py) checks for missing and duplicate entries, verifies the target runtimes and execution order, checks outcomes and validates measurement ranges. `measurements.tsv` reports medians across the four processes, minimum and maximum time, and the ratios of time and allocations to StructuralView for the same input and operation. `NA` marks a zero baseline or an excluded measurement. Compare measurements from the same environment and account for the information each operation returns.
+
+## When to measure
+
+- When you have a release candidate, check [the latest report](../README.md#comparisons-with-other-implementations) against it. If the code being measured or the conditions have changed, measure the proposed release commit.
+- After substantial changes to key matching, lazy evaluation, change enumeration or computed fields, measure a representative commit after integration. Use the same benchmark code and environment to compare versions.
+- When a product version, .NET version, input or validation rule changes, review the meaning of the results and any exclusions. Reuse an existing report for the same commit and conditions.
+
+Run the [dedicated workflow](../../.github/workflows/competitors.yml) manually. Pull requests, pushes, schedules and releases do not start it automatically. Standard CI still runs [performance regression checks](../README.md) and [paired measurements against the published package](../../docs/assurance.md#measure-old-and-new-packages-with-identical-inputs). Ratios against third-party libraries have no bearing on whether a release passes.
+
+## Run and record the benchmarks
+
+Use Linux x64, the [pinned SDK](../../global.json), both the .NET 10 and 11 runtimes and Python 3.10 or later. Run commands from the repository root. The [benchmark project](Competitors.csproj) references the library and generator from the same commit and restores the [locked versions of external packages](packages.lock.json). Those dependencies stay outside the regular solution and the distributed package.
+
+| Goal | Command | Destination |
+|---|---|---|
+| Check how aggregation handles invalid data | `python3 -m unittest discover -s benchmarks/Competitors` | Terminal, no external package restore |
+| Check results and coverage during development | `python3 benchmarks/Competitors/run.py --check` | Terminal, no timing |
+| Review measurements locally | `python3 benchmarks/Competitors/run.py` | `artifacts/competitors/` |
+| Keep a report in Git | `python3 benchmarks/Competitors/run.py --record` | `benchmarks/Competitors/results/` |
+| Validate a saved report | `python3 benchmarks/Competitors/run.py --verify "$REPORT_DIR"` | Terminal, no new measurements |
+
+Set `REPORT_DIR` to the directory for one run, for example `REPORT_DIR=benchmarks/Competitors/results/2026-12-16T233718Z-5d423145fb45`.
+
+For timing, start with a clean working tree and avoid other loads. Each run records the UTC timestamp and commit ID. Once all checks succeed, the script creates a new directory and leaves earlier reports intact.
+
+On GitHub, select the branch or tag in [Actions → Competitors](https://github.com/Immutive/StructuralView/actions/workflows/competitors.yml) and choose **Run workflow**. Review the summary and artifact when the run finishes. One measurement, either local or on GitHub, is sufficient.
+
+For a GitHub run, authenticate the GitHub CLI and set the shell variable `RUN_ID` to the number following `/runs/` in the workflow run URL. Run these commands at the measured commit to download the report into an empty temporary directory and check it.
+
+```sh
+download="$(mktemp -d)" &&
+gh run download "${RUN_ID:?}" --name competitor-report --dir "$download" &&
+python3 benchmarks/Competitors/run.py --verify "$download"/*
+```
+
+For downloaded results, check for a name collision and copy the timestamped directory under `$download` into `benchmarks/Competitors/results/`. A local run with `--record` writes directly there. In both cases add the entire result directory to Git and link it from the [English](../README.md) and [Japanese](../README.ja.md) indexes in the same PR. Recheck saved reports using the aggregation code from the measured commit. If validation rules change, measure again and keep the original tables intact.

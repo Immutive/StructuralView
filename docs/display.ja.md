@@ -8,14 +8,16 @@
 
 ## 比較から外すか、表示だけで隠すか
 
-[注文の例](overview.ja.md#比較する項目を決める)では、明細 7 の単価が下がり、送料が上がりました。画面に単価だけを出す二つの方法を比べます。
+例えば、値引きの承認担当は明細の単価を確認し、別の担当者が決める送料は審査しません。監査担当は同じ注文の改訂について、単価と送料の両方を追います。[注文の例](overview.ja.md#比較する項目を決める)では、明細 7 の単価が下がり、送料が上がりました。画面に単価だけを出す二つの方法を比べます。
 
 | 目的 | 操作 | 変更件数 | 送料の取得 |
 |---|---|---|---|
-| 比較から外す | `Select` | 1 | 取得しない |
-| 表示だけ隠す | `ForDisplay` | 2 | 左右で各 1 回 |
+| 単価の変更だけを調べる | `Select` | 1 | 取得しない |
+| 監査対象を保ち、承認画面には単価だけを出す | `ForDisplay` | 2 | 左右で各 1 回 |
 
 [Playground で二つの結果を比べる](https://immutive.github.io/StructuralView/ja/playground/?case=49&value=50)
+
+**共有前に閲覧権限を確認してください。** 非表示は見せ方の設定です。比較結果には送料が残り、元の経路から実際のキーも分かります。アプリで権限を確認し、表示名やキーを含めて渡す内容を点検します。
 
 送料の取得を避けるには `schema.Select(line.UnitPrice)` で単価に絞ります。変更を記録したいときは両方を比較し、`WithMember` で配送グループを、または `HiddenPaths` で送料だけを隠します。隠した金額は元のツリーから参照できます。
 
@@ -34,7 +36,17 @@ dotnet run --project examples/OrderReview -c Release -f net10.0 -- artifacts/exa
 
 ## 自作の画面に表示する
 
-[注文の実行例](../examples/OrderReview/Program.cs) の `tree` は変更後の入力を読んだ結果、`comparison` は二つの注文の比較結果です。購入者向けの画面では送料を隠し、変更のあった単価を表示します。
+[比較する 3 項目](selection.ja.md#スキーマのツリーから項目を選ぶ)を選びます。[Program.cs](../examples/OrderReview/Program.cs) で `tree = selected.Read(after)` は現在の注文、`comparison = selected.Compare(before, after)` は変更前後の比較です。`japanese` は表示言語と書式を `ja-JP`、経路の区切りを `・` に設定します。
+
+| 選んだ項目 | 変更前 → 変更後 | 配送を隠した画面 |
+|---|---|---|
+| 送料 | 1200 → 1500.5 | 変更あり。非表示 |
+| 明細 7 の単価 | 100 → 50 | 変更あり。表示 |
+| 明細 7 の小計 | 100 → 100 | 変更なし。比較画面の既定では省略 |
+
+変更後に表示される値が 1 件に決まるため、ここでは `Single()` を使えます。一般の画面では 0 件や複数件にも対応できるよう、`foreach (var value in screen.After.Values)` で列挙してください。
+
+購入者に表示する変更後の単価から、`GetCounterpart` で変更前の単価を探せます。
 
 ```csharp
 StructureDisplayTree current = tree.ForDisplay(japanese);
@@ -185,6 +197,8 @@ var table = comparison.RenderMarkdown(byShipping);
 
 ## 表示文字列で要素を探す
 
+[自作の画面の例](#自作の画面に表示する)で作った日本語の表示設定を使います。表示文字列で探すときは、数値書式も条件の一部になります。
+
 [項目選択の例](selection.ja.md) で取得した `fields` は `Order.StructureFields` です。
 
 ```csharp
@@ -207,3 +221,5 @@ var replay = restored.Compare(before, after);
 ```
 
 > レコードの位置パラメーターでは `[property: StructureSchemaIgnore]` のように公開プロパティを対象にします。`field:` は非公開の格納先に付くため、公開プロパティの値は除外されません。`[StructureSchemaIgnore]` で単独の項目を除外しても、`[StructureSchemaKey]` を兼ねる値は行の見出しや経路に現れます。`ByKey` で選ぶと保存した JSON にもキーが含まれます。照合には共有してよい識別子を使ってください。
+
+`saved` を更新後も使うときは[定義と照合規則を確認](restart.ja.md)します。帳票を共有するときは[出力形式と配置を選びます](rendering.ja.md)。

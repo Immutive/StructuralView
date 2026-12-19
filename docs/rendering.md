@@ -85,7 +85,7 @@ The Markdown shows lines 7 and 8 in their original order, with quantity changes 
 
 ## Reuse a display
 
-`ForDisplay` determines which items to show and resolves names, display keys, formatted values and translations. Call `RenderMarkdown` or `RenderHtml` on the result for a string. To write to a `TextWriter`, use `WriteMarkdown` or `WriteHtml` and close the writer yourself. None of these calls reads the input, formats values or looks up translations again. You can render a single tree, `display.Before` or `display.After` the same way. Rendering one side of a comparison includes only the items in that side of the display.
+For [the comparison in the first program](#render-markdown-and-html-from-one-comparison), `display = comparison.ForDisplay(style)` is the view to reuse. `ForDisplay` determines which items to show and resolves names, display keys, formatted values and translations. Call `RenderMarkdown` or `RenderHtml` on the result for a string. To write to a `TextWriter`, use `WriteMarkdown` or `WriteHtml` and close the writer yourself. None of these calls reads the input, formats values or looks up translations again. You can render a single tree, `display.Before` or `display.After` the same way. Rendering one side of a comparison includes only the items in that side of the display.
 
 When rendering again, pass a `StructureLayout` to change the table shape or how much of an added branch to show. Omitting the layout reuses the original one. If the two sides have different styles, the after side supplies the default layout. The side preferred by `ComparisonOrder` supplies table headings and notes. Each side retains its own field names, values and path separators.
 
@@ -123,6 +123,39 @@ JSON uses a `blocks` array. The XML document has a `report` root. Each block is 
 Hiding a field removes its own entry. Its value can still appear in a display key, a calculation or another label, and a note can count hidden changes. Check permissions before building the report. If writing fails, discard the partial output. Use [SaveSelection](restart.md) to store a choice of fields. The report cannot reconstruct a selection or the original typed values.
 
 [Try all four formats](https://immutive.github.io/StructuralView/playground/?case=35) · [C# example](../site/Scenarios/Case35.cs) · [Check escaping, layouts and hidden fields](../tests/RenderContracts/StructuredReports.cs)
+
+## Compare long and wide tables
+
+Use a long table to put one field on each line. Use a wide table to scan the same field across elements. This separate `Program.cs` reads the original order once. `ForDisplay` fixes what to show. The only change between outputs is `shape`. To try it on a comparison, pass the layout to `display.RenderMarkdown(...)` in [the first example](#render-markdown-and-html-from-one-comparison).
+
+```csharp
+using System.Globalization;
+using Immutive.StructuralView;
+
+var before = new Order([new(7, 1), new(8, 3)]);
+var view = Order.StructureSchema.Read(before).ForDisplay(
+    new StructureStyle { UICulture = CultureInfo.GetCultureInfo("en-US") });
+foreach (var shape in new[] { StructureTableShape.Long, StructureTableShape.Wide })
+    Console.WriteLine(view.RenderMarkdown(new StructureLayout.Flat(shape)));
+
+[GenerateStructureSchema("orders")]
+public sealed record Order(Line[] Lines);
+public sealed record Line([property: StructureSchemaKey] int Id, int Quantity);
+```
+
+```text
+| Lines | Item | Value |
+| --- | --- | --- |
+| 7 | Id | 7 |
+| 7 | Quantity | 1 |
+| 8 | Id | 8 |
+| 8 | Quantity | 3 |
+
+| Lines | Id | Quantity |
+| --- | --- | --- |
+| 7 | 7 | 1 |
+| 8 | 8 | 3 |
+```
 
 ## Choose the layout and expansion depth
 

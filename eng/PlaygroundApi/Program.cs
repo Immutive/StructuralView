@@ -3,6 +3,12 @@ using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
+if (args is ["--trace", var folder])
+{
+    TraceAnalysis.Run(folder);
+    return;
+}
+
 if (args.Length != 0 || !File.Exists("StructuralView.slnx"))
     throw new ArgumentException("Run dotnet run --project eng/PlaygroundApi -c Release from the repository root.");
 

@@ -7,6 +7,15 @@ import subprocess
 from verify_cases import check_types, index
 from verify_matrix import TARGETS, check_targets, launch
 from verify_usage import blocks, PACKAGE
+from verify_docs import selection_outputs
+
+
+def standalone(guide):
+    """Guides with OrderReview excerpts also contain a self-contained Program.cs."""
+    programs = [code for code in blocks(guide, "csharp") if code.startswith("using Immutive.StructuralView;")]
+    if len(programs) != 1:
+        raise RuntimeError("注文例と別に実行できる Program.cs が一つ必要です。")
+    return programs[0]
 
 
 def stage_resources(root, source):
@@ -25,7 +34,10 @@ def verify_guides(root, source, run, args, version):
         "selection-parts": None,
         "bulk-pricing": ["部品と作業の同じ ID を別々に計算し、変更 3 件、変換 4 回を確認しました。"],
         "generated-shapes": ["3"],
-        "filters": ["5\n50"],
+        "filters": None,
+        "overview": None,
+        "selection": None,
+        "collection-display": None,
         "display-defaults": None,
         "rendering": None,
         "sequences": None,
@@ -44,10 +56,13 @@ def verify_guides(root, source, run, args, version):
     projects = []
     for name, expected in guides.items():
         guide = (source / "docs" / f"{name}.md").read_text(encoding="utf-8")
-        examples = blocks(guide, "csharp")
+        if name in ("selection", "overview"):
+            examples = [standalone(guide)]
+        else:
+            examples = blocks(guide, "csharp")
         if expected is None:
-            expected = blocks(guide, "text")
-        count = 2 if name in ("type-rules", "rendering") else 1
+            expected = selection_outputs(guide) if name == "selection" else blocks(guide, "text")
+        count = {"type-rules": 2, "rendering": 3, "sequences": 2, "filters": 2, "collection-display": 2}.get(name, 1)
         if len(examples) != count or len(expected) != count:
             raise RuntimeError(f"{name} の実行例または期待値が不足しています。")
         for i, (code, output) in enumerate(zip(examples, expected), 1):

@@ -8,6 +8,8 @@ C# のモデルと翻訳リソースを宣言すると、入れ子や一覧を�
 
 ## パッケージを追加する
 
+この例の対象は `net10.0` または `net11.0` です。生成された項目には C# 14 以降を使います。追加する前に[対象と SDK の組み合わせ](overview.ja.md)を確認してください。
+
 空のフォルダーでコンソールアプリを作り、[NuGet.org から StructuralView](https://www.nuget.org/packages/Immutive.StructuralView/0.4.0) を追加します。ソース生成器も一緒に入ります。
 
 ```sh
@@ -20,6 +22,8 @@ dotnet package add Immutive.StructuralView --project FirstView --version 0.4.0 -
 <a id="単価を選んで比べる"></a>
 
 ## モデルを宣言して変更前後を比べる
+
+**変更前と変更後のデータをそれぞれ固定します。** 入力全体を非循環に保ち、結果を使い終えるまで子や配列も変更しません。`record` の `with` は子を共有することがあります。`Compare` は必要になった時点で値を読み、再利用します。過去の状態を保存するのはアプリの役割です。[編集用のデータをコピーする例](overview.ja.md#編集中のデータを比較用にコピーする)
 
 `FirstView/Program.cs` を次の内容に置き換えます。アプリ名は単一値（`Scalar`）、制限はグループ（`Group`）、ノードの一覧は繰り返し（`Repeated`）です。`App` に付けた属性から、この 3 種類の枝が生成されます。ノードには並べ替えても変わらない ID を使います。
 

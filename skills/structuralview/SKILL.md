@@ -9,6 +9,13 @@ description: Select, read, compare and display fields in a .NET application usin
 
 For an existing app, check the .NET, C# and package versions in both projects. Generate the schema in the model project. Reference that assembly from the application, then import its model namespace and `Immutive.StructuralView`. Use generated or handwritten definitions for Native AOT.
 
+| Project | Reference | What happens there |
+|---|---|---|
+| `Models` | NuGet package | Import `Immutive.StructuralView`. Annotate the public model. The generator runs when this library builds. |
+| `Review` | `Models` project and the same package version | Import `Models` and `Immutive.StructuralView`. Use the generated fields to follow line 7, from 100 to 50. |
+
+Use `selected.Compare(before, after)` for two inputs. If you already have two independent `Read` results from the **same schema instance**, use [`CompareTrees`](../../docs/selection.md#compare-with-a-previous-read) to reuse them.
+
 ## Start with two empty projects
 
 In an empty directory, install [v0.4.0 from NuGet.org](https://www.nuget.org/packages/Immutive.StructuralView/0.4.0) in both projects. Run all commands from that directory.
@@ -50,7 +57,7 @@ var saved = schema.Select(Order.StructureFields.Lines.ByKey(7).UnitPrice).SaveSe
 var selected = schema.RestoreSelection(saved);
 var before = new Order([new(7, 100m), new(8, 25m)]);
 var after = new Order([new(8, 40m), new(7, 50m)]);
-var comparison = selected.CompareTrees(selected.Read(before), selected.Read(after));
+var comparison = selected.Compare(before, after);
 
 if (comparison.Changes.Single() is not { Kind: StructureChangeKind.Modified, Path: [_, { Key: 7 }, _] } ||
     comparison.Before.Values.Single().Value is not 100m ||

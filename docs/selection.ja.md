@@ -60,6 +60,53 @@ var selected = schema.Select(fields.Shipping.Cost, line.UnitPrice, line.Subtotal
 
 ## 項目を画面で選ぶ
 
+データの到着前に列を選べるように、**全項目を持つスキーマ**から候補を作ります。次の `Program.cs` は[コンソールアプリ](quick-start.ja.md)で単独で動きます。一覧は一つです。利用者が商品 7 の単価を選び、その設定をタプルでメモリに保存したとします。その後に比較するデータを用意します。
+
+```csharp
+using Immutive.StructuralView;
+using System.Globalization;
+
+var schema = Catalog.StructureSchema;
+var items = schema.GetFields().Single();
+var element = schema.GetFields(items).Single();
+var menu = schema.GetFields(element).Where(f => f.Kind == StructureFieldKind.Scalar).ToArray();
+foreach (var field in menu)
+    Console.WriteLine(field.GetDisplayName(CultureInfo.GetCultureInfo("ja-JP")));
+
+var choice = menu.Single(f => f.MemberId == "price");
+var saved = (choice.SchemaId, choice.Id, Key: 7);
+
+if (!schema.TryGetField(saved.SchemaId, saved.Id, out var column))
+    throw new InvalidOperationException("Choose a column again.");
+var request = schema.GetSelection(column, StructureElementSelector.ByKey(items, saved.Key));
+var selected = schema.Select(request);
+var before = new Catalog([new(7, 50), new(8, 60)]);
+var after = new Catalog([new(8, 60), new(7, 75)]);
+var diff = selected.Compare(before, after);
+foreach (var value in diff.After.Values)
+    Console.WriteLine($"{value.SelectionIndex} -> {value.Value}");
+Console.WriteLine(diff.Changes.Count());
+
+[GenerateStructureSchema("catalog")]
+public record Catalog(Item[] Items);
+public record Item(
+    [property: StructureSchemaKey] int Id,
+    [property: StructureSchemaMemberId("price"), StructureDisplayName("単価")] int Price);
+```
+
+```text
+Id
+単価
+0 -> 75
+1
+```
+
+`Price` は C# の名前、`price` はメンバー ID、`単価` はこの例で固定した表示名です。保存するのは定義の `(SchemaId, Id)` と要素のキー `7` です。最初の指定（`SelectionIndex` は 0）で、移動後も商品 7 の単価 75 を取得できました。変更は 50 → 75 の 1 件です。`Path` はこの入力での値の位置を示します。表示文字列は言語によって変わり得ます。
+
+`"price"` を `"Id"` に替えて試してください。同じ商品の ID は 7 のままなので変更は 0 件です。現在値だけなら `selected.Read(after)` を使います。[設定を永続化する](selection-parts.ja.md)場合は、一覧の識別子と照合規則も保存し、定義を照合してから選択を戻してください。
+
+**注文への応用**　以降は[注文のスキーマ](#スキーマのツリーから項目を選ぶ)に戻ります。
+
 比較する列を利用者が決める場合は、`schema.GetFields()` と `schema.GetFields(parent)` で選択肢を表示できます。項目を保存するときは `StructureFieldInfo.SchemaId` と `Id` を組にします。後から追加した項目は注文全体とスキーマ ID が異なることがあります。`schema.TryGetField(schemaId, fieldId, out var field)` が false なら、現在の定義から選び直します。
 
 利用者が選び直せるように、`Select` を呼ぶ前の完全なスキーマを保持します。`IsSelected` が `true` のスキーマで `GetSelection` を呼ぶと `InvalidOperationException` になります。
@@ -80,6 +127,16 @@ var selected = schema.Select(fields.Shipping.Cost, line.UnitPrice, line.Subtotal
 `GetSelection` で組み立てた指定について、`Select` は入力を読む前に項目の経路と条件の順序を検証します。キーや条件の型が違うと、指定を作る時点で `ArgumentException` になることもあります。`Where` と `WhereDisplayValue` を含む指定は関数を使うため保存できません。
 
 ## 結果を取り出す
+
+| 必要な結果 | 呼び出し方 |
+|---|---|
+| 現在値や再利用するツリー | `Read(input)` |
+| 変更の有無 | `Compare(before, after).HasChanges` |
+| 通知を受けながら集計 | 値なら `VisitValues`、変更なら `VisitChanges` |
+| 後から開く詳細 | `Compare` の結果を保持し、`Changes`、`Before`、`After` を読む |
+| 同じスキーマインスタンスで読んだ二つのツリーの比較 | `CompareTrees` |
+
+左右が同じ不変オブジェクトなら、比較時に値の取得をすべて省く場合があります。変更が 0 件でも、取得関数が正常に動くかは未確認です。[評価と再利用](design.ja.md)を参照してください。
 
 [項目を選ぶ例](#スキーマのツリーから項目を選ぶ)の `selected` には、送料と明細 7 の単価・小計が含まれます。`after` は変更後の注文です。明細 7 の単価は 50 円です。
 

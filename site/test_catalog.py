@@ -19,7 +19,8 @@ class CatalogTests(unittest.TestCase):
         (self.root / "docs").mkdir()
         for suffix in (".md", ".ja.md"):
             (self.root / ("docs/use-cases" + suffix)).write_text("".join(
-                f"| {n} | Title {n} | Goal | [test](../tests/Orders/Check.cs) |\n" for n in ("01", "02")), encoding="utf-8")
+                f"| {n} | Title {n} | Goal · [`ToString`](selection{suffix}) | [test](../tests/Orders/Check.cs) |\n"
+                for n in ("01", "02")), encoding="utf-8")
         (self.cases / "Samples.cs").write_text("Case01.Example.Run, Case02.Example.Run", encoding="utf-8")
         for n in ("01", "02"):
             (self.cases / f"Case{n}.cs").write_text(
@@ -34,6 +35,14 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(en["Code"], ja["Code"])
         self.assertTrue(ja["Source"].endswith("revision/site/Scenarios/Case02.cs"))
         self.assertTrue(en["Test"].endswith("revision/tests/Orders/Check.cs"))
+        self.assertEqual(ja["Guide"], "ja/docs/selection/")
+
+    def test_mismatched_task_or_unrelated_api(self):
+        for suffix in (".md", ".ja.md"):
+            guide = self.root / ("docs/use-cases" + suffix)
+            guide.write_text(guide.read_text(encoding="utf-8").replace("ToString", "Unrelated"), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Match the English" if suffix == ".md" else "Unrelated"):
+                entries(self.root, "rev", False)
 
     def test_missing_translation_or_source(self):
         case = self.cases / "Case02.cs"
@@ -111,8 +120,9 @@ class WorkflowTests(unittest.TestCase):
         self.translation = self.root / "docs/workflows.ja.md"
         for guide, action, hint in ((self.guide, "Try 5.", "Read [tax](tax.md)."),
                                     (self.translation, "5 を試す", "[税額](tax.ja.md)を読む。")):
+            suffix = ".ja.md" if guide == self.translation else ".md"
             guide.write_text("| Name | Input | Explanation |\n|---|---|---|\n" + "".join(
-                f"| [{key}](../examples/Workflows/{key.title()}.cs) | {action} | {hint} |\n"
+                f"| [{key}](../examples/Workflows/{key.title()}.cs) | {action} | {hint} · [`Run`](keys{suffix}) |\n"
                 for key in ("audit", "pricing")), encoding="utf-8")
         self.enterContext(patch.dict("catalog.LABELS", {
             "pricing": (("Price a plan", "Extras"), ("プランの料金", "追加数")),

@@ -2,6 +2,10 @@
 
 [日本語](extensions.ja.md) · [All guides](README.md)
 
+To add one formula, start with [`Extend` and a single `Scalar`](first-schema.md#extend-a-generated-schema). For a line with quantity 2 and price 100, `line.Quantity * line.UnitPrice` gives 200. Use a calculation model when several fields share the same input.
+
+**Replace the entire `Program.cs` file.** The example below declares its own `Order` and `Line`. Read through `quote.Select(...)` to see how to add and pick the fields. The remaining statements check restoration and the number of conversions.
+
 Add subtotals and totals to a quote. Paste both blocks into `Program.cs` in [a console app with the package](package-usage.md). [Run the project](../tests/TypedPricing/Program.cs) · [Select a nested value](../tests/TypedPricing/TypedViews.cs)
 
 ```csharp
@@ -49,6 +53,8 @@ The comparison follows line 7 after reordering. Quantity goes from 2 to 3, subto
 
 ## What each Get selects
 
+In the quote example, `pricing` is the handle returned by `Extend`, and `line7` specifies a key on the original list. Reuse the original quantity request on the extended schema. Only the extended schema knows about the new totals.
+
 - `pricing.Get(Pricing.StructureFields.Total)` picks the total in this extension.
 - `line7.Get(total)` picks the line with ID 7.
 
@@ -88,3 +94,5 @@ Passing `QuoteFor` directly to the group gives CS1503. To combine both extension
 dotnet run --project tests/TypedPricing -c Release -f net10.0
 dotnet run --project tests/ExtensionScopes -c Release -f net10.0
 ```
+
+To apply the calculation in several lists, [register it for every placement of the type](bulk-pricing.md).

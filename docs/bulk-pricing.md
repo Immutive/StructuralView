@@ -10,6 +10,8 @@ An estimate uses the same `Charge` type for parts and labor. Both lists contain 
 | Total for part 7 | 220 | 330 |
 | Total for labor entry 7 | 550 | 1,100 |
 
+Use [`Extend`](extensions.md) for one placement. Use `ExtendAll` when the same calculation belongs wherever `Charge` appears. Here the path is `Parts → Charge 7 → subtotal and total` or `Labor → Charge 7 → total`. Each selected element is converted on demand, once per side, even if you read both totals.
+
 ## Run the example
 
 The C# block below is a complete `Program.cs` for [a console app using this version of the package](package-usage.md). To run [the same example in the repository](../tests/ExtensionScopes/BulkPricing.cs), use the following command.
@@ -104,3 +106,5 @@ dotnet run --project tests/ExtensionScopes -c Release -f net11.0 -- --measure-bu
 ```
 
 `one256` selects only ID 1. `all256` selects all parts. The summed differences are 210 and 3,360 respectively. Both cases read 512 keys across the two revisions. The conversion counts are 2 and 512. The benchmark checks totals and call counts before reporting the median of 13 samples after warmup. Compare execution times and allocations in the same environment.
+
+For an expensive price lookup, [choose where to share its result](views.md).

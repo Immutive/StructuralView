@@ -2,6 +2,8 @@
 
 [日本語](upgrade-0.2.ja.md) · [All guides](README.md)
 
+**Historical migration, v0.1 → v0.2.** For v0.4, read these source changes and continue with [changes since v0.2](compatibility.md#upgrade-from-v020). These instructions document a particular version pair. They do not establish a mandatory intermediate installation or verify a direct v0.1 → v0.4 upgrade. Test a copy of your settings.
+
 Download `Immutive.StructuralView.0.2.0.nupkg` from the [v0.2.0 release](https://github.com/Immutive/StructuralView/releases/tag/v0.2.0). Place the unopened package in a local NuGet source. Use version `0.2.0` for the model project and its consumers. The schema specifies how to read data. A tree contains the results of reading one input.
 
 ## Update the model and callers

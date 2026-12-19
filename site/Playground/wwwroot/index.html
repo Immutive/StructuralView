@@ -15,6 +15,17 @@
 <section id="static-example">
 <h1>Playground</h1>
 <div class="loading" role="status" hidden><span></span><!-- loading --></div>
+<script>
+// Decide before painting the fixed recording. Keep a static example without JavaScript.
+// 固定の実行記録を描画する前に判定する。JavaScript が無効でも例は読める。
+{
+    const params = new URLSearchParams(location.search);
+    if (params.has("workflow") || (params.has("case") &&
+        (params.get("case") !== "48" || params.get("value") !== "50"))) {
+        document.getElementById("static-example").classList.add("requested");
+    }
+}
+</script>
 <!-- static-example -->
 </section>
 <div id="app"></div>

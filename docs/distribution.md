@@ -26,7 +26,7 @@ The [Source Link check](../eng/verify_source_link.py) compares the document path
 
 A NuGet client can display the README without a checkout. The package therefore uses absolute HTTPS links for both languages. For example, [the build](../src/StructuralView/StructuralView.csproj) replaces `/blob/main/` in the template with the commit recorded in the package. The English guide index ends in `docs/README.md` and the Japanese index in `docs/README.ja.md`. Both open the documentation for that build, even after the default branch changes.
 
-Each language section also links to the online guide index on GitHub Pages. Those two links follow development and may describe features added after the package was built.
+GitHub Pages follows verified changes on `main`. The current quick start targets **v0.4.0**. Check the version on each page. If development has moved ahead, use the package's pinned links for your release.
 
 The [installation checks](../eng/verify_usage.py) verify both online index URLs and check each versioned link against the matching checkout, including its language. A relative link, a link to `main` or a missing file fails verification. The check runs locally without contacting GitHub.
 
@@ -40,7 +40,11 @@ sha256sum Immutive.StructuralView.0.4.0.nupkg
 
 The SHA-256 in the release notes applies to the original GitHub download. NuGet.org adds a repository signature when it publishes a package, so the complete file hash changes. For packages available on NuGet.org, [verify the signature and compare the contents](../eng/README.md#publish-an-existing-release-to-nugetorg). Every file except `.signature.p7s` must match the GitHub download.
 
-In PowerShell, use `Get-FileHash Immutive.StructuralView.0.4.0.nupkg -Algorithm SHA256`. For the older v0.2.0 package, the SHA-256 is `96a6d5c433bd4abaaf5b0a4dd6de838d0f48762baecba1fa4885612547c59dae`. Compare the result with the [value used by CI](../.github/workflows/verify.yml).
+In PowerShell, use `Get-FileHash Immutive.StructuralView.0.4.0.nupkg -Algorithm SHA256`. Compare only with the v0.4.0 release notes.
+
+### Verify the v0.2.0 baseline
+
+For the older v0.2.0 package, the SHA-256 is `96a6d5c433bd4abaaf5b0a4dd6de838d0f48762baecba1fa4885612547c59dae`. Compare the result with the [value used by CI](../.github/workflows/verify.yml).
 
 ## Check the license
 
@@ -69,3 +73,5 @@ Check out the tag with its Git history and build in Release mode. Run the second
 dotnet build src/StructuralView -c Release
 python eng/dev.py check release "$PACKAGE" --sha256 "$SHA256"
 ```
+
+To migrate an application after verifying the package, [start with your installed version](compatibility.md).

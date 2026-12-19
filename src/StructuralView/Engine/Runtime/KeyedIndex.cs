@@ -96,9 +96,6 @@ internal sealed class KeyedIndex<TKey> where TKey : notnull
     }
     internal ImmutableArray<TKey> Keys => order;
 
-    internal readonly record struct Entry(TKey Key, int Position);
-    internal readonly record struct Match(Entry? Before, Entry? After);
-
     internal KeySlotAlignment AlignSlots(KeyedIndex<TKey> after)
     {
         var comparer = Volatile.Read(ref positions)?.Comparer ?? EqualityComparer<TKey>.Default;
@@ -135,24 +132,6 @@ internal sealed class KeyedIndex<TKey> where TKey : notnull
                 if(!after.TryGetValue(order[i],out _))removed[next++]=i;
         }
         return new(after.order.Length,mapping,removed,reordered);
-    }
-
-    internal IEnumerable<Match> MatchWith(KeyedIndex<TKey> after)
-    {
-        var alignment=AlignSlots(after);
-        for(int i=0;i<alignment.Count;i++)
-        {
-            var (old,current)=alignment[i];
-            yield return new(old < 0 ? null : new Entry(order[old], old),
-                current < 0 ? null : new Entry(after.order[current], current));
-        }
-    }
-
-    internal IEnumerable<TKey> SurvivingKeys(KeyedIndex<TKey> other)
-    {
-        foreach (var key in order)
-            if (other.TryGetValue(key,out _))
-                yield return key;
     }
 }
 

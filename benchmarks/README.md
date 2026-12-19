@@ -4,6 +4,16 @@
 
 The standard checks use an order with 512 lines. They measure how much it costs to count changes once, stop at the first change or keep details for reuse. Timing excludes input construction and correctness checks. Display tests change the language and number format while reusing the same comparison.
 
+**Match the measurement to your operation.** The most recent competitor record here uses `0.4.0-alpha.1` (52884938f6e1). This table has no competitor run for the final v0.4.0 binary.
+
+| Question | What to measure |
+|---|---|
+| Did anything change? | `HasChanges` can stop at the first change. |
+| How many changes? | Compare a full `VisitChanges` pass with enumerating `Changes` to count them. |
+| Which details can the screen reopen? | Measure building the result, then reusing the same details, separately. |
+
+`B/op` counts bytes allocated per operation. Retained bytes refer to objects still reachable while a result is kept. Measure that separately before caching results in a UI.
+
 Start with the [reproduction steps](#reproduce-the-standard-checks). For a single pass, compare [`VisitChanges` and `Changes.Count()`](#baselines-and-scope). For multiple screens using the same result, see [display tree reuse](#reusing-a-display-tree). The [entry point](StructuralView.Benchmarks/Program.cs) lists the command-line options.
 
 ## Comparisons with other implementations
@@ -15,6 +25,8 @@ The [comparison procedures and feature matrix](Competitors/README.md) cover unit
 | 2026-12-17 23:34 | 0.4.0-alpha.1 (52884938f6e1) | [Selection, comparison rules and calculated fields before v0.4.0](Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md) | [All measurements](Competitors/results/2026-12-17T233433Z-52884938f6e1/measurements.tsv) |
 | 2026-12-16 23:37 | 0.3.0-alpha.1 (5d423145fb45) | [After changing how lines with gaps in their IDs are matched](Competitors/results/2026-12-16T233718Z-5d423145fb45/README.md) | [All measurements](Competitors/results/2026-12-16T233718Z-5d423145fb45/measurements.tsv) |
 | 2026-12-16 22:51 | 0.3.0-alpha.1 (bb22518c0c76) | [Changes, computed fields and notifications](Competitors/results/2026-12-16T225112Z-bb22518c0c76/README.md) | [All measurements](Competitors/results/2026-12-16T225112Z-bb22518c0c76/measurements.tsv) |
+
+**Historical example for the next two paragraphs.** [0.3.0-alpha.1, 5d423145fb45](Competitors/results/2026-12-16T233718Z-5d423145fb45/README.md), Linux x64, Xeon Platinum 8573C, SDK 11.0.101, .NET 10.0.16 and 11.0.1. Compare the same operation on the same runtime.
 
 At commit `5d423145fb45`, obtaining all 103 unit price changes among 1,024 lines took 200 µs on .NET 10 and 246 µs on .NET 11 with a generated StructuralView schema. Three external libraries measured on the same input took 516–4,394 µs and 513–4,606 µs respectively. The additional information returned varies by library. When only the count was needed, `VisitChanges` took 73–74 µs.
 
@@ -236,3 +248,5 @@ The [measurements and comparison log](https://github.com/Immutive/StructuralView
 3. Separate counting changes from retaining and reusing details. If unchanged paths also slow down, repeat with matched load, runtime and GC settings. Keep the limits unchanged until repeated measurements support a revision.
 
 CI uses the `--verify` conditions above. `--array`, `--display` and `--pricing` are for targeted investigations. The environment and which results stay alive affect the readings. These manual measurements, startup time and retained memory do not determine CI pass or failure.
+
+Before applying a ratio to your application, [check which results the implementations return](Competitors/README.md).

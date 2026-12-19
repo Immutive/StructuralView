@@ -10,6 +10,12 @@
 
 公開版 **v0.4.0** には .NET 10 または 11 の SDK を使います。初めて試す場合は、[属性とリソースを使った入門](quick-start.ja.md)に沿ってモデルから実行結果まで確認できます。
 
+| 確認する場所 | v0.4.0 の条件 |
+|---|---|
+| プロジェクトの対象 | パッケージに含まれるライブラリは `net10.0` 用です。利用側は `net10.0` と `net11.0` で検証しています。 |
+| ビルド環境 | .NET 10 には SDK 10、.NET 11 には SDK 11 を使えます。生成した項目を使うには C# 14 以降が必要です。 |
+| モデル側 | 型を宣言するプロジェクトでパッケージを参照し、`using Immutive.StructuralView;` と `[GenerateStructureSchema("snapshot")]` を追加します。 |
+
 入れ子の一覧と設定の復元を試したい方は[ID で照合する演習](package-usage.ja.md)を参照してください。[ソースからパッケージを作る](#ソースからパッケージを作る)方法もあります。
 
 ### 公開版を追加する
@@ -27,6 +33,36 @@ dotnet package add Immutive.StructuralView --version 0.4.0
 本体と C# 14 用のソース生成器は、それぞれの DLL にデバッグ情報を埋め込んでいます。デバッガーで Source Link を有効にすると、ビルド元のコミットにあるソースを参照できます。[配布物の確認](distribution.ja.md)
 
 <a id="注文のどこが変わったか"></a>
+
+### 編集中のデータを比較用にコピーする
+
+比較したい時点で、書き換え可能な子要素も一つずつコピーします。パッケージを追加したコンソールアプリの `Program.cs` を次の内容に置き換えてください。各時点の明細を別々に作るので、その後に数量を 4 に直しても、比較結果は 2 → 3 のままです。
+
+```csharp
+using Immutive.StructuralView;
+using System.Collections.Immutable;
+
+var draft = new List<EditorLine> { new() { Quantity = 2 } };
+Snapshot Freeze() => new(draft.Select(x => new Line(x.Quantity)).ToImmutableArray());
+var before = Freeze();
+draft[0].Quantity = 3;
+var after = Freeze();
+var diff = Snapshot.StructureSchema.Compare(before, after);
+draft[0].Quantity = 4;
+foreach (var change in diff.Changes)
+    Console.WriteLine($"{change.Before?.Value} -> {change.After?.Value}");
+
+public class EditorLine { public int Quantity { get; set; } }
+[GenerateStructureSchema("snapshot")]
+public record Snapshot(ImmutableArray<Line> Lines);
+public record Line(int Quantity);
+```
+
+```text
+2 -> 3
+```
+
+結果を読み終わるまで、入力全体を不変かつ非循環に保ちます。レコードをコピーしても子要素を共有することがあります。計算に使う外部の表も含めて、[値を固定する期間](design.ja.md)を確認してください。
 
 ## 変更した項目を調べる
 
@@ -142,6 +178,8 @@ dotnet pack src/StructuralView -c Release -o artifacts/packages
 ```
 
 ## 手元で動かす
+
+`examples/OrderReview` を実行するには、先に[リポジトリ](https://github.com/Immutive/StructuralView)を取得してください。ライブラリは NuGet から、実行例と入力データはリポジトリから入手できます。
 
 .NET 10 と 11 の SDK をインストールし、リポジトリのルートで実行します。
 

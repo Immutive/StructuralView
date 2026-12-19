@@ -2,6 +2,8 @@
 
 [日本語](public-types.ja.md) · [All guides](README.md)
 
+**Looking up a member?** Search the API index below and use the XML documentation shipped with [your package version](distribution.md) for its signature and contract. **Choosing an approach?** Start with [a task and its expected result](use-cases.md). The numbers in a grouped row refer to examples for that family of types.
+
 Use the [Playground API index](https://immutive.github.io/StructuralView/docs/public-types/) to find a specific overload, property, attribute or enum value. Try `StructureChangeKind.Reordered` and open `changes`. The driver sees a table while the office checks the hidden notes. A number runs C# in the browser. A name opens a [recorded .NET workflow](workflows.md) with its source and command. You can also [inspect calls from samples and tests](../eng/ApiUsage/README.md).
 
 Search for a type name on this page and look up its numbers in the [use case index](use-cases.md). For example, if you are using `StructureDisplayComparison`, see [case 30](../tests/DisplayContracts/DisplayTree.cs) to find the change behind a display location, or [case 43](../tests/DisplayContracts/DisplayOrder.cs) when only some of the reordered lines are visible.
@@ -11,6 +13,8 @@ For task-based instructions, see [selecting fields](selection.md), [saving and r
 The examples below cover [identifying selected values](#choose-a-field-and-identify-the-result) and [assigning type IDs to a grid](#assign-type-ids-to-a-rectangular-array).
 
 Each public type in `Immutive.StructuralView` appears once, grouped by its primary operation. `<>` indicates one type parameter and `<,>` indicates two. See the [compatibility checks](compatibility.md) for types that the generator adds to the model assembly and for generator diagnostics.
+
+Typical operations by phase include [`Define` and `From`](schema-sources.md), [`Select`, `Read` and `Compare`](selection.md), [`ForDisplay`](display.md), and [`RenderMarkdown` or `WriteJson`](rendering.md).
 
 | Operation | Cases | Public types |
 |---|---|---|
@@ -51,3 +55,5 @@ During [verification](verification.md), an application referencing the newly bui
 When saving a definition with `ExportStructure`, give each distinct CLR type a stable ID. `Type.Name` can coincide for generic types with different arguments. In [`CheckGridTypeIds`](../tests/StructuralView.ViewKeys/MapAndCoordinate.cs), an `int[,]` inventory grid needs three IDs. The application recognizes quantities as `int`, coordinates as `IReadOnlyList<int>` and the lower bound and length of each dimension as `IReadOnlyList<(int LowerBound, int Length)>`. It assigns `quantity`, `coordinate` and `shape` respectively.
 
 This mapping is specific to that model. Give any additional types that implement the same interfaces their own IDs. The example compares the saved definition with generated, handwritten and reflection schemas, then restores a selection and reads the quantity 6 at coordinate `(0, 1)`.
+
+To check a contract after a package change, [compare the versions](compatibility.md).

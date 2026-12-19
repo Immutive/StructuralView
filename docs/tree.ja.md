@@ -17,7 +17,7 @@
 
 ## 型とメンバー名で選ぶ
 
-モデルを直接編集できないときは、`StructureSchema.From<T>` で公開メンバーと属性を読みます。[注文モデル](../tests/OrderExample/Order.cs) の明細は `[StructureSchemaKey]` が付いた `Id` で照合します。Reflection で読むために `[GenerateStructureSchema]` や `partial` を付ける必要はありません。[属性が一つもない場合のキーの指定](views.ja.md#属性が一つもないモデルを使う)もできます。
+モデルを直接編集できないときは、`StructureSchema.From<T>` で公開メンバーと属性を読みます。[注文モデル](../tests/OrderExample/Order.cs) の明細は `[StructureSchemaKey]` が付いた `Id` で照合します。Reflection で読むために `[GenerateStructureSchema("orders")]` や `partial` を付ける必要はありません。[属性が一つもない場合のキーの指定](views.ja.md#属性が一つもないモデルを使う)もできます。
 
 ```csharp
 var schema = StructureSchema.From<Order>("orders");
@@ -62,6 +62,16 @@ StructureTree tree = comparison.After;
 `[field: StructureSchemaIgnore]` は値を格納する非公開フィールドに付きます。パッケージの[アナライザー](../src/StructuralView.Generator/StructureAttributeTargetAnalyzer.cs)は既定で情報診断 `SVGEN004` を出します。ビルドが成功しても、公開プロパティ `InternalCost` はどちらのスキーマにも残り、原価を読み取れます。自分で宣言した公開フィールドを除外する場合は、そのフィールドに直接 `[StructureSchemaIgnore]` を付けます。
 
 ## 各ノードを出力する
+
+`RenderTree` は論理ツリーをたどる簡易例です。`tree` は[変更後の注文](#型とメンバー名で選ぶ)、`ja` は `CultureInfo.GetCultureInfo("ja-JP")` です。現在値だけなら `selected.Read(after)` で十分です。この例では注文の型が分かっているため整数キーを明細 ID と解釈できます。別の経路では位置や座標も使います。
+
+実際の画面で翻訳、書式、表示範囲を反映するには [`ForDisplay`](display.ja.md#自作の画面に表示する) を使います。空欄の理由を説明するには、`tree.Values` の各値について `value.Value` を見る前に `value.Status` を確認してください。
+
+| 状態 | 画面で説明する内容 |
+|---|---|
+| `Missing` | 指定した要素がありません。 |
+| `NullAncestor` | 途中の親が null です。 |
+| `Present` で値が null | 項目に到達し、その値が null です。 |
 
 `RenderTree(tree.Root, ja, ja)` のように、ツリーと項目名の言語、値の書式に使うカルチャを渡します。グループなら子に進み、単一値ならその場で表示します。明細の ID は位置情報から取得します。
 
@@ -152,3 +162,5 @@ else throw new InvalidOperationException("明細 7 がありません。");
 - 辞書のキーの照合規則が変わると、辞書全体が `Modified` になり、`change.PolicyChanges` に `StructureCollectionPolicyChange.KeyEquality` が含まれます。グループの種類、値の比較規則、順序の規則の変更もフラグで区別できます。金額だけが変わったときや、同じ規則で明細を並べ替えたときは `None` です。
 
 [検索と比較のテスト](../tests/ChangeReuse/TreeNavigation.cs)では、異なるキー表記の照合、選択後の元位置、複数の比較規則が同時に変わる場合を確認しています。
+
+変更前後を並べるには[表示ノードから相手側を探します](display.ja.md#自作の画面に表示する)。

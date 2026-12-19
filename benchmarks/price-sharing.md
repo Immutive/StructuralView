@@ -4,6 +4,13 @@
 
 How often do you look up a price, and how much work do you do to share it? When you select one line from 512 to get its unit price, amount and tax, two lookups can suffice across the two orders. The cost still depends on how many lines you prepare for calculation.
 
+Before comparing revisions, capture each price-list version in an immutable lookup. Save the version with each order and retain the corresponding prices for replay. A lazy getter that queries today's database or clock can give a different answer when you open details.
+
+| Decision | Evidence |
+|---|---|
+| Where to share one lookup | Count calls, conversions and allocated bytes in this benchmark. |
+| Whether this meets your latency budget | Measure fetching the versioned data and the end-to-end request in your own app. These calls simulate a lookup in memory. |
+
 ## Three approaches
 
 The [benchmark](StructuralView.Benchmarks/PriceSharing.cs) applies hand-written schemas to the same input type. The amount is unit price × quantity. Tax is amount × 0.1. All calculations use `decimal` without rounding.
@@ -60,3 +67,5 @@ With tiered compilation disabled, the benchmark warms up three times and takes n
 When a typed source such as an array supplies the lines and you select only direct scalar fields of a single calculation model across all lines, comparison can use each matched element's converted value directly. It still checks prices on unchanged lines. Detailed tree nodes are created on demand. If you open a screen after enumerating changes, it can use the same converted values.
 
 A subset of keys, a mix of models or a list with a custom indexer uses the normal tree traversal. The [regression tests](../tests/TypedPricing/ViewComparisons.cs) cover additions and removals, null inputs and conversion results, stopping after the first change and reusing conversion failures.
+
+To try this in code, [reuse a unit price across calculations](../docs/views.md).

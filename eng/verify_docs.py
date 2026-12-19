@@ -63,6 +63,11 @@ def check_navigation(root, documents):
         raise RuntimeError("\n".join(errors))
 
 
+def selection_outputs(text):
+    """Skip the localized tree diagram and compare the executable picker output."""
+    return re.findall(r"^```text\n(.*?)^```[ \t]*$", text, re.M | re.S)[1:]
+
+
 def check_pair(page, suffix=".ja"):
     # 過去のパッケージを検証するときは日本語が標準で英語が .en.md。
     other = page.with_suffix(suffix + ".md")
@@ -79,7 +84,7 @@ def check_pair(page, suffix=".ja"):
             raise RuntimeError(f"対訳へのリンクがありません。{source} → {switch}")
         # text は出力例に加え、言語別の説明図にも使う。実行検査の期待値は同一に保つ。
         output = page.name in {"schema-sources.md", "first-schema.md", "quick-start.md", "sequences.md", "rendering.md", "selection-parts.md",
-                               "display-defaults.md", "SKILL.md"}
+                               "display-defaults.md", "filters.md", "collection-display.md", "overview.md", "SKILL.md"}
         paths = {path for path in re.findall(r"\]\(([^)#\s]+)", prose)
                  if ":" not in path and path != counterpart.name}
         targets = set()
@@ -96,6 +101,9 @@ def check_pair(page, suffix=".ja"):
         blocks = [(language, code) for language, code in
                   re.findall(r"^```([^\n]*)\n(.*?)^```[ \t]*$", text, re.M | re.S)
                   if language != "text" or output]
+        if page.name == "selection.md":
+            # Only the first text block is a diagram translated for the reader.
+            blocks.extend(("output", s) for s in selection_outputs(text))
         return targets, blocks
 
     targets, blocks = content(page, other)
@@ -123,7 +131,7 @@ def check_pair(page, suffix=".ja"):
 
 def check_translations(root, documents):
     guides = {root / path for path in ("README.md", "src/StructuralView.Generator/README.md",
-              "site/README.md", "site/EDITORIAL.md", "eng/README.md", "eng/first-use/task.md", "skills/structuralview/SKILL.md", "benchmarks/README.md",
+              "site/README.md", "site/EDITORIAL.md", "site/READERS.md", "eng/README.md", "eng/first-use/task.md", "skills/structuralview/SKILL.md", "benchmarks/README.md",
               "benchmarks/price-sharing.md", "benchmarks/Competitors/README.md")}
     for page in documents:
         if page.relative_to(root).as_posix() in BOOKMARKS:

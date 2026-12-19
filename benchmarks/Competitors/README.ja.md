@@ -6,41 +6,7 @@
 
 [測定結果の一覧](../README.ja.md#他の実装との比較) ／ [日時別の記録](results/) ／ [競合比較の実行履歴](https://github.com/Immutive/StructuralView/actions/workflows/competitors.yml)
 
-## 測定するタイミング
-
-- リリース候補が固まったら、[前回の記録](../README.ja.md#他の実装との比較)と候補を照合します。測定対象や条件が変わった場合は、配布を検討しているコミットで測定します。
-- キー照合、遅延評価、変更の列挙、計算項目などを大きく変えた場合は、統合後の代表的なコミットで測定します。改善幅を確認する場合は、変更前後で測定コードと環境をそろえます。
-- 比較対象の版、.NET、入力や判定方法を変えたときは、結果の意味や除外条件も再確認します。同じコミットと条件の記録があれば、その記録を使えます。
-
-[専用ワークフロー](../../.github/workflows/competitors.yml)を手動で起動します。通常の PR や push、定期実行、配布処理では動きません。通常 CI の[性能回帰検査](../README.ja.md)と[公開版との対測定](../../docs/assurance.ja.md#新旧のパッケージを同じ入力で測る)は継続します。競合製品との倍率はリリースの合否に使いません。
-
-## 測定と記録
-
-Linux x64、[指定の SDK](../../global.json)、.NET 10 と 11 のランタイム、Python 3.10 以上を使用します。リポジトリのルートから実行します。比較専用の[プロジェクト](Competitors.csproj)は同じコミットの本体と生成器を参照し、[外部パッケージ](packages.lock.json)をロックした版で復元します。通常のソリューションと配布物にこれらの依存は加わりません。
-
-| 目的 | コマンド | 出力先 |
-|---|---|---|
-| 集計の異常系を検査 | `python3 -m unittest discover -s benchmarks/Competitors` | 端末。外部パッケージの復元なし |
-| 実装中に答えと検査対象を確認 | `python3 benchmarks/Competitors/run.py --check` | 端末。計時なし |
-| 測定結果を手元で確認 | `python3 benchmarks/Competitors/run.py` | `artifacts/competitors/` |
-| 測定結果を Git に残す | `python3 benchmarks/Competitors/run.py --record` | `benchmarks/Competitors/results/` |
-| 保存した記録を再検査 | `python3 benchmarks/Competitors/run.py --verify "$REPORT_DIR"` | 端末。再計測なし |
-
-`REPORT_DIR` には一回の記録を収めたディレクトリを指定します。たとえば `REPORT_DIR=benchmarks/Competitors/results/2026-12-16T233718Z-5d423145fb45` です。
-
-測定時は変更のない作業ツリーを使い、ほかの負荷を避けます。各回に UTC の日時とコミット ID を付け、すべての検査が通った段階で新しいディレクトリを作ります。以前の記録は上書きしません。
-
-GitHub では [Actions の Competitors](https://github.com/Immutive/StructuralView/actions/workflows/competitors.yml) で対象のブランチまたはタグを選び、Run workflow を実行します。完了後に概要と成果物を確認します。ローカルと GitHub のどちらか一方で測れば足ります。
-
-GitHub で測定した場合は、GitHub CLI にログインした上で、実行 URL の `/runs/` に続く番号をシェル変数 `RUN_ID` に設定します。測定したコミットで以下を実行すると、空の一時ディレクトリにダウンロードして照合できます。
-
-```sh
-download="$(mktemp -d)" &&
-gh run download "${RUN_ID:?}" --name competitor-report --dir "$download" &&
-python3 benchmarks/Competitors/run.py --verify "$download"/*
-```
-
-GitHub から取得した場合は `$download` 内の日時付きディレクトリを、同名の記録がないことを確かめて `benchmarks/Competitors/results/` にコピーします。手元で `--record` を使った場合は、そこに記録が作られます。どちらの場合も結果ディレクトリ全体を Git に追加し、[日本語](../README.ja.md)と[英語](../README.md)の一覧から新しい記録へのリンクを同じ PR に含めます。記録を再検査するときは、測定したコミットの集計コードを使います。測定表だけを手で修正せず、検査条件を変更したら再測定します。
+単価の変更を探す場合は差分の列、計算した金額を作る場合は取得の列を見ます。照合や集計をアプリで実装する範囲も確認してください。たとえば [52884938f6e1 の記録](results/2026-12-17T233433Z-52884938f6e1/README.md)では同じランタイム、入力、操作で、期待した結果が一致した条件の倍率を読みます。資源上限で省いた条件には順位を付けません。
 
 ## 比較の範囲
 
@@ -97,3 +63,39 @@ StructuralView は生成した定義を基準に、Reflection の定義も測り
 .NET 10 と 11 でそれぞれ実装の実行順を正順、逆順、正順、逆順とする 4 プロセスを使います。各条件で 1 バッチが約 2 ms 以上になるまで反復数を倍増します（最大 524,288 回）。さらに 2 バッチで準備し、7 バッチの 1 操作あたりの時間と割り当て量の中央値を記録します。時間は経過時間、割り当て量は現在のスレッドのマネージド割り当てで、GC 後の保持量は含みません。
 
 [全条件と機能検査](matrix.py)の重複や欠落、対象ランタイム、計測順、検査結果、計測値の範囲を確認してから[集計](report.py)します。`measurements.tsv` に 4 回の中央値、時間の最小・最大値、同じ入力・操作の StructuralView に対する時間比と割り当て比を出します。基準が 0 の比や測定対象外は `NA` です。異なる環境の数値や、返す情報量の違う操作から一律の速さは判断できません。
+
+## 測定するタイミング
+
+- リリース候補が固まったら、[前回の記録](../README.ja.md#他の実装との比較)と候補を照合します。測定対象や条件が変わった場合は、配布を検討しているコミットで測定します。
+- キー照合、遅延評価、変更の列挙、計算項目などを大きく変えた場合は、統合後の代表的なコミットで測定します。改善幅を確認する場合は、変更前後で測定コードと環境をそろえます。
+- 比較対象の版、.NET、入力や判定方法を変えたときは、結果の意味や除外条件も再確認します。同じコミットと条件の記録があれば、その記録を使えます。
+
+[専用ワークフロー](../../.github/workflows/competitors.yml)を手動で起動します。通常の PR や push、定期実行、配布処理では動きません。通常 CI の[性能回帰検査](../README.ja.md)と[公開版との対測定](../../docs/assurance.ja.md#新旧のパッケージを同じ入力で測る)は継続します。競合製品との倍率はリリースの合否に使いません。
+
+## 測定と記録
+
+Linux x64、[指定の SDK](../../global.json)、.NET 10 と 11 のランタイム、Python 3.10 以上を使用します。リポジトリのルートから実行します。比較専用の[プロジェクト](Competitors.csproj)は同じコミットの本体と生成器を参照し、[外部パッケージ](packages.lock.json)をロックした版で復元します。通常のソリューションと配布物にこれらの依存は加わりません。
+
+| 目的 | コマンド | 出力先 |
+|---|---|---|
+| 集計の異常系を検査 | `python3 -m unittest discover -s benchmarks/Competitors` | 端末。外部パッケージの復元なし |
+| 実装中に答えと検査対象を確認 | `python3 benchmarks/Competitors/run.py --check` | 端末。計時なし |
+| 測定結果を手元で確認 | `python3 benchmarks/Competitors/run.py` | `artifacts/competitors/` |
+| 測定結果を Git に残す | `python3 benchmarks/Competitors/run.py --record` | `benchmarks/Competitors/results/` |
+| 保存した記録を再検査 | `python3 benchmarks/Competitors/run.py --verify "$REPORT_DIR"` | 端末。再計測なし |
+
+`REPORT_DIR` には一回の記録を収めたディレクトリを指定します。たとえば `REPORT_DIR=benchmarks/Competitors/results/2026-12-16T233718Z-5d423145fb45` です。
+
+測定時は変更のない作業ツリーを使い、ほかの負荷を避けます。各回に UTC の日時とコミット ID を付け、すべての検査が通った段階で新しいディレクトリを作ります。以前の記録は上書きしません。
+
+GitHub では [Actions の Competitors](https://github.com/Immutive/StructuralView/actions/workflows/competitors.yml) で対象のブランチまたはタグを選び、Run workflow を実行します。完了後に概要と成果物を確認します。ローカルと GitHub のどちらか一方で測れば足ります。
+
+GitHub で測定した場合は、GitHub CLI にログインした上で、実行 URL の `/runs/` に続く番号をシェル変数 `RUN_ID` に設定します。測定したコミットで以下を実行すると、空の一時ディレクトリにダウンロードして照合できます。
+
+```sh
+download="$(mktemp -d)" &&
+gh run download "${RUN_ID:?}" --name competitor-report --dir "$download" &&
+python3 benchmarks/Competitors/run.py --verify "$download"/*
+```
+
+GitHub から取得した場合は `$download` 内の日時付きディレクトリを、同名の記録がないことを確かめて `benchmarks/Competitors/results/` にコピーします。手元で `--record` を使った場合は、そこに記録が作られます。どちらの場合も結果ディレクトリ全体を Git に追加し、[日本語](../README.ja.md)と[英語](../README.md)の一覧から新しい記録へのリンクを同じ PR に含めます。記録を再検査するときは、測定したコミットの集計コードを使います。測定表だけを手で修正せず、検査条件を変更したら再測定します。

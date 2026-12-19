@@ -1,5 +1,5 @@
 // Input: New unit price of line 7 | 明細 7 の変更後の単価
-// Try: Set the price to 50. Exclude shipping from the comparison, then hide it only on screen. Compare the change counts. | 単価を 50 にしてください。送料を比較から外す場合と画面で隠す場合で、変更件数を比べます。
+// Try: Set the price to 50. Exclude shipping from the comparison, then hide it only on screen. Compare the change counts. | 単価を 50 にしてください。送料を比較から外す場合と画面で隠す場合で、件数を比べます。C# の出力は英語です。changes は変更の総数、hidden はそのうち非表示にした件数です。
 using Immutive.StructuralView;
 
 namespace Scenarios.Case49;

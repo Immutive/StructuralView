@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StructuralView | 目的と変更の影響</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#153247;font:15px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1280px;margin:auto;padding:20px 24px 60px}
+header{background:#112f43;color:white;padding:22px 28px;border-radius:14px}
+header strong{font:600 13px system-ui;letter-spacing:.13em;color:#8de1cb}
+h1{font-size:clamp(21px,3vw,29px);margin:5px 0}
+h2{font-size:18px;margin:12px 0 8px}p{margin:6px 0}
+header small{color:#cee2ec}small,footer{color:#466376;font-size:13px}
+button,select,input{border:1px solid #c4d4de;background:white;padding:8px 12px;border-radius:8px;color:inherit;font:inherit;max-width:100%;cursor:pointer}
+button{text-align:left;overflow-wrap:anywhere}button:hover{border-color:#00786f}
+button:focus-visible,summary:focus-visible{outline:3px solid #e6a441}
+button[aria-pressed="true"],.primary{background:#00695e;color:white;border-color:#00695e}
+nav,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+nav button{font-weight:600}input{flex:1;min-width:180px;cursor:text}
+a{color:#00618b;text-underline-offset:3px}
+article,details,.box{border:1px solid #d7e2e9;border-radius:12px;background:white;padding:14px 18px;margin:10px 0}
+summary{font-weight:600;cursor:pointer}.pill{color:#00695e;font-weight:bold;font-size:13px;display:block}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cards button{padding:14px}.cards b{display:block;font-size:16px;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+.grid>div{padding:8px 0;border-top:1px solid #dce7ec}
+pre,code{font:13px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{background:#123147;color:#def5f1;padding:12px;border-radius:8px;max-height:330px;overflow:auto}
+.note{background:#e2f2ee;padding:10px 15px;border-left:3px solid #0a8071;margin:12px 0}
+.warn{background:#fff3dc;border-color:#bc7326}
+.graph{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:34px;align-items:center;position:relative;margin:12px 0}
+.graph button,.row{display:block;width:100%;margin:6px 0;background:#fff}
+.graph .focus{background:#113b50;color:white;border-radius:12px;padding:16px}
+.focus .pill,.focus a{color:#a7edde}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+footer{margin-top:18px}section{scroll-margin-top:10px}
+@media(max-width:760px){
+ main{padding:10px 11px 40px}header{padding:16px}body{font-size:14px}
+ .cards,.graph,.grid{grid-template-columns:1fr}.graph{gap:8px}.graph svg{display:none}
+ .graph .focus:before,.graph .focus:after{display:block;text-align:center;color:#a7edde;content:"↓"}
+ input{flex-basis:100%}nav button{font-size:13px;padding:8px}
+ article,details,.box{padding:12px}.cards button{padding:10px}
+}
+</style>
+<main>
+<header><strong>STRUCTURALVIEW　 /　 TRACE</strong>
+<h1>目的と変更の影響をたどる</h1><small id="meta"></small></header>
+<nav><button id="home">採用目的</button><button id="browse">関係グラフ</button><button id="review">整理候補</button></nav>
+<div class="tools"><input type="search" id="q" aria-label="全項目を検索" placeholder="例番号・目的・API・実装やテストのファイル名で検索">
+<select id="kind" aria-label="項目の種類"><option value="">すべての種類</option></select><button id="clear">解除</button></div>
+<section id="view" aria-live="polite"></section>
+<footer>日本語の概念設計・利用例一覧と作業ツリーから生成。期待出力は記録値で、テストの実行結果ではありません。
+同名候補は未確定です。Roslyn の静的参照は実行を保証しません。外部利用者や動的参照は調査範囲外です。
+ファイルリンクは GitHub の生成元コミットを開きます。未コミットの変更は手元で確認してください。</footer>
+</main>
+<script type="application/json" id="data"><!--GRAPH--></script>
+<script>
+'use strict';
+const G=JSON.parse(document.getElementById('data').textContent), N=G.nodes;
+const kinds={goal:'採用目的',case:'利用例',requirement:'期待結果',design:'設計判断',api:'API 名',example:'実行例',test:'検証先',symbol:'実装参照',decl:'公開宣言候補'};
+if(Object.values(N).some(n=>n.kind==='proposal'))kinds.proposal='要件案';
+if(G.roslyn)Object.assign(kinds,{member:'公開 API（Roslyn）',model:'モデル側のメソッド',consumer:'その他の利用元',internal:'本体参照なし'});
+const $=id=>document.getElementById(id), view=$('view');
+const ids=kind=>Object.keys(N).filter(id=>N[id].kind===kind);
+const incoming={}, outgoing={};
+for(const id in N){incoming[id]=[];outgoing[id]=[]}
+for(const edge of G.edges){incoming[edge.target].push(edge);outgoing[edge.source].push(edge)}
+const next=(id,k)=>outgoing[id].map(e=>e.target).filter(x=>!k||N[x].kind===k);
+const prev=(id,k)=>incoming[id].map(e=>e.source).filter(x=>!k||N[x].kind===k);
+const unique=list=>[...new Set(list)];
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const goals=ids('goal'), cases=ids('case');
+$('meta').textContent=G.revision.slice(0,10)+(G.dirty?' ＋ 作業中の変更':'')+'　·　'+goals.length+' 目的　/　'+cases.length+' 例　/　'+Object.keys(N).length+' 項目　/　'+G.edges.length+' 関係';
+if(G.roslyn)$('meta').textContent+='　/　Roslyn · '+G.roslyn.declarations+' 公開宣言 · SDK '+G.roslyn.sdk;
+$('review').textContent+='（'+(G.issues.length+G.removed.length)+'）';
+for(const [key,name] of Object.entries(kinds))$('kind').add(new Option(name,key));
+function source(n,line=n.line){
+ if(!n.path)return '';
+ const path=n.path.split('/').map(encodeURIComponent).join('/');
+ return '<a target="_blank" rel="noopener" href="https://github.com/'+G.repo+'/blob/'+G.revision+'/'+path+(line?'#L'+line:'')+'">'+esc(n.path)+(line?' · L'+line:'')+'</a>';
+}
+function btn(id,subtitle='',mode='graph'){
+ const n=N[id];
+ return '<button class="row" data-mode="'+mode+'" data-key="'+esc(id)+'"><span class="pill">'+esc(subtitle||kinds[n.kind])+'</span>'+esc(n.title)+'</button>';
+}
+function list(keys,mode='graph'){return keys.map(k=>btn(k,'',mode)).join('')}
+function home(){
+ const proposals=ids('proposal');
+ return (proposals.length?'<h2>採用前の要件案　'+proposals.length+'</h2><p>関連例と検証先は提案者の指定です。実装済みの利用例やテストの合格には数えません。</p><div class="grid">'+list(proposals)+'</div>':'')+'<h2>どの判断を支えたいですか？</h2><div class="cards">'+goals.map(id=>
+ '<button data-key="'+id+'" data-mode="detail"><span class="pill">'+next(id).length+' 例</span><b>'+esc(N[id].title)+'</b>'+esc(N[id].issue)+'</button>').join('')+
+ '</div><details><summary>ライブラリとアプリの責務</summary>'+G.scope.map(([area,lib,app])=>
+ '<h2>'+esc(area)+'</h2><div class="grid"><div><b>StructuralView</b><p>'+esc(lib)+'</p></div><div><b>アプリ</b><p>'+esc(app)+'</p></div></div>').join('')+'</details>'+
+ '<p>目的を選ぶと利用例からテストまで進めます。コードから逆に調べるには、上の検索欄に識別子やパスを入力します。</p>';
+}
+function outputs(n){
+ return Object.entries(n.outputs).map(([k,v])=>'<details><summary>入力 '+esc(k)+' の期待出力</summary><pre>'+esc(v)+'</pre></details>').join('');
+}
+function body(id){
+ if(N[id].kind==='proposal')return '<p>'+esc(N[id].text)+'</p>'+G.issues.filter(([key])=>key===id).map(([,why])=>'<p class="note warn">'+esc(why)+'</p>').join('');
+ const n=N[id];
+ if(n.kind==='goal')return '<div class="grid"><div><b>業務上の課題</b><p>'+esc(n.issue)+'</p></div><div><b>確かめること</b><p>'+esc(n.check)+'</p></div></div>';
+ if(n.kind==='example')return '<pre>'+esc(n.code)+'</pre><small>'+esc(n.prompt)+'</small>'+outputs(n);
+ return n.text?'<p>'+esc(n.text)+'</p>':'';
+}
+function evidence(e){
+ const type={call:'メンバー',type:'型',constant:'定数',callback:'実装',attribute:'属性',model:'モデル',test:'テスト'};
+ return 'Roslyn · '+type[e.relation]+' · 利用元 L'+e.lines.join(', ');
+}
+function detail(id){
+ const n=N[id], inspect='<button class="primary" data-key="'+id+'" data-mode="graph">前後の関係を見る</button> <button data-key="'+id+'" data-mode="impact">外した場合を試す</button>';
+ let s='<article><span class="pill">'+kinds[n.kind]+'</span><h2>'+esc(n.title)+'</h2>'+body(id)+source(n)+'<p>'+inspect+'</p></article>';
+ if(n.kind==='goal')return s+'<h2>関連する利用例</h2><div class="grid">'+list(next(id),'detail')+'</div>';
+ const req=next(id,'requirement')[0], api=next(req,'api')[0], test=next(req,'test')[0], example=next(id,'example')[0];
+ return s+'<div class="grid">'+list(prev(id,'goal'),'detail')+'</div><article><span class="pill">01　期待結果</span>'+btn(req)+
+ '<span class="pill">02　設計と採用理由</span>'+next(id,'design').map(d=>'<p>'+esc(N[d].text)+'</p>'+btn(d)+list(next(d,'symbol'))).join('')+
+ '<span class="pill">03　実行例と実装</span>'+source(N[example])+body(example)+btn(api)+
+ (G.roslyn?'<details open><summary>この例の静的参照（Roslyn）</summary>'+
+ outgoing[example].filter(e=>e.guided).map(e=>btn(e.target,evidence(e))).join('')+
+ '<details><summary>この例のその他の参照</summary>'+outgoing[example].filter(e=>!e.guided).map(e=>btn(e.target,evidence(e))).join('')+'</details>'+'</details>':'')+
+ '<details><summary>同名の公開宣言候補</summary>'+list(next(api))+'</details>'+
+ '<span class="pill">04　回帰検査</span>'+source(N[test],N[req].registration)+
+ '<small>　例の登録行または導入検査の入口</small>'+btn(test,'同じ検証先を使う例を調べる')+'</article>';
+}
+function graph(id){
+ const n=N[id], focus='<div class="focus"><span class="pill">'+kinds[n.kind]+'</span><h2>'+esc(n.title)+'</h2>'+source(n)+'</div>';
+ const side=(edges,dir)=>'<div>'+edges.map(e=>btn(e[dir],e.evidence==='roslyn'?evidence(e):e.evidence==='name'?'同名候補（未確定）':(dir==='source'?'参照元 · ':'')+kinds[N[e[dir]].kind])).join('')+'</div>';
+ const jumps=['goal','case'].includes(n.kind)?'<button data-mode="detail" data-key="'+id+'">詳細を読む</button> <button data-mode="impact" data-key="'+id+'">外した場合を試す</button>':'';
+ return '<p class="note">参照元 → 選択中の項目 → 関連先　｜　各項目を押すと、その前後をたどれます。</p>'+
+ '<div class="graph">'+side(incoming[id],'source')+focus+side(outgoing[id],'target')+'<svg aria-hidden="true"></svg></div>'+jumps+body(id);
+}
+function draw(){
+ const wrap=document.querySelector('.graph');
+ if(!wrap)return;
+ const svg=wrap.querySelector('svg'), area=wrap.getBoundingClientRect(), mid=wrap.querySelector('.focus').getBoundingClientRect();
+ svg.replaceChildren();
+ if(!svg.clientWidth)return;
+ for(const b of wrap.querySelectorAll('button')){
+  const r=b.getBoundingClientRect(), left=r.left<mid.left;
+  const x=(left?r.right:mid.right)-area.left, end=(left?mid.left:r.left)-area.left;
+  const y=(left?r:mid), dest=(left?mid:r), y1=y.top+y.height/2-area.top, y2=dest.top+dest.height/2-area.top;
+  const p=document.createElementNS(svg.namespaceURI,'path');
+  p.setAttribute('d','M'+x+' '+y1+' C'+(x+18)+' '+y1+' '+(end-18)+' '+y2+' '+end+' '+y2+' m-5 -3 l5 3 -5 3');
+  p.setAttribute('stroke','#359384');p.setAttribute('fill','none');svg.append(p);
+ }
+}
+new ResizeObserver(draw).observe(view);
+function review(){
+ return (G.roslyn?'<p class="note">内部メソッドとプロパティの候補を調べます。動的参照や暗黙の呼び出しは別途確認してください。</p>'+
+ '<details><summary>本体からの参照はないがテストで使う項目</summary>'+list(ids('internal').filter(k=>incoming[k].length))+'</details>':'')+
+ '<h2>要確認の関係</h2><p class="note warn">参照がないことは不要の証明になりません。代替経路、過去の保存形式、外部利用者、回帰テストを確認してください。</p>'+
+ (G.issues.map(([id,why])=>id?btn(id,why):'<p>'+esc(why)+'</p>').join('')||'検出なし')+
+ '<h2>基準版から消えた関係</h2>'+(G.base?'<small>'+esc(G.base.slice(0,10))+' と比較。改名や移動も含みます。</small>'+
+ (G.removed.map(([type,label,num])=>'<div class="box">'+esc(type+'　'+label+' → 例 '+num)+(N['case:'+num]?btn('case:'+num):'　現在の一覧にありません')+'</div>').join('')||'<p>検出なし</p>'):
+ '<p>未比較。変更前のローカル Git 参照を指定して再生成できます。</p><pre>python eng/dev.py trace --base origin/main</pre>')+
+ '<h2>目的を外した場合を試す</h2><div class="grid">'+list(goals,'impact')+'</div>';
+}
+function descendants(id){
+ const seen=new Set([id]);
+ for(const item of seen)for(const dest of next(item))seen.add(dest);
+ return seen;
+}
+function impact(id){
+ const goal=N[id].kind==='goal';
+ const lost=goal?next(id).filter(c=>prev(c,'goal').length===1):[id];
+ const kept=goal?next(id).filter(c=>!lost.includes(c)):[];
+ const remaining=cases.filter(c=>!lost.includes(c));
+ const paths=cases.map(c=>[c,descendants(c)]);
+ const shared=new Set(paths.filter(([c])=>remaining.includes(c)).flatMap(([,s])=>[...s]));
+ for(const d of ids('design'))if(!incoming[d].length)for(const x of descendants(d))shared.add(x);
+ for(const k of ids('consumer'))for(const x of descendants(k))shared.add(x);
+ const related=unique(paths.filter(([c])=>lost.includes(c)).flatMap(([,s])=>[...s]))
+   .filter(k=>['api','design','test','symbol','member','model'].includes(N[k].kind));
+ const proposals=unique(lost.flatMap(c=>prev(c,'proposal')));
+ const last=goal?[]:prev(id,'goal').filter(g=>next(g).length===1);
+ return '<h2>「'+esc(N[id].title)+'」を外すと？</h2><p class="note warn">文書上の関係'+(G.roslyn?'と解析対象の静的参照':'')+'を使った試算です。ファイルは変更しません。'+
+ (goal?'この目的だけが支える例を仮に除いた場合も表示します。':'他の目的からもこの例を外す前提です。')+'</p>'+
+ (goal?'<h2>目的との対応がなくなる例　'+lost.length+'</h2>'+list(lost,'detail')+'<h2>他の目的も支える例　'+kept.length+'</h2>'+list(kept,'detail'):
+ '<h2>影響する目的</h2>'+prev(id,'goal').map(g=>btn(g,last.includes(g)?'最後の例を失う':'他の例あり')).join(''))+
+ (proposals.length?'<h2>関連例を見直す要件案</h2>'+list(proposals):'')+
+ '<h2>他の例から経路が残らない項目</h2><small>削除前に設計の適用範囲、他のテスト、API 互換性と移行手段を調査します。</small>'+
+ (list(related.filter(k=>!shared.has(k)))||'<p>該当なし</p>')+
+ '<h2>他の例・実務例や独立した設計からも参照される項目</h2>'+ (list(related.filter(k=>shared.has(k)))||'<p>該当なし</p>');
+}
+function filter(){
+ const tokens=$('q').value.toLowerCase().trim().split(/\s+/), kind=$('kind').value;
+ const hits=Object.keys(N).filter(k=>(!kind||N[k].kind===kind)&&tokens.every(t=>[k,N[k].title,N[k].path,N[k].text,N[k].issue,N[k].check,N[k].code].join(' ').toLowerCase().includes(t)));
+ view.innerHTML='<h2>'+hits.length+' 件</h2>'+list(hits);
+}
+function show(){
+ const [mode,key]=location.hash.slice(1).split('/');
+ let id;
+ try{id=decodeURIComponent(key||'')}catch{id=''}
+ const page=mode==='review'?'review':Object.hasOwn(N,id)&&(mode==='graph'||(['detail','impact'].includes(mode)&&['case','goal'].includes(N[id].kind)))?mode:'home';
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.id===(page==='graph'?'browse':page==='impact'?'review':page==='detail'?'home':page));
+ $('q').value='';$('kind').value='';
+ view.innerHTML=({home,review,graph,detail,impact})[page](id);
+ draw();window.scrollTo(0,0);
+}
+function go(mode,id=''){
+ const hash='#'+mode+'/'+encodeURIComponent(id);
+ if(hash===location.hash)show();else location.hash=hash;
+}
+view.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.mode,b.dataset.key)};
+$('home').onclick=()=>go('home');$('review').onclick=()=>go('review');
+$('browse').onclick=()=>go('graph',cases.reduce((a,b)=>prev(a).length>=prev(b).length?a:b));
+$('q').oninput=filter;$('kind').onchange=filter;$('clear').onclick=show;
+window.onhashchange=show;show();
+</script>
+</html>

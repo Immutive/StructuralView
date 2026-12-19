@@ -34,6 +34,8 @@ public sealed record Quote(int UnitPrice, int Quantity);
 
 ## 実行時に項目を決める
 
+利用者が画面で列を選ぶだけなら、`Quote` の完全な定義を残し、[選ぶたびに `Select` を呼びます](selection.ja.md#項目を画面で選ぶ)。単価と数量のうち、数量を定義自体に含めるか決める場合は `Define`、両方を残して小計を追加する場合は `Extend` を使います。
+
 設定に応じて項目を増減する場合は、`Define` でスキーマを組み立てます。モデルに属性を付ける必要はありません。`Scalar` には項目 ID と、値を返す関数を渡します。ここでは `nameof` でプロパティ名を ID にしています。
 
 ```csharp

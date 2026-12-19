@@ -52,6 +52,16 @@ The stock at the selected coordinate changes from 17 to 18. The component quanti
 
 The `Stock`, `Warehouse` and `Routes` types below are separate [models in the test program](../tests/StructuralView.GeneratorTests/GeneratedShapes.cs). Use the corresponding declarations in that file when trying the other selections.
 
+| Shape | Generated | Reflection | Explicit C# |
+|---|---|---|---|
+| Array or rectangular grid | Index or coordinates | Inspect the declared rank and element type | `RepeatValues` or `GridValues` for scalars |
+| Dictionary or set | Scalar keys or scalar set elements | Check the input comparer when reading | `Dictionary`, `DictionaryValues` or `SetValues` |
+| Value tuple with 2–7 fields on a model | `Item1` through `Item7` | Same physical fields | Register the getters and IDs you need |
+| Nested lists | Select each level, outermost first | Check each collection type at runtime | Compose `Sequence` or `SequenceValues` with `Repeat` |
+| Recursive model | Choose a finite path | Bound discovery with `maxDepth` | Use a bounded projection for a fixed report |
+
+For a saved selection, check field IDs, selector order and matching rules across the [three ways to build a schema](schema-sources.md).
+
 ## Array bounds and elements
 
 ### Nested lists
@@ -73,6 +83,8 @@ A rectangular array is a group with `Shape` and `Cells`.
 - `fields.Stock.Shape` gives each dimension's lower bound and length. An empty dimension keeps its bounds and `fields.Stock.Cells.All()` returns no cells.
 - `ByCoordinate(-2, 5)` takes actual indices in dimension order, including negative indices where valid. The schema rejects the wrong number of indices. An out-of-range coordinate gives `Missing` and a null array gives `NullAncestor`.
 - For an object cell, continue to its field, as in `Warehouse.StructureFields.Locations.Cells.ByCoordinate(0, 0, 1).Count`.
+
+In [the grid declaration](../tests/StructuralView.ViewKeys/GridPlacement.cs), `local` connects `Network` to `Depot` and `dock` connects `Depot` to `InventoryGrid`. The `bins` field is a `StructureGrid<InventoryGrid, int>`. `bins.In(local.GroupOf(dock))` returns a `StructureGrid<Network, int>` at `Local → Dock → Units`. Choose a coordinate on that grid.
 
 **Handwritten grids.** Build the path to the rack first. In [the inventory example](../examples/Workflows/Inventory.cs), `bins.In(local.GroupOf(dock))` selects the dock. `bins.In(dock).In(local)` throws `ArgumentException` on the second `In`. [Try inventory](https://immutive.github.io/StructuralView/playground/?workflow=inventory)
 
@@ -102,6 +114,8 @@ A type that cannot be retained, such as `Span<T>`, produces `SVGEN002` when read
 
 ## Recursive branches
 
+**A dictionary can point back to a named model.** With `[GenerateStructureSchema("branch")]`, `record Branch(Dictionary<string, Branch> Children, int Stock);` is supported. A leaf has an empty dictionary. `[GenerateStructureSchema("x")] record Model(Dictionary<int, List<int>> Items);` puts a list directly in a dictionary value and triggers `SVGEN002`. Wrap the list in a record. The model type may recur, but an input object must never point back to its ancestor. [Accepted model](../tests/ExtensionScopes/RecursiveMap.cs) · [Diagnostic cases](../tests/StructuralView.GeneratorTests/Program.cs)
+
 A generated schema can refer to a type recursively. Each type's definition is built once. Choose how far to follow it when using the schema. A path can return to the same type through a group, a keyed sequence, dictionary values or rectangular array cells. Set an explicit depth for field enumeration, for example `GetDescendants(maxDepth: 3)`.
 
 The [entire input must be acyclic](design.md#immutable-inputs). If a branch points back to an ancestor object, evaluating that branch throws `InvalidOperationException`. `Read` cannot check a branch your selection skips. Separate branches can share the same leaf part.
@@ -116,3 +130,5 @@ Run these commands from the repository root. The [test harness](../tests/Structu
 dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
 dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net11.0
 ```
+
+If a generated field is missing, [check diagnostics in the model project](../src/StructuralView.Generator/README.md).

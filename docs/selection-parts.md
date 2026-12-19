@@ -2,6 +2,8 @@
 
 [日本語](selection-parts.ja.md) · [All guides](README.md)
 
+For a preset you always load as a unit, [save one JSON document](restart.md). Split it into columns when you need to query or edit individual requests. Your application owns the database. Both examples here simulate loading the records in reverse order in memory.
+
 Store each part of a selection in a column when you need to query the settings. Keep the request number and the depth of each selector so you can rebuild the selection even if the database returns records in a different order.
 
 [Try example 24](https://immutive.github.io/StructuralView/playground/?case=24). The shipment key follows shipment 7 when the list changes order. The box index always picks the second box in the current order.
@@ -28,6 +30,20 @@ Call `ExportSelection()` after `Select`. Give these records the same setting ID.
 | Setting | `Version`, root `SchemaId`. The example also stores the field count to detect a missing last request. | One record |
 | Selected field | Selection index, field `SchemaId` and `FieldId` | Position in `Fields`, starting at zero |
 | Selector for one repeat | Selection index, depth, repeat `SchemaId` and `FieldId`, `Kind`, `Repetition`, `KeyPolicyId`, `Index`, key `CodecId`, `Version` and `Payload` | Position in `Elements`, starting at zero for the outermost repeat |
+
+For setting `S` the database holds seven records. This is a compact view of their contents. Store all the columns above, including the IDs returned by `ExportSelection()`. A pair in the middle column gives the request number, then depth.
+
+| Record | Key in S | Contents |
+|---|---|---|
+| Setting | S | Version 2, `dispatch`, 2 requests |
+| Field | 0 | Quantity |
+| Field | 1 | Quantity |
+| Selector | 0, 0 | Shipment, `ByKey`, `int32`, 1, `"7"` |
+| Selector | 0, 1 | Quantity, `ByIndex`, 1 |
+| Selector | 1, 0 | Shipment, `ByKey`, `int32`, 1, `"100"` |
+| Selector | 1, 1 | Quantity, `All` |
+
+Make `(setting, request)` unique for fields and `(setting, request, depth)` unique for selectors. Sort by those keys on load. Reject gaps and duplicates before saving a replacement. In example 24 the screen adds one to `SelectionIndex`. Request #1 yields 14 and #2 yields both 10 and 20.
 
 An extension may give a field its own schema ID. A field outside all repeats has no selectors. Keep `Repetition` and `KeyPolicyId` even for `All`. If the policy ID is null in both definitions, the library cannot verify the function's meaning.
 
@@ -88,6 +104,8 @@ internal sealed record Shipment([property: StructureSchemaKey] int Id, Immutable
 
 ## Handle invalid settings
 
+A valid request can refer to a missing shipment. Show `Missing` when reading the input and keep the request. An unknown key codec or version prevents restoration before the app reads any shipment. Keep the original records for repair.
+
 | Check | What to do |
 |---|---|
 | Reading the columns | Check the count, duplicate or missing indices and depths, and selectors without a field. Require all three key columns or none. Correct the data before assigning selection indices. |
@@ -107,3 +125,5 @@ Run the [column checks](../tests/SelectionContracts/SelectionColumns.cs) and [pe
 dotnet run --project tests/SelectionContracts -c Release -f net10.0
 dotnet run --project benchmarks/StructuralView.Benchmarks -c Release -- --restore
 ```
+
+For a model update, [compare the definitions](restart.md) before writing the migrated records.

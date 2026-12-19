@@ -4,6 +4,15 @@
 
 On the order screen, the user selects shipping and tax. On the shipping screen, they also configure a base fee by area and a rate per kilogram. What should the app save so it can reopen each screen?
 
+**Restoring a selection only confirms that it can be resolved.** A price in a different currency might still resolve. For a model that can change, use this sequence.
+
+1. Save the definition, application rule versions and selection separately.
+2. Rebuild the complete schema. Compare the saved definition with `schema.ExportStructure(TypeId)`.
+3. Stop on unexpected changes. Review IDs, units, meaning, keys and calculation rules. Keep the original setting.
+4. Call `schema.RestoreSelection(saved)` only after accepting the differences. Check values and changes against known inputs. Save the verified result under a new name.
+
+The order example uses a fixed schema version. The delivery example below checks the definition and stops on any change. [See an explicitly accepted field move](stable-ids.md).
+
 | Screen | What the app supplies | What to save | Input after restart |
 |---|---|---|---|
 | Order | A fixed `totals-v1` schema defining shipping and tax | Field selection | Shipping, amount and tax rate |
@@ -58,6 +67,8 @@ Keep the old file and identify the step that failed.
 - If a read returns `Missing` after successful restoration, [check whether the current input contains the requested line](keys.md#distinguish-a-changed-type-from-a-missing-order-line).
 
 ## Respond to schema changes in an app update
+
+Here the saved definition describes the rules at the time of saving. Compare that snapshot with today's rebuilt schema before opening the saved screen. A data comparison needs a separate pair of inputs.
 
 The order example can save just the selection because the app preserves the meaning of `totals-v1`. If that meaning may change, save and compare the order definition too, or update the schema ID to distinguish old settings.
 
@@ -156,3 +167,5 @@ The [fee migration example](../tests/SelectionContracts/MovingField.cs) moves `D
 The app declares `meaningId: "delivery-fee"` and unit JPY. The migration screen looks for candidates in the new definition with the same storage type and contract. A currency change from yen to dollars or matching contracts in two groups prevents automatic selection. Even with a single candidate, confirm the move before using `GetSelection` to save a separate setting. The original setting remains usable with the original definition.
 
 This search assumes a quote without repeated fields. If you move a repeat, check the selected elements and their matching rules as well. Meaning IDs need not be unique.
+
+For presets stored across database tables, [rebuild the request and selector order](selection-parts.md) before restoration.

@@ -52,6 +52,16 @@ public sealed record AssemblyPlan(Part Component);
 
 以降の `Stock`、`Warehouse`、`Routes` などは[検証コードのモデル](../tests/StructuralView.GeneratorTests/GeneratedShapes.cs)です。別の型での選択例を試すときは、ファイル内の同名の型宣言と組み合わせてください。
 
+| データの形 | 生成 | リフレクション | 手書き |
+|---|---|---|---|
+| 配列・矩形配列 | 添字または座標で選ぶ | 宣言した次元数と要素の型を確認 | 単一値なら `RepeatValues` または `GridValues` |
+| 辞書・集合 | キーや集合の要素は単一値 | 読み取り時に入力の比較器を確認 | `Dictionary`、`DictionaryValues`、`SetValues` |
+| モデル上の 2～7 要素の値タプル | `Item1` から `Item7` | 同じ実フィールドを参照 | 必要な取得関数と ID を登録 |
+| 入れ子の一覧 | 外側から一段ずつ指定 | 各段のコレクション型を実行時に確認 | `Sequence` や `SequenceValues` を `Repeat` と組み合わせる |
+| 再帰するモデル | 有限の経路を選ぶ | `maxDepth` で探索を制限 | 帳票の深さが決まっていれば必要な段だけ定義 |
+
+保存した選択を[3 方式](schema-sources.ja.md)で共有する場合は、項目 ID、要素指定の順序、照合規則もそろえます。
+
 ## 配列の範囲と要素
 
 ### 一覧の要素がさらに一覧の場合
@@ -82,6 +92,8 @@ public sealed record AssemblyPlan(Part Component);
 - `fields.Stock.Shape` は各次元の下限と長さです。ある次元の長さが 0 でも範囲は残り、`fields.Stock.Cells.All()` の結果は 0 件です。
 - `ByCoordinate(-2, 5)` のように実際の添字を次元順に渡します。下限が負なら負の添字も使えます。次元数が違うと選択時に失敗します。範囲外なら `Missing`、配列自体が null なら `NullAncestor` です。
 - セルがオブジェクトなら `Warehouse.StructureFields.Locations.Cells.ByCoordinate(0, 0, 1).Count` のように項目まで選べます。
+
+[配列の定義](../tests/StructuralView.ViewKeys/GridPlacement.cs)で `local` は `Network` から `Depot` へ、`dock` は `Depot` から `InventoryGrid` へ進む指定です。`bins` は `StructureGrid<InventoryGrid, int>` です。`bins.In(local.GroupOf(dock))` は `Local → Dock → Units` を指す `StructureGrid<Network, int>` を返します。この配列で座標を指定します。
 
 **手書きの定義**では、配列を選ぶ前に棚までの経路を作ります。[在庫の例](../examples/Workflows/Inventory.cs)で入荷場を選ぶ式は `bins.In(local.GroupOf(dock))` です。`bins.In(dock).In(local)` は 2 回目の `In` で `ArgumentException` になります。[在庫の例を試す](https://immutive.github.io/StructuralView/ja/playground/?workflow=inventory)
 
@@ -115,6 +127,8 @@ public sealed record AssemblyPlan(Part Component);
 
 ## 再帰する枝の扱い
 
+**辞書の値が名前のあるモデルなら、その型に戻れます。** `[GenerateStructureSchema("branch")]` を付けた `record Branch(Dictionary<string, Branch> Children, int Stock);` は生成できます。末端は空の辞書にします。`[GenerateStructureSchema("x")] record Model(Dictionary<int, List<int>> Items);` のように辞書の値が直接リストになると `SVGEN002` が出ます。リストを持つレコードを一つ挟んでください。型が再帰しても、入力中のオブジェクトから祖先への参照は作れません。[生成できる例](../tests/ExtensionScopes/RecursiveMap.cs)・[診断例](../tests/StructuralView.GeneratorTests/Program.cs)
+
 生成した定義は型を繰り返し参照できます。型の定義を一度だけ組み立て、利用時に必要な深さを選びます。グループに加え、キー付きの一覧、辞書の値、矩形配列の要素を経由して同じ型へ戻ることもできます。`GetDescendants(maxDepth: 3)` のように、項目を列挙する深さは明示します。
 
 実際の入力は[全体が非循環であること](design.ja.md#入力の不変性)が前提です。枝が祖先のオブジェクトに戻ると、その枝を評価した時点で `InvalidOperationException` が発生します。選択で通らない枝の循環を検出するために `Read` は使えません。別々の枝から同じ末端の部品を参照することはできます。
@@ -129,3 +143,5 @@ public sealed record AssemblyPlan(Part Component);
 dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
 dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net11.0
 ```
+
+項目が生成されない場合は[モデル側の診断を確認](../src/StructuralView.Generator/README.ja.md)します。

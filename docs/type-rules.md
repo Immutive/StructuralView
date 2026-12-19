@@ -6,6 +6,14 @@
 
 ## Defaults by declared type and overrides by member
 
+| Decision | Example |
+|---|---|
+| One value or a group? | `AsScalar()` treats `Money` as one value. |
+| Are the two prices equal? | `Equality(cents, "cent/v1")` compares at cent precision. |
+| Which items correspond? | Choose an element key independently of the price rule. |
+| How many digits appear? | Use a display format. |
+| Can price be unavailable? | Declare the normal numeric type as well as the possible states. |
+
 The audit compares purchases at full precision and sales to the nearest cent. Both fields return `Money`. Run this `Program.cs` in a [console app](package-usage.md).
 
 ```csharp
@@ -24,9 +32,9 @@ var cents = EqualityComparer<Money>.Create(
 
 var audit = StructureSchema.From<Quote>("quote", rules =>
 {
-    rules.For<Money>().AsScalar().Equality(cents);
+    rules.For<Money>().AsScalar().Equality(cents, "cent/v1");
     var quote = rules.For<Quote>();
-    quote.Member(x => x.Purchase).Equality(EqualityComparer<Money>.Default);
+    quote.Member(x => x.Purchase).Equality(EqualityComparer<Money>.Default, "exact/v1");
     quote.Member(x => x.Reference).Include();
     quote.Member(x => x.Comment).Ignore();
 });
@@ -53,6 +61,8 @@ sealed record Quote(
 `Cent` rounds 100.001 and 100.002 to 100.00, so only `purchase` changes. Comparing both fields at full precision gives `strict` two changes. The original `audit` still reports one.
 
 `For<Money>()` applies to all fields declared as `Money`. `Member` and `GetField` require a direct field or property without conversions. `GetField` uses the model's declared ID.
+
+`Equality(cents)` suffices for an in-memory comparison. To [compare saved definitions](restart.md), give each rule an ID and change that ID if its meaning changes. Two delegates with the same ID can still behave differently.
 
 ### Which rule wins?
 
@@ -151,3 +161,5 @@ Run the [type and member rule tests](../tests/TypedPricing/TypeRules.cs) and [cu
 dotnet run --project tests/TypedPricing -c Release -f net10.0
 dotnet run --project tests/TypedPricing -c Release -f net11.0
 ```
+
+To distinguish a recovered price from a new failure, [check both states](price-recovery.md).

@@ -4,6 +4,12 @@
 
 Alongside the [use case tests](use-cases.md), check results against independently computed expectations and confirm that the tests detect deliberately introduced mistakes. These checks assume [immutable inputs](design.md).
 
+| Evidence | What it establishes | Check separately |
+|---|---|---|
+| Mathematical model | A property under the model's assumptions | Agreement with C# on inputs beyond the finite check |
+| Generated inputs | The property held for the cases run | Domain-specific keys, equality and immutable snapshots |
+| Mutation tests | Which deliberate faults the tests detected | Surviving mutations and faults outside those edits |
+
 For example, suppose the lines in an order change from A, B, C to A, C, B. The comparison reports one reorder.
 
 | Lines hidden on screen | Order of lines visible on both sides | Reorder visibility |
@@ -14,24 +20,6 @@ For example, suppose the lines in an order change from A, B, C to A, C, B. The c
 | B before the change | A, C → A, C | Hidden |
 
 The [test inputs](../eng/qa/Orders.cs) and [expected results](../eng/qa/MutationChecks.cs) use keys 0, 1 and 2 for A, B and C. If A is hidden on either side, two of the three matched lines are visible on both sides. Using only the lines shown on screen as the denominator gives the wrong classification. In the last example A and C remain in the same order, so the display conceals the reorder. See [how to inspect both sides of the display](display.md).
-
-## Run the checks
-
-Start at the repository root with the same SDKs as [standard verification](verification.md). [Checks.csproj](../eng/qa/Checks.csproj) references the test packages. They add no runtime dependencies to the distributed library.
-
-```sh
-dotnet test eng/qa/Checks.csproj -c Release -warnaserror
-```
-
-On Linux x64, you can run the following checks separately. Tools are downloaded into temporary directories. Formal verification also uses curl and .NET 8 reference assemblies. To match [CI](../.github/workflows/verify.yml), install the .NET 8 SDK too. Use separate checkouts for concurrent runs because these checks work on DLLs in the same build directories.
-
-```sh
-python3 eng/qa/check.py coverage
-python3 eng/qa/check.py formal
-python3 eng/qa/check.py mutation
-```
-
-The [runner](../eng/qa/check.py) creates a fresh directory under `artifacts/qa/<check>/` for every run and prints its location.
 
 ## Properties checked with generated inputs
 
@@ -64,3 +52,23 @@ Each integer key stands for keys treated as equal by the application. The proofs
 `mutation` uses [Stryker.NET 5.2.0](../eng/qa/mutation.py) to modify parts of argument validation, key matching, reorder detection, change enumeration and display visibility. Each mutant runs the same small suite on .NET 10, with coverage-based test selection disabled. The checks require at least one executed mutant per target. The tests must detect removal of either null check and catch additions or removals misclassified as a group replacement. In the sequence A, B, C → C, B, A, detecting a second inversion must preserve the first one. The check fails if a mutation that cancels them out survives.
 
 Consult `summary.md` and the JSON and HTML reports to distinguish surviving mutants from compile failures and timeouts. A mutant may preserve behavior. For example, elements matched by unique keys cannot share an original position. Replacing `<` with `<=` when comparing the next position with the previous maximum leaves the inversion decision unchanged. When an input demonstrates a behavioral difference, add it to the regular regression tests too.
+
+## Run the checks
+
+Start at the repository root with the same SDKs as [standard verification](verification.md). [Checks.csproj](../eng/qa/Checks.csproj) references the test packages. They add no runtime dependencies to the distributed library.
+
+```sh
+dotnet test eng/qa/Checks.csproj -c Release -warnaserror
+```
+
+On Linux x64, you can run the following checks separately. Tools are downloaded into temporary directories. Formal verification also uses curl and .NET 8 reference assemblies. To match [CI](../.github/workflows/verify.yml), install the .NET 8 SDK too. Use separate checkouts for concurrent runs because these checks work on DLLs in the same build directories.
+
+```sh
+python3 eng/qa/check.py coverage
+python3 eng/qa/check.py formal
+python3 eng/qa/check.py mutation
+```
+
+The [runner](../eng/qa/check.py) creates a fresh directory under `artifacts/qa/<check>/` for every run and prints its location.
+
+For a release candidate, [check the evidence from the corresponding run](assurance.md).

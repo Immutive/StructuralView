@@ -59,7 +59,4 @@ internal sealed record CatalogVariantDescriptor
         BasicType=basicType;
         Contract=contract;
     }
-
-    internal static CatalogVariantDescriptor Create<TStorage,TBasic>(CatalogValueContract contract)
-        =>new(typeof(TStorage),typeof(TBasic),contract);
 }

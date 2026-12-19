@@ -10,6 +10,12 @@ Compare three values in two versions of an order. The shipping fee and the unit 
 
 Use the .NET 10 or 11 SDK for the **v0.4.0 release**. To start from an empty directory, follow the [v0.4.0 quick start](quick-start.md) from model to output.
 
+| Check | Requirement for v0.4.0 |
+|---|---|
+| Target | The package contains a `net10.0` library. Applications targeting `net10.0` and `net11.0` are tested. |
+| Build | Use SDK 10 for .NET 10 or SDK 11 for .NET 11. Generated members use C# 14 or later. |
+| Model | Reference the package in the project declaring the model. Add `[GenerateStructureSchema("snapshot")]` and import `Immutive.StructuralView`. |
+
 To work with nested collections and saved settings, follow the [matching tutorial](package-usage.md). You can also [build the package from source](#build-the-package-from-source).
 
 ### Install the published version
@@ -27,6 +33,36 @@ dotnet package add Immutive.StructuralView --version 0.4.0
 The library and the C# 14 source generator each embed debug symbols in their DLL. Enable Source Link in your debugger to view the source at the commit used for the build. [Verify the package](distribution.md)
 
 <a id="what-changed-in-the-order"></a>
+
+### Take snapshots of editable data
+
+Copy each mutable child at the point you want to compare. Run this complete `Program.cs` in a new console project with the package installed. Each snapshot owns its lines. A further edit to 4 leaves the comparison at 2 → 3.
+
+```csharp
+using Immutive.StructuralView;
+using System.Collections.Immutable;
+
+var draft = new List<EditorLine> { new() { Quantity = 2 } };
+Snapshot Freeze() => new(draft.Select(x => new Line(x.Quantity)).ToImmutableArray());
+var before = Freeze();
+draft[0].Quantity = 3;
+var after = Freeze();
+var diff = Snapshot.StructureSchema.Compare(before, after);
+draft[0].Quantity = 4;
+foreach (var change in diff.Changes)
+    Console.WriteLine($"{change.Before?.Value} -> {change.After?.Value}");
+
+public class EditorLine { public int Quantity { get; set; } }
+[GenerateStructureSchema("snapshot")]
+public record Snapshot(ImmutableArray<Line> Lines);
+public record Line(int Quantity);
+```
+
+```text
+2 -> 3
+```
+
+Keep the entire input acyclic and immutable until you finish reading the results. A record copy can share mutable children. For the [lifetime of computed values](design.md), include any tables that getters read.
 
 ## Find which fields changed
 
@@ -146,6 +182,8 @@ dotnet pack src/StructuralView -c Release -o artifacts/packages
 ```
 
 ## Run the example
+
+To run `examples/OrderReview`, clone [the repository](https://github.com/Immutive/StructuralView) first. The NuGet package supplies the library. The checkout supplies the example and its data.
 
 Install the .NET 10 and 11 SDKs. Run this command from the repository root.
 

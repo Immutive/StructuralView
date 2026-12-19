@@ -64,7 +64,9 @@ internal static class Program
         // Keep the customer style and show shipping only in the staff view.
         // 購入者用の設定はそのまま使い、社内画面でだけ送料を表示する。
         var staff = customer.WithMember(Estimate.StructureFields.Shipping, new() { Hidden = false });
-        foreach (var style in new[] { customer, staff })
+        var originalOrder = customer with { UseDefaultPlacement = false };
+        var raw = customer with { UseDefaults = false };
+        foreach (var style in new[] { customer, staff, originalOrder, raw })
         {
             var view = comparison.ForDisplay(style);
             Console.WriteLine(string.Join("、", view.After.Values.Select(n => n.Name + " " + n.Text)));
@@ -78,10 +80,19 @@ internal static class Program
 フランス語の不足　Freight、Estimate_Tax
 税額 140.00、商品代 1,200.00
 税額 140.00、商品代 1,200.00、送料 200
+商品代 1,200.00、送料 200、税額 140.00
+Net 1200、Shipping 200、Tax 140
 変更は 3 件
 ```
 
-購入者の画面には税額と商品代、社内の画面にはさらに送料が表示されます。どちらも送料の変更は `$.Shipping` に残ります。表示を切り替えても、論理ツリーの形、比較、保存済みの選択は変わりません。入力は結果を使い終わるまで不変に保ちます。非表示にした値も元の結果から読めるため、アクセス制御はアプリが行います。
+最初の行はフランス語の訳がないキーです。続く 4 行を順に見比べてください。
+
+1. `customer` はモデルの既定値を使い、税額を先頭に置いて送料を隠します。
+2. `staff` は送料だけを表示に変えます。
+3. `originalOrder` は宣言順に送料も表示し、翻訳と数値書式を残します。
+4. `raw` は表示名と書式の既定値も外します。最初の表示に戻すには `customer` を再利用します。
+
+いずれも変更は `$.Shipping` を含めて 3 件です。論理ツリーの形と保存済みの選択は変わりません。結果を使い終わるまで入力は不変に保ちます。非表示の値も元の結果から読めるため、アクセス制御はアプリが行います。
 
 ## 名前と翻訳キーを宣言する
 
@@ -140,3 +151,5 @@ internal static class Program
 `Flatten` に `FlattenSeparator = "/"` と `FlattenSeparatorKey = nameof(EstimateLabels.Join)` を指定すると、合計の名前を子に付けます。日本語では区切りの訳が空文字のため「合計商品代」、フランス語では区切りの訳がなく、指定した `/` を使って「Total/Montant」になります。元の位置はどちらも `$.Total.Net` です。区切りのリソース型は `FlattenSeparatorResourceType` で変更できます。画面側の `FlattenSeparatorProvider` は表示言語を受け取り、null を返すと固定の区切り、未指定ならピリオドを使います。
 
 画面の指定は、属性の既定値、`WithType`、`WithMember`、`WithPath` の順に各設定を上書きします。グループの指定には `Offer.StructureFields.Total.Source`、明細には `Offer.StructureFields.Lines.Source` を使えます。表示名や書式は残し、配置の既定値だけを無効にするには `UseDefaultPlacement = false` を指定します。`UseDefaults = false` は既定の項目名や書式も無効にします。
+
+一覧内の名前と金額を変える場合は[要素の表示方法](collection-display.ja.md)を選びます。

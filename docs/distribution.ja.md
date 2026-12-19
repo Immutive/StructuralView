@@ -26,7 +26,7 @@ python3 eng/verify_source_link.py packages/Immutive.StructuralView.0.4.0.nupkg -
 
 NuGet のクライアントでは、手元にリポジトリがなくても README を読めます。そこで、英語版と日本語版のどちらにも HTTPS の絶対 URL を使います。[パッケージの作成時](../src/StructuralView/StructuralView.csproj)に、元のファイルにある `/blob/main/` の `main` をパッケージに記録するコミットに置き換えます。英語の一覧は `docs/README.md`、日本語の一覧は `docs/README.ja.md` です。開発が進んでも、そのパッケージを作った時点のガイドが開きます。
 
-英語と日本語の各節には、GitHub Pages のオンラインガイド一覧へのリンクもあります。この 2 件は最新の開発版を案内するため、パッケージの作成後に加わった機能も掲載されることがあります。
+GitHub Pages は `main` で検証を通過した変更を反映します。現在の入門は**配布版 v0.4.0** が対象です。ページに記載した版を確認してください。開発が先に進んだ場合も、パッケージの版固定リンクから配布時点の説明を読めます。
 
 [導入手順の検査](../eng/verify_usage.py)では、オンラインガイド一覧の URL を言語ごとに確認し、版を固定したリンクの言語と参照先を同じコミットのファイルと照合します。相対リンク、`main` へのリンク、存在しないファイルへのリンクは検査でエラーになります。この照合で GitHub への接続は不要です。
 
@@ -40,7 +40,11 @@ sha256sum Immutive.StructuralView.0.4.0.nupkg
 
 リリースノートの SHA-256 は GitHub から取得したファイルの値です。NuGet.org では公開時にリポジトリ署名が加わるため、ファイル全体のハッシュ値は変わります。NuGet.org で配布された版では[署名を検証して内容を照合](../eng/README.ja.md#github-の配布物を-nugetorg-で公開する)します。`.signature.p7s` 以外の全ファイルが GitHub の配布物と一致することを確認します。
 
-PowerShell では `Get-FileHash Immutive.StructuralView.0.4.0.nupkg -Algorithm SHA256` を使えます。旧版 v0.2.0 の SHA-256 は `96a6d5c433bd4abaaf5b0a4dd6de838d0f48762baecba1fa4885612547c59dae` です。[CI で使う値](../.github/workflows/verify.yml)と一致することを確認します。別の版では、その版のリリースノートに記載された値を使ってください。
+PowerShell では `Get-FileHash Immutive.StructuralView.0.4.0.nupkg -Algorithm SHA256` を使えます。照合先は v0.4.0 のリリースノートです。
+
+### v0.2.0 の基準を照合する
+
+旧版 v0.2.0 の SHA-256 は `96a6d5c433bd4abaaf5b0a4dd6de838d0f48762baecba1fa4885612547c59dae` です。[CI で使う値](../.github/workflows/verify.yml)と一致することを確認します。別の版では、その版のリリースノートに記載された値を使ってください。
 
 ## 利用条件を確認する
 
@@ -69,3 +73,5 @@ README と XML、サンプルの識別子に個人情報が含まれていない
 dotnet build src/StructuralView -c Release
 python eng/dev.py check release "$PACKAGE" --sha256 "$SHA256"
 ```
+
+配布物を確認したら、[利用中の版に合う移行手順](compatibility.ja.md)に進めます。

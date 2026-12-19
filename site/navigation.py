@@ -127,8 +127,8 @@ def guide_routes(documents, exists):
 # Register only setup that a reader must perform elsewhere to run a snippet.
 # 自分のページ内で完結する手順や補足は、必須の準備として登録しない。
 PREPARATION = {"first-schema": "quick-start", "selection-parts": "quick-start"}
-# A case may be linked from several introductions. Give it one task guide for the return trip.
-# 一つの例を複数のページから紹介しても、戻り先は手順を扱うガイドにそろえる。
+# Keep these outbound links in the introductory guides. The two indexes own the return links.
+# 入門から試せる例。戻り先は利用例と実務例の表で指定する。
 EXAMPLE_GUIDES = {14: "extensions", 16: "first-schema", 24: "selection-parts",
                   35: "rendering", 48: "keys", 49: "display"}
 

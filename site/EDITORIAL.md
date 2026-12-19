@@ -74,6 +74,14 @@ Name menus, guide listings, page titles, section headings and search results for
 
 Use concrete names and values in the body, diagrams, code, expected results and individual Playground controls. Point out what to substitute in the reader's own model. Avoid vague headings such as “Advanced” or “Usage” on their own.
 
+## Help a reader who lands in the middle
+
+For a task, start with the outcome and when it applies. Give the smallest working code or link to the exact setup and name the variables used here. Show the result before comparing API choices. Put detailed rules and limits next to the decisions they affect. Move a prerequisite ahead of the code when ignoring it could lose data, expose a hidden value or invalidate the comparison.
+
+An index should help readers find a task. A reference should help them choose or check a rule. For a measurement, lead with the operation, input, version and limits of the evidence. Keep commands and detailed records available. Use the six questions as a review aid without repeating six headings on every page.
+
+Read the last paragraph on its own. Does it say how to verify the result, handle a failure or continue the task? Link the relevant action. A page can end with a conclusive result. Use [the first-visit protocol](READERS.md) to check both findability and comprehension.
+
 ## Review the change
 
 1. Read only the headings. Could someone working in a different domain find the right page and section? Ask first-time readers to substitute their own input and explain which parts of their code a display change would leave alone.

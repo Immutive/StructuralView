@@ -19,7 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 from browser_checks import check_published, check_search_targets, check_slider, read_site_file
 from catalog import entries, workflow_registry, workflows as workflow_entries
 from content import PAGES, REPOSITORY
-from navigation import EXAMPLE_GUIDES, RELEASE
+from navigation import RELEASE
 from verify_examples import checkpoints, results, verify_results
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -453,7 +453,10 @@ def check_search(page, base):
             expect(at("#case-value")).to_have_value("7" if case == "24" else "50", timeout=60000)
             fits(page)
             at("#case-guide").press("Enter")
-            expect(page).to_have_url(home + "docs/" + EXAMPLE_GUIDES[int(case)] + "/")
+            title = (en, ja) if case == "24" else ("Exclude a field from comparison or hide it on screen?",
+                                                   "比較から外すか、表示だけで隠すか")
+            expect(heading).to_have_text(title[bool(prefix)])
+            expect(heading).to_be_in_viewport()
             fits(page)
 
 
@@ -550,6 +553,12 @@ def check_startup(browser, base):
             fits(page)
 
         static = browser.new_page(java_script_enabled=False, viewport=viewport)
+        for guide in ("use-cases", "workflows"):
+            static.goto(home + "docs/" + guide + "/")
+            fits(static)
+            table = static.locator(".table-scroll").filter(has=static.locator("a.try-it"))
+            expect(table.locator("tbody tr").first.locator("td a code")).to_be_visible()
+            assert table.evaluate("el => el.scrollWidth <= el.clientWidth"), static.url
         static.goto(home)
         verify_reports(static, bool(prefix))
         check_schema_sources(static, home, bool(prefix), scripts=False)
@@ -570,6 +579,21 @@ def check_startup(browser, base):
         expect(static.locator("noscript p")).to_contain_text("JavaScript")
         recorded(static)
         static.close()
+
+        for selected in ("case=24", "case=49&value=50", "case=48&value=75", "workflow=audit"):
+            deep = browser.new_page(viewport=viewport)
+            pending = []
+            script = "**/_framework/blazor.webassembly.*.js"
+            deep.route(script, lambda route: pending.append(route), times=1)
+            with deep.expect_request(script):
+                deep.goto(home + "playground/?" + selected, wait_until="commit")
+            expect(deep.locator(".loading")).to_be_visible()
+            expect(deep.locator("#static-example .recording")).to_be_hidden()
+            pending[0].abort()
+            expect(deep.locator("#blazor-error-ui")).to_be_visible()
+            expect(deep.locator("#static-example .recording")).to_be_hidden()
+            expect(deep.locator('#static-example a[href$="docs/use-cases/"]')).to_be_visible()
+            deep.close()
 
         broken = browser.new_page(viewport=viewport)
         delayed = []
@@ -846,11 +870,7 @@ def check_picker(page, home, culture, expected, files, revision, all_inputs, *, 
         context = f"{culture} {query}={key}"
         button = at(f"#workflow-{key}" if workflow else f"#case-{int(key)}")
         button.click()
-        guide = None if workflow else EXAMPLE_GUIDES.get(int(key))
-        if guide:
-            expect(at("#case-guide")).to_have_attribute("href", ("ja/" if ja else "") + f"docs/{guide}/")
-        else:
-            expect(at("#case-guide")).to_have_count(0)
+        expect(at("#case-guide")).to_have_attribute("href", items[key]["Guide"])
         expect(button).to_have_attribute("aria-current", "true")
         expect(page).to_have_url(urls[key])
         for selector, field in (("#example-title", "Title"), ("label[for=case-value]", "Input"),
@@ -929,7 +949,8 @@ def check_examples(page, base, revision, full):
     at(".lang").click()
     page.wait_for_url(base + "ja/playground/?case=35")
     page.set_viewport_size({"width": 375, "height": 812})
-    expect(at("#example-title")).to_have_text("文字列と出力先", timeout=60000)
+    title = next(title for key, _, title in queries[base + "ja/"] if key == "35")
+    expect(at("#example-title")).to_have_text(title, timeout=60000)
     expect(at("#case-result")).to_contain_text("<column>項目</column>")
     fits(page)
     page.wait_for_function("""() => {

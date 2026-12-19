@@ -54,6 +54,18 @@ internal static partial class DisplayTree
             };
 
             var projected = comparison.ForDisplay(Screen(left), Screen(right));
+            foreach (var priority in Enum.GetValues<StructureComparisonOrder>())
+            {
+                var pairs = projected.EnumeratePairs(priority).ToArray();
+                var primary = priority == StructureComparisonOrder.Before ? projected.Before : projected.After;
+                Check(pairs.Select(p => priority == StructureComparisonOrder.Before ? p.Before : p.After)
+                    .Where(n => n != null).SequenceEqual(primary.EnumerateNodes()));
+                foreach (var (oldNode, newNode) in pairs)
+                {
+                    if (oldNode != null) Check(ReferenceEquals(projected.GetCounterpart(oldNode), newNode));
+                    if (newNode != null) Check(ReferenceEquals(projected.GetCounterpart(newNode), oldNode));
+                }
+            }
             int common = left & right;
             var expected = Shown(before, common).SequenceEqual(Shown(after, common))
                 ? StructureChangeVisibility.Hidden

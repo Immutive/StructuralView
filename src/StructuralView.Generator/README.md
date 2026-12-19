@@ -4,6 +4,12 @@
 
 The `Immutive.StructuralView` package includes this C# source generator. Follow the [runnable order example](../../docs/package-usage.md) from declaring a model to comparing lines after reordering.
 
+| Symptom | Check in this order |
+|---|---|
+| No `StructureFields` | Run `dotnet --version` from the model directory. Check SDK 10 or 11, C# 14 or later, the model's package reference and `[GenerateStructureSchema("orders")]`. Build that project and read the first `SVGEN` diagnostic. |
+| Works only in the model project | Check the model's visibility, the project reference and both namespaces in [the two-project example](../../skills/structuralview/SKILL.md). |
+| One property is missing | Check the public getter, ignored members and name collisions. On a positional record use `[property: StructureSchemaKey]` to target the property. |
+
 <a id="select-a-unit-price-from-an-order"></a>
 
 ## Select a nested field by its C# name

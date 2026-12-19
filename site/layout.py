@@ -117,16 +117,19 @@ class Page:
 
     def app(self, shell, outputs):
         tr = self.t
-        # This is always identified as a recorded example, even on a deep link to other inputs.
-        # 別の入力で開いた場合にも、固定した例の実行記録と分かるようにする。
-        example = f"""<noscript><p>{tr("Enable JavaScript to edit the order. You can read the recorded result below.", "注文を編集するには JavaScript を有効にしてください。実行記録はこのまま読めます。")}</p></noscript>
+        example = f"""<noscript><p>{tr("Enable JavaScript to run the requested input. The fixed recording below uses example 48.", "指定した入力で実行するには JavaScript を有効にしてください。下には固定の例 48 を示します。")}</p></noscript>
+<div class="recording">
 <h2>{tr("Recorded example 48 · a moved line", "例 48 の実行記録 · 明細を並べ替える")}</h2>
 <p>{tr("The new price of line 7 is 50. Matching by ID follows it. Reading the first line finds line 8 at 20.", "明細 7 の新しい単価は 50 円です。ID で追うと 50 円、先頭を読むと明細 8 の 20 円になります。")}</p>
 <pre><code>{escape(outputs['48'][49])}</code></pre>
 <div class="actions">
 <a class="btn primary" href="{self.local}docs/keys/">{tr("Try the diagram", "図で試す")}</a>
 <a class="btn" href="{self.source}site/Scenarios/Case48.cs">{tr("C# source", "C# のコード")}{icon('out')}</a>
+</div>
+</div>
+<div class="actions">
 <a href="{self.local}docs/use-cases/">{tr("All examples", "すべての利用例")}</a>
+<a href="{self.local}docs/workflows/">{tr("Recorded workflows", "実務例の実行記録")}</a>
 </div>"""
         recovery = f"""<span
  data-wasm="{tr("This browser needs WebAssembly to run C#. Enable it or try another browser.", "C# の実行には WebAssembly が必要です。有効にするか、対応するブラウザーで開いてください。")}"

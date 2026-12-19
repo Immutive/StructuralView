@@ -34,6 +34,8 @@ The selection contains one field, so `Single()` returns the unit price entry. Fo
 
 ## Choose fields at runtime
 
+For a column picker, keep the full definition and call [`Select` for each choice](selection.md#let-users-choose-fields-at-runtime). `Quote` already has `UnitPrice` and `Quantity`. Use `Define` when deciding whether the schema itself contains `Quantity`. Use `Extend` to add `Subtotal` while keeping both original fields.
+
 When a setting controls which fields exist, build the schema with `Define`. The record needs no attributes. Each `Scalar` pairs a field ID with a typed getter. `nameof` keeps the ID tied to the property name.
 
 ```csharp

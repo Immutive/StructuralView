@@ -34,7 +34,7 @@ dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
 
 ## Declare a matching key with an attribute
 
-Put `[GenerateStructureSchema]` on the order and `[property: StructureSchemaKey]` on the line's `Id`. Use a unique ID for each line in the order.
+Put `[GenerateStructureSchema("orders")]` on the order and `[property: StructureSchemaKey]` on the line's `Id`. Use a unique ID for each line in the order.
 
 ```csharp
 [GenerateStructureSchema("orders")]
@@ -93,6 +93,8 @@ var ignore = source.WithKey(originalRows, code, StringComparer.OrdinalIgnoreCase
 
 Suppose the only line has code `a`. With `ByKey("A")`, `exact` returns `Missing` and `ignore` finds the line. Giving the two matching rules distinct `policyId` values makes the difference detectable on restore. Configure equality for values such as prices, display language and formats separately.
 
+For example, select only `ByKey("A")` and its price. Given code `a` priced at 100 before and 120 after, `ignore` finds one modified price. With `exact`, the requested key is missing on both sides. Neither price is read.
+
 <a id="look-up-prices-and-shipping-eligibility-by-product-code"></a>
 
 ## Look up entries in dictionaries and sets
@@ -112,10 +114,12 @@ For dictionaries, StructuralView matches products by key and then compares the s
 ### Select elements and check supported types
 
 - Use `fields.Products.All().Price` for all sale prices and `fields.Codes.ByKey("A")` for product A alone in the eligible set. Filter values or formatted text with `Where` or `WhereDisplayValue`. Dictionaries and sets have no positional `ByIndex` selector.
-- The generator supports `IReadOnlyDictionary<TKey, TValue>` and `IReadOnlySet<T>`, including implementations such as `Dictionary<TKey, TValue>` and `HashSet<T>`. Dictionary keys must be non-nullable scalars. Values can be scalars or non-nullable objects. Set elements must be scalars. Diagnostic `SVGEN002` covers unsupported shapes including sets of objects, dictionaries with list or tuple values, and recursive dictionaries.
+- The generator supports `IReadOnlyDictionary<TKey, TValue>` and `IReadOnlySet<T>`, including implementations such as `Dictionary<TKey, TValue>` and `HashSet<T>`. Dictionary keys must be non-nullable scalars. Values can be scalars or non-nullable objects. Set elements must be scalars. Diagnostic `SVGEN002` covers unsupported shapes including sets of objects, and dictionaries with direct list or tuple values.
 - At runtime the input supplies the key comparer. A custom implementation whose comparer cannot be determined, or an unsupported sort order, causes `NotSupportedException`. For example, use `StringComparer.Ordinal` or `StringComparer.OrdinalIgnoreCase` with `SortedDictionary<string, decimal>`.
 - In a handwritten schema, use `DictionaryValues` for list prices, `Dictionary` with a product schema for the catalog and `SetValues` for the eligible codes. With reflection, start from `StructureSchema.From<Stock>("stock")` and use handles such as `GetRepeat<Product>("Products")`.
 - You can save and restore `All()` and `ByKey` with string, `Guid`, enum or signed or unsigned 8-, 16-, 32- or 64-bit integer keys. Saving a null key or a selection containing a predicate throws `NotSupportedException`. The input supplies dictionary and set comparers, so the selection JSON omits them.
+
+**A dictionary can point back to a named model.** With `[GenerateStructureSchema("branch")]`, `record Branch(Dictionary<string, Branch> Children, int Stock);` is supported. A leaf has an empty dictionary. `[GenerateStructureSchema("x")] record Model(Dictionary<int, List<int>> Items);` puts a list directly in a dictionary value and triggers `SVGEN002`. Wrap the list in a record. The model type may recur, but an input object must never point back to its ancestor. [Accepted model](../tests/ExtensionScopes/RecursiveMap.cs) · [Diagnostic cases](../tests/StructuralView.GeneratorTests/Program.cs)
 
 ### Check key presence and matching rules
 
@@ -224,6 +228,8 @@ One `Read` fetches the shipment list once. Use `Path` to trace shipment and line
 
 Here `StructureValue.SelectionIndex` yields `0, 1, 1, 2, 3, 3`. Only a full read without a selection returns a null index. To retain empty result groups too, group a single read by request as in the [order example](../tests/StructuralView.ViewKeys/Program.cs).
 
+Here `requests` is the array of four `StructureSelection<Shipment[]>` entries in table order. Use the `before` input from [`CheckOrigins`](../tests/SelectionContracts/SelectionScreen.cs) as `input`. Shipment 1 has lines 7 (100 × 2) and 8 (150 × 3). Shipment 2 is empty. `columns[1]` contains two quantities even though the first price is missing.
+
 ```csharp
 var selected = schema.Select(requests);
 var results = selected.Read(input).Values.ToLookup(v => v.SelectionIndex!.Value);
@@ -235,6 +241,8 @@ Rebuild predicates in the app. When comparing, you may need values from both sid
 <a id="store-line-keys-and-field-ids-separately"></a>
 
 ## Store element keys and field IDs separately
+
+A screen with a fixed list and a known integer key can store just the IDs, policy and key it needs. For user-defined nesting, [store all selectors](selection-parts.md) or [save the entire selection](restart.md).
 
 In the [column settings example](../tests/SelectionContracts/StoredColumns.cs), the app knows the line type, the integer key and the types of quantity and price. At runtime it binds fields chosen in the UI. It compares the saved and current definitions and asks users to review changes. After checking field and parent IDs, it constructs selections with `ByKey` and `Get`. This avoids manually parsing selection JSON.
 
@@ -303,3 +311,5 @@ For a product ID mapped to `(string Name, decimal Price)`, give the price an exp
 The [shipping options example](../tests/StructuralView.GeneratorTests/ShapeContracts.cs) uses a signed `[Flags]` enum. [Generated code](generated-shapes.md) and reflection treat each set bit as an element, including unnamed bits. Keep tracking and frozen delivery enabled, and clear just the bit worth 4. The comparison reports one removal for 4. An empty set has no elements. Save `All()` for every bit or `ByKey(Delivery.Frozen)` for one. The [round-trip tests](../tests/StructuralView.ViewKeys/FlagSelections.cs) also save a composite dictionary key and a key of an ordinary enum. For settings shared with v0.3.0, see [compatibility](compatibility.md#upgrade-from-v030).
 
 To count a change to the options as a single change, read the enum with a handwritten `Scalar`. Use the set representation for a screen that needs a list of individual bits added or removed.
+
+To use the same matching rules with a different label, [set the display key](collection-display.md).

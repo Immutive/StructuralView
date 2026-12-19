@@ -26,6 +26,8 @@ dotnet run --project tests/TypedPricing -c Release -f net10.0
 
 ## 検索と回復の判定を分ける
 
+[検索の実行例](../tests/TypedPricing/PriceRecovery.cs)で `Price` は `StructureReportValue<decimal>` の別名です。`Modified` の各変更 `c` に対して `c.Before?.Value is Price.Error && c.After?.Value is Price.Value` を調べます。エラー → 数値は回復、数値 → エラーは新たな失敗、エラー → 別のエラーは未解決です。取得関数が例外を投げると処理は中断し、`Price.Error` には変換されません。
+
 - 画面の文言で検索する場合は `WhereDisplayValue` を使います。比較の左右のどちらかで一致すれば対象になるため、商品 7、9、10 が残ります。
 - [`PriceRecovery.Check`](../tests/TypedPricing/PriceRecovery.cs) では、並べ替えも同時に起きるため、`Changes` のうち `Modified` を先に抽出します。エラーからの回復は、変更前が `StructureReportValue<decimal>.Error` で変更後が `Value` の場合に限ります。文言の一致だけで判定すると、代替文字や新たなエラーも混ざります。
 - 価格未着の商品は `Where` で `Unavailable` の理由コードを選べます。この検索は表示言語を変えても同じ対象を返します。変更の向きは `Before` と `After` で確認します。
@@ -51,3 +53,5 @@ dotnet run --project tests/TypedPricing -c Release -f net10.0
 元の価格型を読み取った後も維持したい場合は、[`WithVariant` を使う例](type-rules.ja.md#独自の状態型のまま比較表示する)を参照してください。
 
 価格の変換方法と端数処理はこのアプリで定義します。比較規則の ID はセント単位が `cent/v1`、完全一致が `exact/v1` です。
+
+既存の業務型を使う場合は[通常の数値型と状態を宣言](type-rules.ja.md)します。

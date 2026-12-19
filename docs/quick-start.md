@@ -8,6 +8,8 @@ With the .NET 10 or 11 SDK, [download FirstView](https://immutive.github.io/Stru
 
 ## Add the package
 
+Use `net10.0` or `net11.0` for this example and C# 14 or later for generated fields. [Check the target and SDK](overview.md) before adding the package.
+
 In an empty directory, create a console app and install [StructuralView from NuGet.org](https://www.nuget.org/packages/Immutive.StructuralView/0.4.0). The package includes the source generator.
 
 ```sh
@@ -20,6 +22,8 @@ To use a local copy, save [Immutive.StructuralView.0.4.0.nupkg](https://github.c
 <a id="select-and-compare-one-price"></a>
 
 ## Declare the model and compare two snapshots
+
+**Freeze both snapshots.** Keep the entire graph acyclic and leave children and collections unchanged until you finish using the results. A record `with` can share children. `Compare` can read values on demand and reuse them later. Your app keeps the history. [Copy an editable model](overview.md#take-snapshots-of-editable-data).
 
 Replace `FirstView/Program.cs` with this file. The application name is a single value (`Scalar`), the limits form a group (`Group`) and the nodes form a collection (`Repeated`). One attribute on `App` generates all three branches. A node keeps its ID when its position changes.
 

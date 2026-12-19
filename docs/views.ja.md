@@ -47,7 +47,9 @@
 
 同じ注文型から、送料だけのスキーマや、税額を追加したスキーマも作れます。どれも型は `StructureSchema<Order>` です。`Order.StructureFields` で指定できるのは、このうち生成時に決まった項目です。
 
-> **v0.3.0 への更新**　モデルと利用側をそろえて再ビルドします。`RowsN`、`MapRowsN<TKey>`、`RowN` に対応する新しい補助型は `RepeatN<TScope>`、`MapN<TKey, TScope>`、`ElementN<TScope>` です。`TScope` は一覧の配置を区別するための型です。番号 N はモデルに応じて変わり、メンバー名との衝突を避けるために `_` が付くこともあります。型を明記していた場合は、次の例のように `var` で推論させると変更に強くなります。辞書用の拡張メソッドを静的に呼び出し、第 1 引数の名前を指定している場合は `Get(row: …)` を `Get(element: …)` に変更してください。この注文の単価の選択は、同じ定義と照合規則で復元できます。入れ子の一覧で以前の `Count` を選んだ場合やタプルの別名を保存した場合は、[移行手順](compatibility.ja.md)を確認してください。
+旧版の補助型を直接指定している場合は[移行手順](compatibility.ja.md#v020-から更新する)を確認してください。
+
+[注文の例](selection.ja.md)で明細 7 をたどります。`Lines.UnitPrice` は明細共通の項目です。`Lines.ByKey(7).UnitPrice` で明細と項目を指定し、`Select` でその指定用のスキーマを作ります。変更後の注文を読むと 50 が得られます。
 
 明細 7 の単価だけを比較してみます。
 
@@ -222,6 +224,8 @@ var english = plainComparison.RenderMarkdown(style with { UICulture = CultureInf
 
 ## 一度読み取った値を複数の計算で使う
 
+比較前に、価格表の版と商品 ID から価格を引ける不変の表を用意します。過去の結果を再現するには注文と一緒に版を残し、その版の価格表を参照できるようにします。遅延計算が実行されるのは、数時間後に詳細を開いたときかもしれません。その時点の DB や時計を参照すると結果が変わり得ます。[価格参照の測定範囲](../benchmarks/price-sharing.ja.md)
+
 単価を価格表から取得するとします。単価、金額、税額の三つの `Scalar` がそれぞれ価格表を引くと、全項目を読むときに同じ単価を 3 回取得します。
 
 [アプリ側の明細型 `PricedLine`](../examples/ViewComposition/PricedLine.cs) は、単価を `Lazy<decimal>` に保持します。`Scalar` で定義した金額と、`Extend` で追加した税額が同じ単価を使います。`MapSource` で、元の明細を読むたびに新しい `PricedLine` を作ります。
@@ -251,3 +255,5 @@ dotnet run --project examples/ViewComposition -c Release -f net10.0
 ```
 
 > 生成したプロパティを別の名前空間から呼ぶときは、モデルの名前空間を `using` で読み込みます。型名や既存のメンバー名が `StructureFields` または `StructureSchema` と重なると、二つの入口が生成クラスに移ります。例えば `Order` に同名のメンバーがある場合は `OrderStructure.Schema` と `OrderStructure.StructureFields` を使います。Reflection を使う例には、実行時の型情報と動的コード生成が必要です。
+
+呼び出し側に項目が見つからないときは[プロジェクトの参照と公開範囲](../skills/structuralview/SKILL.ja.md)を確認してください。

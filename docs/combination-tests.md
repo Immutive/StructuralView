@@ -4,6 +4,8 @@
 
 The [exhaustive test for small inputs](../tests/SelectionContracts/CombinationCases.cs) computes expected results directly from the input and checks generated, handwritten and reflection-based schemas separately. For example, when a product's amount drops from 1 to 0, a search for amount 1 excludes the product if you read the revised list alone. The comparison still reports a change to that product's amount because the original value matched.
 
+The first check covers every pair in a small domain, 26 × 26 = 676. A passing run establishes agreement on those inputs. Add examples for your own keys, duplicate policy, null states and collections large enough to exercise your code. [Use the same input contract](design.md) when building the expected answer.
+
 ## Scope of the exhaustive test
 
 Product IDs are 1 and 2, with no duplicates. Each amount is null, 0 or 1. There is one null list, one empty list, six single-product lists and 18 two-product lists including both possible orders. Using each of these 26 inputs on both sides gives 676 pairs, including identical inputs.
@@ -92,3 +94,5 @@ python3 eng/verify.py --aot
 ```
 
 The [CI workflow](../.github/workflows/verify.yml) uses `python eng/verify.py` for the regular Windows and Linux checks. The projects above are executable programs, so `dotnet test` alone does not launch them.
+
+For properties outside this finite set, [check generated inputs and surviving mutations](quality.md).
