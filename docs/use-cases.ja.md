@@ -109,3 +109,5 @@ Playground で[抽出した表を編集](design.ja.md)できます。先頭の�
 ```shell
 dotnet run --project examples/DesktopPlayground -c Release
 ```
+
+同じ例で単価と数量を 2 行分選択します。WPF から 12 と 3、8 と 4 を貼り付けると、WinForms の先頭行の金額は 36 になります。最後の 4 を x に変えて貼り付けると、どのセルも更新されません。[Windows の表で範囲を編集する](design.ja.md#windows-の表で範囲を編集する)

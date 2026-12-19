@@ -108,7 +108,7 @@ jobs:
             --report-baseline "$RUNNER_TEMP/$report"
       - name: Exercise WinForms and WPF controls from a clean local package feed
         if: matrix.suite == 'contracts' && runner.os == 'Windows'
-        run: python eng/verify_desktop.py
+        run: python eng/verify_desktop.py --clipboard
       - name: Exercise Editing and Blazor packages from a separate model and application
         if: matrix.suite == 'contracts' && runner.os == 'Linux'
         run: python eng/verify_editing.py

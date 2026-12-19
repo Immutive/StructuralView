@@ -5,6 +5,8 @@ using EditingDomain;
 using Immutive.StructuralView.Editing;
 using FormsEditor = Immutive.StructuralView.WinForms.StructureEditor;
 using WpfEditor = Immutive.StructuralView.Wpf.StructureEditor;
+using FormsGrid = Immutive.StructuralView.WinForms.StructureGrid;
+using WpfGrid = Immutive.StructuralView.Wpf.StructureGrid;
 using W = System.Windows.Controls;
 
 internal static class Program
@@ -17,13 +19,19 @@ internal static class Program
         var session = Shipment.StructureSchema.BeginEdit(shipment);
         var price = session.FieldId(Shipment.StructureFields.Parcels.All().Price);
         var mode = EditMode.Editable;
-        EditAccess Policy(EditMember member) => new(member.Id == price ? mode : EditMode.Editable);
+        bool allowCopy = true;
+        EditAccess Policy(EditMember member) => new(member.Id == price ? mode : EditMode.Editable, member.Id != price || allowCopy);
         session.ValidateWith(f => f.Fee.Value < 0 ? [f.Fee.Problem("Negative fee")] : []);
 
         // Both native controls observe one session on the same UI thread.
         // 同じ UI スレッドで二つの画面が一つのセッションを購読する。
         using var forms = FormsEditor.Create(session, Policy, CultureInfo.InvariantCulture);
         using var wpf = WpfEditor.Create(session, Policy, CultureInfo.InvariantCulture);
+        // A typed repeat selects the same keyed table in both views.
+        // 型付きの繰り返し指定で、両方の表を同じ行に結び付ける。
+        var parcels = Shipment.StructureFields.Parcels.Source;
+        using var leftGrid = FormsGrid.Create(session, parcels, Policy, CultureInfo.InvariantCulture);
+        using var rightGrid = WpfGrid.Create(session, parcels, Policy, CultureInfo.InvariantCulture);
         if (args.Contains("--check"))
         {
             Check();
@@ -35,6 +43,10 @@ internal static class Program
         forms.Dock = DockStyle.Fill;
         split.Panel1.Controls.Add(forms);
         split.Panel2.Controls.Add(new ElementHost { Dock = DockStyle.Fill, Child = wpf });
+        leftGrid.Dock = DockStyle.Bottom;
+        leftGrid.Height = 185;
+        split.Panel1.Controls.Add(leftGrid);
+        split.Panel2.Controls.Add(new ElementHost { Dock = DockStyle.Bottom, Height = 185, Child = rightGrid });
         var actions = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
         var update = new Button { Text = "Set price to 12", AutoSize = true };
         update.Click += (_, _) => session.Fields.Parcels.ByKey(7).Price.Set(12m);
@@ -68,6 +80,64 @@ internal static class Program
             {
                 if (!ok) throw new InvalidOperationException(message);
             }
+            void SelectPrices()
+            {
+                leftGrid.ClearSelection();
+                rightGrid.SelectedCells.Clear();
+                for (int i = 0; i < 2; i++)
+                    for (int j = 1; j <= 2; j++)
+                    {
+                        leftGrid.Rows[i].Cells[j].Selected = true;
+                        rightGrid.SelectedCells.Add(new W.DataGridCellInfo(rightGrid.Items[i], rightGrid.Columns[j]));
+                    }
+            }
+
+            Assert(leftGrid.ColumnCount == 4 && rightGrid.Columns.Count == 4, "Grid shape");
+            SelectPrices();
+            const string before = "5\t2\r\n6\t1";
+            const string after = "12\t3\r\n8\t4";
+            Assert(leftGrid.CopySelection() == before && rightGrid.CopySelection() == before, "Display order");
+            allowCopy = false;
+            session.Refresh();
+            Assert(leftGrid.CopySelection() == null && rightGrid.CopySelection() == null, "Copy permission");
+            allowCopy = true;
+            session.Refresh();
+            if (args.Contains("--clipboard"))
+            {
+                // Only the disposable Windows runner opts in to replacing its clipboard.
+                // 使い捨ての Windows ランナーでのみクリップボードの書き換えを有効にする。
+                Clipboard.SetText(leftGrid.CopySelection()!);
+                Assert(System.Windows.Clipboard.GetText() == before, "Read WinForms clipboard in WPF");
+                System.Windows.Clipboard.SetText(after);
+                Assert(leftGrid.PasteSelection(Clipboard.GetText()) == PasteResult.Applied &&
+                    rightGrid.CopySelection() == after, "Read WPF clipboard in WinForms");
+                session.Revert();
+                Console.WriteLine("Windows clipboard: WinForms <-> WPF");
+            }
+            Assert(leftGrid.PasteSelection("12\t3\r\n8\tx") == PasteResult.Invalid &&
+                !session.HasChanges && rightGrid.CopySelection() == before, "No partial writes");
+            Assert(rightGrid.PasteSelection(after + "\r\n") == PasteResult.Applied &&
+                leftGrid.CopySelection() == after && Left("Total").First().Text == "36", "WPF to WinForms");
+            mode = EditMode.ReadOnly;
+            session.Refresh();
+            Assert(leftGrid.PasteSelection(before) == PasteResult.Denied &&
+                rightGrid.CopySelection() == after, "Protected rectangle");
+            mode = EditMode.Editable;
+            session.Refresh();
+            Assert(leftGrid.PasteSelection(before) == PasteResult.Applied &&
+                !session.HasChanges && rightGrid.CopySelection() == before, "WinForms to WPF");
+            leftGrid.Rows[0].Cells[0].Selected = true;
+            Assert(leftGrid.CopySelection() == null, "Reject non-rectangular selection");
+            leftGrid.ClearSelection();
+            leftGrid.Rows[0].Cells[0].Selected = true;
+            Assert(leftGrid.PasteSelection("99") != PasteResult.Applied, "Protect key");
+            session.Fields.Parcels.Move(8, 0);
+            SelectPrices();
+            Assert(rightGrid.CopySelection() == "6\t1\r\n5\t2", "Row order");
+            Assert(leftGrid.PasteSelection(after) == PasteResult.Applied &&
+                session.Fields.Parcels.ByKey(8).Price.Value == 12m, "Stable row keys");
+            session.Revert();
+            Console.WriteLine("Desktop grids: 2x2 TSV, rollback, permissions, row order");
             Assert(Left("Id").First().ReadOnly && Right("Total").First().IsReadOnly, "Key or calculation editable");
             Left("Price").First().Text = "12";
             Assert(Right("Price").First().Text == "12" && Right("Total").First().Text == "24" &&
@@ -94,6 +164,7 @@ internal static class Program
             Assert(!Left("Price").First().Enabled && !Right("Price").First().IsEnabled, "Disabled");
             mode = EditMode.Hidden;
             session.Refresh();
+            Assert(leftGrid.ColumnCount == 3 && rightGrid.Columns.Count == 3, "Hidden column");
             Assert(!Left("Price").Any() && !Right("Price").Any(), "Hidden");
             mode = EditMode.Editable;
             session.Refresh();

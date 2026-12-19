@@ -109,3 +109,5 @@ The [Windows Playground](../examples/DesktopPlayground/Program.cs) changes the s
 ```shell
 dotnet run --project examples/DesktopPlayground -c Release
 ```
+
+In the same example, select two rows of prices and quantities. Paste 12 and 3, then 8 and 4 as one rectangle in WPF. The first total in WinForms becomes 36. Replacing the last 4 with x rejects the entire paste. [Edit a rectangle in a Windows grid](design.md#edit-a-rectangle-in-a-windows-grid)

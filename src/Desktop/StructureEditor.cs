@@ -87,17 +87,19 @@ public sealed partial class StructureEditor
             line.Entry.Revert?.Invoke();
     }
 
-    private sealed record Entry(string Address, string Group, string Label, string Text, bool Boolean,
+    internal sealed record Entry(string Id, string Address, string Group, string Label, string Text, bool Boolean,
         EditCell? Cell, Action? Revert, EditAccess Access, string? Original, string? Error, string Undo)
     {
         internal string Caption => Label + (Original == null ? "" : " ✎") + (Error == null ? "" : " !");
         internal string Detail => string.Join(" · ", new[] { Original, Error }.Where(s => s != null));
     }
 
-    private sealed class Visitor(Func<EditMember, EditAccess>? access, CultureInfo culture,
-        bool saving, IReadOnlyList<EditProblem> problems) : IEditVisitor
+    internal sealed class Visitor(Func<EditMember, EditAccess>? access, CultureInfo culture,
+        bool saving, IReadOnlyList<EditProblem> problems, string? tableId = null) : IEditVisitor
     {
         internal List<Entry> Items { get; } = [];
+        internal List<Entry[]> Rows { get; } = [];
+        private bool collecting;
         private bool Japanese => culture.TwoLetterISOLanguageName == "ja";
         private string group = "";
         private Func<EditAccess> parent = () => new(EditMode.Editable);
@@ -106,6 +108,7 @@ public sealed partial class StructureEditor
 
         public void Field<V>(EditMember m, EditField<V> field, bool nullable)
         {
+            if (tableId != null && !collecting) return;
             var ancestor = parent;
             EditAccess Policy() => ancestor().Restrict(Access(m)).Restrict(new(saving ? EditMode.Disabled : EditMode.Editable));
             var cell = field.Bind(Policy, v => Scalar<V>.Format(v, culture),
@@ -116,18 +119,19 @@ public sealed partial class StructureEditor
                 problems.FirstOrDefault(p => p.Target == m.Address)?.Message;
             string? before = cell.IsChanged ? (Japanese ? "元の値 " : "Original ") +
                 (field.OriginalValue is null ? "null" : Scalar<V>.Format(field.OriginalValue, culture)) : null;
-            Items.Add(new(m.Address, group, m.Label(culture), cell.Text!, typeof(V) == typeof(bool),
+            Items.Add(new(m.Id, m.Address, group, m.Label(culture), cell.Text!, typeof(V) == typeof(bool),
                 cell, field.Revert, rule, before, error, Japanese ? "元に戻す" : "Undo"));
         }
 
         public void Display<V>(EditMember m, Func<V> read)
         {
+            if (tableId != null && !collecting) return;
             var rule = parent().Restrict(Access(m)).Restrict(new(EditMode.ReadOnly));
             if (!rule.Visible) return;
             string text;
             try { text = Scalar<V>.Format(read(), culture); }
             catch (ArgumentException) { text = "—"; }
-            Items.Add(new(m.Address, group, m.Label(culture), text, false, null, null, rule, null, null, ""));
+            Items.Add(new(m.Id, m.Address, group, m.Label(culture), text, false, null, null, rule, null, null, ""));
         }
 
         public void Group(EditMember m, IEditFields fields) => Visit(m, m.Label(culture), fields);
@@ -146,6 +150,21 @@ public sealed partial class StructureEditor
         public void Table<K, T, F>(EditMember m, EditRows<K, T, F> rows, bool scalarRows)
             where K : notnull where F : IEditFields
         {
+            if (tableId != null)
+            {
+                if (tableId != m.Id) return;
+                if (!scalarRows) throw new NotSupportedException("A desktop grid requires flat rows.");
+                if (!parent().Restrict(Access(m)).Visible) return;
+                collecting = true;
+                foreach (var key in rows.Keys())
+                {
+                    Visit(m, "", rows.ByKey(key));
+                    if (Items.Count != 0) Rows.Add(Items.ToArray());
+                    Items.Clear();
+                }
+                collecting = false;
+                return;
+            }
             if (!parent().Restrict(Access(m)).Visible) return;
             foreach (var key in rows.Keys()) Visit(m, $"{m.Label(culture)} [{key}]", rows.ByKey(key));
         }

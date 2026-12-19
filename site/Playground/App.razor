@@ -308,7 +308,10 @@ else
         <summary>@(Japanese ? "同じ出荷データを WinForms と WPF で編集する" : "Edit one shipment in WinForms and WPF")</summary>
         <p>@(Japanese ? "Windows での検査結果です。単価 5 を左画面で 12 に変更し、右画面で 5 に戻します。プログラムから 9 に変更して保存すると、次の取消では 9 に戻ります。" :
             "Recorded Windows check. Set the price from 5 to 12 on the left and undo on the right. Save a programmatic change to 9. Reset now restores 9.")</p>
+        <p>@(Japanese ? "表の単価と数量を 2 行 × 2 列で選択します。Ctrl+C でコピーし、同じ大きさの範囲に Ctrl+V で貼り付けます。変換できない値が 1 件でもあると全件を取り消します。" :
+            "Select a 2 × 2 rectangle of prices and quantities. Use Ctrl+C and Ctrl+V on an equally sized selection. One invalid value rejects the entire paste.")</p>
         <pre><code>dotnet run --project examples/DesktopPlayground -c Release -- --check
+Desktop grids: 2x2 TSV, rollback, permissions, row order
 WinForms + WPF: 5 -&gt; 12 -&gt; 5 -&gt; 9 (saved)</code></pre>
         <pre><code>@Scenarios.Samples.DesktopSource()</code></pre>
     </details>

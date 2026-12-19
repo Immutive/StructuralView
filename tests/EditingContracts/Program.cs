@@ -270,6 +270,13 @@ Check(interval.Paste(times, "25\t24", e => e is ArgumentOutOfRangeException) == 
 var generated = Shipment.StructureSchema.Editor().Begin(original);
 var visitor = new InspectEditor();
 ((IEditFields)generated.Fields).Visit(visitor);
+Check(generated.RepeatId(fields.Parcels.Source) == visitor.TableId, "Typed table address");
+try
+{
+    grid.RepeatId(Dispatch.StructureFields.Depots.ByKey(1).Products.Source);
+    throw new Exception("An outer row selector must not be discarded");
+}
+catch (ArgumentException) { }
 var priceColumn = generated.FieldId(fields.Parcels.All().Price);
 Check(visitor.Editable.Count(m => m.Id == priceColumn) == 2 &&
     visitor.Editable.Select(m => m.Address).Distinct().Count() == visitor.Editable.Count &&
@@ -302,6 +309,7 @@ Console.WriteLine("Editing contracts passed");
 
 sealed class InspectEditor : IEditVisitor
 {
+    public string? TableId { get; private set; }
     public List<EditMember> Editable { get; } = [];
     public List<string> ReadOnly { get; } = [];
     public void Field<V>(EditMember m, EditField<V> f, bool nullable) => Editable.Add(m);
@@ -309,6 +317,7 @@ sealed class InspectEditor : IEditVisitor
     public void Group(EditMember m, IEditFields fields) => fields.Visit(this);
     public void Table<K, T, F>(EditMember m, EditRows<K, T, F> rows, bool scalarRows) where K : notnull where F : IEditFields
     {
+        TableId = m.Id;
         foreach (var k in rows.Keys()) rows.ByKey(k).Visit(this);
     }
 }

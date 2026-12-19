@@ -327,6 +327,14 @@ EditorLayout は配置・入力部品・権限を定義します。FieldStyle �
 
 .NET 10 の Windows アプリは、使用する UI に合わせて Immutive.StructuralView.WinForms または Immutive.StructuralView.Wpf を参照します。[Windows Playground](../examples/DesktopPlayground/Program.cs) は比較のため両方を同一ウィンドウに配置します。各パッケージが依存する StructuralView のライブラリは Editing とその依存先だけです。
 
-同じセッションを両方の StructureEditor.Create に渡します。生成した項目を IEditVisitor で列挙し、グループと行キーを見出しに、数値などをテキスト欄に、非 Nullable の bool をチェックボックスにします。入力中の文字列、元値、検証、取消、保存の基準はセッションで共有し、フォーカスやコントロールは画面ごとに管理します。行の多い表や矩形の貼り付けには対応していません。
+同じセッションを両方の StructureEditor.Create に渡します。生成した項目を IEditVisitor で列挙し、グループと行キーを見出しに、数値などをテキスト欄に、非 Nullable の bool をチェックボックスにします。入力中の文字列、元値、検証、取消、保存の基準はセッションで共有し、フォーカスやコントロールは画面ごとに管理します。表の範囲をまとめて編集する場合は次のグリッドを使います。
 
 セッションの変更・通知・破棄は同じ UI スレッドで行います。外部の操作モードを変えたらセッションの Refresh で表示を更新します。派生項目にも閲覧権限を設定し、保存先で再認可してください。ウィンドウを閉じたら両方のコントロールの Dispose を呼び、購読を解除します。
+
+### Windows の表で範囲を編集する
+
+[Windows Playground](../examples/DesktopPlayground/Program.cs) で使う `Shipment.StructureFields.Parcels.Source` は型付きの繰り返し指定です。WinForms または WPF の `StructureGrid.Create(session, parcels)` に渡すと、DataGridView または DataGrid の列を生成します。RepeatId はセッションとスキーマの対応を照合します。対象は他の繰り返しに含まれない、キー付きで各列が単一値の表です。親行を特定できない指定は拒否します。
+
+セルの編集を確定してから、単価と数量を 2 行分選択してください。Ctrl+C と Ctrl+V は選択中の長方形をタブ区切りで転送します。貼り付けには同じ行数・列数を選びます。CopySelection はコピーできない場合に null を返し、PasteSelection は結果を PasteResult で返します。キー・計算列を含む範囲、飛び飛びの選択、権限違反、変換や検証の失敗では一部の値だけを反映しません。読み取り専用の入力列もコピー権限があればコピーできます。
+
+表示順はセッションの行順です。行移動や列の表示変更後は範囲を選び直します。全行を評価するため、まず小規模な表で使用してください。ブラウザー版のページ分割は適用されません。

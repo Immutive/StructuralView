@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import shutil
+import sys
 import subprocess
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
@@ -42,7 +43,8 @@ def verify():
         subprocess.run(["dotnet", "build", "--no-restore", "-c", "Release", "-warnaserror", "-m:1"],
                        cwd=root, env=env, check=True)
         if os.name == "nt":
-            subprocess.run(["dotnet", "bin/Release/net10.0-windows/Play.dll", "--check"],
+            flags = ["--clipboard"] if "--clipboard" in sys.argv else []
+            subprocess.run(["dotnet", "bin/Release/net10.0-windows/Play.dll", "--check", *flags],
                            cwd=root, env=env, check=True, timeout=90)
 
 

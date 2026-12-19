@@ -325,6 +325,14 @@ For simple tables, the editor scans keys in storage order and builds controls on
 
 In a .NET 10 Windows app, reference Immutive.StructuralView.WinForms or Immutive.StructuralView.Wpf for the chosen UI. The [Windows Playground](../examples/DesktopPlayground/Program.cs) hosts both in one window for comparison. Each package depends only on Editing and its transitive dependencies among StructuralView libraries.
 
-Pass the same session to both StructureEditor.Create methods. IEditVisitor enumerates the generated fields. Group and row keys become headings. Scalar fields use text boxes and non-nullable booleans use checkboxes. The session shares invalid input, original values, validation, undo and the save baseline. Each view owns its controls and focus. Large grids and rectangular paste are not supported here.
+Pass the same session to both StructureEditor.Create methods. IEditVisitor enumerates the generated fields. Group and row keys become headings. Scalar fields use text boxes and non-nullable booleans use checkboxes. The session shares invalid input, original values, validation, undo and the save baseline. Each view owns its controls and focus. Use the grid below for rectangular selections.
 
 Update the session, deliver notifications and dispose controls on the same UI thread. Call Refresh on the session when application state changes. Apply visibility rules to derived fields and authorize again at persistence. Dispose both controls when closing the window to unsubscribe.
+
+### Edit a rectangle in a Windows grid
+
+In the [Windows Playground](../examples/DesktopPlayground/Program.cs), `Shipment.StructureFields.Parcels.Source` selects the typed repeat. Pass it to `StructureGrid.Create(session, parcels)` in WinForms or WPF to generate DataGridView or DataGrid columns. RepeatId checks the schema against the session. Use a keyed collection of scalar columns outside any other repeat. A selection that would lose its parent row is rejected.
+
+Finish editing the current cell, then select price and quantity for two rows. Ctrl+C and Ctrl+V transfer the selected rectangle as tab-separated values. Select the same dimensions for paste. CopySelection returns null when copying is unavailable. PasteSelection returns a PasteResult. Keys, computed columns, gaps, denied access, conversion failures and validation errors prevent partial writes. Read-only input columns can still be copied with permission.
+
+Rows follow session order. Reselect after moving rows or changing column visibility. Start with small tables because all rows are evaluated. Browser paging does not apply.

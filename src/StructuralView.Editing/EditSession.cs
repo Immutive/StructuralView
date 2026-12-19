@@ -28,6 +28,16 @@ public sealed class EditSession<T, TFields> where T : class
         draft = new(context, Notify);
     }
 
+    /// <summary>Identify a repeat outside other collections, with the same schema checks as field binding.</summary>
+    public string RepeatId<V>(StructureRepeat<T, V> repeat)
+    {
+        ArgumentNullException.ThrowIfNull(repeat);
+        var id = repeat.Validate(context).Reference.FieldId.Value;
+        if (repeat.OuterSelectors.Length != 0)
+            throw new ArgumentException("Select a table outside other collections.", nameof(repeat));
+        return id;
+    }
+
     public string FieldId(StructureSelection<T> selection)
     {
         var bound = selection.Bind(context);

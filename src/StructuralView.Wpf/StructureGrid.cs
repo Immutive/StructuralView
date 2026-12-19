@@ -1,0 +1,119 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace Immutive.StructuralView.Wpf;
+
+public sealed partial class StructureGrid : DataGrid, IDisposable
+{
+    private StructureGrid()
+    {
+        AutoGenerateColumns = CanUserAddRows = CanUserDeleteRows = CanUserReorderColumns = CanUserSortColumns = false;
+        SelectionUnit = DataGridSelectionUnit.Cell;
+        ClipboardCopyMode = DataGridClipboardCopyMode.None;
+        HeadersVisibility = DataGridHeadersVisibility.Column;
+        ColumnWidth = new DataGridLength(1, DataGridLengthUnitType.Star);
+        DataObject.AddCopyingHandler(this, (_, e) =>
+        {
+            if (CurrentCell.IsValid && At(Items.IndexOf(CurrentItem), Columns.IndexOf(CurrentColumn))?.Access.CanCopy != true)
+                e.CancelCommand();
+        });
+    }
+
+    public void Dispose()
+    {
+        DetachGrid();
+        IsEnabled = false;
+        ItemsSource = null;
+    }
+
+    private sealed class Value : INotifyPropertyChanged
+    {
+        public string Text { get; set; } = "";
+        public string Hint { get; private set; } = "";
+        public Brush Background { get; private set; } = Brushes.Transparent;
+        public bool Enabled { get; private set; }
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        internal void Update(StructureEditor.Entry? item)
+        {
+            Text = item?.Text ?? "";
+            Hint = item?.Detail ?? "";
+            Background = item?.Error != null ? Brushes.MistyRose :
+                item?.Original != null ? Brushes.LemonChiffon : Brushes.Transparent;
+            Enabled = item?.Access.Focusable == true;
+            PropertyChanged?.Invoke(this, new(null));
+        }
+    }
+
+    private Value[][] values = [];
+
+    private void DisplayRows(StructureEditor.Entry[] fields, bool rebuild)
+    {
+        if (rebuild)
+        {
+            CancelEdit();
+            SelectedCells.Clear();
+            ItemsSource = null;
+            Columns.Clear();
+            for (int j = 0; j < fields.Length; j++)
+            {
+                var style = new Style(typeof(DataGridCell));
+                style.Setters.Add(new Setter(BackgroundProperty, new Binding($"[{j}].Background")));
+                style.Setters.Add(new Setter(ToolTipProperty, new Binding($"[{j}].Hint")));
+                style.Setters.Add(new Setter(IsEnabledProperty, new Binding($"[{j}].Enabled")));
+                style.Triggers.Add(new Trigger
+                {
+                    Property = DataGridCell.IsSelectedProperty, Value = true,
+                    Setters = { new Setter(BackgroundProperty, SystemColors.HighlightBrush),
+                        new Setter(ForegroundProperty, SystemColors.HighlightTextBrush) }
+                });
+                Columns.Add(new DataGridTextColumn
+                {
+                    Header = fields[j].Label, CellStyle = style,
+                    Binding = new Binding($"[{j}].Text") { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.Explicit }
+                });
+            }
+            values = data.Select(row => row.Select(_ => new Value()).ToArray()).ToArray();
+            ItemsSource = values;
+        }
+        for (int i = 0; i < data.Length; i++)
+            for (int j = 0; j < fields.Length; j++) values[i][j].Update(data[i][j]);
+    }
+
+    protected override void OnBeginningEdit(DataGridBeginningEditEventArgs e)
+    {
+        base.OnBeginningEdit(e);
+        if (!e.Cancel) e.Cancel = !Start(Items.IndexOf(e.Row.Item), Columns.IndexOf(e.Column));
+    }
+
+    protected override void OnCellEditEnding(DataGridCellEditEndingEventArgs e)
+    {
+        base.OnCellEditEnding(e);
+        if (e.Cancel) return;
+        if (e.EditAction == DataGridEditAction.Commit && e.EditingElement is TextBox box)
+            Finish(Items.IndexOf(e.Row.Item), Columns.IndexOf(e.Column), box.Text);
+        else editing = -1;
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        if (editing < 0 && ((Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.C or Key.V or Key.Insert) ||
+            (Keyboard.Modifiers == ModifierKeys.Shift && e.Key == Key.Insert)))
+        {
+            e.Handled = true;
+            Transfer(e.Key == Key.C || (e.Key == Key.Insert && Keyboard.Modifiers == ModifierKeys.Control));
+            return;
+        }
+        base.OnPreviewKeyDown(e);
+    }
+
+    private IEnumerable<(int Row, int Col)> Selection() =>
+        SelectedCells.Select(c => (Items.IndexOf(c.Item), Columns.IndexOf(c.Column)));
+
+    private static string? ReadClipboard() => Clipboard.ContainsText() ? Clipboard.GetText() : null;
+    private static void WriteClipboard(string text) => Clipboard.SetText(text);
+}
