@@ -32,7 +32,10 @@ def verify():
                 version = xml.findtext(".//{*}version")
         shutil.copy(SAMPLE / "Program.cs", root)
         shutil.copy(ROOT / "examples/EditingDomain/Shipment.cs", root)
+        for resource in (ROOT / "examples/EditingDomain").glob("ShipmentText*.resx"):
+            shutil.copy(resource, root)
         project = ET.parse(SAMPLE / "DesktopPlayground.csproj")
+        ET.SubElement(project.find("PropertyGroup"), "RootNamespace").text = "EditingDomain"
         for setting in ("Nullable", "ImplicitUsings"):
             ET.SubElement(project.find("PropertyGroup"), setting).text = "enable"
         items = project.find("ItemGroup")

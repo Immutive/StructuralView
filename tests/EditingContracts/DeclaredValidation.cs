@@ -243,6 +243,22 @@ internal static class DeclaredValidation
     {
         AnnotationParity();
         await OriginalRows();
+        var ja = CultureInfo.GetCultureInfo("ja-JP");
+        var en = CultureInfo.GetCultureInfo("en-US");
+        var model = new Shipment(new(10, 20), [new(7, 1, 0)], 0, null);
+        var schema = Shipment.StructureSchema;
+        ShipmentEditSession session = schema.BeginEdit(model);
+        Require(typeof(DeliveryWindow).GetMethod("__SVValidate_Ordered", BindingFlags.NonPublic | BindingFlags.Static) != null,
+            "Generate rules on reachable partial models automatically");
+        Require(schema.BeginEdit(model, validation: false).Validation == null &&
+            !schema.Editor().Begin(model).Validation!.IsValid, "Explicit opt-out and component-owned editor");
+        var issue = schema.Validate(model).Issues.Single();
+        Require(issue.GetMessage(ja) == "数量は1～999の範囲で指定してください。" &&
+            issue.GetMessage(en) == "Quantity must be between 1 and 999.", "Format range and localized name");
+        session.Fields.Window.Start.Set(30);
+        var problem = session.Problems.First(p => p.Code == "InvalidRange");
+        Require(problem.GetMessage(ja) == "終了は開始より後に指定してください" &&
+            problem.GetMessage(en) == "End must follow start", "One diagnostic, two languages");
         var batch = BatchModel.StructureSchema.BeginEdit(new([new(7, -1), new(8, -2), new(9, 1)]));
         batch.EnableValidation();
         var batchRows = batch.Fields.Rows;
@@ -257,7 +273,7 @@ internal static class DeclaredValidation
         await RuleParity();
         var original = new Shipment(new(10, 20), [new(7, 1m, 1), new(8, 2m, 1)], 0, null);
         var edit = Shipment.StructureSchema.BeginEdit(original);
-        Require(edit.Validation is null, "Opt-in");
+        Require(edit.Validation!.IsValid, "Validation by default");
         edit.EnableValidation();
         edit.ValidateWith(f => [f.Fee.Problem("manual", true)]);
         var window = edit.Fields.Window;
@@ -385,10 +401,12 @@ internal sealed class CheckCandidateAttribute : ValidationAttribute
 [GenerateStructureSchema("batch-probe"), GenerateStructureEdits]
 internal sealed record BatchModel(System.Collections.Immutable.ImmutableArray<BatchRow> Rows);
 
-#if !REFLECTION_ROWS
-[GenerateStructureValidation]
+#if REFLECTION_ROWS
+internal sealed record BatchRow(
+#else
+internal sealed partial record BatchRow(
 #endif
-internal sealed partial record BatchRow([property: StructureSchemaKey] int Id, int Value)
+    [property: StructureSchemaKey] int Id, int Value)
 {
     internal static int Checks;
     [StructureRule(nameof(Value))]

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Window_Start" xml:space="preserve"><value>開始</value></data>
+  <data name="Window_End" xml:space="preserve"><value>終了</value></data>
+  <data name="Window_InvalidRange" xml:space="preserve"><value>終了は開始より後に指定してください</value></data>
+  <data name="Window_Start_Range" xml:space="preserve"><value>{0}は{1}～{2}で指定してください</value></data>
+</root>

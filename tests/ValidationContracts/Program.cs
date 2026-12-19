@@ -2,6 +2,8 @@ using Immutive.StructuralView;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 
+[assembly: StructuralResource(typeof(ValidationContracts.Common))]
+
 static void Check(bool ok, string message)
 {
     if (!ok) throw new Exception(message);
@@ -40,6 +42,19 @@ var group = new Container(new Dictionary<string, Window> { ["a/b"] = shared });
 Check(StructureSchema.From<Container>("container").Validate(group).Issues.Single().Targets[0] == "$/Items/a~1b/Start", "Map key");
 var badName = new Nickname("");
 Check(StructureSchema.From<Nickname>("nick").Validate(badName).Issues.Single().Targets.Single() == "$/alias", "Member ID");
+var ja = System.Globalization.CultureInfo.GetCultureInfo("ja-JP");
+var en = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+Check(warning.Issues.Single().GetMessage(ja) == "時間帯が長すぎます" &&
+    warning.Issues.Single().GetMessage(en) == "Long interval", "Localized warning");
+foreach (var current in new[] { schema, StructureSchema.From<Order>("order") })
+{
+    Check(current.GetField<string>("Name").GetDisplayName(ja) == "名称", "Assembly label");
+    var problems = current.Validate(order).Issues;
+    Check(problems.First(x => x.Code == "RequiredAttribute").GetMessage(ja) == "名称は必須です" &&
+        problems.First(x => x.Code == "InvalidRange").GetMessage(ja) == "順序エラー" &&
+        problems.First(x => x.Code == "RangeAttribute").GetMessage(ja) ==
+        problems.First(x => x.Code == "RangeAttribute").Message, "Assembly, type override and missing key");
+}
 UseCase.Verified(50);
 Console.WriteLine("Validation contracts passed");
 
@@ -55,7 +70,7 @@ public sealed record Order([property: Required, StringLength(5), RegularExpressi
 
 public sealed record Row([property: StructureSchemaKey] int Id, Window Period);
 
-[GenerateStructureValidation]
+[StructuralResource(typeof(ValidationContracts.Times))]
 public sealed partial record Window([property: Range(0, 100)] int Start, int End)
 {
     [StructureRule(nameof(Start), nameof(End), Code = "InvalidRange")]
@@ -73,3 +88,9 @@ public sealed record Bad(int X)
 
 public sealed record Container(Dictionary<string, Window> Items);
 public sealed record Nickname([property: Required, StructureSchemaMemberId("alias")] string Name);
+
+namespace ValidationContracts
+{
+    internal sealed class Common;
+    internal sealed class Times;
+}

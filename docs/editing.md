@@ -25,9 +25,8 @@ dotnet run --project tests/EditingContracts -c Release -f net10.0
 ```
 
 ```csharp
-var edit = Shipment.StructureSchema.BeginEdit(shipment);
+ShipmentEditSession edit = Shipment.StructureSchema.BeginEdit(shipment);
 edit.EnableHistory(20);
-edit.EnableValidation();
 edit.Batch(fields =>
 {
     var row = fields.Parcels.ByKey(7);
@@ -35,6 +34,29 @@ edit.Batch(fields =>
     row.Price.Set(6m);
 });
 ```
+
+`ShipmentEditSession` is generated. Use `var` for local variables. To let Blazor own the session, use `<StructureEditor Schema="@Shipment.StructureSchema.Editor()" Value="@shipment" OnCommit="@Save" />`. Both validate declared rules by default. If you previously kept annotations on an unvalidated draft, opt out explicitly with `BeginEdit(shipment, validation: false)`.
+
+**Show one issue in two languages.** Apply `[StructuralResource(typeof(ShipmentText))]` to a [model](../examples/EditingDomain/Shipment.cs). Set a default with `[assembly: StructuralResource(typeof(ShipmentText))]` and override it on individual types. Use matching keys in the [neutral](../examples/EditingDomain/ShipmentText.resx) and [Japanese](../examples/EditingDomain/ShipmentText.ja.resx) files.
+
+| Use | Resource key | English example |
+|---|---|---|
+| Label | `Parcel_Quantity` | Quantity |
+| Property attribute | `Parcel_Quantity_Range` | {0} must be between {1} and {2}. |
+| Error or warning across fields | `DeliveryWindow_InvalidRange` | End must follow start |
+
+`Range` receives the label, minimum and maximum. Rules use `Code` or the method name. Customize labels with `KeyPattern` or `StructureDisplayResourceKey`. Validation uses the type, member and attribute name without the Attribute suffix, or the type and rule code. Explicit DataAnnotations resource settings take precedence. Missing translations fall back to `Message`.
+
+```csharp
+edit.Fields.Window.Start.Set(30); // End = 20
+var issue = edit.Validation!.Issues.Single();
+var ja = CultureInfo.GetCultureInfo("ja-JP");
+var en = CultureInfo.GetCultureInfo("en-US");
+Console.WriteLine(issue.GetMessage(ja));
+Console.WriteLine(issue.GetMessage(en));
+```
+
+`GetMessage` also works on individual `EditProblem` values without revalidating. Set End to 10 in the [form](https://immutive.github.io/StructuralView/playground/?edit=form) and switch languages. Blazor uses `Language`. WPF and WinForms use the culture supplied to the view.
 
 `ByKey(7)` identifies the parcel even if it moves. One batch creates one history entry but two differences. Select only the two inputs to exclude the calculated total.
 

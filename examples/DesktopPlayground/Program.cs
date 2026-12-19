@@ -17,7 +17,6 @@ internal static class Program
         Application.EnableVisualStyles();
         var shipment = new Shipment(new(10, 20), [new(7, 5m, 2), new(8, 6m, 1)], 1m, "Box");
         var session = Shipment.StructureSchema.BeginEdit(shipment);
-        session.EnableValidation();
         var price = session.FieldId(Shipment.StructureFields.Parcels.All().Price);
         var mode = EditMode.Editable;
         bool allowCopy = true;
@@ -49,7 +48,6 @@ internal static class Program
         var address = orders.All().ShipTo;
         var deliveries = Deliveries.StructureSchema.BeginEdit(new Deliveries(
             [new(7, 1, new("Tokyo", "HQ", 2), 10m), new(8, 2, new("Osaka", "West", 3), 20m)]));
-        deliveries.EnableValidation();
         var column = deliveries.GroupColumn(address.Source,
             text => text(address.City) + (text(address.Site) is { } site ? " · " + site : ""));
         var siteId = deliveries.FieldId(address.Site);

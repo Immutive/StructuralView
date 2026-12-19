@@ -91,7 +91,7 @@
 @code {
     [Parameter] public bool Japanese { get; set; }
     private string T(string en, string ja) => Japanese ? ja : en;
-    private readonly EditSession<Shipment, ShipmentStructureEditing.Fields0> edit =
+    private readonly ShipmentEditSession edit =
         Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20), [new(7, 5m, 1)], 5m, null));
     private EditField<int> Quantity => edit.Fields.Parcels.ByKey(7).Quantity;
     private decimal total;
@@ -102,7 +102,6 @@
     protected override void OnInitialized()
     {
         total = edit.Original.Parcels[0].Total;
-        edit.EnableValidation();
         edit.EnableHistory(20);
         edit.Changed += Refresh;
     }

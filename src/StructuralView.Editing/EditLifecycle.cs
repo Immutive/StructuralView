@@ -2,7 +2,7 @@ namespace Immutive.StructuralView.Editing;
 
 public enum EditCheckState { Disabled, Required, Pending, Completed, Failed }
 
-public sealed partial class EditSession<T, TFields> where T : class
+public partial class EditSession<T, TFields> where T : class
 {
     private int historyLimit;
     private LinkedList<Node?>? history;

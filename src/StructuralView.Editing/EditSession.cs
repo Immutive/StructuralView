@@ -6,10 +6,14 @@ public sealed record EditProblem(string Target, string Message, bool Warning = f
 {
     /// <summary>Stable identifier for translating a declared rule. Manual diagnostics may omit it.</summary>
     public string? Code { get; init; }
+    internal ValidationText? Text { get; init; }
+
+    /// <summary>Use this view's language, falling back to the original diagnostic.</summary>
+    public string GetMessage(System.Globalization.CultureInfo language) => Text?.Read(language) ?? Message;
 }
 
 /// <summary>One serialized writer. Observers run on the notifying thread and own their subscriptions.</summary>
-public sealed partial class EditSession<T, TFields> where T : class
+public partial class EditSession<T, TFields> where T : class
 {
     private readonly DefinitionContext context;
     private readonly StructureSchema<T> schema;

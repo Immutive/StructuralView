@@ -26,7 +26,7 @@
         </select>
         <button id="auto-batch" disabled="@(mode != EditMode.Editable)" @onclick="Update">@L("Update both prices", "単価を一括変更")</button>
     </div>
-    <StructureEditor ProblemText="@TranslateProblem" Session="@session" Layout="@Layout()" OnCommit="@Accept" Language="@Language" Culture="@Numbers" />
+    <StructureEditor Session="@session" Layout="@Layout()" OnCommit="@Accept" Language="@Language" Culture="@Numbers" />
     </div>
     <section id="auto-minimal" hidden="@(Scene != "options")">
         <StructureEditor Schema="@DeliveryOptions.StructureSchema.Editor()" Value="@initial" OnCommit="@AcceptOptions"
@@ -71,7 +71,7 @@
                         @onclick="() => row.Fields.Quantity.Set(row.Fields.Quantity.Value + 1)">@L("Add one to order", "数量を 1 増やす注文") @row.Key</button>
             }
         </div>
-        <StructureEditor ProblemText="@TranslateProblem" Session="@deliveries" Layout="@Addresses(view)" Language="@Language" Culture="@Numbers"
+        <StructureEditor Session="@deliveries" Layout="@Addresses(view)" Language="@Language" Culture="@Numbers"
                          OnCommit="@SaveDeliveries" />
     </section>
     <section id="auto-large" hidden="@(Scene != "large")">
@@ -95,7 +95,7 @@
                 <label><input id="parcel-lock" type="checkbox" @bind="locked" />
                     @L("Read-only shipment", "出荷データを読み取り専用にする")</label>
             </div>
-            <StructureEditor Session="@large" Layout="@LargeLayout()" OnCommit="@SavePage" ProblemText="@TranslateProblem"
+            <StructureEditor Session="@large" Layout="@LargeLayout()" OnCommit="@SavePage"
                              Language="@Language" Culture="@Numbers" />
             <label><input id="auto-reject" type="checkbox" @bind="reject" /> @L("Simulate a failed save", "保存失敗を再現")</label>
         }
@@ -117,7 +117,7 @@
     }
     private EditMode addressMode = EditMode.Editable;
     private bool hideSite, restrictSite;
-    private readonly EditSession<Deliveries, DeliveriesStructureEditing.Fields0> deliveries =
+    private readonly DeliveriesEditSession deliveries =
         Deliveries.StructureSchema.BeginEdit(new Deliveries([new(7, 1, new("Tokyo", "HQ", 2), 10m),
             new(8, 2, new("Osaka", "West", 3), 20m)]));
     private bool CanEditAddress => !deliveries.IsSaving && addressMode == EditMode.Editable;
@@ -180,20 +180,19 @@
         RowViews = highest ? [large!.RowView(f => f.Parcels, r => r.Price.Value, descending: true,
             filter: r => r.Price.Value >= 5001)] : []
     };
-    private EditSession<Shipment, ShipmentStructureEditing.Fields0>? large;
+    private ShipmentEditSession? large;
     private bool reject;
     private void Load()
     {
         large = Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20),
             [.. Enumerable.Range(1, 10000).Select(i => new Parcel(i, i, 1))], 0m, "Box"));
-        ValidateShipments(large);
         large.Changed += OrdersChanged;
     }
     private Task<Shipment?> SavePage(Shipment value, CancellationToken token) =>
         Task.FromResult<Shipment?>(reject || locked ? null : value);
     private EditMode mode = EditMode.Editable;
     private readonly DeliveryOptions initial = new(false, Service.Economy, new(2026, 12, 20), null, Handling.Fragile);
-    private readonly EditSession<Shipment, ShipmentStructureEditing.Fields0> session =
+    private readonly ShipmentEditSession session =
         Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20), [new(7, 5m, 1), new(8, 6m, 2)], 1.23456789m, "Box"));
     private CultureInfo Language => CultureInfo.GetCultureInfo(ja ? "ja-JP" : "en-US");
     private CultureInfo Numbers => CultureInfo.GetCultureInfo(comma ? "de-DE" : "en-US");
@@ -202,27 +201,7 @@
     {
         ja = Japanese;
         deliveries.Changed += OrdersChanged;
-        ValidateShipments(session);
-        ValidateAddresses(deliveries);
     }
-    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Shipment))]
-    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Parcel))]
-    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(DeliveryWindow))]
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The shipment graph is explicitly preserved.")]
-    private static void ValidateShipments(EditSession<Shipment, ShipmentStructureEditing.Fields0> edit) => edit.EnableValidation();
-
-    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Deliveries))]
-    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Delivery))]
-    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Destination))]
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The delivery graph is explicitly preserved.")]
-    private static void ValidateAddresses(EditSession<Deliveries, DeliveriesStructureEditing.Fields0> edit) => edit.EnableValidation();
-
-    private string TranslateProblem(EditProblem problem) => problem.Code switch
-    {
-        "InvalidRange" => L("End must follow start", "終了は開始より後に指定してください"),
-        "RangeAttribute" when ja => "許容範囲内の値を入力してください",
-        _ => problem.Message
-    };
     private static Task<Shipment?> Accept(Shipment value, CancellationToken token) => Task.FromResult<Shipment?>(value);
     private static Task<DeliveryOptions?> AcceptOptions(DeliveryOptions value, CancellationToken token) =>
         Task.FromResult<DeliveryOptions?>(value);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
@@ -17,13 +18,45 @@ public sealed class StructureValidationGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(context.SyntaxProvider.ForAttributeWithMetadataName(
             "Immutive.StructuralView.GenerateStructureValidationAttribute",
             static (node, _) => node is TypeDeclarationSyntax, static (ctx, _) => ctx), Emit);
+        var roots = context.SyntaxProvider.ForAttributeWithMetadataName(
+            "Immutive.StructuralView.GenerateStructureSchemaAttribute",
+            static (node, _) => node is TypeDeclarationSyntax, static (ctx, _) => (INamedTypeSymbol)ctx.TargetSymbol);
+        context.RegisterSourceOutput(roots.Collect(), static (output, models) =>
+        {
+            var visited = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+            foreach (var root in models) Visit(root);
+
+            void Visit(ITypeSymbol symbol)
+            {
+                if (symbol is IArrayTypeSymbol array) { Visit(array.ElementType); return; }
+                if (symbol is not INamedTypeSymbol t || !visited.Add(t)) return;
+                foreach (var arg in t.TypeArguments) Visit(arg);
+                if (t.DeclaringSyntaxReferences.Length == 0 || t.IsGenericType || t.TypeKind == TypeKind.Enum) return;
+                if (t.TypeKind == TypeKind.Class && t.ContainingType == null && !t.IsFileLocal && !t.IsStatic &&
+                    !Has(t, "GenerateStructureValidation") && t.GetMembers().Any(m => Has(m, "StructureRule")) &&
+                    t.DeclaringSyntaxReferences[0].GetSyntax() is TypeDeclarationSyntax declaration &&
+                    declaration.Modifiers.Any(SyntaxKind.PartialKeyword))
+                    EmitType(output, t, declaration, true);
+                foreach (var member in t.GetMembers())
+                {
+                    if (member.IsStatic || member.DeclaredAccessibility != Accessibility.Public || Has(member, "StructureSchemaIgnore")) continue;
+                    if (member is IPropertySymbol { IsIndexer: false } property) Visit(property.Type);
+                    else if (member is IFieldSymbol field) Visit(field.Type);
+                }
+            }
+        });
+
+        static bool Has(ISymbol s, string name) => s.GetAttributes().Any(a =>
+            a.AttributeClass?.ToDisplayString() == "Immutive.StructuralView." + name + "Attribute");
     }
 
     private static void Emit(SourceProductionContext output, GeneratorAttributeSyntaxContext syntax)
+        => EmitType(output, (INamedTypeSymbol)syntax.TargetSymbol, (TypeDeclarationSyntax)syntax.TargetNode, false);
+
+    private static void EmitType(SourceProductionContext output, INamedTypeSymbol type, TypeDeclarationSyntax declaration, bool inferred)
     {
-        var type = (INamedTypeSymbol)syntax.TargetSymbol;
         if (type.ContainingType != null || type.IsGenericType || type.IsStatic || type.IsFileLocal ||
-            !((TypeDeclarationSyntax)syntax.TargetNode).Modifiers.Any(SyntaxKind.PartialKeyword))
+            !declaration.Modifiers.Any(SyntaxKind.PartialKeyword))
         {
             Error(type, "Use a top-level non-generic partial class or record.");
             return;
@@ -31,6 +64,7 @@ public sealed class StructureValidationGenerator : IIncrementalGenerator
         var code = new StringBuilder("#nullable enable\n");
         if (!type.ContainingNamespace.IsGlobalNamespace)
             code.Append("namespace ").Append(type.ContainingNamespace.ToDisplayString()).AppendLine(";");
+        if (inferred) code.AppendLine("[global::Immutive.StructuralView.GenerateStructureValidation]");
         code.Append(type.IsRecord ? "partial record @" : "partial class @").Append(type.Name).AppendLine(" {");
         foreach (var method in type.GetMembers().OfType<IMethodSymbol>())
         {

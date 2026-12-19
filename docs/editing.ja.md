@@ -25,9 +25,8 @@ dotnet run --project tests/EditingContracts -c Release -f net10.0
 ```
 
 ```csharp
-var edit = Shipment.StructureSchema.BeginEdit(shipment);
+ShipmentEditSession edit = Shipment.StructureSchema.BeginEdit(shipment);
 edit.EnableHistory(20);
-edit.EnableValidation();
 edit.Batch(fields =>
 {
     var row = fields.Parcels.ByKey(7);
@@ -35,6 +34,29 @@ edit.Batch(fields =>
     row.Price.Set(6m);
 });
 ```
+
+`ShipmentEditSession` は自動生成される型です。ローカル変数なら `var` も使えます。Blazor で画面に編集状態を管理させる場合は `<StructureEditor Schema="@Shipment.StructureSchema.Editor()" Value="@shipment" OnCommit="@Save" />` と書けます。どちらも宣言した規則を既定で検証します。従来、属性を付けたまま検証を行わなかったコードは `BeginEdit(shipment, validation: false)` を明示してください。
+
+**同じ違反を日英で表示する**　[配送モデル](../examples/EditingDomain/Shipment.cs)の型に `[StructuralResource(typeof(ShipmentText))]` を指定します。全モデルの既定値には `[assembly: StructuralResource(typeof(ShipmentText))]` を使い、例外だけ型に指定します。[既定言語](../examples/EditingDomain/ShipmentText.resx)と[日本語](../examples/EditingDomain/ShipmentText.ja.resx)のキーをそろえます。
+
+| 対象 | リソースキー | 日本語の例 |
+|---|---|---|
+| 項目名 | `Parcel_Quantity` | 数量 |
+| 単項目の属性 | `Parcel_Quantity_Range` | {0}は{1}～{2}の範囲で指定してください。 |
+| 項目間のエラー・警告 | `DeliveryWindow_InvalidRange` | 終了は開始より後に指定してください |
+
+`Range` の引数は項目名、下限、上限の順です。規則には `Code`（省略時はメソッド名）を使います。表示名のキーは `KeyPattern` や `StructureDisplayResourceKey` で変更できます。検証文言は型名・メンバー名・属性名（Attribute を除く）または型名・コードで検索します。DataAnnotations の明示的なリソース指定を優先します。該当する翻訳がなければ `Message` を表示します。
+
+```csharp
+edit.Fields.Window.Start.Set(30); // End = 20
+var issue = edit.Validation!.Issues.Single();
+var ja = CultureInfo.GetCultureInfo("ja-JP");
+var en = CultureInfo.GetCultureInfo("en-US");
+Console.WriteLine(issue.GetMessage(ja));
+Console.WriteLine(issue.GetMessage(en));
+```
+
+`GetMessage` は検証を再実行しません。項目別の `EditProblem` でも同じ操作ができます。[フォーム](https://immutive.github.io/StructuralView/ja/playground/?edit=form)で終了を 10 にして言語を切り替えてください。Blazor は `Language`、WPF と WinForms は各ビューに渡したカルチャを使います。
 
 `ByKey(7)` は位置が変わっても同じ荷物を選びます。変更をまとめた単位と、比較する項目の数は別です。次の例では履歴が 1 操作、差分が 2 件です。小計は計算結果なので比較対象から外します。
 

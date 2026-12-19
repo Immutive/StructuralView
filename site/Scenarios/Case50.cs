@@ -1,12 +1,16 @@
 // Input: Start time in minutes | 開始時刻（分）
 // Try: Compare 7 and 33 against an end time of 20. | 終了時刻を20分に固定し、開始時刻を7分と33分に変えてください。
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Diagnostics.CodeAnalysis;
 using Immutive.StructuralView;
 
 namespace Scenarios.Case50;
 
-[GenerateStructureSchema("window"), GenerateStructureValidation, GenerateStructureEdits]
+internal sealed class WindowText;
+
+[StructuralResource(typeof(WindowText))]
+[GenerateStructureSchema("window"), GenerateStructureEdits, GenerateStructureValidation]
 internal sealed partial class Window
 {
     [Range(1, 99)]
@@ -33,14 +37,20 @@ public static class Example
         var schema = Window.StructureSchema;
         var original = new Window(1, 20);
         if (!schema.Validate(original).IsValid) throw new InvalidOperationException();
-        var edit = schema.BeginEdit(original);
-        edit.EnableValidation();
+        WindowEditSession edit = schema.BeginEdit(original);
+        // Importers can explicitly defer validation until the batch is ready.
+        // 一括入力中に検証を保留した場合は、確定前に有効化する。
+        var import = schema.BeginEdit(original, validation: false);
+        import.EnableValidation();
         edit.Fields.Start.Set(input);
         // No invalid Window is created when the user types 33.
         // 33 を入力しても不正な Window を構築しない。
         StructureValidationResult result = edit.Validation!;
         if (result.IsValid) return $"{input} < 20 · OK";
         StructureViolation issue = result.Issues.Single();
+        var ja = CultureInfo.GetCultureInfo("ja-JP");
+        if (edit.Problems.Any(p => p.GetMessage(ja) != issue.GetMessage(ja)))
+            throw new InvalidOperationException();
         return $"{input} ≥ 20 · {issue.Code} · {string.Join(", ", issue.Targets)}";
     }
 }

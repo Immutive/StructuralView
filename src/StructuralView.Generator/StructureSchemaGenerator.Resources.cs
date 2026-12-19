@@ -28,7 +28,9 @@ public sealed partial class StructureSchemaGenerator
             });
 
         static bool HasDefaults(GeneratorAttributeSyntaxContext target)
-            => Attribute(target.TargetSymbol, "StructureDisplayResource") is not null ||
+            => Attribute(target.TargetSymbol, "StructuralResource") is not null ||
+                Attribute(target.TargetSymbol.ContainingAssembly, "StructuralResource") is not null ||
+                Attribute(target.TargetSymbol, "StructureDisplayResource") is not null ||
                 Attribute(target.TargetSymbol.ContainingAssembly, "StructureDisplayResource") is not null;
     }
 

@@ -18,7 +18,13 @@ public sealed class StructureRuleAttribute(params string[] members) : Attribute
     public bool Warning { get; init; }
 }
 
-public sealed record StructureViolation(string Code, string Message, IReadOnlyList<string> Targets, bool Warning);
+public sealed record StructureViolation(string Code, string Message, IReadOnlyList<string> Targets, bool Warning)
+{
+    internal ValidationText? Text { get; init; }
+
+    /// <summary>Resolve a message for this view without running validation again.</summary>
+    public string GetMessage(System.Globalization.CultureInfo language) => Text?.Read(language) ?? Message;
+}
 
 public sealed class StructureValidationResult
 {
@@ -76,14 +82,15 @@ public static class StructureValidation
                             if (!attribute.IsValid(value))
                             {
                                 var display = new ValidationContext(instance) { MemberName = member.Name }.DisplayName;
-                                issues.Add(new(attribute.GetType().Name, attribute.FormatErrorMessage(display), [target], false));
+                                issues.Add(new(attribute.GetType().Name, attribute.FormatErrorMessage(display), [target], false)
+                                    { Text = ValidationText.For(member, attribute) });
                             }
                 }
                 else if (flags.Validates)
                 {
                     foreach (var attribute in Attributes(member))
                         if (!ValueOnly(attribute) || !AlreadyChecked(target, value))
-                            Check(attribute, new ValidationContext(instance) { MemberName = member.Name }, value, target);
+                            Check(attribute, new ValidationContext(instance) { MemberName = member.Name }, value, target, member);
                 }
                 if (value is null || field.Kind == StructureFieldKind.Scalar) continue;
                 if (field.Kind == StructureFieldKind.Group) Walk(value, field, target);
@@ -125,17 +132,17 @@ public static class StructureValidation
                     if (result is not null) Add(result, nameof(IValidatableObject), path);
             active.Remove(instance);
 
-            void Check(ValidationAttribute attr, ValidationContext ctx, object? input, string target)
+            void Check(ValidationAttribute attr, ValidationContext ctx, object? input, string target, MemberInfo? source = null)
             {
                 if (attr.GetValidationResult(input, ctx) is { } result)
-                    Add(result, attr.GetType().Name, target);
+                    Add(result, attr.GetType().Name, target, ValidationText.For(source ?? type, attr));
             }
 
-            void Add(ValidationResult result, string code, string fallback)
+            void Add(ValidationResult result, string code, string fallback, ValidationText? text = null)
             {
                 var targets = result.MemberNames.Select(name => values.TryGetValue(name, out var v)
                     ? v.Path : path + "/" + Escape(name)).DefaultIfEmpty(fallback).ToArray();
-                issues.Add(new(code, result.ErrorMessage ?? code, Array.AsReadOnly(targets), false));
+                issues.Add(new(code, result.ErrorMessage ?? code, Array.AsReadOnly(targets), false) { Text = text });
             }
         }
     }
@@ -249,13 +256,13 @@ public static class StructureValidation
                 {
                     if (attribute.IsValid(value)) continue;
                     issues.Add(new(attribute.GetType().Name, attribute.FormatErrorMessage(member.Name),
-                        [path + suffix], false));
+                        [path + suffix], false) { Text = ValidationText.For(member, attribute) });
                 }
             }
             foreach (var (test, code, rule, paths) in checks)
                 if (!test(row))
                     issues.Add(new(code, rule.ErrorMessage ?? code,
-                        Array.AsReadOnly(paths.Select(p => path + p).ToArray()), rule.Warning));
+                        Array.AsReadOnly(paths.Select(p => path + p).ToArray()), rule.Warning) { Text = ValidationText.Rule(type, code) });
         };
     }
 
@@ -301,7 +308,7 @@ public static class StructureValidation
             {
                 var code = attr.Code ?? rule.Name;
                 issues.Add(new(code, attr.ErrorMessage ?? code,
-                    Array.AsReadOnly(attr.Members.Select(name => values[name].Path).ToArray()), attr.Warning));
+                    Array.AsReadOnly(attr.Members.Select(name => values[name].Path).ToArray()), attr.Warning) { Text = ValidationText.Rule(type, code) });
             }
         }
     }

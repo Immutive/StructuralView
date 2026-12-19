@@ -24,7 +24,7 @@ public partial class ComparisonDemo
     private static Shipment Model(decimal price, int count, decimal fee) =>
         new(new(10, 20), [new(7, price, count)], fee, null);
     private static readonly Shipment Start = Model(5, 2, 1);
-    private readonly EditSession<Shipment, ShipmentStructureEditing.Fields0> session = Shipment.StructureSchema.BeginEdit(Start);
+    private readonly ShipmentEditSession session = Shipment.StructureSchema.BeginEdit(Start);
     private Shipment? imported;
     private (int Mask, string Label)[] Views =>
         [(Quantity, T("Starter", "入門")), (Price | Quantity, T("Details", "詳細")),

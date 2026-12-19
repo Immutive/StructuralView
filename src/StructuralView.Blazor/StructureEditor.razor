@@ -64,7 +64,7 @@
     {
         @if (problem.Target.Length == 0)
         {
-            <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.Message)</p>
+            <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.GetMessage(Language))</p>
         }
         else if (!leaves.Any(i => i.Member.Address == problem.Target))
         {
@@ -72,7 +72,7 @@
         }
         else if (problem.Warning)
         {
-            <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.Message)</p>
+            <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.GetMessage(Language))</p>
         }
     }
     @if (edit.ExternalUpdate != null)

@@ -103,8 +103,9 @@ public sealed partial class StructureEditor
     internal sealed record Entry(string Id, string Address, string Group, string Label, string Text, bool Boolean,
         EditCell? Cell, Action? Revert, EditAccess Access, string? Original, string? Error, string Undo)
     {
+        internal CultureInfo Language { get; init; } = CultureInfo.InvariantCulture;
         internal bool Matches(EditProblem problem) =>
-            Address == problem.Target && Error == problem.Message && Access.Focusable && Cell?.Access.Focusable == true;
+            Address == problem.Target && Error == problem.GetMessage(Language) && Access.Focusable && Cell?.Access.Focusable == true;
         internal bool TextValue { get; init; }
         internal Func<EditAccess>? DisplayAccess { get; init; }
         internal object? DetailState { get; init; }
@@ -137,12 +138,12 @@ public sealed partial class StructureEditor
             var rule = cell.Access;
             if (!rule.Visible) return;
             var error = cell.IsInvalid ? (Japanese ? "入力形式を確認してください" : "Invalid input") :
-                problems.FirstOrDefault(p => p.Target == m.Address)?.Message;
+                problems.FirstOrDefault(p => p.Target == m.Address)?.GetMessage(culture);
             string? before = cell.IsChanged ? (Japanese ? "元の値 " : "Original ") +
                 (field.OriginalValue is null ? "null" : Scalar<V>.Format(field.OriginalValue, culture)) : null;
             Items.Add(new(m.Id, m.Address, group, m.Label(culture), cell.Text!, typeof(V) == typeof(bool),
                 cell, field.Revert, rule, before, error, Japanese ? "↺ 保存値に戻す" : "↺ Restore")
-                { TextValue = typeof(V) == typeof(string), DetailState = insideGroup ? (field.Value, field.InvalidText) : null });
+                { Language = culture, TextValue = typeof(V) == typeof(string), DetailState = insideGroup ? (field.Value, field.InvalidText) : null });
         }
 
         public void Display<V>(EditMember m, Func<V> read)
@@ -156,7 +157,7 @@ public sealed partial class StructureEditor
             try { text = Scalar<V>.Format(read(), culture); }
             catch (ArgumentException) { text = "—"; }
             Items.Add(new(m.Id, m.Address, group, m.Label(culture), text, false, null, null, rule, null, null, "")
-                { TextValue = typeof(V) == typeof(string), DisplayAccess = Policy });
+                { Language = culture, TextValue = typeof(V) == typeof(string), DisplayAccess = Policy });
         }
 
         public void Group(EditMember m, IEditFields fields)

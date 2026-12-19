@@ -24,11 +24,19 @@ public sealed partial class StructureSchemaGenerator
         var ns = root.Type.ContainingNamespace;
         if (!ns.IsGlobalNamespace) b.AppendLine($"namespace {ns.ToDisplayString()};");
         var model = TypeName(root.Type);
+        var session = companion.Substring(0, companion.Length - "Structure".Length) + "EditSession";
+        if (root.Type.ContainingNamespace.GetTypeMembers(session).Length != 0)
+            session = companion + "EditSession";
+        b.AppendLine($"{visibility} sealed class {session} : {Api}Editing.EditSession<{model}, {companion}Editing.Fields0> {{");
+        foreach (var node in nodes)
+            b.AppendLine($"[global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof({TypeName(node.Type)}))]");
+        b.AppendLine("[global::System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(\"Trimming\", \"IL2026\", Justification = \"The generated editor preserves its model graph.\")]");
+        b.AppendLine($"internal {session}({Api}StructureSchema<{model}> schema, {model} original, bool validation)");
+        b.AppendLine($": base(schema, {definition}, original, s => new {companion}Editing.Fields0(s), {companion}Editing.Build0) {{");
+        b.AppendLine("if (validation) EnableValidation(); } }");
         b.AppendLine($"{visibility} static class {companion}Editing {{");
-        b.AppendLine($"public static {Api}Editing.EditSession<{model}, Fields0> BeginEdit(this global::Immutive.StructuralView.StructureSchema<{model}> schema, {model} original) {{");
-        b.AppendLine($"return new(schema, {definition}, original, s => new Fields0(s), Build0); }}");
-
-        b.AppendLine($"public static {Api}Editing.EditDefinition<{model}, Fields0> Editor(this {Api}StructureSchema<{model}> schema) => new(schema, value => BeginEdit(schema, value));");
+        b.AppendLine($"public static {session} BeginEdit(this {Api}StructureSchema<{model}> schema, {model} original, bool validation = true) => new(schema, original, validation);");
+        b.AppendLine($"public static {Api}Editing.EditDefinition<{model}, Fields0> Editor(this {Api}StructureSchema<{model}> schema, bool validation = true) => new(schema, value => BeginEdit(schema, value, validation));");
 
         foreach (var node in nodes)
         {
@@ -75,7 +83,7 @@ public sealed partial class StructureSchemaGenerator
 
             b.AppendLine($"public sealed class Fields{n} : {Api}Editing.IEditFields {{ private readonly {Api}Editing.EditScope<{owner}> scope; internal Fields{n}({Api}Editing.EditScope<{owner}> source) => scope = source;");
             if (parameters.Length == node.Members.Count && node.Members.All(m => m.Kind is Kind.Scalar or Kind.Flags) &&
-                node.Members.All(m => m.Symbol.Name != "__SVOriginal") && Attribute(type, "GenerateStructureValidation") != null)
+                node.Members.All(m => m.Symbol.Name != "__SVOriginal"))
             {
                 b.AppendLine("[global::System.Runtime.CompilerServices.CompilerGenerated]");
                 b.AppendLine($"private {owner} __SVOriginal() => scope.Original;");
@@ -149,7 +157,7 @@ public sealed partial class StructureSchemaGenerator
             }
             b.Append(visit).AppendLine("}");
             b.AppendLine("}");
-            b.AppendLine($"private static {owner} Build{n}({Api}Editing.EditScope<{owner}> s) {{");
+            b.AppendLine($"internal static {owner} Build{n}({Api}Editing.EditScope<{owner}> s) {{");
             b.AppendLine($"if (!s.HasChanges) return s.Original; var f = new Fields{n}(s);");
             var call = factory ? owner + ".@" + method.Name + "(s.Original, " : "new " + owner + "(";
             b.AppendLine("return " + call + string.Join(", ", parameters.Select(p => args[p])) + "); }");

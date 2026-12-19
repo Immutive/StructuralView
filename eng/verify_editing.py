@@ -50,6 +50,8 @@ def verify():
             directory.mkdir()
             shutil.copy(ROOT / file, directory)
             if project == "Domain":
+                for resource in (ROOT / "examples/EditingDomain").glob("ShipmentText*.resx"):
+                    shutil.copy(resource, directory)
                 shutil.copy(ROOT / "examples/EditingDomain/ProductEditor.cs", directory)
                 shutil.copy(ROOT / "examples/EditingDomain/CatalogEditor.cs", directory)
             elif project == "Consumer":
@@ -57,7 +59,7 @@ def verify():
                 shutil.copy(ROOT / "tests/EditingContracts/DeclaredValidation.cs", directory)
             output = "Library" if project != "Consumer" else "Exe"
             (directory / (project + ".csproj")).write_text(f"""<Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>{output}</OutputType>
+<PropertyGroup><RootNamespace Condition="'{project}' == 'Domain'">EditingDomain</RootNamespace><TargetFramework>net10.0</TargetFramework><OutputType>{output}</OutputType>
 <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 </PropertyGroup><ItemGroup>{references}</ItemGroup></Project>""", encoding="utf-8")
         subprocess.run(["dotnet", "restore", "Consumer", "--source", feed], cwd=root, env=env, check=True)

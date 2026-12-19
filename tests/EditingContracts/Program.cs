@@ -653,7 +653,7 @@ internal static class ValidationBaseline
     public static async Task Run()
     {
         var original = new Shipment(new(10, 20), [], 0, null);
-        var edit = Shipment.StructureSchema.BeginEdit(original);
+        var edit = Shipment.StructureSchema.BeginEdit(original, validation: false);
         int saves = 0, notifications = 0, validations = 0;
         edit.Changed += (_, _) => notifications++;
         edit.ValidateWith(f =>
@@ -667,7 +667,7 @@ internal static class ValidationBaseline
             return Task.FromResult<Shipment?>(value);
         }
         edit.Fields.Window.Start.Set(30);
-        // A session without opt-in retains its original behavior.
+        // A session with validation disabled retains its original behavior.
         // 宣言的検証を有効にしない場合は既存動作を保つ。
         try
         {

@@ -44,7 +44,7 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
     internal StructureValidationResult Result => new(issues);
 
     internal IEnumerable<EditProblem> Problems => issues.SelectMany(issue =>
-        issue.Targets.Select(path => new EditProblem(addresses.GetValueOrDefault(path, ""), issue.Message, issue.Warning) { Code = issue.Code }));
+        issue.Targets.Select(path => new EditProblem(addresses.GetValueOrDefault(path, ""), issue.Message, issue.Warning) { Code = issue.Code, Text = issue.Text }));
 
     private HashSet<int>? CleanRows(string address)
     {
@@ -120,7 +120,7 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
                 if (!StructureValidation.ValueOnly(attribute)) continue;
                 var context = new ValidationContext(this) { DisplayName = info.Name, MemberName = info.Name };
                 if (attribute.GetValidationResult(value, context) is { } result)
-                    owner.issues.Add(new(attribute.GetType().Name, result.ErrorMessage ?? info.Name, [target], false));
+                    owner.issues.Add(new(attribute.GetType().Name, result.ErrorMessage ?? info.Name, [target], false) { Text = ValidationText.For(info, attribute) });
             }
         }
 

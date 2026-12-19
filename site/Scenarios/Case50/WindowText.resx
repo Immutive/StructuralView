@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Window_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Window_End" xml:space="preserve"><value>End</value></data>
+  <data name="Window_InvalidRange" xml:space="preserve"><value>Start must precede end</value></data>
+  <data name="Window_Start_Range" xml:space="preserve"><value>{0}: {1}–{2}</value></data>
+</root>

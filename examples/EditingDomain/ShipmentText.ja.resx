@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="DeliveryWindow_Start" xml:space="preserve"><value>開始</value></data>
+  <data name="DeliveryWindow_End" xml:space="preserve"><value>終了</value></data>
+  <data name="DeliveryWindow_InvalidRange" xml:space="preserve"><value>終了は開始より後に指定してください</value></data>
+  <data name="Parcel_Id" xml:space="preserve"><value>Id</value></data>
+  <data name="Parcel_Price" xml:space="preserve"><value>単価</value></data>
+  <data name="Parcel_Quantity" xml:space="preserve"><value>数量</value></data>
+  <data name="Parcel_Total" xml:space="preserve"><value>金額</value></data>
+  <data name="Parcel_Quantity_Range" xml:space="preserve"><value>{0}は{1}～{2}の範囲で指定してください。</value></data>
+</root>

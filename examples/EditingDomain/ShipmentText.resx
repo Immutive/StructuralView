@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="DeliveryWindow_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="DeliveryWindow_End" xml:space="preserve"><value>End</value></data>
+  <data name="DeliveryWindow_InvalidRange" xml:space="preserve"><value>End must follow start</value></data>
+  <data name="Parcel_Id" xml:space="preserve"><value>Id</value></data>
+  <data name="Parcel_Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Parcel_Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Parcel_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Parcel_Quantity_Range" xml:space="preserve"><value>{0} must be between {1} and {2}.</value></data>
+</root>

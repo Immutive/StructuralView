@@ -26,8 +26,7 @@ foreach (int count in args.Contains("--measure") ? new[] { 50, 10000 } : new[] {
 
 async Task<List<string>> Render(Shipment original, bool full, int size = 0)
 {
-    var session = Shipment.StructureSchema.BeginEdit(original);
-    if (args.Contains("--validation")) session.EnableValidation();
+    var session = Shipment.StructureSchema.BeginEdit(original, validation: args.Contains("--validation"));
     await using var renderer = new HtmlRenderer(services, services.GetRequiredService<ILoggerFactory>());
     // A custom policy must see every row. Use an unrestricted one as a reference implementation.
     // 常に許可する独自ポリシーで全行を評価し、非表示タブの省略時と表示を照合する。

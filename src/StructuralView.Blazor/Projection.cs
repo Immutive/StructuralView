@@ -66,7 +66,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         Problems = session.Problems;
         foreach (var problem in Problems)
             if (!problem.Warning && problem.Target.Length > 0)
-                errors.TryAdd(problem.Target, translate?.Invoke(problem) ?? problem.Message);
+                errors.TryAdd(problem.Target, translate?.Invoke(problem) ?? problem.GetMessage(language));
         (this.layout, this.session, this.prefix, this.language, this.culture) =
             (layout, session, prefix, language, culture);
         foreach (var entry in layout.Styles) styles[session.FieldId(entry.Selection)] = entry.Style;

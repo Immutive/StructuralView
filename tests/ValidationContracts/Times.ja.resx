@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Window_Start" xml:space="preserve"><value>開始</value></data>
+  <data name="Window_End" xml:space="preserve"><value>終了</value></data>
+  <data name="Window_InvalidRange" xml:space="preserve"><value>順序エラー</value></data>
+  <data name="Window_Short" xml:space="preserve"><value>時間帯が長すぎます</value></data>
+</root>

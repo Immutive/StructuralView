@@ -259,9 +259,9 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 
 [例 50](../site/Scenarios/Case50.cs) で、終了を 20 に固定して開始を 7 から 33 に変えます。開始の値はどちらも許容範囲内です。33 にすると前後関係の制約に違反し、1 件のエラーに開始と終了の両方が表示されます。
 
-`Immutive.StructuralView.Validation` を参照し、構築済みのモデルに対して `schema.Validate(model)` を呼びます。単項目には DataAnnotations を使います。項目間の条件は bool を返す static メソッドに `StructureRule` を付けて宣言します。引数は属性に指定した項目の順です。トップレベルの非ジェネリックな partial class または partial record に `GenerateStructureValidation` を付けると、コンパイル時にシグネチャを検査し、呼び出しコードを生成します。メタデータの取得には Reflection を使うため、トリミング時はモデルの情報を保持してください。コンストラクタは不正な時間範囲を拒否します。編集時には構築前の候補値に同じ規則を適用します。開始を 33 にすると、`edit.Validation` では違反が 1 件、`edit.Problems` では開始と終了の 2 項目を確認できます。
+`Immutive.StructuralView.Validation` を参照し、構築済みのモデルに対して `schema.Validate(model)` を呼びます。単項目には DataAnnotations を使います。項目間の条件は bool を返す static メソッドに `StructureRule` を付けて宣言します。引数は属性に指定した項目の順です。スキーマから到達できる同一プロジェクトのトップレベルの非ジェネリックな partial class または partial record では、`StructureRule` を検出すると自動でコンパイル時にシグネチャを検査し、呼び出しコードを生成します。メタデータの取得には Reflection を使うため、トリミング時はモデルの情報を保持してください。コンストラクタは不正な時間範囲を拒否します。編集時には構築前の候補値に同じ規則を適用します。開始を 33 にすると、`edit.Validation` では違反が 1 件、`edit.Problems` では開始と終了の 2 項目を確認できます。
 
-`BeginEdit` の後で `edit.EnableValidation()` を呼びます。`ValidateWith` の手動ルールも引き続き有効です。変換できない入力に依存するルールは保留するので、`HasInvalidInput` も確認してください。カスタム検証属性や `IValidatableObject` などインスタンスを必要とする検証は構築後、保存前に実行します。そこで検出したエラーは入力を変更するか `Refresh()` を呼ぶまで残ります。`CommitConfirmedAsync` は警告だけを許可します。`TryBuild` は従来どおり構築できるかを調べます。[確定とロールバックの実行例](../tests/EditingContracts/DeclaredValidation.cs)
+生成版の `BeginEdit` では検証が既定で有効です。`ValidateWith` の手動ルールも引き続き有効です。変換できない入力に依存するルールは保留するので、`HasInvalidInput` も確認してください。カスタム検証属性や `IValidatableObject` などインスタンスを必要とする検証は構築後、保存前に実行します。そこで検出したエラーは入力を変更するか `Refresh()` を呼ぶまで残ります。`CommitConfirmedAsync` は警告だけを許可します。`TryBuild` は従来どおり構築できるかを調べます。[確定とロールバックの実行例](../tests/EditingContracts/DeclaredValidation.cs)
 
 編集中は、エラーも警告もない未変更の元行に限り、検証結果を再利用します。規則は引数だけで判定し、外部条件が変わる場合は `Refresh()` を呼びます。貼り付けと確定時には全行を検証します。初期描画後の Blazor の更新時間は `python eng/verify_editing.py --measure` と `python eng/verify_editing.py --measure --validation` で比較できます。
 
@@ -273,7 +273,7 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 
 編集中は、依存する入力が同じと判定できた static ルールの真偽を再利用します。変換に失敗した入力に依存する規則だけを保留します。外部条件を変更したら `Refresh()` を呼びます。[検証テスト](../tests/EditingContracts/DeclaredValidation.cs)で結果を全件評価と照合できます。`dotnet run -c Release --project tests/EditingContracts -f net10.0 -- --measure-validation` で 1 行の変更、全件評価、50 行の貼り付けを個別に計測できます。
 
-行の型にも `GenerateStructureValidation` を付けると、生成されたエディターは未変更の行を型付きのまま検証できます。すべての列が単一値で、規則を生成できる行が対象です。キー以外の列に指定した `Required`、`StringLength`、数値の上下限を指定した `Range` は、同じ表を走査する間だけ属性を再利用します。独自属性、型と文字列で境界を指定する `Range`、`IValidatableObject` などがあれば通常の検証経路に戻ります。編集中の行は候補値で検証します。貼り付けと保存では全行を検証し、ファクトリが行を置き換えた場合は構築後の値も照合します。
+別プロジェクトの行型には `GenerateStructureValidation` を明示できます。生成されたエディターは未変更の行を型付きのまま検証できます。すべての列が単一値で、規則を生成できる行が対象です。キー以外の列に指定した `Required`、`StringLength`、数値の上下限を指定した `Range` は、同じ表を走査する間だけ属性を再利用します。独自属性、型と文字列で境界を指定する `Range`、`IValidatableObject` などがあれば通常の検証経路に戻ります。編集中の行は候補値で検証します。貼り付けと保存では全行を検証し、ファクトリが行を置き換えた場合は構築後の値も照合します。
 
 ## 不変の出荷データを編集する
 

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Immutive.StructuralView.Editing")]
+[assembly: InternalsVisibleTo("Immutive.StructuralView.Validation")]
 
 namespace Immutive.StructuralView;
 

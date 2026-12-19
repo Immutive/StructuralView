@@ -4,7 +4,7 @@
 
 [日本語](README.ja.md) · [Website](https://immutive.github.io/StructuralView/) · [Guides](https://immutive.github.io/StructuralView/docs/) · [Playground](https://immutive.github.io/StructuralView/playground/)
 
-StructuralView generates a type-safe schema from attributes on immutable C# models. Use it for diffs and multilingual reports in the released package. In the [editing and validation preview](https://immutive.github.io/StructuralView/docs/editing/), use the same keys to edit a draft and review changes without touching the original.
+StructuralView uses one type-safe schema to read immutable C# models, transform them into tables or trees, compare snapshots, edit drafts and validate changes. Use it for diffs and multilingual reports in the released package. In the [editing and validation preview](https://immutive.github.io/StructuralView/docs/editing/), use the same keys to edit a draft and review changes without touching the original.
 
 [Create reports in two languages](https://immutive.github.io/StructuralView/docs/quick-start/) · [Explore different views](https://immutive.github.io/StructuralView/docs/concepts/) · [Define a schema in C#](https://immutive.github.io/StructuralView/docs/first-schema/) · [Compare key and position](https://immutive.github.io/StructuralView/playground/?case=48&value=50) · [Is it a fit?](https://immutive.github.io/StructuralView/docs/adoption/)
 

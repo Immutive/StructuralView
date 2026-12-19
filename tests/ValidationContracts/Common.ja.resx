@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Order_Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Order_Name_Required" xml:space="preserve"><value>{0}は必須です</value></data>
+  <data name="Window_InvalidRange" xml:space="preserve"><value>誤った設定</value></data>
+</root>
