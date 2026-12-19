@@ -11,7 +11,7 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
 {
     private readonly RuleCache? cache = rules;
     private readonly Dictionary<string, string> addresses = new();
-    private readonly Dictionary<string, object?> checkedValues = new();
+    private readonly Dictionary<string, object?>? checkedValues = rules is null ? new() : null;
     private readonly List<StructureViolation> issues = [];
 
     [RequiresUnreferencedCode("Preserve validation metadata.")]
@@ -36,26 +36,38 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
     private IEnumerable<StructureFieldInfo> Children(StructureFieldInfo? parent) => schema.GetFields(parent);
 
     [RequiresUnreferencedCode("Preserve validation metadata.")]
-    private sealed class Reader(EditValidation<T> owner, Type type, StructureFieldInfo? parent, string path) : IEditVisitor
+    private sealed class Reader(EditValidation<T> owner, Type type, StructureFieldInfo? parent, string initialPath) : IEditVisitor
     {
+        private string path = initialPath;
         private readonly Dictionary<string, StructureFieldInfo> fields = owner.Children(parent).ToDictionary(f => f.Id);
         private readonly Dictionary<string, MemberInfo> members = StructureValidation.Members(type);
         private readonly Dictionary<string, (Type Type, object? Value, string Path)> values = new();
 
+        // Only completion can add new targets after the visit. Preview keeps failing rows only.
+        // 構築後の検証がないプレビューでは、違反のある行だけアドレスを残す。
+        private readonly Dictionary<string, string> targets = owner.cache == null ? owner.addresses : new();
+
         internal void Read(IEditFields source)
         {
+            int before = owner.issues.Count;
             source.Visit(this);
             // A conversion error defers dependent rules. Calculated values require a built instance.
             // 変換できない値に依存する規則は保留し、計算項目は構築後に検証する。
             StructureValidation.EvaluateRules(type, values, owner.issues, true,
-                rule => rule.Members.All(values.ContainsKey), owner.cache, path);
+                include: null, owner.cache, path);
+            if (owner.cache != null)
+            {
+                if (owner.issues.Count != before)
+                    foreach (var target in targets) owner.addresses.Add(target.Key, target.Value);
+                targets.Clear();
+            }
         }
 
         private (MemberInfo Member, string Path) Resolve(EditMember field)
         {
             var id = fields[field.Id].MemberId ?? throw new NotSupportedException(field.Id);
             var target = path + "/" + StructureValidation.Escape(id);
-            owner.addresses.Add(target, field.Address);
+            targets.Add(target, field.Address);
             return (members[id], target);
         }
 
@@ -65,8 +77,8 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
             if (field.InvalidText is not null) return;
             var value = field.Value;
             values.Add(info.Name, (typeof(V), value, target));
-            owner.checkedValues.Add(target, value);
-            foreach (var attribute in info.GetCustomAttributes<ValidationAttribute>())
+            owner.checkedValues?.Add(target, value);
+            foreach (var attribute in StructureValidation.Attributes(info))
             {
                 if (!StructureValidation.ValueOnly(attribute)) continue;
                 var context = new ValidationContext(this) { DisplayName = info.Name, MemberName = info.Name };
@@ -79,11 +91,11 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
         {
             var (info, target) = Resolve(member);
             // Calling a calculated display accessor can reconstruct the invalid model.
-            if (info.IsDefined(typeof(StructureSchemaKeyAttribute)))
+            if (StructureValidation.IsKey(info))
             {
                 var value = read();
                 values.Add(info.Name, (typeof(V), value, target));
-                owner.checkedValues.Add(target, value);
+                owner.checkedValues?.Add(target, value);
             }
         }
 
@@ -100,12 +112,18 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
             var (_, target) = Resolve(member);
             var element = owner.Children(fields[member.Id]).Single(f => !f.IsMapKey);
             var clean = owner.CleanRows(member.Address);
+            Reader? reader = null;
             foreach (var (id, key, fieldsForRow, original) in rows.ValidationRows(clean))
             {
                 var row = target + "/" + StructureValidation.Escape(Convert.ToString(key, CultureInfo.InvariantCulture)!);
-                owner.addresses.Add(row, member.Address);
+                if (owner.cache == null) owner.addresses.Add(row, member.Address);
                 var count = owner.issues.Count;
-                new Reader(owner, typeof(V), element, row).Read(fieldsForRow);
+                // All rows in this table share the schema placement, but not their input values.
+                // 同じ表の列定義を再利用し、行ごとに入力を破棄する。
+                reader ??= new Reader(owner, typeof(V), element, row);
+                reader.path = row;
+                reader.values.Clear();
+                reader.Read(fieldsForRow);
                 if (original && count == owner.issues.Count) clean?.Add(id);
             }
         }

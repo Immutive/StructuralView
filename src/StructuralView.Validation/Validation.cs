@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Runtime.CompilerServices;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Diagnostics.CodeAnalysis;
@@ -43,7 +44,7 @@ public static class StructureValidation
         Walk(model, null, "$");
         return new(issues);
 
-        void Walk(object instance, StructureFieldInfo? parent, string path)
+        void Walk(object instance, StructureFieldInfo? parent, string path, StructureFieldInfo[]? columns = null)
         {
             if (!active.Add(instance)) throw new InvalidOperationException($"Cycle at {path}");
             var type = instance.GetType();
@@ -51,8 +52,8 @@ public static class StructureValidation
             bool AlreadyChecked(string target, object? value) =>
                 checkedValues != null && checkedValues.TryGetValue(target, out var prior) && RuleCache.SameInput(prior, value);
             var values = new Dictionary<string, (Type Type, object? Value, string Path)>();
-            var context = new ValidationContext(instance);
-            foreach (var field in schema.GetFields(parent))
+            ValidationContext? context = null;
+            foreach (var field in columns ?? schema.GetFields(parent))
             {
                 if (field.IsMapKey) continue;
                 if (!available.TryGetValue(field.MemberId ?? field.Id, out var member))
@@ -61,7 +62,7 @@ public static class StructureValidation
                 var declared = member is PropertyInfo prop ? prop.PropertyType : ((FieldInfo)member).FieldType;
                 var target = path + "/" + Escape(field.MemberId ?? field.Id);
                 values.Add(member.Name, (declared, value, target));
-                foreach (var attribute in member.GetCustomAttributes<ValidationAttribute>())
+                foreach (var attribute in Attributes(member))
                     if (!ValueOnly(attribute) || !AlreadyChecked(target, value))
                         Check(attribute, new ValidationContext(instance) { MemberName = member.Name }, value, target);
                 if (value is null || field.Kind == StructureFieldKind.Scalar) continue;
@@ -71,6 +72,7 @@ public static class StructureValidation
                     var element = schema.GetFields(field).Single(f => !f.IsMapKey);
                     if (element.Kind == StructureFieldKind.Repeated)
                         throw new NotSupportedException($"Nested collections need an explicit group at {target}");
+                    StructureFieldInfo[]? rowFields = null;
                     int index = 0;
                     foreach (var row in rows)
                     {
@@ -84,20 +86,22 @@ public static class StructureValidation
                         }
                         else if (field.Repetition == StructureRepeatKind.KeyedSequence)
                         {
-                            var identity = item.GetType().GetMembers().Single(m => m.IsDefined(typeof(StructureSchemaKeyAttribute)));
+                            var identity = Keys.GetValue(item.GetType(), static t =>
+                                t.GetMembers().Single(m => m.IsDefined(typeof(StructureSchemaKeyAttribute))));
                             key = (identity is PropertyInfo k ? k.GetValue(item) : ((FieldInfo)identity).GetValue(item))!;
                         }
                         if (item is not null && element.Kind == StructureFieldKind.Group)
-                            Walk(item, element, target + "/" + Escape(Convert.ToString(key, System.Globalization.CultureInfo.InvariantCulture)!));
+                            Walk(item, element, target + "/" + Escape(Convert.ToString(key, System.Globalization.CultureInfo.InvariantCulture)!),
+                                rowFields ??= schema.GetFields(element).ToArray());
                     }
                 }
             }
             EvaluateRules(type, values, issues, useGeneratedRules, rule =>
                 !rule.Members.All(name => values.TryGetValue(name, out var v) && AlreadyChecked(v.Path, v.Value)));
-            foreach (var attr in type.GetCustomAttributes<ValidationAttribute>())
-                Check(attr, context, instance, path);
+            foreach (var attr in Attributes(type))
+                Check(attr, context ??= new ValidationContext(instance), instance, path);
             if (instance is IValidatableObject validatable)
-                foreach (var result in validatable.Validate(context))
+                foreach (var result in validatable.Validate(context ??= new ValidationContext(instance)))
                     if (result is not null) Add(result, nameof(IValidatableObject), path);
             active.Remove(instance);
 
@@ -116,12 +120,41 @@ public static class StructureValidation
         }
     }
 
+    // Weak keys allow plugin assemblies to unload. Never share model values or mutable validators.
+    // 型に固有の情報のみを共有し、検証属性のインスタンスは呼び出しごとに取得する。
+    private static readonly ConditionalWeakTable<MemberInfo, AttributeFlags> Flags = new();
+    private sealed record AttributeFlags(bool Validates, bool Key, bool Generated);
+    internal static bool IsKey(MemberInfo member) => Metadata(member).Key;
+    internal static IEnumerable<ValidationAttribute> Attributes(MemberInfo member) =>
+        Metadata(member).Validates ? member.GetCustomAttributes<ValidationAttribute>() : Array.Empty<ValidationAttribute>();
+
+    private static AttributeFlags Metadata(MemberInfo member) => Flags.GetValue(member, static m =>
+        new(m.IsDefined(typeof(ValidationAttribute)), m.IsDefined(typeof(StructureSchemaKeyAttribute)),
+            m is Type t && t.IsDefined(typeof(GenerateStructureValidationAttribute), false)));
+
+    private static readonly ConditionalWeakTable<Type, Dictionary<string, MemberInfo>> MemberMaps = new();
+    private static readonly ConditionalWeakTable<Type, MemberInfo> Keys = new();
+    private static readonly ConditionalWeakTable<Type, Rule[]> Rules = new();
+    private sealed record Rule(MethodInfo Method, StructureRuleAttribute Attribute, ParameterInfo[] Parameters,
+        Lazy<Func<object?[], bool>?> Generated);
+
+    [RequiresUnreferencedCode("Preserve validation rule methods.")]
+    private static Func<object?[], bool>? Bridge(Type type, MethodInfo rule)
+    {
+        if (!Metadata(type).Generated) return null;
+        var bridge = type.GetMethod("__SVValidate_" + rule.Name,
+            BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+        if (bridge != null && !bridge.IsDefined(typeof(CompilerGeneratedAttribute)))
+            throw new InvalidOperationException($"Reserved validation method: {bridge.Name}");
+        return bridge?.CreateDelegate<Func<object?[], bool>>();
+    }
+
     [RequiresUnreferencedCode("Preserve schema members.")]
     internal static Dictionary<string, MemberInfo> Members(Type type) =>
-        type.GetMembers(BindingFlags.Public | BindingFlags.Instance)
+        MemberMaps.GetValue(type, static t => t.GetMembers(BindingFlags.Public | BindingFlags.Instance)
             .Where(m => m is FieldInfo || m is PropertyInfo { GetMethod.IsPublic: true } p && p.GetIndexParameters().Length == 0)
             .Where(m => !m.IsDefined(typeof(StructureSchemaIgnoreAttribute)))
-            .ToDictionary(m => m.GetCustomAttribute<StructureSchemaMemberIdAttribute>()?.Id ?? m.Name);
+            .ToDictionary(m => m.GetCustomAttribute<StructureSchemaMemberIdAttribute>()?.Id ?? m.Name));
 
     // Only built-in, context-free attributes may run before construction.
     // 元のモデルを候補としてカスタム属性に渡さない。
@@ -135,30 +168,44 @@ public static class StructureValidation
     [RequiresUnreferencedCode("Preserve validation rule methods.")]
     internal static void EvaluateRules(Type type,
         IReadOnlyDictionary<string, (Type Type, object? Value, string Path)> values,
-        List<StructureViolation> issues, bool useGeneratedRules, Func<StructureRuleAttribute, bool> include,
+        List<StructureViolation> issues, bool useGeneratedRules, Func<StructureRuleAttribute, bool>? include,
         RuleCache? cache = null, string path = "$")
     {
-        foreach (var rule in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
+        bool AllInputsAvailable(StructureRuleAttribute rule)
         {
-            if (rule.GetCustomAttribute<StructureRuleAttribute>() is not { } attr) continue;
-            var parameters = rule.GetParameters();
-            if (!include(attr)) continue;
+            for (int i = 0; i < rule.Members.Count; i++)
+                if (!values.ContainsKey(rule.Members[i])) return false;
+            return true;
+        }
+
+        var rules = Rules.GetValue(type, static t =>
+        {
+            var found = new List<Rule>();
+            foreach (var method in t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
+                if (method.GetCustomAttribute<StructureRuleAttribute>() is { } attribute)
+                    found.Add(new(method, attribute, method.GetParameters(), new(() => Bridge(t, method))));
+            return found.ToArray();
+        });
+        foreach (var (rule, attr, parameters, generated) in rules)
+        {
+            if (include != null ? !include(attr) : !AllInputsAvailable(attr)) continue;
             if (!rule.IsStatic || rule.IsGenericMethod || rule.ReturnType != typeof(bool) ||
-                attr.Members.Count == 0 || parameters.Length != attr.Members.Count ||
-                attr.Members.Where((name, i) => !values.TryGetValue(name, out var v) || v.Type != parameters[i].ParameterType).Any())
+                attr.Members.Count == 0 || parameters.Length != attr.Members.Count)
                 throw new InvalidOperationException($"Invalid StructureRule: {type}.{rule.Name}");
-            var args = attr.Members.Select(name => values[name].Value).ToArray();
+            var args = new object?[parameters.Length];
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                if (!values.TryGetValue(attr.Members[i], out var v) || v.Type != parameters[i].ParameterType)
+                    throw new InvalidOperationException($"Invalid StructureRule: {type}.{rule.Name}");
+                args[i] = v.Value;
+            }
             bool valid;
             if (cache == null || !cache.TryRead(path, rule, args, out valid))
             {
-                var bridge = useGeneratedRules && type.IsDefined(typeof(GenerateStructureValidationAttribute), false)
-                    ? type.GetMethod("__SVValidate_" + rule.Name,
-                        BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly) : null;
-                if (bridge != null && !bridge.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute)))
-                    throw new InvalidOperationException($"Reserved validation method: {bridge.Name}");
+                var bridge = useGeneratedRules ? generated.Value : null;
                 valid = bridge is null
                     ? (bool)rule.Invoke(null, BindingFlags.DoNotWrapExceptions, null, args, null)!
-                    : bridge.CreateDelegate<Func<object?[], bool>>()(args);
+                    : bridge(args);
                 cache?.Store(path, rule, args, valid);
             }
             if (!valid)

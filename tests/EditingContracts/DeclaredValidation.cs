@@ -125,6 +125,16 @@ internal static class DeclaredValidation
 
     public static async Task Run()
     {
+        var batch = BatchModel.StructureSchema.BeginEdit(new([new(7, -1), new(8, -2), new(9, 1)]));
+        batch.EnableValidation();
+        var batchRows = batch.Fields.Rows;
+        batchRows.ByKey(8).Value.SetInput("-", _ => (false, 0));
+        Require(batch.Validation!.Issues.Single().Targets.Single() == "$/Rows/7/Value",
+            "Invalid input must not reuse the preceding row value");
+        batchRows.ByKey(8).Value.Set(-3);
+        batch.Refresh();
+        Require(batch.Problems.Count == 2 && batch.Problems.Select(p => p.Target).Distinct().Count() == 2,
+            "One column definition, two distinct row addresses");
         await CleanRows();
         await RuleParity();
         var original = new Shipment(new(10, 20), [new(7, 1m, 1), new(8, 2m, 1)], 0, null);
@@ -243,8 +253,11 @@ internal sealed class Probe : IValidatableObject
 
 internal sealed class CheckCandidateAttribute : ValidationAttribute
 {
+    private bool used;
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
+        if (used) throw new Exception("Shared mutable validation attribute");
+        used = true;
         if (validationContext.ObjectInstance is not Probe p || !Equals(p.X, value))
             throw new Exception("Wrong instance");
         return p.X == 7 ? new ValidationResult("Custom") : ValidationResult.Success;

@@ -59,14 +59,33 @@ internal sealed class Cursor(Draft draft, DefinitionPath path, Cursor? parent = 
     // Member slots and session row IDs identify a target independently of its display position.
     internal string Address(int slot) => parent is null ? slot.ToString(System.Globalization.CultureInfo.InvariantCulture)
         : parent.Address(index) + "/" + slot.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    // Row cursors share a definition path. Cache labels on the table, never row addresses.
+    // 列定義は表内で共通。行のアドレスと表示言語は利用時に解決する。
+    private sealed record ColumnInfo(string Id, Func<System.Globalization.CultureInfo, string> Label);
+    private Dictionary<string, ColumnInfo?>? columns;
+
     internal EditMember? Describe(int slot, string id)
     {
         draft.Check();
+        var column = parent != null && ReferenceEquals(parent.Path, path) ? parent.Column(id) : Resolve(id);
+        return column is { } c ? new(c.Id, Address(slot), c.Label) : null;
+    }
+
+    private DefinitionPath Path => path;
+
+    private ColumnInfo? Column(string id)
+    {
+        columns ??= new();
+        if (!columns.TryGetValue(id, out var column)) columns.Add(id, column = Resolve(id));
+        return column;
+    }
+
+    private ColumnInfo? Resolve(string id)
+    {
         try
         {
             var field = draft.Context.Find(new([.. path.Steps, id]));
-            return new(field.Reference.FieldId.Value, Address(slot),
-                culture => field.GetDisplayName(new(culture, culture)));
+            return new(field.Reference.FieldId.Value, culture => field.GetDisplayName(new(culture, culture)));
         }
         catch (ArgumentException) { return null; } // Without removed this placement.
     }
