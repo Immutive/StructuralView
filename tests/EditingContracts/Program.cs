@@ -1,3 +1,4 @@
+using Immutive.StructuralView.Editing;
 using EditingDomain;
 using Immutive.StructuralView;
 
@@ -152,4 +153,89 @@ Check(many.TryBuild(out var moved, out _) && moved.Parcels[0].Quantity == 20 &&
     moved.Parcels[1].Quantity == 1, "Restore and move indexed rows");
 large.Revert(300);
 Check(!many.HasChanges, "Restore sequence");
+
+// #185: the trial editor applied the first cell before rejecting the second.
+// #185 の試作では最初のセルを反映した後に次のセルを拒否していた。
+var app = new ProductEditor();
+var grid = app.Session;
+var first = app.Bind(1, 7);
+var second = app.Bind(1, 8);
+var other = app.Bind(2, 7);
+var pair = new EditRange([[first.Price, first.Fee]]);
+var both = new EditRange([[first.Price, first.Fee], [second.Price, second.Fee]]);
+var p1 = grid.Fields.Depots.ByKey(1).Products;
+int refreshed = 0;
+grid.Changed += (_, _) => refreshed++;
+Check(pair.Copy() == "5\t1" && grid.Paste(pair, "8\t2") == PasteResult.Denied &&
+    pair.Copy() == "5\t1" && !grid.HasChanges && refreshed == 0, "185 initial denial");
+Check(grid.Paste(new([[first.Fee, first.Price]]), "2\t8") == PasteResult.Denied, "Reversed");
+Check(grid.Paste(both, "6\t1\r\n8\t2") == PasteResult.Denied &&
+    both.Copy() == "5\t1\r\n4\t2" && refreshed == 0, "Across rows");
+Check(grid.Paste(pair, "7\t2\r\n") == PasteResult.Applied && pair.Copy() == "7\t2" &&
+    refreshed == 1 && app.Bind(1, 7).Amount() == 9, "Retry");
+Check(!other.Price.Input("-") && app.Bind(2, 7).Price.Text == "-" && other.Amount() == 4,
+    "Invalid input in second view");
+var prior = refreshed;
+Check(grid.Paste(pair, "8\t2") == PasteResult.Denied && refreshed == prior &&
+    other.Price.IsInvalid && other.Price.Text == "-" && pair.Copy() == "7\t2", "Keep pending edits");
+grid.Revert();
+Check(grid.Paste(new([[first.Price]]), "8") == PasteResult.Applied && !first.Fee.Input("2") &&
+    first.Fee.Access.Focusable && first.Fee.Text == "1", "Price alone");
+grid.Revert();
+app.SetAccess(new(EditMode.Editable), false);
+Check(grid.Paste(pair, "8\t2") == PasteResult.Applied, "Unrestricted");
+grid.Revert();
+Check(grid.Paste(both, "7\t2\n9\t-") == PasteResult.Invalid && !grid.HasChanges && !grid.HasInvalidInput,
+    "Type mismatch");
+Check(grid.Paste(pair, "7\t101") == PasteResult.Invalid && grid.Paste(pair, "7") == PasteResult.Shape &&
+    grid.Paste(pair, "\"7\t2") == PasteResult.Shape && !grid.HasChanges, "Bounds");
+var filtered = app.Filter("P", 4).OrderByDescending(r => r.Amount()).ThenBy(r => r.Id).ToArray();
+Check(!grid.HasChanges && filtered.Length == 2, "Sort leaves storage intact");
+var frozen = new EditRange(filtered.Select(r => new[] { r.Price }));
+Check(grid.Paste(frozen, "1\n2") == PasteResult.Applied && !app.Filter("P", 4).Any() &&
+    first.Price.Text == "1" && second.Price.Text == "2" && other.Price.Text == "3", "Stable filtered targets");
+Check(app.Filter().GroupBy(r => r.Depot).First().Sum(r => r.Amount()) == 6m, "All-page total");
+app.SetAccess(new(EditMode.ReadOnly), true);
+Check(!first.Price.Input("5") && first.Price.Access.Focusable && pair.Copy() == "1\t1" &&
+    grid.Paste(pair, "6\t1") == PasteResult.Denied, "Read-only");
+app.SetAccess(new(EditMode.Disabled), true);
+Check(!first.Price.Access.Focusable && first.Price.Text == "1" && pair.Copy() == null, "Disabled");
+app.SetAccess(new(EditMode.Hidden), true);
+Check(first.Price.Text == null && !first.Price.IsChanged && !app.Filter().Any() && pair.Copy() == null &&
+    !await grid.CommitConfirmedAsync((_, _) => throw new Exception("Denied save")), "Hidden");
+app.SetAccess(new(EditMode.Editable, false), true);
+Check(first.Price.Text == "1" && first.Price.Input("9") && pair.Copy() == null, "Copy independent");
+grid.Revert();
+app.SetAccess(new(EditMode.Editable), true);
+var name = p1.ByKey(7).Name.Bind(() => app.Access, v => v, s => (true, s));
+var single = new EditRange([[name]]);
+foreach (var text in new[] { "a\tb", "x\r\ny", "a\"b", "", "=1+1", " @x", "'=x", "-1", "+x" })
+{
+    name.Input(text);
+    var tsv = single.Copy()!;
+    if (text == "=1+1") Check(tsv == "'=1+1", "Formula escape");
+    name.Input("X");
+    Check(grid.Paste(single, tsv) == PasteResult.Applied && name.Text == text, "TSV " + text);
+}
+var computed = p1.ByKey(7).Price.Bind(() => app.Access, v => (2 * v).ToString());
+Check(!computed.Input("5") && grid.Paste(new([[computed]]), "1") == PasteResult.Denied, "Computed");
+grid.Revert();
+p1.Add(new(9, "Bag", 10m, 2));
+var oldRange = new EditRange([[app.Bind(1, 9).Price]]);
+p1.Remove(9);
+p1.Add(new(9, "Box", 11m, 2));
+Check(grid.Paste(oldRange, "9") == PasteResult.Stale && oldRange.Copy() == null, "Reused key");
+p1.RevertAll();
+p1.Remove(7);
+p1.Remove(8);
+Check(grid.Problems.Any(p => p.Message == "count"), "Minimum");
+p1.RevertAll();
+for (int i = 20; i < 29; i++) p1.Add(new(i, "Pen", 5, 1));
+Check(grid.Problems.Any(p => p.Message == "count") && grid.Problems.Any(p => p.Message == "duplicate"),
+    "Maximum and duplicates");
+grid.Revert();
+first.Price.Input("501");
+Check(!await grid.CommitAsync((_, _) => throw new Exception("Warning")) &&
+    await grid.CommitConfirmedAsync((v, _) => Task.FromResult<Dispatch?>(v)) &&
+    grid.Paste(pair, "5\t1") == PasteResult.Stale, "Confirmed warning and expired view");
 Console.WriteLine("Editing contracts passed");

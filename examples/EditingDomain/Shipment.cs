@@ -41,3 +41,10 @@ public sealed class Label
     [StructureFactory]
     public static Label Replace(Label original, string text) => new(original.depot, text);
 }
+
+[GenerateStructureSchema("dispatch"), GenerateStructureEdits]
+public sealed record Dispatch(ImmutableArray<Depot> Depots);
+
+public sealed record Depot([property: StructureSchemaKey] int Id, ImmutableArray<Product> Products);
+
+public sealed record Product([property: StructureSchemaKey] int Id, string Name, decimal Price, int Fee);

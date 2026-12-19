@@ -1,5 +1,7 @@
 namespace Immutive.StructuralView.Editing;
 
+internal sealed class StaleEditException(string message) : InvalidOperationException(message);
+
 internal interface ISequence
 {
     ISequence Copy();
@@ -38,7 +40,7 @@ internal sealed class Draft(DefinitionContext context, Action notify)
 
     internal void Check(bool write = false)
     {
-        if (Expired) throw new InvalidOperationException("The edit belongs to a previous snapshot.");
+        if (Expired) throw new StaleEditException("The edit belongs to a previous snapshot.");
         if (write && Saving) throw new InvalidOperationException("Saving is in progress.");
     }
 

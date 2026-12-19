@@ -1,0 +1,190 @@
+@using EditingDomain
+@using Immutive.StructuralView.Editing
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IJSRuntime JS
+
+@{
+    var rows = Rows();
+    var window = rows.Skip(page * 2).Take(2);
+    var range = Range(rows);
+    var clipboard = range?.Copy();
+    var issues = editor.Session.Problems;
+}
+<section class="panel product-grid" id="product-grid">
+    <h2>@T("Products · linked views", "商品 · 複数ビューの連動")</h2>
+    <p>@T("At a price of 8 or more the fee becomes read-only. Try pasting 8 and 2 into the first row, then 7 and 2.",
+          "単価が 8 以上になると手数料は読み取り専用です。先頭行に 8 と 2、次に 7 と 2 を貼り付けてください。")</p>
+    <div class="grid-tools">
+        <label>@T("Mode", "操作モード")
+            <select id="grid-mode" value="@editor.Access.Mode" @onchange="ChangeMode">
+                <option value="Editable">@T("Edit", "編集")</option>
+                <option value="ReadOnly">@T("Read only", "読み取り専用")</option>
+                <option value="Disabled">@T("Disabled", "無効")</option>
+                <option value="Hidden">@T("Hidden", "非表示")</option>
+            </select>
+        </label>
+        <label><input type="checkbox" checked="@editor.Access.AllowCopy" @onchange="ChangeCopy" id="grid-copy" />
+            @T("Allow table copy", "表コピーを許可")</label>
+        <label><input type="checkbox" checked="@editor.LimitFee" id="grid-limit" @onchange="ChangeLimit" />
+            @T("Limit fee editing", "手数料の編集を制限")</label>
+    </div>
+    @if (editor.Access.Visible)
+    {
+        <div class="grid-tools">
+            <label>@T("Product", "商品") <input id="grid-search" @bind="filter" @bind:after="ResetPage" /></label>
+            <label>@T("Min price", "最低単価") <input type="number" min="0" @bind="minimum" @bind:after="ResetPage" /></label>
+            <label><input type="checkbox" @bind="sort" @bind:after="ResetPage" /> @T("Sort by amount", "金額順")</label>
+            <label><input type="checkbox" @bind="group" @bind:after="ResetPage" /> @T("Group by depot", "倉庫別")</label>
+        </div>
+        <div class="grid-scroll">
+            <table>
+                <thead><tr><th>#</th><th>@T("Product", "商品")</th><th>@T("Price", "単価")</th><th>@T("Fee", "手数料")</th><th>@T("Amount", "金額")</th></tr></thead>
+                <tbody>
+                @foreach (var part in window.GroupBy(r => group ? r.Depot : 0))
+                {
+                    @if (group)
+                    {
+                        <tr><th colspan="5">@T("Depot", "倉庫") @part.Key</th></tr>
+                    }
+                    @foreach (var row in part)
+                    {
+                        int index = Array.IndexOf(rows, row) + 1;
+                        string key = $"{row.Depot}-{row.Id}";
+                        <tr @key="key">
+                            <td>@index</td>
+                            <td><button disabled="@(!editor.Access.Focusable)" @onclick="() => selected = (row.Depot, row.Id)">@row.Name</button></td>
+                            <td class="@Highlight(index, true)">@Input(row.Price, $"price-{key}", row.Name + T(" price", " 単価"))</td>
+                            <td class="@Highlight(index, false)">@Input(row.Fee, $"fee-{key}", row.Name + T(" fee", " 手数料"))</td>
+                            <td>@row.Amount()</td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="grid-tools">
+            <button disabled="@(page == 0)" @onclick="() => page--">@T("Previous", "前へ")</button>
+            <button id="grid-next" disabled="@((page + 1) * 2 >= rows.Length)" @onclick="() => page++">@T("Next", "次へ")</button>
+            <strong>@T("Filtered total", "抽出結果の合計") <output id="grid-sum">@rows.Sum(r => r.Amount())</output></strong>
+            @{ var detail = editor.Bind(selected.Depot, selected.Id); }
+            <span>@T("Detail", "詳細") · @detail.Name @T("price", "単価")</span>
+            @Input(detail.Price, "grid-detail", T("Detail price", "詳細の単価"))
+        </div>
+        <div class="grid-tools">
+            <label>@T("First row", "開始行") <input id="grid-start" type="number" min="1" max="@rows.Length" @bind="start" /></label>
+            <label>@T("Last row", "終了行") <input id="grid-end" type="number" min="1" max="@rows.Length" @bind="end" /></label>
+            <label>@T("Columns", "列")
+                <select @bind="columns" id="grid-columns">
+                    <option value="both">@T("Price and fee", "単価と手数料")</option>
+                    <option value="price">@T("Price", "単価")</option>
+                    <option value="fee">@T("Fee", "手数料")</option>
+                </select>
+            </label>
+            <button id="grid-all" disabled="@(!editor.Access.CanCopy || rows.Length == 0)" @onclick="() => SelectAll(rows.Length)">
+                @T("Select all filtered rows", "抽出した全行を選択")
+            </button>
+        </div>
+        <label>@T("Focus here and press Ctrl+C or Ctrl+V for the selected range", "ここにフォーカスして選択範囲を Ctrl+C / Ctrl+V")
+            <textarea id="grid-clipboard" rows="1" disabled="@(!editor.Access.Focusable || range == null)"
+                      data-tsv="@clipboard" @onchange="e => Paste(range, e.Value?.ToString())"></textarea>
+        </label>
+        <p id="grid-result" role="status">@status</p>
+    }
+    @foreach (var issue in issues)
+    {
+        @if (issue.Target.Length != 0 && editor.Access.Focusable)
+        {
+            <button class="grid-error" @onclick="() => Reveal(issue.Target)">@Message(issue.Message)</button>
+        }
+        else { <p>@Message(issue.Message)</p> }
+    }
+    <div class="grid-tools">
+        <button id="grid-reset" @onclick="Reset">@T("Reset products", "商品を元に戻す")</button>
+        <button id="grid-save" disabled="@(!editor.Access.CanEdit || !editor.Session.HasChanges || issues.Any(i => !i.Warning))"
+                @onclick="Save">@(issues.Any() ? T("Accept warning and save", "警告を確認して保存") : T("Save products in memory", "商品をメモリに保存"))</button>
+    </div>
+</section>
+
+@code {
+    [Parameter] public bool Japanese { get; set; }
+    private readonly ProductEditor editor = new();
+    private string filter = "", columns = "both", status = "";
+    private decimal minimum;
+    private bool sort, group;
+    private int start = 1, end = 1, page;
+    private (int Depot, int Id) selected = (1, 7);
+    private string? focus;
+    private string T(string en, string ja) => Japanese ? ja : en;
+    private RenderFragment Input(EditCell cell, string id, string label) => @<input
+        id="@id" aria-label="@label" aria-invalid="@(cell.IsInvalid ? "true" : "false")"
+        class="@(cell.IsChanged ? "modified" : null)" disabled="@(!cell.Access.Focusable)"
+        readonly="@(!cell.Access.CanEdit)" value="@cell.Text"
+        @onchange="e => { status = string.Empty; cell.Input(e.Value?.ToString() ?? string.Empty); }" />;
+    private ProductEditor.Row[] Rows()
+    {
+        var query = editor.Filter(filter, minimum);
+        if (sort) query = query.OrderBy(r => r.Amount());
+        if (group) query = query.OrderBy(r => r.Depot);
+        return query.ToArray();
+    }
+    private EditRange? Range(ProductEditor.Row[] rows) =>
+        start < 1 || end < start || end > rows.Length ? null :
+        new(rows.Skip(start - 1).Take(end - start + 1).Select(r => columns switch
+        {
+            "price" => new[] { r.Price },
+            "fee" => new[] { r.Fee },
+            _ => new[] { r.Price, r.Fee }
+        }));
+    private string? Highlight(int i, bool price) =>
+        start <= i && i <= end && columns != (price ? "fee" : "price") ? "selected" : null;
+    private void SelectAll(int count) => (start, end) = (1, count);
+    private void ResetPage() => (start, end, page) = (1, 1, 0);
+    private void Reset() { editor.Session.Revert(); ResetPage(); status = ""; }
+    private void Paste(EditRange? range, string? value)
+    {
+        if (range == null || value == null) return;
+        status = editor.Session.Paste(range, value) switch
+        {
+            PasteResult.Applied => T("Pasted", "貼り付けました"),
+            PasteResult.Denied => T("Locked cell. Nothing pasted.", "編集不可のセルがあるため貼り付けませんでした。"),
+            PasteResult.Shape => T("Select a matching rectangle.", "同じ大きさの範囲を選択してください。"),
+            PasteResult.Stale => T("Select the cells again.", "範囲を選択し直してください。"),
+            _ => T("Invalid value. Nothing pasted.", "不正な値があるため貼り付けませんでした。")
+        };
+    }
+    private string Message(string key) => key switch
+    {
+        "high" => T("Check price above 500", "500 を超える単価を確認"),
+        "price" => T("Enter a price from 0 to 1000", "単価は 0〜1000 で入力"),
+        "fee" => T("Enter a fee from 0 to 100", "手数料は 0〜100 で入力"),
+        _ => T("Resolve the locked edit before saving", "保存前に編集制限を解除するか変更を取り消してください")
+    };
+    private void ChangeMode(ChangeEventArgs e) =>
+        editor.SetAccess(new(Enum.Parse<EditMode>(e.Value!.ToString()!), editor.Access.AllowCopy), editor.LimitFee);
+    private void ChangeCopy(ChangeEventArgs e) =>
+        editor.SetAccess(editor.Access with { AllowCopy = (bool)e.Value! }, editor.LimitFee);
+    private void ChangeLimit(ChangeEventArgs e) => editor.SetAccess(editor.Access, (bool)e.Value!);
+    private void Reveal(string target)
+    {
+        filter = "";
+        minimum = 0;
+        int i = Array.FindIndex(Rows(), r => target.EndsWith($"-{r.Depot}-{r.Id}", StringComparison.Ordinal));
+        if (i >= 0) { page = i / 2; focus = target; }
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focus is { } id) { focus = null; await JS.InvokeVoidAsync("focusProductCell", id); }
+    }
+    private Task Save() => editor.Session.CommitConfirmedAsync((v, _) => Task.FromResult<Dispatch?>(v));
+    protected override void OnInitialized() => editor.Session.Changed += Refresh;
+    private void Refresh(object? sender, EventArgs args) => _ = InvokeAsync(() =>
+    {
+        page = Math.Min(page, Math.Max(0, (Rows().Length - 1) / 2));
+        status = "";
+        StateHasChanged();
+    });
+    public void Dispose() => editor.Session.Changed -= Refresh;
+}

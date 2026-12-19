@@ -269,3 +269,18 @@ Use sealed classes with a matching public constructor, scalar fields, required g
 One writer serializes changes. Batch is synchronous and rolls back on exceptions in its callback. Changed runs on the notifying thread once per completed batch with writes, including programmatic updates. Dispatch UI work with InvokeAsync and unsubscribe on disposal. Save start and finish also notify. Keep handlers nonthrowing.
 
 Schema equality removes equivalent edits. SetInput retains invalid text separately from the last typed value. TryBuild reconstructs changed branches and accepts a predicate for expected domain exceptions. CommitAsync blocks writes while saving. Return the accepted model to advance the baseline and reacquire field handles. Returning null on conflict, cancellation by exception and failed saves preserve the draft.
+
+## Editing a filtered table
+
+[ProductEditor](../examples/EditingDomain/ProductEditor.cs) binds typed fields to cells. A table and a detail view share the draft, including malformed input. Capture both the depot and product keys. Filter and sort those rows with LINQ, compute totals before paging and construct an EditRange from the desired rows and columns. Changing view order leaves the saved order intact. See the [Blazor example](../site/Playground/ProductGrid.razor) and [contract tests](../tests/EditingContracts/Program.cs).
+
+| Mode | Visible | Focus and selection | Table copy | Direct input, paste and save of edits |
+|---|---|---|---|---|
+| Editable | Yes | Yes | If allowed | Yes |
+| ReadOnly | Yes | Yes | If allowed | No |
+| Disabled | Yes | No | No | No |
+| Hidden | No | No | No | No |
+
+Compose parent and cell policies with Restrict. Refresh the session after external changes. Retain pending values and errors while hidden. Filter summaries and messages before displaying them. ValidateWith supplies synchronous rules for the whole draft, including save authorization. Warnings require explicit confirmation. The application must enforce permissions at the data source, including changes during an asynchronous save. Raw fields are for trusted code. A table copy restriction cannot prevent users from transcribing visible text.
+
+The clipboard uses tab-separated text with doubled quotes and quoted multiline cells. Text resembling a formula is prefixed with an apostrophe. The importer recognizes this escape. Numeric formatting and parsing come from each binding. A selection must match the rectangle exactly. Paste checks all destinations before writing and again after staging the entire candidate. Rejection restores the previous draft without a change event. Keep policy, conversion and validation callbacks pure. Recreate ranges after saving.

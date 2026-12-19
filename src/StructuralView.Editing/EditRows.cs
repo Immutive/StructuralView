@@ -36,6 +36,14 @@ namespace Immutive.StructuralView.Editing
             return (Delta)(node.Sequence ??= new Delta(original.Count));
         }
 
+    /// <summary>Capture the current storage order before applying view-specific LINQ operations.</summary>
+    public IReadOnlyList<K> Keys()
+    {
+        var result = new K[Count];
+        for (var i = 0; i < result.Length; i++) result[i] = key(Read(IdAt(i)));
+        return result;
+    }
+
         public int Count => State?.Order.Count ?? original.Count;
         private int IdAt(int index) => State?.Order[index] ?? index;
         private T Read(int id) => id >= 0 ? original[id] : State!.Added[id];
@@ -43,7 +51,7 @@ namespace Immutive.StructuralView.Editing
         {
             if (id < 0 ? State?.Added.ContainsKey(id) != true :
                 id >= original.Count || State?.Deleted.Contains(id) == true)
-                throw new InvalidOperationException("Removed row");
+                throw new StaleEditException("Removed row");
         }
 
         private bool searched;

@@ -34,6 +34,21 @@
 <script>document.querySelector(".loading").hidden = false;</script>
 <script src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
 <script>
+window.focusProductCell = id => document.getElementById(id)?.focus();
+document.addEventListener("copy", event => {
+    if (event.target.id !== "grid-clipboard") return;
+    event.preventDefault();
+    const text = event.target.dataset.tsv;
+    if (text !== undefined) event.clipboardData.setData("text/plain", text);
+});
+document.addEventListener("paste", event => {
+    if (event.target.id !== "grid-clipboard") return;
+    event.preventDefault();
+    const pad = event.target;
+    pad.value = event.clipboardData.getData("text/plain");
+    pad.dispatchEvent(new Event("change", {bubbles: true}));
+    pad.value = "";
+});
 // Keep the example catalog in sync with the running application across deployments.
 // 更新前の利用例一覧がキャッシュに残っていても、実行中のアプリと同じ版を読む。
 window.structuralViewRevision = () => document.querySelector("#search")?.dataset.revision ?? "";

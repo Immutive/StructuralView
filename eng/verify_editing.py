@@ -37,6 +37,8 @@ def verify():
             directory = root / project
             directory.mkdir()
             shutil.copy(ROOT / file, directory)
+            if project == "Domain":
+                shutil.copy(ROOT / "examples/EditingDomain/ProductEditor.cs", directory)
             output = "Library" if project == "Domain" else "Exe"
             (directory / (project + ".csproj")).write_text(f"""<Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>{output}</OutputType>

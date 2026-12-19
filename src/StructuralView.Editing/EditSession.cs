@@ -2,6 +2,8 @@ using System.ComponentModel;
 
 namespace Immutive.StructuralView.Editing;
 
+public sealed record EditProblem(string Target, string Message, bool Warning = false);
+
 /// <summary>One serialized writer. Observers run on the notifying thread and own their subscriptions.</summary>
 public sealed class EditSession<T, TFields> where T : class
 {
@@ -33,6 +35,38 @@ public sealed class EditSession<T, TFields> where T : class
     public event EventHandler? Changed;
     private void Notify() => Changed?.Invoke(this, EventArgs.Empty);
     public void Revert() => Root.Revert();
+    private Func<TFields, IEnumerable<EditProblem>>? validate;
+    public IReadOnlyList<EditProblem> Problems => validate?.Invoke(Fields).ToArray() ?? [];
+
+    public void ValidateWith(Func<TFields, IEnumerable<EditProblem>> rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        draft.Check(true);
+        if (draft.Batching) throw new InvalidOperationException("Finish the batch before replacing rules.");
+        validate = rules;
+        Notify();
+    }
+
+    public void Refresh() => draft.Publish();
+
+    public PasteResult Paste(EditRange range, string text)
+    {
+        ArgumentNullException.ThrowIfNull(range);
+        ArgumentNullException.ThrowIfNull(text);
+        if (IsSaving) return PasteResult.Denied;
+        try
+        {
+            Batch(_ =>
+            {
+                range.Apply(draft, text);
+                if (Problems.Any(p => !p.Warning)) throw new EditRange.Rejected(PasteResult.Invalid);
+            });
+            return PasteResult.Applied;
+        }
+        catch (EditRange.Rejected e) { return e.Reason; }
+        catch (StaleEditException) { return PasteResult.Stale; }
+    }
+
 
     /// <summary>Coalesce synchronous writes. An exception restores the prior draft.</summary>
     public void Batch(Action<TFields> update)
@@ -77,8 +111,14 @@ public sealed class EditSession<T, TFields> where T : class
     }
 
     /// <summary>Return the accepted snapshot, or null on rejection or conflict.</summary>
-    public async Task<bool> CommitAsync(Func<T, CancellationToken, Task<T?>> save,
-        CancellationToken cancellationToken = default)
+    public Task<bool> CommitAsync(Func<T, CancellationToken, Task<T?>> save,
+        CancellationToken cancellationToken = default) => CommitCore(save, false, cancellationToken);
+
+    public Task<bool> CommitConfirmedAsync(Func<T, CancellationToken, Task<T?>> save,
+        CancellationToken cancellationToken = default) => CommitCore(save, true, cancellationToken);
+
+    private async Task<bool> CommitCore(Func<T, CancellationToken, Task<T?>> save,
+        bool confirmed, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(save);
         draft.Check(true);
@@ -89,7 +129,9 @@ public sealed class EditSession<T, TFields> where T : class
         try
         {
             Notify();
-            var accepted = await save(build(Root), cancellationToken);
+            var candidate = build(Root);
+            if (Problems.Any(p => !p.Warning || !confirmed)) return false;
+            var accepted = await save(candidate, cancellationToken);
             if (accepted is null) return false;
             draft.Expired = true;
             Original = accepted;

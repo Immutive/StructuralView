@@ -99,3 +99,5 @@ Cases 01–39 follow the [original inventory](https://github.com/Immutive/Struct
 To combine several operations in one application, [open a complete workflow](workflows.md).
 
 [Editing an immutable shipment](design.md) uses a separate model assembly. EditingContracts verifies programmatic updates, cancellation and persistence.
+
+[Edit a filtered table](design.md) in the Playground. Paste 8 and 2 into the first product to see both cells stay unchanged. Retry with 7 and 2 to update the detail and total together.
