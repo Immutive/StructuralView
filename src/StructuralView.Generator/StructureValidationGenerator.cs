@@ -68,6 +68,16 @@ public sealed class StructureValidationGenerator : IIncrementalGenerator
                 args[i] = "(" + value.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")args[" + i + "]!";
             }
             if (args.Any(a => a == null)) continue;
+            // The edit runtime can validate an unchanged immutable row without boxing its inputs.
+            // 未変更の行では、候補値の配列を作らず型付きのまま規則を呼ぶ。
+            if (type.IsSealed && type.GetMembers("__SVRow_" + method.Name).Length == 0 &&
+                names.All(n => SyntaxFacts.IsValidIdentifier((string)n.Value!)))
+            {
+                code.AppendLine("[global::System.Runtime.CompilerServices.CompilerGenerated]");
+                code.Append("private static bool __SVRow_").Append(method.Name)
+                    .Append("(@").Append(type.Name).Append(" row) => @").Append(method.Name).Append("(")
+                    .Append(string.Join(", ", names.Select(n => "row.@" + n.Value))).AppendLine(");");
+            }
             code.AppendLine("[global::System.Runtime.CompilerServices.CompilerGenerated]");
             code.Append("private static bool __SVValidate_").Append(method.Name)
                 .Append("(object?[] args) => @").Append(method.Name).Append("(")

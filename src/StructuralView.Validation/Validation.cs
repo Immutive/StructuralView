@@ -35,7 +35,8 @@ public static class StructureValidation
 
     [RequiresUnreferencedCode("Preserve model members, validation attributes and rule methods.")]
     internal static StructureValidationResult ValidateSnapshot<T>(StructureSchema<T> schema, T model,
-        bool useGeneratedRules, IReadOnlyDictionary<string, object?>? checkedValues)
+        bool useGeneratedRules, IReadOnlyDictionary<string, object?>? checkedValues,
+        Func<string, object, bool>? checkedRow = null)
     {
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(model);
@@ -46,6 +47,7 @@ public static class StructureValidation
 
         void Walk(object instance, StructureFieldInfo? parent, string path, StructureFieldInfo[]? columns = null)
         {
+            if (columns != null && checkedRow?.Invoke(path, instance) == true) return;
             if (!active.Add(instance)) throw new InvalidOperationException($"Cycle at {path}");
             var type = instance.GetType();
             var available = Members(type);
@@ -163,6 +165,53 @@ public static class StructureValidation
         attribute is RequiredAttribute or RangeAttribute or RegularExpressionAttribute or StringLengthAttribute
             or MinLengthAttribute or MaxLengthAttribute or LengthAttribute;
 
+    [RequiresUnreferencedCode("Preserve validation rule methods.")]
+    private static Rule[] RulesFor(Type type) => Rules.GetValue(type, static t =>
+    {
+        var found = new List<Rule>();
+        foreach (var method in t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
+            if (method.GetCustomAttribute<StructureRuleAttribute>() is { } attribute)
+                found.Add(new(method, attribute, method.GetParameters(), new(() => Bridge(t, method))));
+        return found.ToArray();
+    });
+
+    // Select the entire row or fall back. Never bypass attributes, projections or instance validation.
+    // 属性、項目の除外、インスタンス検証がある場合は通常の訪問処理を使用する。
+    [RequiresUnreferencedCode("Preserve generated row validation methods.")]
+    internal static Action<V, string, List<StructureViolation>>? RowPlan<V>(IEnumerable<StructureFieldInfo> columns)
+    {
+        var type = typeof(V);
+        if (!type.IsSealed || !Metadata(type).Generated || Metadata(type).Validates ||
+            typeof(IValidatableObject).IsAssignableFrom(type)) return null;
+        var members = Members(type);
+        var ids = new Dictionary<string, string>();
+        foreach (var column in columns)
+        {
+            if (column.Kind != StructureFieldKind.Scalar || column.MemberId is not { } id ||
+                !members.TryGetValue(id, out var member) || Metadata(member).Validates ||
+                !ids.TryAdd(member.Name, "/" + Escape(id))) return null;
+        }
+        if (ids.Count != members.Count) return null;
+        var checks = new List<(Func<V, bool> Test, string Code, StructureRuleAttribute Rule, string[] Paths)>();
+        foreach (var rule in RulesFor(type))
+        {
+            var method = type.GetMethod("__SVRow_" + rule.Method.Name,
+                BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (method == null || !method.IsDefined(typeof(CompilerGeneratedAttribute)) ||
+                !rule.Attribute.Members.All(ids.ContainsKey)) return null;
+            checks.Add((method.CreateDelegate<Func<V, bool>>(), rule.Attribute.Code ?? rule.Method.Name,
+                rule.Attribute, rule.Attribute.Members.Select(name => ids[name]).ToArray()));
+        }
+        if (checks.Count == 0) return null;
+        return (row, path, issues) =>
+        {
+            foreach (var (test, code, rule, paths) in checks)
+                if (!test(row))
+                    issues.Add(new(code, rule.ErrorMessage ?? code,
+                        Array.AsReadOnly(paths.Select(p => path + p).ToArray()), rule.Warning));
+        };
+    }
+
     // Rule evaluation consumes typed values only. No model instance is needed.
     // 項目間ルールは型と値だけで判定し、モデルの構築を必要としない。
     [RequiresUnreferencedCode("Preserve validation rule methods.")]
@@ -178,14 +227,7 @@ public static class StructureValidation
             return true;
         }
 
-        var rules = Rules.GetValue(type, static t =>
-        {
-            var found = new List<Rule>();
-            foreach (var method in t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
-                if (method.GetCustomAttribute<StructureRuleAttribute>() is { } attribute)
-                    found.Add(new(method, attribute, method.GetParameters(), new(() => Bridge(t, method))));
-            return found.ToArray();
-        });
+        var rules = RulesFor(type);
         foreach (var (rule, attr, parameters, generated) in rules)
         {
             if (include != null ? !include(attr) : !AllInputsAvailable(attr)) continue;

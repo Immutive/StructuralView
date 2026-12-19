@@ -11,15 +11,35 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
 {
     private readonly RuleCache? cache = rules;
     private readonly Dictionary<string, string> addresses = new();
-    private readonly Dictionary<string, object?>? checkedValues = rules is null ? new() : null;
+    private Dictionary<string, object?>? checkedValues = rules is null ? new() : null;
     private readonly List<StructureViolation> issues = [];
+    private Dictionary<string, (object Model, IEditFields Fields, Reader Reader)>? originals;
 
     [RequiresUnreferencedCode("Preserve validation metadata.")]
     internal void Read(IEditFields fields) => new Reader(this, typeof(T), null, "$").Read(fields);
 
     [RequiresUnreferencedCode("Preserve validation metadata.")]
-    internal void Complete(T candidate) =>
-        issues.AddRange(StructureValidation.ValidateSnapshot(schema, candidate, true, checkedValues).Issues);
+    internal void Complete(T candidate)
+    {
+        // A factory may replace a row. Recover its original inputs for the normal post-build comparison.
+        // ファクトリが行を置換した場合は元の値を読み、通常の構築後検証で照合する。
+        bool Checked(string path, object row)
+        {
+            if (originals == null || !originals.TryGetValue(path, out var original)) return false;
+            if (ReferenceEquals(row, original.Model)) return true;
+            original.Reader.Capture(original.Fields, path);
+            return false;
+        }
+        issues.AddRange(StructureValidation.ValidateSnapshot(schema, candidate, true, checkedValues, Checked).Issues);
+        ReleaseInputs();
+    }
+
+    // A rejected commit retains diagnostics until the next edit, not per-row bindings.
+    internal void ReleaseInputs()
+    {
+        originals = null;
+        checkedValues = null;
+    }
 
     internal StructureValidationResult Result => new(issues);
 
@@ -47,6 +67,13 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
         // 構築後の検証がないプレビューでは、違反のある行だけアドレスを残す。
         private readonly Dictionary<string, string> targets = owner.cache == null ? owner.addresses : new();
 
+        internal void Capture(IEditFields source, string row)
+        {
+            path = row;
+            values.Clear();
+            source.Visit(this);
+        }
+
         internal void Read(IEditFields source)
         {
             int before = owner.issues.Count;
@@ -55,12 +82,15 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
             // 変換できない値に依存する規則は保留し、計算項目は構築後に検証する。
             StructureValidation.EvaluateRules(type, values, owner.issues, true,
                 include: null, owner.cache, path);
-            if (owner.cache != null)
-            {
-                if (owner.issues.Count != before)
-                    foreach (var target in targets) owner.addresses.Add(target.Key, target.Value);
-                targets.Clear();
-            }
+            FinishTargets(before);
+        }
+
+        private void FinishTargets(int before)
+        {
+            if (owner.cache == null) return;
+            if (owner.issues.Count != before)
+                foreach (var target in targets) owner.addresses.Add(target.Key, target.Value);
+            targets.Clear();
         }
 
         private (MemberInfo Member, string Path) Resolve(EditMember field)
@@ -113,6 +143,9 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
             var element = owner.Children(fields[member.Id]).Single(f => !f.IsMapKey);
             var clean = owner.CleanRows(member.Address);
             Reader? reader = null;
+            Func<F, V>? model = null;
+            Action<V, string, List<StructureViolation>>? validate = null;
+            bool planned = false;
             foreach (var (id, key, fieldsForRow, original) in rows.ValidationRows(clean))
             {
                 var row = target + "/" + StructureValidation.Escape(Convert.ToString(key, CultureInfo.InvariantCulture)!);
@@ -121,6 +154,34 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
                 // All rows in this table share the schema placement, but not their input values.
                 // 同じ表の列定義を再利用し、行ごとに入力を破棄する。
                 reader ??= new Reader(owner, typeof(V), element, row);
+                if (original && !planned)
+                {
+                    planned = true;
+                    var accessor = typeof(F).GetMethod("__SVOriginal",
+                        BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly, Type.EmptyTypes);
+                    if (accessor?.ReturnType == typeof(V) && accessor.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute)))
+                    {
+                        validate = StructureValidation.RowPlan<V>(reader.fields.Values);
+                        if (validate != null) model = accessor.CreateDelegate<Func<F, V>>();
+                    }
+                }
+                if (original && model != null)
+                {
+                    var item = model(fieldsForRow);
+                    validate!(item, row, owner.issues);
+                    if (owner.issues.Count != count)
+                    {
+                        reader.Capture(fieldsForRow, row);
+                        reader.FinishTargets(count);
+                    }
+                    else
+                    {
+                        clean?.Add(id);
+                        if (owner.cache == null)
+                            (owner.originals ??= new()).Add(row, (item!, fieldsForRow, reader));
+                    }
+                    continue;
+                }
                 reader.path = row;
                 reader.values.Clear();
                 reader.Read(fieldsForRow);

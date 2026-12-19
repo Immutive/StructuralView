@@ -273,6 +273,8 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 
 編集中は、依存する入力が同じと判定できた static ルールの真偽を再利用します。変換に失敗した入力に依存する規則だけを保留します。外部条件を変更したら `Refresh()` を呼びます。[検証テスト](../tests/EditingContracts/DeclaredValidation.cs)で結果を全件評価と照合できます。`dotnet run -c Release --project tests/EditingContracts -f net10.0 -- --measure-validation` で 1 行の変更、全件評価、50 行の貼り付けを個別に計測できます。
 
+行の型にも `GenerateStructureValidation` を付けると、生成されたエディターは未変更の行を型付きのまま検証できます。対象は、すべての列が単一値で、検証属性や `IValidatableObject` がなく、すべての規則を生成できる場合です。編集中の行は候補値で検証します。貼り付けと保存では全行を検証し、ファクトリが行を置き換えた場合は構築後の値も照合します。
+
 ## 不変の出荷データを編集する
 
 モデルのプロジェクトで Immutive.StructuralView と Immutive.StructuralView.Editing を参照し、GenerateStructureSchema と併せて GenerateStructureEdits を指定します。指定した型だけに専用の編集コードを生成します。従来の読み取り API と依存関係は維持されます。[モデル](../examples/EditingDomain/Shipment.cs)、[利用側](../tests/EditingContracts/Program.cs)、[Blazor 画面](../site/Playground/EditingDemo.razor) を参照してください。

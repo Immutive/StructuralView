@@ -123,8 +123,36 @@ internal static class DeclaredValidation
         }
     }
 
+    private static async Task OriginalRows()
+    {
+        var session = RewriteBatch.StructureSchema.BeginEdit(new([new(7, 1), new(8, 2)], false));
+        session.EnableValidation();
+        var first = session.Fields.Rows.ByKey(7).Value;
+        first.Set(-1);
+        var target = session.Problems.Single().Target;
+        first.Revert();
+        session.Fields.Rewrite.Set(true);
+        BatchRow.Checks = 0;
+        Require(!await session.CommitAsync((_, _) => throw new Exception("Invalid replacement saved")) &&
+            session.Problems.Single().Target == target && target.Length > 0 && BatchRow.Checks == 3,
+            "Revalidate a replacement row and preserve its address");
+
+        var cases = WindowTable.StructureSchema.BeginEdit(new([new(2, 3, 2), new(1, 5, 5)]));
+        cases.EnableValidation();
+        Require(cases.Validation!.Issues.SelectMany(x => x.Targets).SequenceEqual(
+            new[] { "$/Rows/2/Start", "$/Rows/2/End", "$/Rows/1/Start", "$/Rows/1/End" }) &&
+            cases.Problems.Select(x => x.Target).Distinct().Count() == 4 &&
+            cases.Problems.All(x => x.Warning && x.Code == "Interval" && x.Message == "Order"),
+            "Original rows preserve warning order, both targets and addresses");
+
+        var ranged = RangedTable.StructureSchema.BeginEdit(new([new(1, 0)]));
+        ranged.EnableValidation();
+        Require(ranged.Validation!.Issues is [{ Code: "RangeAttribute" }], "Keep attribute validation");
+    }
+
     public static async Task Run()
     {
+        await OriginalRows();
         var batch = BatchModel.StructureSchema.BeginEdit(new([new(7, -1), new(8, -2), new(9, 1)]));
         batch.EnableValidation();
         var batchRows = batch.Fields.Rows;
@@ -267,7 +295,10 @@ internal sealed class CheckCandidateAttribute : ValidationAttribute
 [GenerateStructureSchema("batch-probe"), GenerateStructureEdits]
 internal sealed record BatchModel(System.Collections.Immutable.ImmutableArray<BatchRow> Rows);
 
-internal sealed record BatchRow([property: StructureSchemaKey] int Id, int Value)
+#if !REFLECTION_ROWS
+[GenerateStructureValidation]
+#endif
+internal sealed partial record BatchRow([property: StructureSchemaKey] int Id, int Value)
 {
     internal static int Checks;
     [StructureRule(nameof(Value))]
@@ -284,4 +315,32 @@ internal sealed partial record Limits(int Start, int End, int Count)
 
     [StructureRule(nameof(Count))]
     private static bool Positive(int count) { CountCalls++; return count > 0; }
+}
+
+[GenerateStructureSchema("rewrite-batch"), GenerateStructureEdits]
+internal sealed record RewriteBatch(System.Collections.Immutable.ImmutableArray<BatchRow> Rows, bool Rewrite)
+{
+    [StructureFactory]
+    public static RewriteBatch Build(RewriteBatch original, System.Collections.Immutable.ImmutableArray<BatchRow> rows,
+        bool rewrite) => new(rewrite ? rows.SetItem(0, new(7, -1)) : rows, rewrite);
+}
+
+[GenerateStructureSchema("window-table"), GenerateStructureEdits]
+internal sealed record WindowTable(System.Collections.Immutable.ImmutableArray<WindowRow> Rows);
+
+[GenerateStructureValidation]
+internal sealed partial record WindowRow([property: StructureSchemaKey] int Id, int Start, int End)
+{
+    [StructureRule(nameof(Start), nameof(End), Warning = true, Code = "Interval", ErrorMessage = "Order")]
+    private static bool Ordered(int start, int end) => start < end;
+}
+
+[GenerateStructureSchema("ranged-table"), GenerateStructureEdits]
+internal sealed record RangedTable(System.Collections.Immutable.ImmutableArray<RangedRow> Rows);
+
+[GenerateStructureValidation]
+internal sealed partial record RangedRow([property: StructureSchemaKey] int Id, [property: Range(1, 10)] int Value)
+{
+    [StructureRule(nameof(Value))]
+    private static bool Valid(int value) => value >= 0;
 }

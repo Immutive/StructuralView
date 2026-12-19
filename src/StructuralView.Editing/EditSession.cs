@@ -265,6 +265,7 @@ public sealed partial class EditSession<T, TFields> where T : class
             var check = readValidation?.Invoke(false);
             if (check != null && Combine(check).Any(Blocks))
             {
+                check.ReleaseInputs();
                 completed = (draft, draft.Revision, check);
                 return false;
             }

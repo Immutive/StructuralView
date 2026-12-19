@@ -74,6 +74,12 @@ public sealed partial class StructureSchemaGenerator
             }
 
             b.AppendLine($"public sealed class Fields{n} : {Api}Editing.IEditFields {{ private readonly {Api}Editing.EditScope<{owner}> scope; internal Fields{n}({Api}Editing.EditScope<{owner}> source) => scope = source;");
+            if (parameters.Length == node.Members.Count && node.Members.All(m => m.Kind is Kind.Scalar or Kind.Flags) &&
+                node.Members.All(m => m.Symbol.Name != "__SVOriginal") && Attribute(type, "GenerateStructureValidation") != null)
+            {
+                b.AppendLine("[global::System.Runtime.CompilerServices.CompilerGenerated]");
+                b.AppendLine($"private {owner} __SVOriginal() => scope.Original;");
+            }
             b.AppendLine("public void Revert() => scope.Revert();");
             b.AppendLine("public bool HasChanges => scope.HasChanges;");
             var args = new Dictionary<Member, string>();
