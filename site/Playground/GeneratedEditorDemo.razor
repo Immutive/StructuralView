@@ -80,8 +80,22 @@
         }
         else
         {
+            var tracked = large.Fields.Parcels.ByKey(trackedId);
             <label><input id="large-query" type="checkbox" @bind="highest" /> @L("Prices from 5001, highest first", "単価 5001 以上を降順で表示")</label>
-            <StructureEditor Session="@large" Layout="@LargeLayout()" OnCommit="@SavePage" Language="@Language" Culture="@Numbers" />
+            <div class="sv-actions">
+                <label>@L("Track parcel", "追跡する荷物")
+                    <input type="number" min="1" max="10000" id="parcel-id" @bind:get="trackedId" @bind:set="(int id) => trackedId = Math.Clamp(id, 1, 10000)" />
+                </label>
+                <span>@L("Last valid subtotal", "有効な入力での小計")
+                    <output id="parcel-total">@(tracked.Price.Value * tracked.Quantity.Value)</output>
+                </span>
+                <button id="parcel-add" disabled="@(locked || large.IsSaving || tracked.Quantity.InvalidText != null || tracked.Quantity.Value >= 999)"
+                        @onclick="AddOne">@L("Add one unit", "数量を 1 増やす")</button>
+                <label><input id="parcel-lock" type="checkbox" @bind="locked" />
+                    @L("Read-only shipment", "出荷データを読み取り専用にする")</label>
+            </div>
+            <StructureEditor Session="@large" Layout="@LargeLayout()" OnCommit="@SavePage" ProblemText="@TranslateProblem"
+                             Language="@Language" Culture="@Numbers" />
             <label><input id="auto-reject" type="checkbox" @bind="reject" /> @L("Simulate a failed save", "保存失敗を再現")</label>
         }
     </details>
@@ -94,7 +108,11 @@
     private int minimumQuantity;
     private decimal minimumPrice;
     private void OrdersChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
-    public void Dispose() => deliveries.Changed -= OrdersChanged;
+    public void Dispose()
+    {
+        deliveries.Changed -= OrdersChanged;
+        if (large != null) large.Changed -= OrdersChanged;
+    }
     private EditMode addressMode = EditMode.Editable;
     private bool hideSite, restrictSite;
     private readonly EditSession<Deliveries, DeliveriesStructureEditing.Fields0> deliveries =
@@ -125,19 +143,32 @@
         }.Field(address.Site, new(Order: -1))
          .Field(address.Floor, new(Group: L("Building", "建物")));
     }
-    private bool highest;
+    private bool highest, locked;
+    private int trackedId = 10000;
+    private void AddOne()
+    {
+        if (large == null || locked || large.IsSaving) return;
+        var quantity = large.Fields.Parcels.ByKey(trackedId).Quantity;
+        if (quantity.InvalidText == null && quantity.Value < 999) quantity.Set(quantity.Value + 1);
+    }
     private EditorLayout<Shipment> LargeLayout() => new()
     {
         Tabs = false, PageSize = 50,
+        Access = locked ? _ => new(EditMode.ReadOnly) : null,
         RowViews = highest ? [large!.RowView(f => f.Parcels, r => r.Price.Value, descending: true,
             filter: r => r.Price.Value >= 5001)] : []
     };
     private EditSession<Shipment, ShipmentStructureEditing.Fields0>? large;
     private bool reject;
-    private void Load() => large = Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20),
-        [.. Enumerable.Range(1, 10000).Select(i => new Parcel(i, i, 1))], 0m, "Box"));
+    private void Load()
+    {
+        large = Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20),
+            [.. Enumerable.Range(1, 10000).Select(i => new Parcel(i, i, 1))], 0m, "Box"));
+        CheckWindow(large);
+        large.Changed += OrdersChanged;
+    }
     private Task<Shipment?> SavePage(Shipment value, CancellationToken token) =>
-        Task.FromResult<Shipment?>(reject ? null : value);
+        Task.FromResult<Shipment?>(reject || locked ? null : value);
     private EditMode mode = EditMode.Editable;
     private readonly DeliveryOptions initial = new(false, Service.Economy, new(2026, 12, 20), null, Handling.Fragile);
     private readonly EditSession<Shipment, ShipmentStructureEditing.Fields0> session =
@@ -149,9 +180,11 @@
     {
         ja = Japanese;
         deliveries.Changed += OrdersChanged;
-        session.ValidateWith(f => f.Window.Start.Value >= f.Window.End.Value
-            ? [f.Window.End.Problem("interval")] : []);
+        CheckWindow(session);
     }
+    private static void CheckWindow(EditSession<Shipment, ShipmentStructureEditing.Fields0> edit) =>
+        edit.ValidateWith(f => f.Window.Start.Value >= f.Window.End.Value
+            ? [f.Window.End.Problem("interval")] : []);
     private string TranslateProblem(EditProblem problem) => problem.Message == "interval"
         ? L("End must follow start", "終了は開始より後に指定してください") : problem.Message;
     private static Task<Shipment?> Accept(Shipment value, CancellationToken token) => Task.FromResult<Shipment?>(value);

@@ -116,3 +116,5 @@ In the same example, select two rows of prices and quantities. Paste 12 and 3, t
 Open Tokyo · HQ in the [address column](design.md#open-details-from-a-group-column) and change the floor from 2 to 4. One change appears even though the city and site stay the same. Move order 7 to the end. The open address still belongs to order 7.
 
 [Share the query](design.md#share-a-row-query-across-views) across pages. Sort by descending price and paste 5 and 30 into orders 8 and 7. Order 7 moves to the top and the total becomes 40.
+
+In the [10,000 parcels example](../site/Playground/GeneratedEditorDemo.razor), choose “Prices from 5001, highest first” and paste 31 and 42 into the first two prices. Both rows leave the table. Add one unit to tracked parcel 10000 and its subtotal becomes 62. Read-only mode blocks editing in both views and prevents saving. Unlock the shipment, review three changes and download the report. After a simulated failure, turn off the simulation and retry. Resetting a subsequent edit restores the subtotal of 62. This example saves in page memory.
