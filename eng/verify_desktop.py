@@ -8,6 +8,8 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from editing_packages import EDITING_PACKAGES
+
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "examples/DesktopPlayground"
 
@@ -17,7 +19,7 @@ def verify():
         root = Path(folder)
         feed = root / "feed"
         feed.mkdir()
-        for name in ("StructuralView", "StructuralView.Editing", "StructuralView.WinForms", "StructuralView.Wpf"):
+        for name in (*EDITING_PACKAGES, "StructuralView.WinForms", "StructuralView.Wpf"):
             subprocess.run(["dotnet", "pack", ROOT / "src" / name, "-c", "Release", "-o", feed, "-m:1"],
                            cwd=ROOT, check=True)
         for name in ("WinForms", "Wpf"):

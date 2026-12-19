@@ -8,6 +8,8 @@ import sys
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from editing_packages import EDITING_PACKAGES
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -16,7 +18,7 @@ def verify():
         root = Path(tmp)
         feed = root / "feed"
         feed.mkdir()
-        for name in ("StructuralView", "StructuralView.Validation", "StructuralView.Editing", "StructuralView.Blazor"):
+        for name in (*EDITING_PACKAGES, "StructuralView.Blazor"):
             subprocess.run(["dotnet", "pack", ROOT / "src" / name, "-c", "Release", "-o", feed,
                             "-m:1"], cwd=ROOT, check=True)
         package, = feed.glob("Immutive.StructuralView.Editing.*.nupkg")
