@@ -1,4 +1,5 @@
 import os
+from linked_perf import measure
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -36,6 +37,11 @@ with sync_playwright() as driver:
         column(0, "Price").fill("7")
         expect(detail).to_have_value("7")
         detail.fill("1e-")
+        click("#widget")
+        expect(find("#detail .plus")).to_be_disabled()
+        expect(find("tbody .price-stepper")).to_have_count(25)
+        expect(find('[data-field="Handling"] .price-stepper')).to_have_count(0)
+        expect(detail).to_have_value("1e-")
         click("#cards")
         click("#layout")
         click("#highlight")
@@ -47,11 +53,26 @@ with sync_playwright() as driver:
         click("#lang")
         click("#layout")
         click("#highlight")
+        click("#widget")
+        expect(find("#detail .price-stepper")).to_have_count(0)
+        expect(detail).to_have_value("1e-")
         click("#detail .undo")
         expect(column(0, "Price")).to_have_value("5")
         expect(detail).to_have_value("5")
         expect(find("#sum")).to_have_text("262.50")
         click("#cards")
+        click("#widget")
+        click("#detail .plus")
+        expect(column(0, "Price")).to_have_value("6")
+        expect(find("#sum")).to_have_text("263.50")
+        click('[data-row="0"] .minus')
+        expect(detail).to_have_value("5")
+        detail.fill("1000000")
+        expect(column(0, "Price")).to_have_attribute("aria-invalid", "true")
+        click("#review")
+        expect(find("#save")).to_be_disabled()
+        click("#tab-Products")
+        click("#detail .undo")
         find("#sort").select_option("id")
         expect(find("[data-row]").first).to_have_attribute("data-row", "49")
         expect(find("#tab-Products")).not_to_contain_text("✎")
@@ -82,6 +103,7 @@ with sync_playwright() as driver:
         click("#raise")
         expect(column(49, "Price")).to_have_value("11")
         expect(find("#sum")).to_have_text("34.00")
+        expect(find("#detail .price-stepper input")).to_have_value("11")
         shot("linked")
         click("#copy-grid")
         expect(find("#clipboard-status")).to_have_text("Copied")
@@ -149,6 +171,8 @@ with sync_playwright() as driver:
         click("#tab-Products")
         expect(find('[data-field="Name"]')).to_have_count(0)
         expect(find("#add")).to_have_count(0)
+        click("#widget")
+        expect(find("tbody .price-stepper")).to_have_count(25)
         expect(column(0, "Handling")).to_have_count(0)
         paste(0, "Price", "42\t99")
         expect(find("#clipboard-status")).to_contain_text("rejected")
@@ -161,6 +185,7 @@ with sync_playwright() as driver:
         assert page.evaluate("navigator.clipboard.readText()").splitlines() == ["0.25"] * 50
         click("#review")
         expect(find("#diff")).not_to_contain_text("SKU-")
+        measure(page, origin)
         assert not errors, errors
         print("PASS GRID: clipboard / rejection / stable IDs / sort / group / filters / linked edits")
     except Exception:

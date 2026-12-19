@@ -41,3 +41,31 @@ Set(row, nameof(Line.Quantity), "3");
 var line = draft.Build().Lines[0];
 Check(line.Quantity == 3 && decimal.GetBits(line.UnitPrice).SequenceEqual(decimal.GetBits(5m)), "Mixed edit");
 Console.WriteLine("Separate consumer, stale views, equivalent and mixed edits passed.");
+
+// Managed allocations of the selection and sum only, excluding Blazor and DOM work.
+foreach (int count in new[] { 50, 10000 })
+{
+    var data = new OrderDraft(new Order(new(0), Enumerable.Range(1, count).Select(i => new Line(i, 5m, 1)).ToArray()));
+    var view = new TableView<Line>();
+    foreach (var mode in new[] { "table", "linked", "grouped" })
+    {
+        var bytes = new long[30];
+        for (int i = -5; i < bytes.Length; ++i)
+        {
+            var value = 1 + (i + 5) % 4;
+            Set(data.Lines().At(0), nameof(Line.UnitPrice), value.ToString());
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            var table = data.Lines();
+            if (mode != "table")
+            {
+                var result = view.Select(table, x => x.Id > 0, mode == "grouped" ? x => x.Id : null,
+                    false, mode == "grouped" ? x => x.UnitPrice.ToString() : null);
+                Check(result.Count == count && view.Items.Sum(x => x.Subtotal) == 5m * (count - 1) + value,
+                    "Stale total");
+            }
+            if (i >= 0) bytes[i] = GC.GetAllocatedBytesForCurrentThread() - start;
+        }
+        Array.Sort(bytes);
+        Console.WriteLine($"LINK rows={count} mode={mode} selection_alloc_median_B={(bytes[14]+bytes[15])/2}");
+    }
+}

@@ -5,7 +5,7 @@
 @using Microsoft.AspNetCore.Components
 
 <AutoEditor TitleJa="配送設定" TitleEn="Store settings" DefaultLayout="DefaultLayout" Alternate="Layout" Model="Model"
-            ColumnPolicy="Policy" AllowRows="@(!Restricted)" SelectRows="SelectRows" RevealAll="ClearFilters">
+            InputTemplate="ChooseInput" ColumnPolicy="Policy" AllowRows="@(!Restricted)" SelectRows="SelectRows" RevealAll="ClearFilters">
     <FieldTemplate Context="field">
         @if (cards && field.Path.EndsWith("/Price", StringComparison.Ordinal))
         {
@@ -21,6 +21,7 @@
             bool ja = grid.Japanese;
         }
         <div class="tools queries">
+            <button id="widget" aria-pressed="@(stepper ? "true" : "false")" @onclick="() => stepper = !stepper">@(ja ? "単価の増減ボタン" : "Price stepper")</button>
             <button id="cards" aria-pressed="@(cards ? "true" : "false")" @onclick="() => cards = !cards">@(ja ? "単価の装飾" : "Style prices")</button>
             <button id="views" aria-pressed="@(linked ? "true" : "false")"
                     @onclick="() => { linked = !linked; ClearFilters(); grid.ResetPage(); }">@(ja ? "集計と絞り込み" : "Linked views")</button>
@@ -69,7 +70,10 @@
     private readonly TableView<Product> selection = new();
     private string needle = "", sort = "";
     private decimal? minimum;
-    private bool linked, group, cards;
+    private bool linked, group, cards, stepper;
+    private RenderFragment<EditorInput>? ChooseInput(string path) =>
+        stepper && path == "Products/Price" ? PriceEditor : null;
+    private static readonly RenderFragment<EditorInput> PriceEditor = input => @<PriceInput Input="input" />;
     [Parameter] public bool Restricted { get; set; }
     private ColumnAccess Policy(string table, string column) => !Restricted || table != "Products"
         ? new(true,true,true) : column switch

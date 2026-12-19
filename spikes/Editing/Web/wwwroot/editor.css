@@ -15,3 +15,6 @@
 .price-card{display:flex;align-items:center;gap:.45rem;padding:.4rem .6rem;border-radius:.7rem;background:#edf4fa;color:#1e516e}
 .price-card[data-modified=yes]{background:#fff4da;color:#724a00;box-shadow:inset 3px 0 #bd7300}
 #detail{margin-top:.8rem;padding:.8rem 1rem;border:1px solid #bbcbd4;border-radius:.7rem}
+.price-stepper{display:inline-flex;align-items:center;gap:.2rem;max-width:100%}
+.price-stepper input{width:7rem;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.price-stepper button{font-weight:700;min-width:2rem;background:#e6f3f0;color:#08594e}

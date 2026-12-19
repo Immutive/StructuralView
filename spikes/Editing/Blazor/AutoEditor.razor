@@ -7,6 +7,7 @@
 @namespace Immutive.StructuralView.Blazor
 
 @{
+    renderVersion++;
     var parts = Arrange("", Model.Describe());
     var dirty = Model.Changed();
     domain = Model.Validate?.Invoke(ja) ?? none;
@@ -166,6 +167,7 @@
     [Parameter] public Func<Table,Table>? SelectRows { get; set; }
     [Parameter] public RenderFragment<GridContext>? TableTools { get; set; }
     [Parameter] public Action? RevealAll { get; set; }
+    [Parameter] public Func<string, RenderFragment<EditorInput>?>? InputTemplate { get; set; }
     [Parameter] public RenderFragment<FieldView>? FieldTemplate { get; set; }
     [Parameter] public Func<string,string,ColumnAccess>? ColumnPolicy { get; set; }
     [Parameter] public bool AllowRows { get; set; } = true;
@@ -238,28 +240,36 @@
     private RenderFragment Control(Cell cell, string prefix, string? caption = null)
     {
         var key = prefix + "/" + cell.Id;
+        var path = key;
         if (prefix.Split('/') is [var table, var token] && int.TryParse(token, out _))
         {
+            path = table + "/" + cell.Id;
             var access = Access(table, cell.Id);
             if (!access.Read) return _ => { };
             if (!access.Edit) cell = cell with { TrySet = null, Restore = null };
         }
-        var content = DefaultControl(cell, prefix, caption);
+        var content = DefaultControl(cell, key, path, caption);
         return FieldTemplate?.Invoke(new(key, cell.Changed, errors.Contains(key) || domain.ContainsKey(key), content)) ?? content;
     }
-    private RenderFragment DefaultControl(Cell cell, string prefix, string? caption) => @<div class="control" data-field="@cell.Id">
+    private RenderFragment DefaultControl(Cell cell, string key, string path, string? caption) => @<div class="control" data-field="@cell.Id">
         @if (cell.TrySet is null)
         {
             <output>@(Invalid && cell.Id != "Id" ? "—" : Text(cell.Value))</output>
         }
         else
         {
-            var key = prefix + "/" + cell.Id;
             var invalid = errors.Contains(key) || domain.ContainsKey(key);
             <div class="@(cell.Changed ? "changed" : "")">
-                <input data-path="@key" aria-label="@(caption ?? Name(key))" aria-invalid="@Pressed(invalid)" autocomplete="off"
-                       inputmode="@(cell.Value is int ? "numeric" : cell.Value is decimal ? "decimal" : "text")"
-                       value="@raw.GetValueOrDefault(key, Text(cell.Value))" @oninput="e => Input(key, cell, e.Value?.ToString() ?? string.Empty)" />
+                @if (InputTemplate?.Invoke(path) is { } render)
+                {
+                    @render(BindInput(cell, key, caption ?? Name(key), invalid))
+                }
+                else
+                {
+                    <input data-path="@key" aria-label="@(caption ?? Name(key))" aria-invalid="@Pressed(invalid)" autocomplete="off"
+                           inputmode="@(cell.Value is int ? "numeric" : cell.Value is decimal ? "decimal" : "text")"
+                           value="@raw.GetValueOrDefault(key, Text(cell.Value))" @oninput="e => Input(key, cell, e.Value?.ToString() ?? string.Empty)" />
+                }
                 @if (cell.Changed || errors.Contains(key))
                 {
                     <button class="undo" @onclick="() => Clear(key, cell.Restore!)">↶ @Text(cell.Original)</button>
@@ -268,6 +278,18 @@
             @if (invalid) { <small role="alert">@(errors.Contains(key) ? T("入力を確認してください", "Check value") : domain[key])</small> }
         }
     </div>;
+    private long renderVersion;
+    private EditorInput BindInput(Cell cell, string key, string label, bool invalid)
+    {
+        var version = renderVersion;
+        return new(key, label, raw.GetValueOrDefault(key, Text(cell.Value)), invalid,
+            text => version == renderVersion && !busy && Model.Accept(cell, text) && cell.CanSet?.Invoke(text) == true,
+            EventCallback.Factory.Create<string>(this, value =>
+            {
+                // A delayed widget callback must never edit a replacement row or session.
+                if (version == renderVersion) Input(key, cell, value);
+            }));
+    }
     private void Input(string key, Cell cell, string text)
     {
         if (busy) return;
