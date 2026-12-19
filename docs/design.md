@@ -250,6 +250,12 @@ Both programs also run [exhaustive checks on small inputs](combination-tests.md)
 
 Use [the adoption checklist](adoption.md) to decide whether this lifetime fits your application.
 
+## Validate a time window
+
+In [example 50](../site/Scenarios/Case50.cs), set the start to 7, then 33. The end stays at 20. Both starts pass the individual range check. The second window violates the ordering rule, so one issue identifies both endpoints.
+
+Reference `Immutive.StructuralView.Validation` and call `schema.Validate(model)` on a complete snapshot. Use DataAnnotations on properties and `StructureRule` on a static Boolean method for related values. Its arguments follow the declared member order. Add `GenerateStructureValidation` to a top-level, non-generic partial class or record for compile-time signature checks and generated calls. Metadata lookup still requires reflection. Keep model metadata when trimming. This example validates an existing model. Its constructor permits invalid intervals.
+
 ## Editing an immutable shipment
 
 Reference both Immutive.StructuralView and Immutive.StructuralView.Editing in the model project. Add GenerateStructureEdits alongside GenerateStructureSchema. This opt-in generates a separate typed editor. The original read API and its dependencies stay unchanged. See [the model](../examples/EditingDomain/Shipment.cs), [the consumer](../tests/EditingContracts/Program.cs) and [the Blazor view](../site/Playground/EditingDemo.razor).
