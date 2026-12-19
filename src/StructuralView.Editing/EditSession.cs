@@ -44,6 +44,25 @@ public sealed class EditSession<T, TFields> where T : class
         return id;
     }
 
+    /// <summary>Filter and stably sort typed draft rows, then group in first-occurrence order.
+    /// Callbacks run with application access. Use only permitted data for public labels.</summary>
+    public EditRowView<K, R> RowView<K, V, R>(Func<TFields, EditRows<K, V, R>> table,
+        Func<R, bool>? filter = null, Comparison<R>? sort = null, Func<R, string>? group = null) where K : notnull
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        return new(() => table(Fields).Source, Query);
+
+        IEnumerable<(K, R, string?)> Query()
+        {
+            var rows = table(Fields);
+            var result = rows.Keys().Select(key => (Key: key, Fields: rows.ByKey(key)));
+            if (filter != null) result = result.Where(r => filter(r.Fields));
+            if (sort != null) result = result.OrderBy(r => r.Fields, Comparer<R>.Create(sort));
+            var labeled = result.Select(r => (r.Key, r.Fields, Group: group?.Invoke(r.Fields)));
+            return group == null ? labeled : labeled.GroupBy(r => r.Group).SelectMany(g => g);
+        }
+    }
+
     public EditGroupColumn<T> GroupColumn<V>(StructureGroup<T, V> group,
         Func<Func<StructureSelection<T>, string?>, string> summarize)
     {

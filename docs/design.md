@@ -363,3 +363,20 @@ The text resolver uses formatted inputs for the current row. It returns null for
 Blazor opens details below the table. Use Field to order inputs or replace individual controls. Fields with the same FieldStyle.Group heading appear together with their change and error counts. Changing pages keeps the detail bound to the original order. Closing it returns to the page that now contains that order and focuses its cell. On [Windows](../examples/DesktopPlayground/Program.cs), pass the same columns to StructureGrid.CreateWithGroups to open a separate window. Use groups directly on the row. Tables inside these groups are unsupported.
 
 Closing the detail keeps the shared draft. Read-only groups allow viewing. Disabling or hiding the group closes the detail. Moving a row preserves its target. Removing the row or starting a save closes the detail. Failed saves retain the draft.
+
+### Share a row query across views
+
+The [orders example](../site/Playground/GeneratedEditorDemo.razor) shares one query between a table and a total. This example selects orders priced at 10 or more, sorts by descending price and groups by quantity.
+
+```csharp
+var view = session.RowView(f => f.Orders,
+    filter: r => r.Price.Value >= 10m,
+    sort: (a, b) => b.Price.Value.CompareTo(a.Price.Value),
+    group: r => r.Quantity.Value == 1 ? "Single" : "Multiple");
+var total = view.Rows().Sum(r => r.Fields.Price.Value * r.Fields.Quantity.Value);
+var layout = new EditorLayout<Deliveries> { RowViews = [view], PageSize = 50 };
+```
+
+Rows captures membership and order across all pages at call time. Ties preserve storage order. Groups appear in order of first occurrence. Fields stay connected to the draft and totals use the last valid value during incomplete input. Read Rows again on the session's Changed event and unsubscribe when the view closes. Removed or superseded fields reject writes after deletion or save.
+
+Filters control presentation. Set access rules separately and only use permitted data for application predicates, headings and totals. Blazor review retains edits outside the filter. Navigating to one temporarily shows all authorized rows in storage order. Range operations target the current page. The [Windows example](../examples/DesktopPlayground/Program.cs) passes the query to CreateView and shows storage order in another grid. Call Refresh on the session after changing external conditions.

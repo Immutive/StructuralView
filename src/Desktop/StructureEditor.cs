@@ -99,9 +99,10 @@ public sealed partial class StructureEditor
 
     internal sealed class Visitor(Func<EditMember, EditAccess>? access, CultureInfo culture,
         bool saving, IReadOnlyList<EditProblem> problems, string? tableId = null,
-        IReadOnlyDictionary<string, Func<Func<string, EditCell?>, string>>? summaries = null) : IEditVisitor
+        IReadOnlyDictionary<string, Func<Func<string, EditCell?>, string>>? summaries = null, EditRowView? view = null) : IEditVisitor
     {
         internal List<Entry> Items { get; } = [];
+        internal List<string?> Headings { get; } = [];
         internal List<Entry[]> Rows { get; } = [];
         private bool collecting;
         private bool Japanese => culture.TwoLetterISOLanguageName == "ja";
@@ -186,10 +187,16 @@ public sealed partial class StructureEditor
                 if (!scalarRows && summaries == null) throw new NotSupportedException("A desktop grid requires flat rows.");
                 if (!parent().Restrict(Access(m)).Visible) return;
                 collecting = true;
-                foreach (var key in rows.Keys())
+                var order = view == null ? rows.Keys().Select(k => (k, (string?)null))
+                    : view.Project(rows) ?? throw new ArgumentException("View belongs to another table.");
+                foreach (var (key, heading) in order)
                 {
                     Visit(m, "", rows.ByKey(key));
-                    if (Items.Count != 0) Rows.Add(Items.ToArray());
+                    if (Items.Count != 0)
+                    {
+                        Rows.Add(Items.ToArray());
+                        Headings.Add(heading);
+                    }
                     Items.Clear();
                 }
                 collecting = false;

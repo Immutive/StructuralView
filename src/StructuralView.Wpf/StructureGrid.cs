@@ -61,6 +61,7 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
 
     private sealed class Value : INotifyPropertyChanged
     {
+        public string? Heading { get; set; }
         public string Text { get; set; } = "";
         public string Hint { get; private set; } = "";
         public Brush Background { get; private set; } = Brushes.Transparent;
@@ -80,7 +81,9 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
 
     private Value[][] values = [];
 
-    private void DisplayRows(StructureEditor.Entry[] fields, bool rebuild)
+    private void AfterEdit(Action action) => Dispatcher.BeginInvoke(action);
+
+    private void DisplayRows(StructureEditor.Entry[] fields, bool rebuild, List<string?> headings)
     {
         if (rebuild)
         {
@@ -109,8 +112,23 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
             values = data.Select(row => row.Select(_ => new Value()).ToArray()).ToArray();
             ItemsSource = values;
         }
+        if (headings.Any(h => !string.IsNullOrEmpty(h)))
+        {
+            if (RowStyle == null)
+            {
+                var headerStyle = new Style(typeof(DataGridRow));
+                headerStyle.Setters.Add(new Setter(DataGridRow.HeaderProperty, new Binding("[0].Heading")));
+                RowStyle = headerStyle;
+            }
+            HeadersVisibility = DataGridHeadersVisibility.All;
+        }
+        else if (HeadersVisibility == DataGridHeadersVisibility.All && RowStyle != null)
+            HeadersVisibility = DataGridHeadersVisibility.Column;
         for (int i = 0; i < data.Length; i++)
+        {
+            values[i][0].Heading = headings[i];
             for (int j = 0; j < fields.Length; j++) values[i][j].Update(data[i][j]);
+        }
     }
 
     protected override void OnBeginningEdit(DataGridBeginningEditEventArgs e)

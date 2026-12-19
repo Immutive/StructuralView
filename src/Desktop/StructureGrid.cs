@@ -13,7 +13,7 @@ public sealed partial class StructureGrid
     private StructureEditor.Entry?[][] data = [];
     private Action? detach;
     private Func<EditRange, string, PasteResult>? paste;
-    private bool refreshing;
+    private bool refreshing, committing, queued;
     private long revision;
     private long editing = -1;
 
@@ -23,6 +23,11 @@ public sealed partial class StructureGrid
 
     public static StructureGrid CreateWithGroups<T, F, V>(EditSession<T, F> session, StructureRepeat<T, V> repeat,
         IReadOnlyList<EditGroupColumn<T>> columns, Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
+        where T : class where F : IEditFields => CreateView(session, repeat, columns, null, access, culture);
+
+    public static StructureGrid CreateView<T, F, V>(EditSession<T, F> session, StructureRepeat<T, V> repeat,
+        IReadOnlyList<EditGroupColumn<T>> columns, EditRowView? view,
+        Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
         where T : class where F : IEditFields
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -33,9 +38,25 @@ public sealed partial class StructureGrid
             c => new Func<Func<string, EditCell?>, string>(c.Format));
         void Update(object? sender, EventArgs args)
         {
-            var visitor = new StructureEditor.Visitor(access, culture, session.IsSaving, session.Problems, id, formats);
+            // Native controls cannot rebuild their rows inside an edit-ending event.
+            // 編集終了イベント中は同じ表の行を作り直せないため、次の UI 処理で再評価する。
+            if (view != null && grid.committing)
+            {
+                grid.revision++;
+                if (!grid.queued)
+                {
+                    grid.queued = true;
+                    grid.AfterEdit(() =>
+                    {
+                        grid.queued = false;
+                        if (grid.detach != null) Update(null, EventArgs.Empty);
+                    });
+                }
+                return;
+            }
+            var visitor = new StructureEditor.Visitor(access, culture, session.IsSaving, session.Problems, id, formats, view);
             session.Fields.Visit(visitor);
-            grid.Render(visitor.Rows);
+            grid.Render(visitor.Rows, visitor.Headings);
         }
         Update(null, EventArgs.Empty);
         session.Changed += Update;
@@ -51,7 +72,7 @@ public sealed partial class StructureGrid
     public StructureEditor? OpenCurrentGroup()
     {
         var (row, col) = Position();
-        if (refreshing || At(row, col) is not { Children: { } children, Access.Focusable: true } item) return null;
+        if (refreshing || queued || At(row, col) is not { Children: { } children, Access.Focusable: true } item) return null;
         if (opened == item.Address) return editor;
         // When switching rows the new selection already owns focus.
         // 別の行を開く場合は、前の詳細を閉じても選択を戻さない。
@@ -86,7 +107,7 @@ public sealed partial class StructureGrid
         revision++;
     }
 
-    private void Render(List<StructureEditor.Entry[]> rows)
+    private void Render(List<StructureEditor.Entry[]> rows, List<string?> headings)
     {
         // A hidden cell must never shift its neighbour into the wrong column.
         // 非表示のセルがあっても、隣の項目を別の列に移動させない。
@@ -99,7 +120,7 @@ public sealed partial class StructureGrid
         try
         {
             data = next;
-            DisplayRows(fields, rebuild);
+            DisplayRows(fields, rebuild, headings);
             if (opened != null)
             {
                 var group = rows.SelectMany(r => r).FirstOrDefault(i => i.Address == opened);
@@ -115,7 +136,7 @@ public sealed partial class StructureGrid
 
     private bool Start(int row, int col)
     {
-        if (refreshing || At(row, col)?.Cell?.Access.CanEdit != true) return false;
+        if (refreshing || queued || At(row, col)?.Cell?.Access.CanEdit != true) return false;
         editing = revision;
         return true;
     }
@@ -125,12 +146,16 @@ public sealed partial class StructureGrid
         long start = editing;
         editing = -1;
         if (!refreshing && revision == start && At(row, col)?.Cell is { } cell && cell.Text != text)
-            cell.Input(text);
+        {
+            committing = true;
+            try { cell.Input(text); }
+            finally { committing = false; }
+        }
     }
 
     private EditRange? Rectangle()
     {
-        if (paste == null || refreshing || editing >= 0) return null;
+        if (paste == null || refreshing || queued || editing >= 0) return null;
         var selected = Selection().ToHashSet();
         if (selected.Count == 0) return null;
         int top = selected.Min(p => p.Row), bottom = selected.Max(p => p.Row);

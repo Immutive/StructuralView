@@ -1,3 +1,4 @@
+@implements IDisposable
 @using System.Globalization
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
@@ -40,6 +41,10 @@
                 <option value="Disabled">@L("Disabled", "無効")</option>
                 <option value="Hidden">@L("Hidden", "非表示")</option>
             </select>
+            <label>@L("Minimum price", "最低単価") <input type="number" id="order-min" @bind="minimumPrice" /></label>
+            <label>@L("Minimum quantity", "最小数量") <input type="number" id="order-quantity" @bind="minimumQuantity" /></label>
+            <label><input id="order-sort" type="checkbox" @bind="descending" /> @L("Highest price first", "単価の高い順")</label>
+            <label><input id="order-group" type="checkbox" @bind="groupOrders" /> @L("Group by quantity", "数量別")</label>
             <label><input id="group-pages" type="checkbox" @bind="pageOrders" /> @L("One order per page", "1 ページに 1 注文")</label>
             <label><input id="group-redact" type="checkbox" @bind="hideSite" /> @L("Hide site", "拠点を隠す")</label>
             <label><input id="group-no-copy" type="checkbox" @bind="restrictSite" /> @L("Block site copying", "拠点のコピー禁止")</label>
@@ -49,7 +54,22 @@
             <button id="group-update" disabled="@(addressMode != EditMode.Editable || deliveries.Fields.Orders.Count < 2)"
                     @onclick="UpdateCity">@L("Update city for order 7", "注文 7 の市区を変更")</button>
         </div>
-        <StructureEditor Session="@deliveries" Layout="@Addresses()" Language="@Language" Culture="@Numbers"
+        @{
+            var view = deliveries.RowView(f => f.Orders,
+                filter: r => r.Price.Value >= minimumPrice && r.Quantity.Value >= minimumQuantity,
+                sort: descending ? (a, b) => b.Price.Value.CompareTo(a.Price.Value) : null,
+                group: groupOrders ? r => r.Quantity.Value == 1 ? L("Single", "単品") : L("Multiple", "複数") : null);
+            var matches = view.Rows();
+        }
+        <div class="sv-actions">
+            <strong>@L("All matching pages", "全ページの抽出結果") · <output id="order-total">@matches.Sum(r => r.Fields.Price.Value * r.Fields.Quantity.Value)</output></strong>
+            @foreach (var row in matches)
+            {
+                <button type="button" @key="row.Key" class="order-add" disabled="@deliveries.IsSaving"
+                        @onclick="() => row.Fields.Quantity.Set(row.Fields.Quantity.Value + 1)">@L("Add one to order", "数量を 1 増やす注文") @row.Key</button>
+            }
+        </div>
+        <StructureEditor Session="@deliveries" Layout="@Addresses(view)" Language="@Language" Culture="@Numbers"
                          OnCommit="@SaveDeliveries" />
     </details>
     <details id="auto-large">
@@ -60,7 +80,8 @@
         }
         else
         {
-            <StructureEditor Session="@large" Layout="@paged" OnCommit="@SavePage" Language="@Language" Culture="@Numbers" />
+            <label><input id="large-query" type="checkbox" @bind="highest" /> @L("Prices from 5001, highest first", "単価 5001 以上を降順で表示")</label>
+            <StructureEditor Session="@large" Layout="@LargeLayout()" OnCommit="@SavePage" Language="@Language" Culture="@Numbers" />
             <label><input id="auto-reject" type="checkbox" @bind="reject" /> @L("Simulate a failed save", "保存失敗を再現")</label>
         }
     </details>
@@ -69,7 +90,11 @@
 @code {
     [Parameter] public bool Japanese { get; set; }
     private bool ja, comma, custom, customInput, accent, cents, round;
-    private bool pageOrders;
+    private bool pageOrders, descending, groupOrders;
+    private int minimumQuantity;
+    private decimal minimumPrice;
+    private void OrdersChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => deliveries.Changed -= OrdersChanged;
     private EditMode addressMode = EditMode.Editable;
     private bool hideSite, restrictSite;
     private readonly EditSession<Deliveries, DeliveriesStructureEditing.Fields0> deliveries =
@@ -78,7 +103,7 @@
     private void UpdateCity() => deliveries.Fields.Orders.ByKey(7).ShipTo.City.Set("Kyoto");
     private static Task<Deliveries?> SaveDeliveries(Deliveries value, CancellationToken token) =>
         Task.FromResult<Deliveries?>(value);
-    private EditorLayout<Deliveries> Addresses()
+    private EditorLayout<Deliveries> Addresses(EditRowView view)
     {
         var address = Deliveries.StructureFields.Orders.All().ShipTo;
         var column = deliveries.GroupColumn(address.Source,
@@ -86,6 +111,7 @@
         var siteId = deliveries.FieldId(address.Site);
         return new EditorLayout<Deliveries>
         {
+            RowViews = [view],
             GroupColumns = [column],
             PageSize = pageOrders ? 1 : 0,
             Columns = 2,
@@ -99,7 +125,13 @@
         }.Field(address.Site, new(Order: -1))
          .Field(address.Floor, new(Group: L("Building", "建物")));
     }
-    private readonly EditorLayout<Shipment> paged = new() { Tabs = false, PageSize = 50 };
+    private bool highest;
+    private EditorLayout<Shipment> LargeLayout() => new()
+    {
+        Tabs = false, PageSize = 50,
+        RowViews = highest ? [large!.RowView(f => f.Parcels, r => r.Price.Value >= 5001,
+            (a, b) => b.Price.Value.CompareTo(a.Price.Value))] : []
+    };
     private EditSession<Shipment, ShipmentStructureEditing.Fields0>? large;
     private bool reject;
     private void Load() => large = Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20),
@@ -116,6 +148,7 @@
     protected override void OnInitialized()
     {
         ja = Japanese;
+        deliveries.Changed += OrdersChanged;
         session.ValidateWith(f => f.Window.Start.Value >= f.Window.End.Value
             ? [f.Window.End.Problem("interval")] : []);
     }

@@ -45,7 +45,14 @@ internal static class Program
         bool redact = false;
         EditAccess AddressPolicy(EditMember m) =>
             new(m.Id == column.Id ? addressMode : EditMode.Editable, !redact || m.Id != siteId);
-        using var leftOrders = FormsGrid.CreateWithGroups(deliveries, orders.Source, [column], AddressPolicy, CultureInfo.InvariantCulture);
+        // The left grid and the total use the same query. The right grid keeps storage order.
+        // 左の表と合計は同じ抽出条件を使い、右の表は保存順を維持する。
+        bool filterOrders = false;
+        var orderView = deliveries.RowView(f => f.Orders,
+            r => !filterOrders || r.Price.Value >= 10m,
+            (a, b) => filterOrders ? b.Price.Value.CompareTo(a.Price.Value) : 0,
+            r => filterOrders ? (r.Quantity.Value == 1 ? "Single" : "Multiple") : "");
+        using var leftOrders = FormsGrid.CreateView(deliveries, orders.Source, [column], orderView, AddressPolicy, CultureInfo.InvariantCulture);
         using var rightOrders = WpfGrid.CreateWithGroups(deliveries, orders.Source, [column], AddressPolicy, CultureInfo.InvariantCulture);
         if (args.Contains("--check"))
         {
@@ -88,13 +95,19 @@ internal static class Program
             addressMode = readOnly.Checked ? EditMode.ReadOnly : EditMode.Editable;
             deliveries.Refresh();
         };
+        var filtered = new CheckBox { Text = "Left: price ≥ 10, grouped", AutoSize = true };
+        filtered.CheckedChanged += (_, _) => { filterOrders = filtered.Checked; deliveries.Refresh(); };
+        var total = new System.Windows.Forms.Label { AutoSize = true };
+        void RefreshTotal() => total.Text = $"Total: {orderView.Rows().Sum(r => r.Fields.Price.Value * r.Fields.Quantity.Value)}";
+        deliveries.Changed += (_, _) => RefreshTotal();
+        RefreshTotal();
         var saveOrders = new Button { Text = "Save orders in memory", AutoSize = true };
         saveOrders.Click += async (_, _) =>
         {
             var accepted = await deliveries.CommitAsync((value, _) => Task.FromResult<Deliveries?>(value));
             status.Text = accepted ? "Orders saved" : "No changes or invalid input";
         };
-        actions.Controls.AddRange(new Control[] { update, reset, save, status, readOnly, saveOrders });
+        actions.Controls.AddRange(new Control[] { update, reset, save, status, readOnly, saveOrders, filtered, total });
         window.Controls.Add(split);
         window.Controls.Add(actions);
         Application.Run(window);
@@ -131,6 +144,18 @@ internal static class Program
             city.Text = "Kyoto";
             string Summary(int row) => leftOrders.Rows[row].Cells[addressIndex].Value?.ToString() ?? "";
             Assert(remote.Text == "Kyoto" && Summary(0).Contains("Kyoto · HQ"), "Live group summary");
+            using var grouped = WpfGrid.CreateView(deliveries, orders.Source, [column], orderView, AddressPolicy, CultureInfo.InvariantCulture);
+            filterOrders = true;
+            deliveries.Refresh();
+            Assert(Summary(0).Contains("Osaka") && leftOrders.Rows[0].HeaderCell.Value?.ToString() == "Multiple"
+                && rightOrders.Items.Count == 2 && remote.Text == "Kyoto", "Independent row order");
+            deliveries.Fields.Orders.ByKey(8).Price.Set(5m);
+            Assert(leftOrders.RowCount == 1 && grouped.Items.Count == 1 && rightOrders.Items.Count == 2 && Summary(0).Contains("Kyoto") &&
+                orderView.Rows().Sum(r => r.Fields.Price.Value * r.Fields.Quantity.Value) == 10m, "Linked filter");
+            deliveries.Fields.Orders.ByKey(8).Price.Revert();
+            filterOrders = false;
+            deliveries.Refresh();
+            Console.WriteLine("Row views: independent order, grouping, filtered total");
             redact = true;
             deliveries.Refresh();
             Assert(!Summary(0).Contains("HQ"), "Protected summary");

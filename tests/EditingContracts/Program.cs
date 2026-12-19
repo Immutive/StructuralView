@@ -327,6 +327,31 @@ try
     throw new Exception("Row selector used as a group column");
 }
 catch (ArgumentException) { }
+var supply = Deliveries.StructureSchema.BeginEdit(new Deliveries([
+    new(7, 1, new("A", "East", 1), 10m), new(8, 2, new("B", "West", 1), 20m),
+    new(9, 1, new("C", "East", 2), 20m), new(10, 3, new("D", "West", 1), 5m)]));
+var prices = supply.RowView(f => f.Orders, r => r.Price.Value >= 10m,
+    (a, b) => b.Price.Value.CompareTo(a.Price.Value), r => r.ShipTo.Site.Value);
+var singleOrders = supply.RowView(f => f.Orders, r => r.Quantity.Value == 1);
+var snapshot = prices.Rows();
+Check(snapshot.Select(r => r.Key).SequenceEqual([8, 9, 7]) &&
+    snapshot.Sum(r => r.Fields.Price.Value * r.Fields.Quantity.Value) == 70m &&
+    singleOrders.Rows().Select(r => r.Key).SequenceEqual([7, 9]) && !supply.HasChanges, "Independent typed queries");
+Check(prices.Project(deliveries.Fields.Orders) == null, "Never match another session");
+snapshot[0].Fields.Price.Set(8m);
+Check(prices.Rows().Select(r => r.Key).SequenceEqual([9, 7]) &&
+    supply.Fields.Orders.Keys().SequenceEqual([7, 8, 9, 10]), "Leaving a query preserves stored order");
+supply.Fields.Orders.Move(9, 0);
+snapshot[0].Fields.Quantity.Set(1);
+Check(singleOrders.Rows().Select(r => r.Key).SequenceEqual([9, 7, 8]), "Update moved results by identity");
+supply.Fields.Orders.Remove(8);
+Reject(() => snapshot[0].Fields.Price.Set(99m));
+supply.Revert();
+var beforeSave = prices.Rows()[0].Fields.Price;
+beforeSave.Set(25m);
+Check(await supply.CommitAsync((v, _) => Task.FromResult<Deliveries?>(v)), "Save view edit");
+Reject(() => beforeSave.Set(99m));
+Check(prices.Rows()[0].Fields.Price.Value == 25m, "Rebind view to saved session");
 Console.WriteLine("Editing contracts passed");
 
 sealed class InspectEditor : IEditVisitor

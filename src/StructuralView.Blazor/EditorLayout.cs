@@ -15,6 +15,7 @@ public sealed class EditorLayout<T> where T : class
 {
     /// <summary>Rows per table page. Zero (default) keeps all rows on one page.</summary>
     public int PageSize { get; init; }
+    public IReadOnlyList<EditRowView> RowViews { get; init; } = [];
     public IReadOnlyList<EditGroupColumn<T>> GroupColumns { get; init; } = [];
     public int Columns { get; init; } = 1;
     public bool Tabs { get; init; } = true;

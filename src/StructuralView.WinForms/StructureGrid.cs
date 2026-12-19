@@ -46,7 +46,9 @@ public sealed partial class StructureGrid : DataGridView
             OpenCurrentGroup();
     }
 
-    private void DisplayRows(StructureEditor.Entry[] fields, bool rebuild)
+    private void AfterEdit(Action action) => BeginInvoke(action);
+
+    private void DisplayRows(StructureEditor.Entry[] fields, bool rebuild, List<string?> headings)
     {
         if (rebuild)
         {
@@ -59,6 +61,12 @@ public sealed partial class StructureGrid : DataGridView
                     : new DataGridViewTextBoxColumn { HeaderText = field.Label, SortMode = DataGridViewColumnSortMode.NotSortable });
             if (data.Length > 0) Rows.Add(data.Length);
             ClearSelection();
+        }
+        RowHeadersVisible = headings.Any(h => !string.IsNullOrEmpty(h));
+        if (RowHeadersVisible)
+        {
+            RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.AutoSizeToDisplayedHeaders;
+            for (int i = 0; i < headings.Count; i++) Rows[i].HeaderCell.Value = headings[i];
         }
         for (int i = 0; i < data.Length; i++)
             for (int j = 0; j < fields.Length; j++)

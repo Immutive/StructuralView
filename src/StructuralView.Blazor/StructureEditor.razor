@@ -45,13 +45,17 @@
         </button>
         @if (!review)
         {
+            @if (view.Orders.Count > 0)
+            {
+                <label><input type="checkbox" class="sv-all-rows" @bind="allRows" @bind:after="ResetRange" /> @L("Include filtered-out rows", "絞り込み対象外も表示")</label>
+            }
             <label><input type="checkbox" class="sv-only" @bind="onlyChanges" /> @L("Changes and errors only", "変更とエラーのみ")</label>
         }
     </div>
     <div aria-live="polite" class="sv-summary">@Count(view.Items)</div>
     @foreach (var item in errors)
     {
-        <button type="button" class="sv-error" @onclick="() => Reveal(item)">@item.Path · @(item.Error ?? L("Invalid input", "入力エラー"))</button>
+        <button type="button" class="sv-error" @onclick="() => Reveal(item, view)">@item.Path · @(item.Error ?? L("Invalid input", "入力エラー"))</button>
     }
     @foreach (var problem in problems)
     {
@@ -80,7 +84,7 @@
                 <tbody>
                 @foreach (var item in pending)
                 {
-                    <tr><th scope="row"><button type="button" @onclick="() => Reveal(item)">@item.Path</button></th>
+                    <tr><th scope="row"><button type="button" @onclick="() => Reveal(item, view)">@item.Path</button></th>
                         <td>@item.Before</td><td>@(item.Invalid ? L("Invalid input", "入力エラー") : item.After)</td></tr>
                 }
                 @foreach (var operation in view.Operations)
@@ -112,6 +116,13 @@
                     var targets = columns.Where(i => i.Input != null || i.Children != null).ToArray();
                     var lines = panel.GroupBy(i => i.RowKey).Select(g => g.ToArray()).ToArray();
                     var address = panel.Key.TableAddress!;
+                    view.Orders.TryGetValue(address, out var order);
+                    if (order != null && !allRows)
+                    {
+                        lines = lines.Where(line => order.ContainsKey(line[0].RowKey!))
+                            .OrderBy(line => order[line[0].RowKey!].Rank).ToArray();
+                    }
+                    string? previousGroup = null;
                     var page = Page(view, address, panel.Key.Panel, current, ref lines);
                     @if (page.Last > 0)
                     {
@@ -155,6 +166,12 @@
                             <tbody>
                             @foreach (var line in lines)
                             {
+                                var heading = allRows ? null : order?.GetValueOrDefault(line[0].RowKey!).Group;
+                                @if (heading != previousGroup && heading != null)
+                                {
+                                    <tr class="sv-row-group"><th colspan="@(columns.Length + 1)">@heading</th></tr>
+                                }
+                                previousGroup = heading;
                                 <tr @key="line[0].RowKey"><th scope="row">@line.First().Row @Count(line)</th>
                                 @foreach (var column in columns)
                                 {
@@ -186,7 +203,7 @@
     {
         <fieldset class="sv-group-detail" @key="opened.Member.Address">
             <legend>@opened.Path @Count(children)</legend>
-            <button type="button" class="sv-close-group" @ref="closeButton" @onclick="() => Close(opened)">@L("Close", "閉じる")</button>
+            <button type="button" class="sv-close-group" @ref="closeButton" @onclick="() => Close(opened, view)">@L("Close", "閉じる")</button>
             @foreach (var sectionItems in children.GroupBy(i => i.Style.Group ?? ""))
             {
                 @if (sectionItems.Key.Length == 0) { @DetailFields(sectionItems) }
@@ -231,7 +248,13 @@
     private StructureSchema<T>? definition;
     private T? source;
     private string? tab, target, notice;
-    private bool review, onlyChanges;
+    private bool review, onlyChanges, allRows;
+    private void ResetRange()
+    {
+        revision++;
+        ranges.Clear();
+        notice = null;
+    }
     private readonly Dictionary<string, ElementReference> elements = new();
     private string L(string en, string ja) => Language.TwoLetterISOLanguageName == "ja" ? ja : en;
     private static string Pressed(bool value) => value ? "true" : "false";
@@ -244,9 +267,9 @@
         openAddress = item.Member.Address;
         focusClose = true;
     }
-    private void Close(Item item)
+    private void Close(Item item, Projection<T, TFields> view)
     {
-        Reveal(item);
+        Reveal(item, view);
         target = GroupId(item);
     }
     private static IEnumerable<Item> Leaves(IEnumerable<Item> items)
@@ -292,7 +315,7 @@
     private Projection<T, TFields> Project()
     {
         Projection<T, TFields> Build(string? selected) =>
-            new(edit, Options, prefix, Language, Culture, elements, ProblemText, selected, pages, onlyChanges);
+            new(edit, Options, prefix, Language, Culture, elements, ProblemText, selected, pages, onlyChanges, allRows);
         var view = Build(tab);
         return tab != null && !view.Tabs.Contains(tab) ? Build(null) : view;
     }
@@ -322,7 +345,7 @@
         Dispose();
         edit = next;
         edit.Changed += Changed;
-        review = onlyChanges = false;
+        review = onlyChanges = allRows = false;
         tab = target = notice = openAddress = null;
     }
     private bool ExternalUpdate => Session == null &&
@@ -352,8 +375,10 @@
         if (!await JS.InvokeAsync<bool>("confirm", L("Discard unsaved edits?", "未保存の変更を破棄しますか？")))
             context.PreventNavigation();
     }
-    private void Reveal(Item item)
+    private void Reveal(Item item, Projection<T, TFields> view)
     {
+        if (item.TableAddress is { } address && item.RowKey is { } key && Options.RowViews.Count > 0 &&
+            view.Orders.TryGetValue(address, out var order) && !order.ContainsKey(key)) allRows = true;
         tab = item.Tab;
         review = onlyChanges = false;
         revision++;

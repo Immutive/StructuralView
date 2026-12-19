@@ -365,3 +365,20 @@ var layout = new EditorLayout<Deliveries> { GroupColumns = [column] };
 Blazor ではセルを開くと表の下に詳細を表示します。詳細の順序や入力部品は Field で指定できます。FieldStyle の Group に同じ見出しを指定した項目は、詳細内でまとめて変更・エラー件数を表示します。別のページに移っても、開いた詳細は元の注文を参照します。詳細を閉じると、その注文の現在のページに戻り、該当セルにフォーカスが移ります。[Windows](../examples/DesktopPlayground/Program.cs) では StructureGrid.CreateWithGroups に同じ列定義を渡し、別ウィンドウで表示します。各行に直接属するグループが対象です。詳細内にさらに表を置くことはできません。
 
 フォームを閉じても同じ下書きを保持します。読み取り専用でも参照でき、無効・非表示に切り替えると閉じます。行の移動後も同じ項目を追跡します。行の削除や保存開始時には詳細を閉じ、保存に失敗しても下書きは保持します。
+
+### 抽出した行を複数の画面で使う
+
+[注文の例](../site/Playground/GeneratedEditorDemo.razor)では、表と集計で同じ抽出条件を使います。次の例では単価 10 以上の注文を単価の高い順に並べ、数量別にまとめます。
+
+```csharp
+var view = session.RowView(f => f.Orders,
+    filter: r => r.Price.Value >= 10m,
+    sort: (a, b) => b.Price.Value.CompareTo(a.Price.Value),
+    group: r => r.Quantity.Value == 1 ? "Single" : "Multiple");
+var total = view.Rows().Sum(r => r.Fields.Price.Value * r.Fields.Quantity.Value);
+var layout = new EditorLayout<Deliveries> { RowViews = [view], PageSize = 50 };
+```
+
+Rows は呼び出した時点の全ページの対象と順序を固定します。同順位では保存順を保ち、同じグループ名の行は最初に出現したグループの順にまとめます。項目は下書きに接続され、変換できない入力では直前の有効値を集計します。別画面はセッションの Changed で Rows を再取得し、終了時に購読を解除します。削除・保存後は以前の項目への書き込みを拒否します。
+
+フィルタは表示条件です。アクセス制御は別に設定し、アプリ側の条件・見出し・集計には表示を許可した値だけを使います。Blazor の変更確認には抽出対象外に移った変更も残ります。対象外の変更に移動すると絞り込みを一時的に解除し、保存順で表示します。表の範囲操作は表示中のページの行を対象にします。[Windows の例](../examples/DesktopPlayground/Program.cs)では CreateView に抽出条件を渡し、別の表に保存順を表示します。外部の条件を変更した場合はセッションの Refresh で再評価します。

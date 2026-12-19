@@ -5,6 +5,7 @@ namespace Immutive.StructuralView.Editing
     public sealed class EditRows<K, T, TFields> where K : notnull
     {
         private readonly Cursor cursor;
+        internal (Draft, string) Source => (cursor.Draft, cursor.Address(0));
         private readonly IReadOnlyList<T> original;
         private readonly Func<T,K> key;
         private readonly Func<EditScope<T>, TFields> fields;
