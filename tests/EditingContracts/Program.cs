@@ -88,7 +88,7 @@ static void Reject(Action action)
 await CheckOrders(args.Contains("--measure-reflection"));
 await ValidationBaseline.Run();
 await DeclaredValidation.Run();
-if (args.Contains("--measure-validation")) DeclaredValidation.Measure();
+if (args.Contains("--measure-validation")) DeclaredValidation.Measure(args.Contains("--annotations"));
 Check(typeof(Shipment).Assembly != typeof(Program).Assembly, "Separate application");
 Check(!typeof(StructureSchema).Assembly.GetReferencedAssemblies().Any(a =>
     a.Name!.Contains("Editing") || a.Name.Contains("AspNetCore")), "Core dependency");

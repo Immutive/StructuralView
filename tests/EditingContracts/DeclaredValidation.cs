@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+using System.Reflection;
 using EditingDomain;
 using Immutive.StructuralView;
 using Immutive.StructuralView.Editing;
@@ -75,7 +77,7 @@ internal static class DeclaredValidation
         Console.WriteLine($"Incremental validation: {comparisons} full comparisons");
     }
 
-    public static void Measure()
+    public static void Measure(bool annotations)
     {
         static void Sample(string label, Action<int> operation)
         {
@@ -97,12 +99,34 @@ internal static class DeclaredValidation
 
         foreach (bool full in new[] { false, true })
         {
-            var session = BatchModel.StructureSchema.BeginEdit(new([.. Enumerable.Range(1, 10000).Select(id => new BatchRow(id, 1))]));
+            if (annotations)
+            {
+                var model = new AnnotatedTable([.. Enumerable.Range(1, 10000)
+                    .Select(id => new AnnotatedRow(id, 1, "Box"))]);
+                if (!full)
+                    Sample("Snapshot", _ =>
+                    {
+                        BatchRow.Checks = 0;
+                        Require(AnnotatedTable.StructureSchema.Validate(model).IsValid && BatchRow.Checks == 10000,
+                            "Full snapshot");
+                    });
+                var annotated = AnnotatedTable.StructureSchema.BeginEdit(model);
+                RunSample(annotated, i => annotated.Fields.Rows.ByKey(i).Value, full);
+            }
+            else
+            {
+                var session = BatchModel.StructureSchema.BeginEdit(new([.. Enumerable.Range(1, 10000)
+                    .Select(id => new BatchRow(id, 1))]));
+                RunSample(session, i => session.Fields.Rows.ByKey(i).Value, full);
+            }
+        }
+
+        static void RunSample<T, F>(EditSession<T, F> session, Func<int, EditField<int>> field, bool full) where T : class
+        {
             session.EnableValidation();
-            var rows = session.Fields.Rows;
-            var first = rows.ByKey(1).Value;
+            var first = field(1);
             var range = new EditRange([.. Enumerable.Range(1, 50).Select(i => new[] {
-                rows.ByKey(i).Value.Bind(() => new(EditMode.Editable), x => x.ToString(), s => (int.TryParse(s, out var n), n))
+                field(i).Bind(() => new(EditMode.Editable), x => x.ToString(), s => (int.TryParse(s, out var n), n))
             })]);
             string[] blocks = [string.Join("\n", Enumerable.Repeat("2", 50)), string.Join("\n", Enumerable.Repeat("3", 50))];
             Require(session.Validation!.IsValid, "Initial scan");
@@ -113,7 +137,7 @@ internal static class DeclaredValidation
                 BatchRow.Checks = 0;
                 Require(session.Validation!.IsValid && BatchRow.Checks == (full ? 10000 : 1), "Work count");
             });
-            if (full) continue;
+            if (full) return;
             Sample("Paste 50", i =>
             {
                 BatchRow.Checks = 0;
@@ -150,8 +174,74 @@ internal static class DeclaredValidation
         Require(ranged.Validation!.Issues is [{ Code: "RangeAttribute" }], "Keep attribute validation");
     }
 
+    private static void AnnotationParity()
+    {
+        static string[] Summary(StructureValidationResult result) => result.Issues.Select(issue =>
+            $"{issue.Code}:{string.Join(",", issue.Targets)}:{issue.Warning}:{issue.Message}").ToArray();
+
+        static IEnumerable<string> Standard(AnnotatedRow row)
+        {
+            foreach (var name in new[] { nameof(row.Name), nameof(row.Value) })
+            {
+                var property = typeof(AnnotatedRow).GetProperty(name)!;
+                var context = new ValidationContext(row) { MemberName = name };
+                foreach (var attr in property.GetCustomAttributes<ValidationAttribute>())
+                    if (attr.GetValidationResult(property.GetValue(row), context) is { } error)
+                        yield return $"{attr.GetType().Name}:$/Rows/{row.Id}/{name}:False:{error.ErrorMessage}";
+            }
+            if (row.Value == 42) yield return $"Valid:$/Rows/{row.Id}/Value:False:Valid";
+        }
+
+        var schema = AnnotatedTable.StructureSchema;
+        int id = 0;
+        var table = new AnnotatedTable([.. from value in new[] { 0, 1, 42, 99, 100 }
+            from name in new string?[] { null, "", "  ", "a", "ab", "12345", "123456", "😀" }
+            select new AnnotatedRow(++id, value, name)]);
+        var edit = schema.BeginEdit(table);
+        edit.EnableValidation();
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            foreach (var language in new[] { "en-US", "ja-JP" })
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+                edit.Refresh();
+                var expected = table.Rows.SelectMany(Standard).ToArray();
+                Require(Summary(schema.Validate(table, useGeneratedRules: false)).SequenceEqual(expected) &&
+                    Summary(edit.Validation!).SequenceEqual(expected),
+                    "Attribute order, message, code, severity and path");
+                Require(edit.Problems.Count == expected.Length && edit.Problems.All(p => p.Target.Length > 0),
+                    "Capture must preserve addresses without duplicating violations");
+                var bounds = BoundsTable.StructureSchema.BeginEdit(new([new(1, null), new(2, 0), new(3, 0.5), new(4, 1)]));
+                bounds.EnableValidation();
+                Require(bounds.Validation!.Issues.Select(i => i.Targets.Single()).SequenceEqual(
+                    new[] { "$/Rows/2/Ratio", "$/Rows/4/Ratio" }) &&
+                    bounds.Problems.All(p => p.Message == ValidationMessages.Bounds),
+                    "Nullable exclusive bounds and localized resource");
+            }
+        }
+        finally { CultureInfo.CurrentUICulture = previous; }
+
+        var fix = schema.BeginEdit(new([new(1, 0, "ok"), new(2, 2, null)]));
+        fix.EnableValidation();
+        Require(fix.Problems.Count == 2, "Two invalid originals");
+        fix.Fields.Rows.ByKey(1).Value.Set(1);
+        fix.Fields.Rows.ByKey(2).Name.Set("OK");
+        Require(fix.Validation!.IsValid, "Draft corrections replace original errors");
+        fix.Revert();
+        Require(fix.Problems.Count == 2, "Revert restores original errors");
+        var custom = CustomTable.StructureSchema.BeginEdit(new([new(1, null), new(2, "ok")]));
+        custom.EnableValidation();
+        Require(custom.Validation!.IsValid, "Derived attributes must wait for an instance");
+        Require(CustomTable.StructureSchema.Validate(new([new(1, null), new(2, "ok")])).Issues
+            is [{ Code: nameof(OnceRequiredAttribute), Message: "Label required" }],
+            "Derived attributes retain display metadata and instance isolation");
+        Console.WriteLine("Annotation parity: 40 rows x 2 languages");
+    }
+
     public static async Task Run()
     {
+        AnnotationParity();
         await OriginalRows();
         var batch = BatchModel.StructureSchema.BeginEdit(new([new(7, -1), new(8, -2), new(9, 1)]));
         batch.EnableValidation();
@@ -343,4 +433,49 @@ internal sealed partial record RangedRow([property: StructureSchemaKey] int Id, 
 {
     [StructureRule(nameof(Value))]
     private static bool Valid(int value) => value >= 0;
+}
+
+[GenerateStructureSchema("annotated-table"), GenerateStructureEdits]
+internal sealed record AnnotatedTable(System.Collections.Immutable.ImmutableArray<AnnotatedRow> Rows);
+
+[GenerateStructureValidation]
+internal sealed partial record AnnotatedRow([property: StructureSchemaKey] int Id,
+    [property: Range(1, 99)] int Value,
+    [property: Required, StringLength(5, MinimumLength = 2)] string? Name)
+{
+    [StructureRule(nameof(Value))]
+    private static bool Valid(int value) { BatchRow.Checks++; return value != 42; }
+}
+
+[GenerateStructureSchema("bounds-table"), GenerateStructureEdits]
+internal sealed record BoundsTable(System.Collections.Immutable.ImmutableArray<BoundsRow> Rows);
+
+[GenerateStructureValidation]
+internal sealed partial record BoundsRow([property: StructureSchemaKey] int Id,
+    [property: Range(0.0, 1.0, MinimumIsExclusive = true, MaximumIsExclusive = true,
+        ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Bounds))]
+    double? Ratio);
+
+internal static class ValidationMessages
+{
+    public static string Bounds => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja"
+        ? "0 より大きく 1 より小さい値を入力してください。" : "Enter a value strictly between 0 and 1.";
+}
+
+[GenerateStructureSchema("custom-table"), GenerateStructureEdits]
+internal sealed record CustomTable(System.Collections.Immutable.ImmutableArray<CustomRow> Rows);
+
+[GenerateStructureValidation]
+internal sealed partial record CustomRow([property: StructureSchemaKey] int Id,
+    [property: Display(Name = "Label"), OnceRequired(ErrorMessage = "{0} required")] string? Name);
+
+internal sealed class OnceRequiredAttribute : RequiredAttribute
+{
+    private bool used;
+    public override bool IsValid(object? value)
+    {
+        if (used) throw new Exception("Derived attribute shared between rows");
+        used = true;
+        return base.IsValid(value);
+    }
 }

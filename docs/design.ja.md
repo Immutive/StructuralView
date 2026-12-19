@@ -273,7 +273,7 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 
 編集中は、依存する入力が同じと判定できた static ルールの真偽を再利用します。変換に失敗した入力に依存する規則だけを保留します。外部条件を変更したら `Refresh()` を呼びます。[検証テスト](../tests/EditingContracts/DeclaredValidation.cs)で結果を全件評価と照合できます。`dotnet run -c Release --project tests/EditingContracts -f net10.0 -- --measure-validation` で 1 行の変更、全件評価、50 行の貼り付けを個別に計測できます。
 
-行の型にも `GenerateStructureValidation` を付けると、生成されたエディターは未変更の行を型付きのまま検証できます。対象は、すべての列が単一値で、検証属性や `IValidatableObject` がなく、すべての規則を生成できる場合です。編集中の行は候補値で検証します。貼り付けと保存では全行を検証し、ファクトリが行を置き換えた場合は構築後の値も照合します。
+行の型にも `GenerateStructureValidation` を付けると、生成されたエディターは未変更の行を型付きのまま検証できます。すべての列が単一値で、規則を生成できる行が対象です。キー以外の列に指定した `Required`、`StringLength`、数値の上下限を指定した `Range` は、同じ表を走査する間だけ属性を再利用します。独自属性、型と文字列で境界を指定する `Range`、`IValidatableObject` などがあれば通常の検証経路に戻ります。編集中の行は候補値で検証します。貼り付けと保存では全行を検証し、ファクトリが行を置き換えた場合は構築後の値も照合します。
 
 ## 不変の出荷データを編集する
 

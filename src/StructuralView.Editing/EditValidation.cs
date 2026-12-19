@@ -67,11 +67,17 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
         // 構築後の検証がないプレビューでは、違反のある行だけアドレスを残す。
         private readonly Dictionary<string, string> targets = owner.cache == null ? owner.addresses : new();
 
+        // The row plan has already checked the attributes. Only recover addresses and original inputs.
+        // 行の属性は検証済み。アドレスと照合対象の値だけを復元する。
+        private bool capturing;
+
         internal void Capture(IEditFields source, string row)
         {
             path = row;
             values.Clear();
-            source.Visit(this);
+            capturing = true;
+            try { source.Visit(this); }
+            finally { capturing = false; }
         }
 
         internal void Read(IEditFields source)
@@ -108,6 +114,7 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
             var value = field.Value;
             values.Add(info.Name, (typeof(V), value, target));
             owner.checkedValues?.Add(target, value);
+            if (capturing) return;
             foreach (var attribute in StructureValidation.Attributes(info))
             {
                 if (!StructureValidation.ValueOnly(attribute)) continue;

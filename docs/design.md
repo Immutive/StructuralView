@@ -271,7 +271,7 @@ In [WinForms and WPF](../examples/DesktopPlayground/Program.cs), pass a current 
 
 A preview can reuse the Boolean result of a static rule when its declared inputs match. A failed conversion defers only dependent rules. Use `Refresh()` after an external condition changes. [Validation tests](../tests/EditingContracts/DeclaredValidation.cs) compare each result with an independent full evaluation. Run `dotnet run -c Release --project tests/EditingContracts -f net10.0 -- --measure-validation` to separate the cost of one edited row from a full scan and a 50-row paste.
 
-Apply `GenerateStructureValidation` to the row type as well so the generated editor can validate unchanged rows directly. This applies to complete scalar rows with generated rules, no validation attributes and no `IValidatableObject`. Edited rows use draft values. Paste and save validate every row and compare the constructed values if a factory replaces a row.
+Apply `GenerateStructureValidation` to the row type as well so the generated editor can validate unchanged rows directly. This applies to complete scalar rows with generated rules. On non-key columns, the editor reuses `Required`, `StringLength` and numeric-bound `Range` attributes within one table scan. Custom attributes, `Range` with a type and string bounds, and `IValidatableObject` use the regular validation path. Edited rows use draft values. Paste and save validate every row and compare the constructed values if a factory replaces a row.
 
 ## Editing an immutable shipment
 

@@ -42,6 +42,7 @@ public static class StructureValidation
         ArgumentNullException.ThrowIfNull(model);
         var issues = new List<StructureViolation>();
         var active = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        Dictionary<MemberInfo, ValidationAttribute[]>? validators = null;
         Walk(model, null, "$");
         return new(issues);
 
@@ -64,9 +65,26 @@ public static class StructureValidation
                 var declared = member is PropertyInfo prop ? prop.PropertyType : ((FieldInfo)member).FieldType;
                 var target = path + "/" + Escape(field.MemberId ?? field.Id);
                 values.Add(member.Name, (declared, value, target));
-                foreach (var attribute in Attributes(member))
-                    if (!ValueOnly(attribute) || !AlreadyChecked(target, value))
-                        Check(attribute, new ValidationContext(instance) { MemberName = member.Name }, value, target);
+                var flags = Metadata(member);
+                if (flags.Reusable)
+                {
+                    validators ??= new();
+                    if (!validators.TryGetValue(member, out var attributes))
+                        validators.Add(member, attributes = Attributes(member).ToArray());
+                    if (!AlreadyChecked(target, value))
+                        foreach (var attribute in attributes)
+                            if (!attribute.IsValid(value))
+                            {
+                                var display = new ValidationContext(instance) { MemberName = member.Name }.DisplayName;
+                                issues.Add(new(attribute.GetType().Name, attribute.FormatErrorMessage(display), [target], false));
+                            }
+                }
+                else if (flags.Validates)
+                {
+                    foreach (var attribute in Attributes(member))
+                        if (!ValueOnly(attribute) || !AlreadyChecked(target, value))
+                            Check(attribute, new ValidationContext(instance) { MemberName = member.Name }, value, target);
+                }
                 if (value is null || field.Kind == StructureFieldKind.Scalar) continue;
                 if (field.Kind == StructureFieldKind.Group) Walk(value, field, target);
                 else if (value is IEnumerable rows)
@@ -125,14 +143,19 @@ public static class StructureValidation
     // Weak keys allow plugin assemblies to unload. Never share model values or mutable validators.
     // 型に固有の情報のみを共有し、検証属性のインスタンスは呼び出しごとに取得する。
     private static readonly ConditionalWeakTable<MemberInfo, AttributeFlags> Flags = new();
-    private sealed record AttributeFlags(bool Validates, bool Key, bool Generated);
+    private sealed record AttributeFlags(bool Validates, bool Key, bool Generated, bool Reusable);
     internal static bool IsKey(MemberInfo member) => Metadata(member).Key;
     internal static IEnumerable<ValidationAttribute> Attributes(MemberInfo member) =>
         Metadata(member).Validates ? member.GetCustomAttributes<ValidationAttribute>() : Array.Empty<ValidationAttribute>();
 
     private static AttributeFlags Metadata(MemberInfo member) => Flags.GetValue(member, static m =>
-        new(m.IsDefined(typeof(ValidationAttribute)), m.IsDefined(typeof(StructureSchemaKeyAttribute)),
-            m is Type t && t.IsDefined(typeof(GenerateStructureValidationAttribute), false)));
+    {
+        var validates = m.IsDefined(typeof(ValidationAttribute));
+        return new(validates, m.IsDefined(typeof(StructureSchemaKeyAttribute)),
+            m is Type t && t.IsDefined(typeof(GenerateStructureValidationAttribute), false),
+            validates && m is PropertyInfo or FieldInfo && m.DeclaringType?.BaseType == typeof(object) &&
+            m.GetCustomAttributesData().All(CanReuse));
+    });
 
     private static readonly ConditionalWeakTable<Type, Dictionary<string, MemberInfo>> MemberMaps = new();
     private static readonly ConditionalWeakTable<Type, MemberInfo> Keys = new();
@@ -175,8 +198,16 @@ public static class StructureValidation
         return found.ToArray();
     });
 
-    // Select the entire row or fall back. Never bypass attributes, projections or instance validation.
-    // 属性、項目の除外、インスタンス検証がある場合は通常の訪問処理を使用する。
+    // Only exact built-ins with no culture-dependent bound conversion are reusable within a scan.
+    // 走査中の再利用は標準属性に限定し、派生属性や文字列からの境界値変換は通常経路に任せる。
+    private static bool CanReuse(CustomAttributeData data)
+    {
+        var type = data.AttributeType;
+        return !typeof(ValidationAttribute).IsAssignableFrom(type) ||
+            type == typeof(RequiredAttribute) || type == typeof(StringLengthAttribute) ||
+            type == typeof(RangeAttribute) && data.ConstructorArguments.Count == 2;
+    }
+
     [RequiresUnreferencedCode("Preserve generated row validation methods.")]
     internal static Action<V, string, List<StructureViolation>>? RowPlan<V>(IEnumerable<StructureFieldInfo> columns)
     {
@@ -185,11 +216,16 @@ public static class StructureValidation
             typeof(IValidatableObject).IsAssignableFrom(type)) return null;
         var members = Members(type);
         var ids = new Dictionary<string, string>();
+        var annotated = new List<(MemberInfo Member, string Suffix, ValidationAttribute[] Attributes)>();
         foreach (var column in columns)
         {
             if (column.Kind != StructureFieldKind.Scalar || column.MemberId is not { } id ||
-                !members.TryGetValue(id, out var member) || Metadata(member).Validates ||
+                !members.TryGetValue(id, out var member) ||
                 !ids.TryAdd(member.Name, "/" + Escape(id))) return null;
+            if (!Metadata(member).Validates) continue;
+            if (IsKey(member) || !Metadata(member).Reusable)
+                return null;
+            annotated.Add((member, ids[member.Name], Attributes(member).ToArray()));
         }
         if (ids.Count != members.Count) return null;
         var checks = new List<(Func<V, bool> Test, string Code, StructureRuleAttribute Rule, string[] Paths)>();
@@ -202,9 +238,20 @@ public static class StructureValidation
             checks.Add((method.CreateDelegate<Func<V, bool>>(), rule.Attribute.Code ?? rule.Method.Name,
                 rule.Attribute, rule.Attribute.Members.Select(name => ids[name]).ToArray()));
         }
-        if (checks.Count == 0) return null;
+        if (checks.Count == 0 && annotated.Count == 0) return null;
         return (row, path, issues) =>
         {
+            foreach (var (member, suffix, attributes) in annotated)
+            {
+                var value = member is PropertyInfo property ? property.GetValue(row,
+                    BindingFlags.DoNotWrapExceptions, null, null, null) : ((FieldInfo)member).GetValue(row);
+                foreach (var attribute in attributes)
+                {
+                    if (attribute.IsValid(value)) continue;
+                    issues.Add(new(attribute.GetType().Name, attribute.FormatErrorMessage(member.Name),
+                        [path + suffix], false));
+                }
+            }
             foreach (var (test, code, rule, paths) in checks)
                 if (!test(row))
                     issues.Add(new(code, rule.ErrorMessage ?? code,
