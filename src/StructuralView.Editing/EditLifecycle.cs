@@ -60,6 +60,7 @@ public sealed partial class EditSession<T, TFields> where T : class
         draft.Root = target.Value?.Copy();
         draft.Revision++;
         cleanRows?.Clear();
+        previewRules?.Clear();
         InvalidateCheck();
         Notify();
         return true;
@@ -92,6 +93,7 @@ public sealed partial class EditSession<T, TFields> where T : class
     {
         completed = null;
         cleanRows?.Clear();
+        previewRules?.Clear();
         draft.Expired = true;
         Original = value;
         draft = new(context, Edited);

@@ -35,6 +35,17 @@ public sealed partial class StructureEditor
         return view;
     }
 
+    /// <summary>Route a current diagnostic to a visible input. Hidden and disabled inputs are skipped.</summary>
+    public bool TryReveal(EditProblem problem)
+    {
+        ArgumentNullException.ThrowIfNull(problem);
+        if (updating || unsubscribe == null) return false;
+        var line = lines.FirstOrDefault(l => l.Entry.Matches(problem));
+        if (line == null) return false;
+        line.Reveal();
+        return true;
+    }
+
     private void Detach()
     {
         unsubscribe?.Invoke();
@@ -92,6 +103,8 @@ public sealed partial class StructureEditor
     internal sealed record Entry(string Id, string Address, string Group, string Label, string Text, bool Boolean,
         EditCell? Cell, Action? Revert, EditAccess Access, string? Original, string? Error, string Undo)
     {
+        internal bool Matches(EditProblem problem) =>
+            Address == problem.Target && Error == problem.Message && Access.Focusable && Cell?.Access.Focusable == true;
         internal bool TextValue { get; init; }
         internal Func<EditAccess>? DisplayAccess { get; init; }
         internal object? DetailState { get; init; }

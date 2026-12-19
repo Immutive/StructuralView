@@ -60,6 +60,13 @@ public sealed partial class StructureEditor : UserControl
         private readonly TextBox? text;
         private readonly CheckBox? check;
 
+        internal void Reveal()
+        {
+            Control input = (Control?)text ?? check!;
+            if (Panel.Parent is ScrollableControl container) container.ScrollControlIntoView(Panel);
+            input.Focus();
+        }
+
         internal Line(StructureEditor owner, Entry entry)
         {
             Entry = entry;

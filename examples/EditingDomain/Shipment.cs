@@ -63,4 +63,5 @@ public sealed record DeliveryOptions(bool Insured, Service Service, DateOnly Shi
 public sealed record Deliveries(ImmutableArray<Delivery> Orders);
 
 public sealed record Delivery([property: StructureSchemaKey] int Id, int Quantity, Destination ShipTo, decimal Price);
-public sealed record Destination(string City, string Site, int Floor);
+public sealed record Destination(string City, string Site,
+    [property: System.ComponentModel.DataAnnotations.Range(1, 99, ErrorMessage = "Choose a floor from 1 to 99.")] int Floor);

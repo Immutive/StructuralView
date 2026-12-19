@@ -2,7 +2,11 @@ using System.ComponentModel;
 
 namespace Immutive.StructuralView.Editing;
 
-public sealed record EditProblem(string Target, string Message, bool Warning = false);
+public sealed record EditProblem(string Target, string Message, bool Warning = false)
+{
+    /// <summary>Stable identifier for translating a declared rule. Manual diagnostics may omit it.</summary>
+    public string? Code { get; init; }
+}
 
 /// <summary>One serialized writer. Observers run on the notifying thread and own their subscriptions.</summary>
 public sealed partial class EditSession<T, TFields> where T : class
@@ -11,6 +15,7 @@ public sealed partial class EditSession<T, TFields> where T : class
     private readonly StructureSchema<T> schema;
     private Func<bool, EditValidation<T>>? readValidation;
     private Dictionary<string, HashSet<int>>? cleanRows;
+    private RuleCache? previewRules;
     private Action<EditValidation<T>, T>? completeValidation;
     private (Draft Draft, long Revision, EditValidation<T> Result)? completed;
     private readonly Func<EditScope<T>, TFields> fields;
@@ -133,9 +138,10 @@ public sealed partial class EditSession<T, TFields> where T : class
         if (Fields is not IEditFields) throw new NotSupportedException("Validation requires visitable edit fields.");
         InvalidateCheck();
         cleanRows = new();
+        previewRules = new();
         readValidation = preview =>
         {
-            var result = new EditValidation<T>(schema, preview ? cleanRows : null);
+            var result = new EditValidation<T>(schema, preview ? cleanRows : null, preview ? previewRules : null);
             result.Read((IEditFields)(object)Fields!);
             return result;
         };
@@ -156,6 +162,7 @@ public sealed partial class EditSession<T, TFields> where T : class
     public void Refresh()
     {
         cleanRows?.Clear();
+        previewRules?.Clear();
         draft.Revision++;
         if (draft.Batching) return;
         InvalidateCheck();

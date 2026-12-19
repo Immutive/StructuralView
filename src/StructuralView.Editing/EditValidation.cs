@@ -7,8 +7,9 @@ namespace Immutive.StructuralView.Editing;
 
 // Schema paths identify validation results. UI controls bind to session addresses.
 // スキーマ上のパスをセッション内の行移動に影響されないアドレスに対応付ける。
-internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<string, HashSet<int>>? cleanRows)
+internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<string, HashSet<int>>? cleanRows, RuleCache? rules)
 {
+    private readonly RuleCache? cache = rules;
     private readonly Dictionary<string, string> addresses = new();
     private readonly Dictionary<string, object?> checkedValues = new();
     private readonly List<StructureViolation> issues = [];
@@ -23,7 +24,7 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
     internal StructureValidationResult Result => new(issues);
 
     internal IEnumerable<EditProblem> Problems => issues.SelectMany(issue =>
-        issue.Targets.Select(path => new EditProblem(addresses.GetValueOrDefault(path, ""), issue.Message, issue.Warning)));
+        issue.Targets.Select(path => new EditProblem(addresses.GetValueOrDefault(path, ""), issue.Message, issue.Warning) { Code = issue.Code }));
 
     private HashSet<int>? CleanRows(string address)
     {
@@ -47,7 +48,7 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
             // A conversion error defers dependent rules. Calculated values require a built instance.
             // 変換できない値に依存する規則は保留し、計算項目は構築後に検証する。
             StructureValidation.EvaluateRules(type, values, owner.issues, true,
-                rule => rule.Members.All(values.ContainsKey));
+                rule => rule.Members.All(values.ContainsKey), owner.cache, path);
         }
 
         private (MemberInfo Member, string Path) Resolve(EditMember field)

@@ -33,9 +33,100 @@ internal static class DeclaredValidation
         Require(session.Problems.Count == 1, "New snapshot does not inherit prior clean rows");
     }
 
+    private static async Task RuleParity()
+    {
+        var schema = Limits.StructureSchema;
+        var edit = schema.BeginEdit(new(5, 10, 1));
+        edit.EnableValidation();
+        edit.EnableHistory(8);
+        var f = edit.Fields;
+        Limits.IntervalCalls = Limits.CountCalls = 0;
+        Require(edit.Validation!.IsValid, "Cold interval");
+        f.Count.Set(0);
+        Require(edit.Validation!.Issues is [{ Code: "Positive" }] &&
+            Limits.IntervalCalls == 1 && Limits.CountCalls == 2, "Unchanged interval skipped");
+        f.Start.Set(10);
+        Require(edit.Validation!.Issues.Count == 2 && Limits.IntervalCalls == 2 && Limits.CountCalls == 2,
+            "Reuse negative result");
+        f.Start.SetInput("-", _ => (false, 0));
+        Require(edit.Validation!.Issues is [{ Code: "Positive" }], "Invalid text defers dependent rule");
+        f.Start.Set(9);
+        Require(edit.Validation!.Issues is [{ Code: "Positive" }], "Corrected input");
+        Require(edit.Undo() && edit.HasInvalidInput && edit.Redo(), "History invalidates previews");
+        static string[] Summary(StructureValidationResult result) => result.Issues.Select(i =>
+            $"{i.Code}|{i.Warning}|{i.Message}|{string.Join(",", i.Targets)}").ToArray();
+        int comparisons = 0;
+        foreach (var start in new[] { 9, 10, 11 })
+        foreach (var count in new[] { -1, 0, 1 })
+        foreach (var end in new[] { 10, 11 })
+        {
+            edit.Batch(v => { v.Start.Set(start); v.Count.Set(count); v.End.Set(end); });
+            var incremental = edit.Validation!;
+            var full = schema.Validate(new Limits(start, end, count), useGeneratedRules: false);
+            Require(Summary(incremental).SequenceEqual(Summary(full)) &&
+                incremental.IsValid == (start < end && count > 0), "Incremental/full mismatch");
+            comparisons++;
+        }
+        edit.Batch(v => { v.Start.Set(9); v.Count.Set(1); v.End.Set(10); });
+        Require(edit.Validation!.IsValid, "Valid correction");
+        Limits.IntervalCalls = Limits.CountCalls = 0;
+        Require(await edit.CommitAsync((v, _) => Task.FromResult<Limits?>(v)) &&
+            Limits.IntervalCalls == 1 && Limits.CountCalls == 1, "Full check at commit");
+        Console.WriteLine($"Incremental validation: {comparisons} full comparisons");
+    }
+
+    public static void Measure()
+    {
+        static void Sample(string label, Action<int> operation)
+        {
+            var times = new double[7];
+            var bytes = new long[7];
+            for (int i = 0; i < 9; i++)
+            {
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                long start = System.Diagnostics.Stopwatch.GetTimestamp();
+                operation(i);
+                var ms = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                if (i < 2) continue;
+                times[i - 2] = ms;
+                bytes[i - 2] = allocated;
+            }
+            Console.WriteLine($"{label}: {times.Order().ElementAt(3):F4} ms, {bytes.Order().ElementAt(3)} B");
+        }
+
+        foreach (bool full in new[] { false, true })
+        {
+            var session = BatchModel.StructureSchema.BeginEdit(new([.. Enumerable.Range(1, 10000).Select(id => new BatchRow(id, 1))]));
+            session.EnableValidation();
+            var rows = session.Fields.Rows;
+            var first = rows.ByKey(1).Value;
+            var range = new EditRange([.. Enumerable.Range(1, 50).Select(i => new[] {
+                rows.ByKey(i).Value.Bind(() => new(EditMode.Editable), x => x.ToString(), s => (int.TryParse(s, out var n), n))
+            })]);
+            string[] blocks = [string.Join("\n", Enumerable.Repeat("2", 50)), string.Join("\n", Enumerable.Repeat("3", 50))];
+            Require(session.Validation!.IsValid, "Initial scan");
+            Sample(full ? "Full preview" : "Incremental preview", i =>
+            {
+                first.Set(2 + i % 2);
+                if (full) session.Refresh();
+                BatchRow.Checks = 0;
+                Require(session.Validation!.IsValid && BatchRow.Checks == (full ? 10000 : 1), "Work count");
+            });
+            if (full) continue;
+            Sample("Paste 50", i =>
+            {
+                BatchRow.Checks = 0;
+                Require(session.Paste(range, blocks[i % 2]) == PasteResult.Applied && BatchRow.Checks == 10000,
+                    "Full check on paste");
+            });
+        }
+    }
+
     public static async Task Run()
     {
         await CleanRows();
+        await RuleParity();
         var original = new Shipment(new(10, 20), [new(7, 1m, 1), new(8, 2m, 1)], 0, null);
         var edit = Shipment.StructureSchema.BeginEdit(original);
         Require(edit.Validation is null, "Opt-in");
@@ -168,4 +259,16 @@ internal sealed record BatchRow([property: StructureSchemaKey] int Id, int Value
     internal static int Checks;
     [StructureRule(nameof(Value))]
     private static bool Valid(int value) { Checks++; return value >= 0; }
+}
+
+[GenerateStructureSchema("limits"), GenerateStructureEdits, GenerateStructureValidation]
+internal sealed partial record Limits(int Start, int End, int Count)
+{
+    internal static int IntervalCalls, CountCalls;
+
+    [StructureRule(nameof(Start), nameof(End))]
+    private static bool Ordered(int start, int end) { IntervalCalls++; return start < end; }
+
+    [StructureRule(nameof(Count))]
+    private static bool Positive(int count) { CountCalls++; return count > 0; }
 }

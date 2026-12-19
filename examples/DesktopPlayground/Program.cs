@@ -17,6 +17,7 @@ internal static class Program
         Application.EnableVisualStyles();
         var shipment = new Shipment(new(10, 20), [new(7, 5m, 2), new(8, 6m, 1)], 1m, "Box");
         var session = Shipment.StructureSchema.BeginEdit(shipment);
+        session.EnableValidation();
         var price = session.FieldId(Shipment.StructureFields.Parcels.All().Price);
         var mode = EditMode.Editable;
         bool allowCopy = true;
@@ -48,6 +49,7 @@ internal static class Program
         var address = orders.All().ShipTo;
         var deliveries = Deliveries.StructureSchema.BeginEdit(new Deliveries(
             [new(7, 1, new("Tokyo", "HQ", 2), 10m), new(8, 2, new("Osaka", "West", 3), 20m)]));
+        deliveries.EnableValidation();
         var column = deliveries.GroupColumn(address.Source,
             text => text(address.City) + (text(address.Site) is { } site ? " · " + site : ""));
         var siteId = deliveries.FieldId(address.Site);
@@ -117,7 +119,16 @@ internal static class Program
             var accepted = await deliveries.CommitAsync((value, _) => Task.FromResult<Deliveries?>(value));
             status.Text = accepted ? "Orders saved" : "No changes or invalid input";
         };
-        actions.Controls.AddRange(new Control[] { update, reset, save, status, readOnly, saveOrders, filtered, total });
+        var find = new Button { Text = "Go to first issue", AutoSize = true };
+        find.Click += (_, _) =>
+        {
+            foreach (var problem in session.Problems)
+                if (leftGrid.TryReveal(problem) || forms.TryReveal(problem)) return;
+            foreach (var problem in deliveries.Problems)
+                if (leftOrders.TryReveal(problem) || rightOrders.TryReveal(problem)) return;
+            status.Text = "No visible validation issues";
+        };
+        actions.Controls.AddRange(new Control[] { update, reset, save, find, status, readOnly, saveOrders, filtered, total });
         window.Controls.Add(split);
         window.Controls.Add(actions);
         Application.Run(window);
@@ -140,11 +151,30 @@ internal static class Program
             // Generated column order need not match constructor parameter order.
             // 生成列の順序はコンストラクター引数の順序と異なることがある。
             int addressIndex = leftOrders.Columns.OfType<DataGridViewButtonColumn>().Single().Index;
-            var addressColumn = rightOrders.Columns.Single(c => Equals(c.Header, leftOrders.Columns[addressIndex].HeaderText));
+            W.DataGridColumn addressColumn = rightOrders.Columns.Single(c => Equals(c.Header, leftOrders.Columns[addressIndex].HeaderText));
             leftOrders.CurrentCell = leftOrders.Rows[0].Cells[addressIndex];
             rightOrders.CurrentCell = new W.DataGridCellInfo(rightOrders.Items[0], addressColumn);
             Assert(leftOrders.CurrentCell?.ColumnIndex == addressIndex && rightOrders.CurrentColumn == addressColumn,
                 "Selected address column");
+            var floor = deliveries.Fields.Orders.ByKey(7).ShipTo.Floor;
+            floor.Set(0);
+            var issue = deliveries.Problems.Single();
+            Assert(issue.Code == "RangeAttribute" && leftOrders.TryReveal(issue) && rightOrders.TryReveal(issue),
+                "Open the invalid group in both views");
+            floor.Revert();
+            Assert(!leftOrders.TryReveal(issue) && !rightOrders.TryReveal(issue), "Ignore corrected targets");
+            leftOrders.OpenCurrentGroup()!.FindForm()!.Close();
+            System.Windows.Window.GetWindow(rightOrders.OpenCurrentGroup()!)!.Close();
+            addressMode = EditMode.Hidden;
+            deliveries.Refresh();
+            floor.Set(0);
+            Assert(!leftOrders.TryReveal(issue) && !rightOrders.TryReveal(issue), "Restricted group");
+            floor.Revert();
+            addressMode = EditMode.Editable;
+            deliveries.Refresh();
+            leftOrders.CurrentCell = leftOrders.Rows[0].Cells[addressIndex];
+            rightOrders.CurrentCell = new W.DataGridCellInfo(rightOrders.Items[0], rightOrders.Columns[addressIndex]);
+            addressColumn = rightOrders.Columns[addressIndex];
             var leftAddress = leftOrders.OpenCurrentGroup() ?? throw new Exception("Missing WinForms detail");
             var rightAddress = rightOrders.OpenCurrentGroup() ?? throw new Exception("Missing WPF detail");
             var city = ((FlowLayoutPanel)leftAddress.Controls[0]).Controls.OfType<FlowLayoutPanel>()
@@ -337,6 +367,16 @@ internal static class Program
             Assert(Left("Price").Last().Text == "1e-" && session.HasInvalidInput, "Incomplete input");
             Right("Price").Last().Text = "17";
             Assert(!session.HasInvalidInput && Left("Price").Last().Text == "17", "Correction");
+            session.Fields.Window.Start.Set(20);
+            var interval = session.Problems.First(p => p.Code == "InvalidRange");
+            Assert(forms.TryReveal(interval) && wpf.TryReveal(interval), "Find invalid interval");
+            session.Revert();
+            var quantity = session.Fields.Parcels.ByKey(7).Quantity;
+            quantity.Set(0);
+            var invalid = session.Problems.Single();
+            Assert(leftGrid.TryReveal(invalid) && rightGrid.TryReveal(invalid), "Find invalid cell");
+            quantity.Revert();
+            Assert(!leftGrid.TryReveal(invalid) && !rightGrid.TryReveal(invalid), "Corrected row");
             session.Fields.Fee.Set(-1m);
             Assert(((W.StackPanel)Right("Fee").Single().Parent).Children.OfType<W.TextBlock>()
                 .Any(t => t.Text.Contains("Negative fee")), "Missing validation");

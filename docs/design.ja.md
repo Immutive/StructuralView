@@ -263,6 +263,14 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 
 編集中は、エラーも警告もない未変更の元行に限り、検証結果を再利用します。規則は引数だけで判定し、外部条件が変わる場合は `Refresh()` を呼びます。貼り付けと確定時には全行を検証します。初期描画後の Blazor の更新時間は `python eng/verify_editing.py --measure` と `python eng/verify_editing.py --measure --validation` で比較できます。
 
+### エラー一覧から入力欄を開く
+
+[Blazor の編集例](../site/Playground/GeneratedEditorDemo.razor)で、開始が 10 のときに終了にも 10 を入力します。一覧で終了を選び、11 に直してください。開始と終了の 2 項目は同じ規則の対象なので、どちらのエラーも消えます。配送先の表では、階に 0 を入力して詳細を閉じ、エラーを選びます。該当行の詳細が再び開きます。宣言した規則を翻訳するときは、`ProblemText` で `EditProblem.Code` を参照します。
+
+[WinForms と WPF の例](../examples/DesktopPlayground/Program.cs)では、`session.Problems` にある現在の項目を `StructureGrid.TryReveal(problem)` または `StructureEditor.TryReveal(problem)` に渡します。表ではグループ列の詳細も開けます。項目が非表示または無効、行が抽出対象外、エラーが修正済みなどの場合は false が返ります。必要に応じ、権限のある別のビューで試してください。閲覧が制限された項目のメッセージはそのまま表示しないでください。
+
+編集中は、依存する入力が同じと判定できた static ルールの真偽を再利用します。変換に失敗した入力に依存する規則だけを保留します。外部条件を変更したら `Refresh()` を呼びます。[検証テスト](../tests/EditingContracts/DeclaredValidation.cs)で結果を全件評価と照合できます。`dotnet run -c Release --project tests/EditingContracts -f net10.0 -- --measure-validation` で 1 行の変更、全件評価、50 行の貼り付けを個別に計測できます。
+
 ## 不変の出荷データを編集する
 
 モデルのプロジェクトで Immutive.StructuralView と Immutive.StructuralView.Editing を参照し、GenerateStructureSchema と併せて GenerateStructureEdits を指定します。指定した型だけに専用の編集コードを生成します。従来の読み取り API と依存関係は維持されます。[モデル](../examples/EditingDomain/Shipment.cs)、[利用側](../tests/EditingContracts/Program.cs)、[Blazor 画面](../site/Playground/EditingDemo.razor) を参照してください。

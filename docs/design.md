@@ -261,6 +261,14 @@ Call `edit.EnableValidation()` after `BeginEdit`. Existing `ValidateWith` callba
 
 During editing, unchanged original rows with no violations can reuse the last check. Use pure rules and call `Refresh()` if external conditions change. Paste and commit check all rows. Compare `python eng/verify_editing.py --measure` with `python eng/verify_editing.py --measure --validation` to measure repeated Blazor updates after initial rendering.
 
+### Go from a validation message to the input
+
+In the [Blazor editor](../site/Playground/GeneratedEditorDemo.razor), set the end to 10 while the start is 10. Select the end in the error list, then enter 11. The two entries refer to one rule. Both disappear when the interval is valid. In the address table, enter 0 for the floor, close the detail and select the error. The editor returns to that row and reopens the detail. Use `ProblemText` with `EditProblem.Code` to translate a declared rule independently of its message.
+
+In [WinForms and WPF](../examples/DesktopPlayground/Program.cs), pass a current item from `session.Problems` to `StructureGrid.TryReveal(problem)` or `StructureEditor.TryReveal(problem)`. The grid can open a group cell. A false result means the view cannot route this issue, for example when the field is hidden or disabled, the row is filtered out, or the error was corrected. Try another authorized view. Avoid displaying raw diagnostic text for restricted fields.
+
+A preview can reuse the Boolean result of a static rule when its declared inputs match. A failed conversion defers only dependent rules. Use `Refresh()` after an external condition changes. [Validation tests](../tests/EditingContracts/DeclaredValidation.cs) compare each result with an independent full evaluation. Run `dotnet run -c Release --project tests/EditingContracts -f net10.0 -- --measure-validation` to separate the cost of one edited row from a full scan and a 50-row paste.
+
 ## Editing an immutable shipment
 
 Reference both Immutive.StructuralView and Immutive.StructuralView.Editing in the model project. Add GenerateStructureEdits alongside GenerateStructureSchema. This opt-in generates a separate typed editor. The original read API and its dependencies stay unchanged. See [the model](../examples/EditingDomain/Shipment.cs), [the consumer](../tests/EditingContracts/Program.cs) and [the Blazor view](../site/Playground/EditingDemo.razor).

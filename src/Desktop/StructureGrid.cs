@@ -78,6 +78,27 @@ public sealed partial class StructureGrid
     private string? opened;
     private StructureEditor? editor;
 
+    /// <summary>Select the target in the current view and open its detail if necessary.</summary>
+    public bool TryReveal(EditProblem problem)
+    {
+        ArgumentNullException.ThrowIfNull(problem);
+        if (detach == null || refreshing || committing || queued) return false;
+        for (int r = 0; r < data.Length; r++)
+        for (int c = 0; c < data[r].Length; c++)
+        {
+            if (data[r][c] is not { Access.Focusable: true } entry) continue;
+            if (entry.Matches(problem))
+            {
+                ReturnFocus(r, c);
+                return true;
+            }
+            if (entry.Children?.Any(child => child.Matches(problem)) != true) continue;
+            ReturnFocus(r, c);
+            return OpenCurrentGroup()?.TryReveal(problem) == true;
+        }
+        return false;
+    }
+
     /// <summary>Open the current group cell. The grid owns the returned editor.</summary>
     public StructureEditor? OpenCurrentGroup()
     {

@@ -49,7 +49,7 @@ public static class StructureValidation
             var type = instance.GetType();
             var available = Members(type);
             bool AlreadyChecked(string target, object? value) =>
-                checkedValues != null && checkedValues.TryGetValue(target, out var prior) && Equals(prior, value);
+                checkedValues != null && checkedValues.TryGetValue(target, out var prior) && RuleCache.SameInput(prior, value);
             var values = new Dictionary<string, (Type Type, object? Value, string Path)>();
             var context = new ValidationContext(instance);
             foreach (var field in schema.GetFields(parent))
@@ -135,7 +135,8 @@ public static class StructureValidation
     [RequiresUnreferencedCode("Preserve validation rule methods.")]
     internal static void EvaluateRules(Type type,
         IReadOnlyDictionary<string, (Type Type, object? Value, string Path)> values,
-        List<StructureViolation> issues, bool useGeneratedRules, Func<StructureRuleAttribute, bool> include)
+        List<StructureViolation> issues, bool useGeneratedRules, Func<StructureRuleAttribute, bool> include,
+        RuleCache? cache = null, string path = "$")
     {
         foreach (var rule in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
         {
@@ -147,14 +148,19 @@ public static class StructureValidation
                 attr.Members.Where((name, i) => !values.TryGetValue(name, out var v) || v.Type != parameters[i].ParameterType).Any())
                 throw new InvalidOperationException($"Invalid StructureRule: {type}.{rule.Name}");
             var args = attr.Members.Select(name => values[name].Value).ToArray();
-            var bridge = useGeneratedRules && type.IsDefined(typeof(GenerateStructureValidationAttribute), false)
-                ? type.GetMethod("__SVValidate_" + rule.Name,
-                    BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly) : null;
-            if (bridge != null && !bridge.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute)))
-                throw new InvalidOperationException($"Reserved validation method: {bridge.Name}");
-            bool valid = bridge is null
-                ? (bool)rule.Invoke(null, BindingFlags.DoNotWrapExceptions, null, args, null)!
-                : bridge.CreateDelegate<Func<object?[], bool>>()(args);
+            bool valid;
+            if (cache == null || !cache.TryRead(path, rule, args, out valid))
+            {
+                var bridge = useGeneratedRules && type.IsDefined(typeof(GenerateStructureValidationAttribute), false)
+                    ? type.GetMethod("__SVValidate_" + rule.Name,
+                        BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly) : null;
+                if (bridge != null && !bridge.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute)))
+                    throw new InvalidOperationException($"Reserved validation method: {bridge.Name}");
+                valid = bridge is null
+                    ? (bool)rule.Invoke(null, BindingFlags.DoNotWrapExceptions, null, args, null)!
+                    : bridge.CreateDelegate<Func<object?[], bool>>()(args);
+                cache?.Store(path, rule, args, valid);
+            }
             if (!valid)
             {
                 var code = attr.Code ?? rule.Name;

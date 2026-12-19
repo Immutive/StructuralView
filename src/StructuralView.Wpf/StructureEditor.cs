@@ -42,6 +42,13 @@ public sealed partial class StructureEditor : UserControl, IDisposable
         private readonly TextBox? text;
         private readonly CheckBox? check;
 
+        internal void Reveal()
+        {
+            Control input = (Control?)text ?? check!;
+            input.BringIntoView();
+            input.Focus();
+        }
+
         internal Line(StructureEditor owner, Entry entry)
         {
             Entry = entry;

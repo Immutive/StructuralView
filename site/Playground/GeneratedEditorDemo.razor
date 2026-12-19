@@ -71,7 +71,7 @@
                         @onclick="() => row.Fields.Quantity.Set(row.Fields.Quantity.Value + 1)">@L("Add one to order", "数量を 1 増やす注文") @row.Key</button>
             }
         </div>
-        <StructureEditor Session="@deliveries" Layout="@Addresses(view)" Language="@Language" Culture="@Numbers"
+        <StructureEditor ProblemText="@TranslateProblem" Session="@deliveries" Layout="@Addresses(view)" Language="@Language" Culture="@Numbers"
                          OnCommit="@SaveDeliveries" />
     </section>
     <section id="auto-large" hidden="@(Scene != "large")">
@@ -186,7 +186,7 @@
     {
         large = Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20),
             [.. Enumerable.Range(1, 10000).Select(i => new Parcel(i, i, 1))], 0m, "Box"));
-        CheckWindow(large);
+        ValidateShipments(large);
         large.Changed += OrdersChanged;
     }
     private Task<Shipment?> SavePage(Shipment value, CancellationToken token) =>
@@ -202,13 +202,27 @@
     {
         ja = Japanese;
         deliveries.Changed += OrdersChanged;
-        CheckWindow(session);
+        ValidateShipments(session);
+        ValidateAddresses(deliveries);
     }
-    private static void CheckWindow(EditSession<Shipment, ShipmentStructureEditing.Fields0> edit) =>
-        edit.ValidateWith(f => f.Window.Start.Value >= f.Window.End.Value
-            ? [f.Window.End.Problem("interval")] : []);
-    private string TranslateProblem(EditProblem problem) => problem.Message == "interval"
-        ? L("End must follow start", "終了は開始より後に指定してください") : problem.Message;
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Shipment))]
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Parcel))]
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(DeliveryWindow))]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The shipment graph is explicitly preserved.")]
+    private static void ValidateShipments(EditSession<Shipment, ShipmentStructureEditing.Fields0> edit) => edit.EnableValidation();
+
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Deliveries))]
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Delivery))]
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(Destination))]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The delivery graph is explicitly preserved.")]
+    private static void ValidateAddresses(EditSession<Deliveries, DeliveriesStructureEditing.Fields0> edit) => edit.EnableValidation();
+
+    private string TranslateProblem(EditProblem problem) => problem.Code switch
+    {
+        "InvalidRange" => L("End must follow start", "終了は開始より後に指定してください"),
+        "RangeAttribute" when ja => "許容範囲内の値を入力してください",
+        _ => problem.Message
+    };
     private static Task<Shipment?> Accept(Shipment value, CancellationToken token) => Task.FromResult<Shipment?>(value);
     private static Task<DeliveryOptions?> AcceptOptions(DeliveryOptions value, CancellationToken token) =>
         Task.FromResult<DeliveryOptions?>(value);
