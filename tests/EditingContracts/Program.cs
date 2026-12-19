@@ -13,6 +13,7 @@ static void Reject(Action action)
     throw new Exception("Stale or concurrent operation succeeded");
 }
 
+await ValidationBaseline.Run();
 Check(typeof(Shipment).Assembly != typeof(Program).Assembly, "Separate application");
 Check(!typeof(StructureSchema).Assembly.GetReferencedAssemblies().Any(a =>
     a.Name!.Contains("Editing") || a.Name.Contains("AspNetCore")), "Core dependency");
@@ -319,5 +320,42 @@ sealed class InspectEditor : IEditVisitor
     {
         TableId = m.Id;
         foreach (var k in rows.Keys()) rows.ByKey(k).Visit(this);
+    }
+}
+
+internal static class ValidationBaseline
+{
+    public static async Task Run()
+    {
+        var original = new Shipment(new(10, 20), [], 0, null);
+        var edit = Shipment.StructureSchema.BeginEdit(original);
+        int saves = 0, notifications = 0, validations = 0;
+        edit.Changed += (_, _) => notifications++;
+        edit.ValidateWith(f =>
+        {
+            validations++;
+            return [f.Window.Start.Problem("check") with { Warning = true }];
+        });
+        Task<Shipment?> Save(Shipment value, CancellationToken token)
+        {
+            saves++;
+            return Task.FromResult<Shipment?>(value);
+        }
+        edit.Fields.Window.Start.Set(30);
+        // P0 reproducer. Replace this assertion when pre-build validation lands in P3.
+        // P3 の構築前検証で、この再現条件を拒否結果の検査に置き換える。
+        try
+        {
+            await edit.CommitAsync(Save);
+            throw new Exception("Expected constructor rejection");
+        }
+        catch (ArgumentOutOfRangeException e) when (e.ParamName == "start") { }
+        if (saves != 0 || validations != 0 || edit.IsSaving || edit.Original != original ||
+            edit.Fields.Window.Start.Value != 30) throw new Exception("Failed build lost draft");
+        int before = notifications;
+        edit.Batch(f => f.Window.End.Set(40));
+        if (notifications != before + 1 || await edit.CommitAsync(Save) || saves != 0 ||
+            !await edit.CommitConfirmedAsync(Save) || saves != 1 || edit.Original.Window.End != 40)
+            throw new Exception("Warning or notification contract changed");
     }
 }

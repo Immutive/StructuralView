@@ -12,9 +12,25 @@ var passed = 0;
 var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
     .Select(path => MetadataReference.CreateFromFile(path)).Cast<MetadataReference>()
     .Append(MetadataReference.CreateFromFile(typeof(GenerateStructureEditsAttribute).Assembly.Location))
+    .Append(MetadataReference.CreateFromFile(typeof(StructureRuleAttribute).Assembly.Location))
     .Append(MetadataReference.CreateFromFile(typeof(StructureSchema).Assembly.Location)).ToArray();
 var options = new CSharpParseOptions(LanguageVersion.CSharp14);
 var serial = 0;
+Run("SVGEN005 rejects invalid rules at compile time", () =>
+{
+    var result = Generate("""
+        using Immutive.StructuralView;
+        [GenerateStructureValidation]
+        public partial record Interval(int Start, string Name)
+        {
+            [StructureRule("Missing")] static bool Missing(int x) => true;
+            [StructureRule(nameof(Name), nameof(Start))] static bool Order(int x, string y) => true;
+            [StructureRule(nameof(Start))] bool Instance(int x) => true;
+            [StructureRule(nameof(Start))] static int Result(int x) => x;
+        }
+        """).Result;
+    Assert(result.Diagnostics.Count(d => d.Id == "SVGEN005") == 4, string.Join(";", result.Diagnostics));
+});
 Run("編集を明示したモデルだけで型付き更新を生成し、読み取りの出力を維持", () =>
 {
     const string source = """
@@ -1536,7 +1552,7 @@ void Assert(bool condition, string message)
     var compilation = CSharpCompilation.Create("GeneratedProbe" + ++serial,
         [CSharpSyntaxTree.ParseText(source, options)], references,
         new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
-    GeneratorDriver driver = CSharpGeneratorDriver.Create([new StructureSchemaGenerator().AsSourceGenerator()], parseOptions: options);
+    GeneratorDriver driver = CSharpGeneratorDriver.Create([new StructureSchemaGenerator().AsSourceGenerator(), new StructureValidationGenerator().AsSourceGenerator()], parseOptions: options);
     driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var updated, out _);
     return (updated, driver.GetRunResult());
 }

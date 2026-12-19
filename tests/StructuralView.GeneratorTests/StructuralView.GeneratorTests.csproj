@@ -8,6 +8,7 @@
     <EmbeddedResource Include="GeneratedShapes.cs" LogicalName="GeneratedShapes.cs" />
     <ProjectReference Include="../../src/StructuralView/StructuralView.csproj" />
     <ProjectReference Include="../../src/StructuralView.Editing/StructuralView.Editing.csproj" />
+    <ProjectReference Include="../../src/StructuralView.Validation/StructuralView.Validation.csproj" />
     <ProjectReference Include="../../src/StructuralView.Generator/StructuralView.Generator.csproj" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" PrivateAssets="all" />
   </ItemGroup>

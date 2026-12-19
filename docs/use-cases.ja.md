@@ -86,6 +86,7 @@ dotnet run --project tests/SelectionContracts -c Release -f net10.0
 | 47 | 同じ商品を複数回量っても明細ごとに記録を追う | 商品番号から明細番号へ選び直し、同じ表示の状態変化と再計量を追う · [`RestoreSelection`](restart.ja.md#更新時に規則と項目-id-を点検する) | [OrderWeights](../tests/SelectionContracts/OrderWeights.cs) |
 | 48 | 並べ替え後も同じ明細と先頭の明細を区別する | 並べ替えた後、ID 7 は明細 7、先頭は明細 8 を指す。単価が同じ場合も ID を確認する · [`ByIndex`](keys.ja.md#一覧の照合方法を決める) | [GuideChoices](../tests/DisplayContracts/GuideChoices.cs) |
 | 49 | 値引きの確認に単価だけを表示し、送料の変更も監査に残す | 単価だけを比較すると変更は 1 件。比較後に送料を隠すと変更は 2 件で、うち 1 件が非表示 · [`ForDisplay`](display.ja.md#比較から外すか表示だけで隠すか) | [GuideChoices](../tests/DisplayContracts/GuideChoices.cs) |
+| 50 | 不変モデルの時間範囲を検証する | 終了が20のとき、開始7は正常、開始33では両端が同じエラーの対象になる。 | [Validation](../tests/ValidationContracts/Program.cs) |
 
 ## 適用範囲
 

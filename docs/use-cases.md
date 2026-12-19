@@ -86,6 +86,7 @@ Start with the decision you need to make. In example 49 a discount reviewer chec
 | 47 | Track repeated weighings of one product by line | Switch from product IDs to line IDs. Track state changes with identical labels and follow the next weighing. · [`RestoreSelection`](restart.md#audit-rules-and-field-ids-during-upgrades) | [OrderWeights](../tests/SelectionContracts/OrderWeights.cs) |
 | 48 | Distinguish the original line from the first line after sorting | After reordering, ID 7 still identifies line 7. The first line is now 8. Check the IDs even when the prices match. · [`ByIndex`](keys.md#choose-how-to-match-elements) | [GuideChoices](../tests/DisplayContracts/GuideChoices.cs) |
 | 49 | Review the discount alone and retain shipping changes for audit | Selecting just the price gives one change. Hiding shipping after comparison leaves two changes, one hidden. · [`ForDisplay`](display.md#exclude-a-field-from-comparison-or-hide-it-on-screen) | [GuideChoices](../tests/DisplayContracts/GuideChoices.cs) |
+| 50 | Check an immutable time window | Start 7 is valid. Start 33 violates the rule on both endpoints when the end is 20. | [Validation](../tests/ValidationContracts/Program.cs) |
 
 ## Scope
 

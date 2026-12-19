@@ -9,9 +9,11 @@
   <Project Path="src/StructuralView.Generator/StructuralView.Generator.csproj" />
   <Project Path="src/StructuralView.Blazor/StructuralView.Blazor.csproj" />
   <Project Path="src/StructuralView.Editing/StructuralView.Editing.csproj" />
+  <Project Path="src/StructuralView.Validation/StructuralView.Validation.csproj" />
   <Project Path="tests/ChangeReuse/ChangeReuse.csproj" />
   <Project Path="tests/DisplayContracts/DisplayContracts.csproj" />
   <Project Path="tests/EditingContracts/EditingContracts.csproj" />
+  <Project Path="tests/ValidationContracts/ValidationContracts.csproj" />
   <Project Path="tests/ExtensionScopes/ExtensionScopes.csproj" />
   <Project Path="tests/OrderExample/OrderExample.csproj" />
   <Project Path="tests/RenderContracts/RenderContracts.csproj" />
