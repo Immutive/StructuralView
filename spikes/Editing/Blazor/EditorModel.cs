@@ -14,7 +14,11 @@ public sealed record GridContext(Table Table, bool Japanese, Action ResetPage, A
     Func<int,string,RenderFragment> Field);
 
 public enum SaveResult { Failed, Saved, Conflict }
-public sealed record FieldView(string Path, bool Changed, bool Invalid, RenderFragment Content);
+public sealed record FieldView(string Path, bool Changed, bool Invalid, RenderFragment Content)
+{
+    public string Label { get; init; } = "";
+    public string? OriginalHint { get; init; }
+}
 public readonly record struct ColumnAccess(bool Read, bool Edit, bool Copy);
 
 // The host owns the widget. Text can be invalid until the user finishes typing.

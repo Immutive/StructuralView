@@ -249,8 +249,15 @@
             if (!access.Edit) cell = cell with { TrySet = null, Restore = null };
         }
         var content = DefaultControl(cell, key, path, caption);
-        return FieldTemplate?.Invoke(new(key, cell.Changed, errors.Contains(key) || domain.ContainsKey(key), content)) ?? content;
+        if (FieldTemplate is null) return content;
+        return FieldTemplate(new(key, cell.Changed, errors.Contains(key) || domain.ContainsKey(key), content)
+        {
+            Label = caption ?? Name(key),
+            OriginalHint = OriginalHint(cell)
+        });
     }
+    private string? OriginalHint(Cell cell) => cell.Changed
+        ? T("変更前の値　", "Original value · ") + Text(cell.Original) : null;
     private RenderFragment DefaultControl(Cell cell, string key, string path, string? caption) => @<div class="control" data-field="@cell.Id">
         @if (cell.TrySet is null)
         {
@@ -259,7 +266,7 @@
         else
         {
             var invalid = errors.Contains(key) || domain.ContainsKey(key);
-            <div class="@(cell.Changed ? "changed" : "")">
+            <div class="@(cell.Changed ? "changed" : "")" title="@OriginalHint(cell)">
                 @if (InputTemplate?.Invoke(path) is { } render)
                 {
                     @render(BindInput(cell, key, caption ?? Name(key), invalid))

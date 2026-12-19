@@ -10,7 +10,11 @@
         @if (cards && field.Path.EndsWith("/Price", StringComparison.Ordinal))
         {
             <div class="price-card" data-modified="@(field.Changed ? "yes" : "no")">
-                <span aria-hidden="true">@(field.Invalid ? "!" : field.Changed ? "✎" : "◇")</span>
+                @if (field.Changed)
+                {
+                    <strong class="modified-label" title="@field.OriginalHint">✎ @field.Label</strong>
+                }
+                @if (field.Invalid) { <span aria-hidden="true">!</span> }
                 @field.Content
             </div>
         }
