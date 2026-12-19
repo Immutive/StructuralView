@@ -21,6 +21,7 @@ Run("編集を明示したモデルだけで型付き更新を生成し、読み
         using Immutive.StructuralView;
         using System.Collections.Generic;
         namespace GeneratedSample;
+        public class EditField<T> {}
         public sealed record Line([property: StructureSchemaKey] int Id, int Quantity);
         public sealed record Address(string City);
         [GenerateStructureSchema("order"), GenerateStructureEdits]
@@ -55,6 +56,8 @@ Run("状態を失う可能性のあるモデルでは編集の生成を拒否", 
         "sealed class A { public int X { get; } public int Y { get; } public A(int x) {} public A(int x,int y) {} }",
         "sealed class A { private int hidden; public int X {get;} public A(int x) {} }",
         "sealed record A(int Revert);",
+        "sealed record A(int X); public class AStructureEditing {}",
+        "sealed record A(int X) { [StructureFactory] public static A? Make(A old, int x) => null; }",
         "sealed record A(System.Collections.Generic.IReadOnlyList<B> Items); public sealed record B(int X);",
         "sealed record A(int[] Values);",
         "sealed record A(B? Child); public sealed record B(int X);",

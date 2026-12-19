@@ -59,6 +59,12 @@ internal sealed class Cursor(Draft draft, DefinitionPath path, Cursor? parent = 
     }
     internal IEqualityComparer<T> Comparer<T>(string id) =>
         draft.Context.EditComparer<T>(new([.. path.Steps, id]));
+    internal void CheckField(string id)
+    {
+        draft.Check(true);
+        draft.Context.Find(new([.. path.Steps, id]));
+    }
+
     internal Cursor Child(int id, Action? guard = null) => new(draft, path, this, id, guard);
     internal int NewId() => checked(--draft.NextId);
     internal Node? Find()

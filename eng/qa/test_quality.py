@@ -21,6 +21,10 @@ class QualityChecks(unittest.TestCase):
         generator = package("StructuralView.Generator", 1)
         self.assertIn("50.0%", summarize(report(library, generator), "test"))
         with self.assertRaises(ValueError):
+            summarize(report(library, generator), "test", editing=True)
+        self.assertIn("Immutive.StructuralView.Editing", summarize(
+            report(library, generator, package("StructuralView.Editing", 1)), "test", editing=True))
+        with self.assertRaises(ValueError):
             summarize(report(library), "test")
         with self.assertRaises(ValueError):
             summarize(report(library, package("StructuralView.Generator", 0)), "test")

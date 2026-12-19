@@ -57,12 +57,12 @@ def measure(tool, output, target, cases):
     if missing:
         raise ValueError(f"計測していない利用場面 {sorted(missing)}")
     if set(json.loads(aggregate.read_text(encoding="utf-8-sig"))) != {
-        "Immutive.StructuralView.dll", "Immutive.StructuralView.Generator.dll"
+        "Immutive.StructuralView.dll", "Immutive.StructuralView.Generator.dll", "Immutive.StructuralView.Editing.dll"
     }:
-        raise ValueError("本体と生成器の計測範囲が一致しません。")
+        raise ValueError("本体・生成器・Editingの計測範囲が一致しません。")
     results = directory / "coverage.cobertura.xml"
     check_rates(results)
-    return summarize(results, target)
+    return summarize(results, target, editing=True)
 
 
 def main():

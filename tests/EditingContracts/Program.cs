@@ -48,6 +48,10 @@ edit.Fields.Note.Revert();
 rows.Revert(7);
 Check(!edit.HasChanges && edit.TryBuild(out next, out _) && ReferenceEquals(next, original), "Revert row");
 
+Check(!await edit.CommitAsync((_, _) => throw new Exception("No-op save")), "Skip no-op");
+var rounded = schema.BeginEdit(original with { Fee = 1.23456789m });
+Check(rounded.Fields.Fee.Value.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) == "1.235" &&
+    rounded.TryBuild(out var preserved, out _) && preserved.Fee == 1.23456789m, "Display precision");
 var window = edit.Fields.Window;
 window.Start.Set(30);
 Check(!edit.TryBuild(out _, out var failure, ex => ex is ArgumentOutOfRangeException) &&
@@ -85,6 +89,15 @@ Check(!await edit.CommitAsync((_, _) => Task.FromResult<Shipment?>(null)) &&
 try { await edit.CommitAsync((_, _) => throw new IOException()); }
 catch (IOException) { }
 Check(!edit.IsSaving && edit.HasChanges && edit.Original == original, "Exception");
+var started = notifications;
+try
+{
+    await edit.CommitAsync((_, _) => Task.FromCanceled<Shipment?>(new CancellationToken(true)));
+    throw new Exception("Expected cancellation");
+}
+catch (OperationCanceledException) { }
+Check(notifications == started + 2 && !edit.IsSaving && edit.Fields.Fee.Value == 11m &&
+    ReferenceEquals(edit.Original, original), "Cancellation");
 var accepted = original with { Fee = 12m };
 var gate = new TaskCompletionSource<Shipment?>(TaskCreationOptions.RunContinuationsAsynchronously);
 var saving = edit.CommitAsync((value, _) => value.Fee == 11m ? gate.Task : throw new Exception());
@@ -103,6 +116,16 @@ edit.Revert();
 Check(edit.Fields.Fee.Value == 12m, "New baseline");
 var exact = EqualityComparer<decimal>.Create((a,b) => decimal.GetBits(a).SequenceEqual(decimal.GetBits(b)), x => x.GetHashCode());
 var fields = Shipment.StructureFields;
+var reduced = schema.Without(fields.Fee).BeginEdit(original);
+try
+{
+    reduced.Fields.Fee.Set(100m);
+    throw new Exception("Removed field changed");
+}
+catch (ArgumentException) { }
+reduced.Fields.Note.Set("Changed");
+Check(reduced.TryBuild(out var subset, out _) && subset.Fee == 5m && subset.Note == "Changed",
+    "Preserve excluded value");
 var strict = schema.WithComparer(fields.Fee, exact, "precision")
     .Transform(fields.Parcels, p => p.WithComparer(fields.Parcels.Price, exact, "precision"));
 var precise = strict.BeginEdit(original);
@@ -114,4 +137,19 @@ Check(precise.Fields.Fee.IsChanged && precise.Fields.Parcels.ByKey(7).Price.IsCh
 var label = Label.StructureSchema.BeginEdit(new Label("West", "A"));
 label.Fields.Text.Set("B");
 Check(label.TryBuild(out var printed, out _) && printed.Print() == "West/B", "Factory");
+var many = schema.BeginEdit(original with
+{
+    Parcels = [.. Enumerable.Range(1, 300).Select(i => new Parcel(i, 1m, 1))]
+});
+var large = many.Fields.Parcels;
+large.ByKey(1).Quantity.Set(10);
+large.ByKey(300).Quantity.Set(20);
+large.Remove(1);
+Reject(() => large.Add(new(1, 5m, 1)));
+large.Revert(1);
+large.Move(300, 0);
+Check(many.TryBuild(out var moved, out _) && moved.Parcels[0].Quantity == 20 &&
+    moved.Parcels[1].Quantity == 1, "Restore and move indexed rows");
+large.Revert(300);
+Check(!many.HasChanges, "Restore sequence");
 Console.WriteLine("Editing contracts passed");

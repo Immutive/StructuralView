@@ -4,12 +4,14 @@ public sealed class EditField<T>
 {
     private readonly Cursor cursor;
     private readonly int index;
+    private readonly string id;
     private readonly IEqualityComparer<T> comparer;
 
     internal EditField(Cursor cursor, int index, string id, T original)
     {
         this.cursor = cursor;
         this.index = index;
+        this.id = id;
         OriginalValue = original;
         comparer = cursor.Comparer<T>(id);
     }
@@ -22,7 +24,7 @@ public sealed class EditField<T>
 
     public void Set(T value)
     {
-        cursor.Draft.Check(true);
+        cursor.CheckField(id);
         if (comparer.Equals(OriginalValue, value)) { Revert(); return; }
         if (InvalidText is null && IsChanged && comparer.Equals(Value, value)) return;
         var node = cursor.Ensure();
@@ -36,7 +38,7 @@ public sealed class EditField<T>
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(parse);
-        cursor.Draft.Check(true);
+        cursor.CheckField(id);
         var (success, value) = parse(text);
         if (success) Set(value);
         else if (InvalidText != text)
@@ -49,7 +51,7 @@ public sealed class EditField<T>
 
     public void Revert()
     {
-        cursor.Draft.Check(true);
+        cursor.CheckField(id);
         var node = cursor.Find();
         if (node is null) return;
         bool changed = node.Values?.Remove(index) == true;
