@@ -61,6 +61,11 @@ def generate():
     clean(PUBLIC)
     shutil.copytree(app / "_framework", PUBLIC / "_framework")
     shutil.copytree(SITE / "assets", PUBLIC / "assets")
+    # Keep the same module URL as a hosted Razor class library on both language routes.
+    # 日英いずれも Razor クラスライブラリと同じ URL でレポート部品を読み込む。
+    module = Path("_content/Immutive.StructuralView.Blazor/report.js")
+    (PUBLIC / module).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(app / module, PUBLIC / module)
     with (PUBLIC / "assets/site.css").open("a", encoding="utf-8") as css:
         css.write((ROOT / "src/StructuralView.Blazor/wwwroot/editor.css").read_text(encoding="utf-8"))
     media = PUBLIC / "assets/media"
