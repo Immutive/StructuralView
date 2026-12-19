@@ -15,8 +15,8 @@
     var problems = view.Problems;
     var errors = view.Items.Where(i => i.Invalid).ToArray();
     var changes = view.Items.Count(i => i.Changed) + view.Operations.Count;
-    var tabs = view.Items.Select(i => i.Tab).Distinct().ToArray();
-    var current = tabs.Contains(tab) ? tab : tabs.FirstOrDefault();
+    var tabs = view.Tabs;
+    var current = tab != null && tabs.Contains(tab) ? tab : tabs.FirstOrDefault();
     var visible = view.Items.Where(i => (!Options.Tabs || i.Tab == current) && (!onlyChanges || i.Pending));
     bool dirty = edit.HasChanges || edit.HasInvalidInput;
     bool warnings = problems.Any(p => p.Warning);
@@ -196,9 +196,15 @@
     {
         int changed = items.Count(i => i.Changed), invalid = items.Count(i => i.Invalid);
         return changed + invalid == 0 ? "" :
-            L($"{changed} changed · {invalid} errors", $"変更 {changed} 件・エラー {invalid} 件");
+            L($"{changed} changed · {invalid} {(invalid == 1 ? "error" : "errors")}", $"変更 {changed} 件・エラー {invalid} 件");
     }
-    private Projection<T, TFields> Project() => new(edit, Options, prefix, Language, Culture, elements, ProblemText);
+    private Projection<T, TFields> Project()
+    {
+        Projection<T, TFields> Build(string? selected) =>
+            new(edit, Options, prefix, Language, Culture, elements, ProblemText, selected);
+        var view = Build(tab);
+        return tab != null && !view.Tabs.Contains(tab) ? Build(null) : view;
+    }
 
     protected override void OnParametersSet()
     {

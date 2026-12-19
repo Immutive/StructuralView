@@ -129,7 +129,8 @@ public sealed partial class StructureSchemaGenerator
                     var item = TypeName(child.Type);
                     var row = $"{Api}Editing.EditRows<{TypeName(MemberType(key))}, {item}, Fields{child.Index}>";
                     b.AppendLine($"public {row} {name} => scope.Rows<{TypeName(MemberType(key))}, {item}, Fields{child.Index}>({j}, {id}, {value}, x => x.@{key.Name}, x => new Fields{child.Index}(x), Build{child.Index});");
-                    visit.AppendLine($"Table(m{j}, this.{name});");
+                    var scalarRows = child.Members.All(x => x.Kind is Kind.Scalar or Kind.Flags);
+                    visit.AppendLine($"Table(m{j}, this.{name}, {(scalarRows ? "true" : "false")});");
                     var changed = path + ".Build()";
                     changed = $"global::System.Runtime.InteropServices.ImmutableCollectionsMarshal.AsImmutableArray({changed})";
                     args[m] = $"{path}.HasChanges ? {changed} : {read}";

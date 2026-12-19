@@ -44,6 +44,19 @@ namespace Immutive.StructuralView.Editing
         return result;
     }
 
+        /// <summary>Visit only rows with draft values or invalid text. Structural changes are reported separately.</summary>
+        public IEnumerable<(K Key, TFields Fields)> PendingRows()
+        {
+            var changed = cursor.Find()?.Children;
+            if (changed == null || changed.Count == 0) yield break;
+            IEnumerable<int> ids = State is { } state ? state.Order.Where(changed.ContainsKey) : changed.Keys.Order();
+            foreach (int id in ids)
+            {
+                var item = Read(id);
+                yield return (key(item), fields(new(item, cursor.Child(id, () => Check(id)))));
+            }
+        }
+
         public IReadOnlyList<RowChange<K>> Changes()
         {
             if (State is not { } state) return [];

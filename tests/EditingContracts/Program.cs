@@ -285,7 +285,12 @@ var removedVisitor = new InspectEditor();
 ((IEditFields)reduced.Fields).Visit(removedVisitor);
 Check(!removedVisitor.Editable.Any(m => m.Id == fields.Fee.Id), "Skip excluded field");
 var lines = generated.Fields.Parcels;
+Check(!lines.PendingRows().Any(), "No pending rows");
+lines.ByKey(8).Price.SetInput("-", _ => (false, 0m));
+lines.ByKey(7).Quantity.Set(4);
+Check(lines.PendingRows().Select(r => r.Key).SequenceEqual([7, 8]), "Count invalid and changed rows");
 lines.Move(7, 1);
+Check(lines.PendingRows().Select(r => r.Key).SequenceEqual([8, 7]), "Preserve storage order");
 Check(lines.Changes().All(c => c.Operation == RowOperation.Moved) && lines.Changes().Count == 2, "Order");
 lines.Remove(7);
 lines.Add(new(9, 2, 3));
@@ -302,7 +307,7 @@ sealed class InspectEditor : IEditVisitor
     public void Field<V>(EditMember m, EditField<V> f, bool nullable) => Editable.Add(m);
     public void Display<V>(EditMember m, Func<V> read) => ReadOnly.Add(read()?.ToString() ?? "");
     public void Group(EditMember m, IEditFields fields) => fields.Visit(this);
-    public void Table<K, T, F>(EditMember m, EditRows<K, T, F> rows) where K : notnull where F : IEditFields
+    public void Table<K, T, F>(EditMember m, EditRows<K, T, F> rows, bool scalarRows) where K : notnull where F : IEditFields
     {
         foreach (var k in rows.Keys()) rows.ByKey(k).Visit(this);
     }

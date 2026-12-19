@@ -32,6 +32,12 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
     private Func<EditAccess> parent = () => new(EditMode.Editable);
     internal IReadOnlyList<EditProblem> Problems { get; }
     private readonly Dictionary<string, string> errors = new();
+    private readonly string? selected;
+    internal List<string> Tabs { get; } = [];
+    private void Register(string name)
+    {
+        if (!Tabs.Contains(name)) Tabs.Add(name);
+    }
     internal List<Item> Items { get; } = [];
     internal List<string> Operations { get; } = [];
     internal bool Locked { get; private set; }
@@ -39,8 +45,9 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
 
     internal Projection(EditSession<T, F> session, EditorLayout<T> layout, string prefix,
         CultureInfo language, CultureInfo culture, Dictionary<string, ElementReference> elements,
-        Func<EditProblem, string>? translate)
+        Func<EditProblem, string>? translate, string? selected)
     {
+        this.selected = selected;
         this.elements = elements;
         Problems = session.Problems;
         foreach (var problem in Problems)
@@ -79,6 +86,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         void Undo() { if (cell.Access.CanEdit) field.Revert(); }
         string Exact(V value) => value is null ? "null" :
             value is string { Length: 0 } ? "\"\"" : Scalar<V>.Format(value, culture);
+        Register(Tab(style));
         Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style, input, null,
             Exact(field.OriginalValue), Exact(field.Value), field.IsChanged, nullable,
             nullable && field.Value is null && field.InvalidText == null, Clear, Undo, Scalar<V>.Type, error) { TableAddress = tableAddress, RowKey = rowKey });
@@ -92,6 +100,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         string text;
         try { text = Scalar<V>.Format(read(), culture); }
         catch (ArgumentException) { text = "—"; }
+        Register(Tab(style));
         Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style,
             null, text, null, null, false, false, false, null, null, null, null) { TableAddress = tableAddress, RowKey = rowKey });
     }
@@ -107,7 +116,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         (group, trail, parent) = previous;
     }
 
-    public void Table<K, V, R>(EditMember m, EditRows<K, V, R> rows)
+    public void Table<K, V, R>(EditMember m, EditRows<K, V, R> rows, bool scalarRows)
         where K : notnull where R : IEditFields
     {
         var previous = (table, row, trail, parent, group, tableAddress, rowKey);
@@ -133,15 +142,31 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
                 Operations.Add($"{table} [{key}] {op} {delta.Before + 1} → {delta.After + 1}");
             }
         }
-        foreach (var key in rows.Keys())
+        // A hidden flat table needs only the fields that contribute to counters and review.
+        // Arbitrary policy or validation callbacks may depend on unedited siblings.
+        bool sparse = scalarRows && layout.Tabs && rows.Count > 0 && layout.Access == null &&
+            layout.ShowRow == null && layout.Error == null && Problems.Count == 0 &&
+            !styles.Values.Any(s => s.Tab != null) && (selected ?? Tabs.FirstOrDefault()) is { } active &&
+            active != table;
+        if (sparse)
+        {
+            Register(table);
+            foreach (var pending in rows.PendingRows()) VisitRow(pending.Key, pending.Fields);
+        }
+        else
+        {
+            foreach (var key in rows.Keys()) VisitRow(key, rows.ByKey(key));
+        }
+        (table, row, trail, parent, group, tableAddress, rowKey) = previous;
+
+        void VisitRow(K key, R fields)
         {
             string caption = key.ToString()!;
             parent = () => layout.ShowRow?.Invoke(m, caption) == false ? default : policy();
             row = caption;
             rowKey = key;
             trail = $"{table} [{caption}]";
-            rows.ByKey(key).Visit(this);
+            fields.Visit(this);
         }
-        (table, row, trail, parent, group, tableAddress, rowKey) = previous;
     }
 }

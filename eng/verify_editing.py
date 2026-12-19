@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import os
 import shutil
 import subprocess
+import sys
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -52,11 +53,13 @@ def verify():
         # Razor client consumes the packed library. Keep all Immutive packages on the local feed.
         ui = root / "Ui"
         ui.mkdir()
+        shutil.copy(ROOT / "eng/EditingRender.cs", ui / "Program.cs")
         shutil.copy(ROOT / "site/Playground/GeneratedEditorDemo.razor", ui)
         (ui / "Ui.csproj").write_text(f"""<Project Sdk="Microsoft.NET.Sdk.Razor">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable>
 <ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
-<ItemGroup><ProjectReference Include="../Domain/Domain.csproj" />
+<PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+<ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /><ProjectReference Include="../Domain/Domain.csproj" />
 <PackageReference Include="Immutive.StructuralView.Blazor" Version="[{version}]" />
 </ItemGroup></Project>""", encoding="utf-8")
         config = root / "NuGet.Config"
@@ -69,6 +72,7 @@ def verify():
         subprocess.run(["dotnet", "restore", "Ui", "--configfile", config], cwd=root, env=env, check=True)
         subprocess.run(["dotnet", "build", "Ui", "--no-restore", "-c", "Release", "-m:1"],
                        cwd=root, env=env, check=True)
+        subprocess.run(["dotnet", "Ui/bin/Release/net10.0/Ui.dll", *sys.argv[1:]], cwd=root, env=env, check=True)
 
 
 if __name__ == "__main__":

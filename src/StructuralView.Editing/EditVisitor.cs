@@ -19,7 +19,7 @@ public interface IEditVisitor
     void Field<V>(EditMember member, EditField<V> field, bool nullable);
     void Display<V>(EditMember member, Func<V> read);
     void Group(EditMember member, IEditFields fields);
-    void Table<K, T, F>(EditMember member, EditRows<K, T, F> rows) where K : notnull where F : IEditFields;
+    void Table<K, T, F>(EditMember member, EditRows<K, T, F> rows, bool scalarRows) where K : notnull where F : IEditFields;
 }
 
 public enum RowOperation { Added, Removed, Moved }
