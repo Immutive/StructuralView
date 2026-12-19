@@ -373,7 +373,7 @@ Blazor ではセルを開くと表の下に詳細を表示します。詳細の�
 ```csharp
 var view = session.RowView(f => f.Orders,
     filter: r => r.Price.Value >= 10m,
-    sort: (a, b) => b.Price.Value.CompareTo(a.Price.Value),
+    orderBy: r => r.Price.Value, descending: true,
     group: r => r.Quantity.Value == 1 ? "Single" : "Multiple");
 var total = view.Rows().Sum(r => r.Fields.Price.Value * r.Fields.Quantity.Value);
 var layout = new EditorLayout<Deliveries> { RowViews = [view], PageSize = 50 };

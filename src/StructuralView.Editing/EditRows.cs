@@ -45,6 +45,22 @@ namespace Immutive.StructuralView.Editing
         return result;
     }
 
+        internal IEnumerable<(K Key, TFields Fields)> ViewRows()
+        {
+            var seen = new HashSet<K>(Count);
+            for (int i = 0; i < Count; i++)
+            {
+                int id = IdAt(i);
+                var item = Read(id);
+                var value = key(item);
+                ArgumentNullException.ThrowIfNull(value);
+                if (!seen.Add(value)) throw new InvalidOperationException("Duplicate row key");
+                yield return (value, BindRow(id, item));
+            }
+        }
+
+        private TFields BindRow(int id, T item) => fields(new(item, cursor.Child(id, () => Check(id))));
+
         /// <summary>Visit only rows with draft values or invalid text. Structural changes are reported separately.</summary>
         public IEnumerable<(K Key, TFields Fields)> PendingRows()
         {
@@ -54,7 +70,7 @@ namespace Immutive.StructuralView.Editing
             foreach (int id in ids)
             {
                 var item = Read(id);
-                yield return (key(item), fields(new(item, cursor.Child(id, () => Check(id)))));
+                yield return (key(item), BindRow(id, item));
             }
         }
 
@@ -76,10 +92,8 @@ namespace Immutive.StructuralView.Editing
                 bool unchanged = id >= 0 && node?.Children?.ContainsKey(id) != true;
                 if (unchanged && clean?.Contains(id) == true) continue;
                 var item = Read(id);
-                yield return (id, key(item), Bind(id, item), unchanged);
+                yield return (id, key(item), BindRow(id, item), unchanged);
             }
-
-            TFields Bind(int id, T item) => fields(new(item, cursor.Child(id, () => Check(id))));
         }
 
         public IReadOnlyList<RowChange<K>> Changes()
@@ -165,7 +179,7 @@ namespace Immutive.StructuralView.Editing
         public TFields ByKey(K value)
         {
             int id = Require(value);
-            return fields(new(Read(id), cursor.Child(id, () => Check(id))));
+            return BindRow(id, Read(id));
         }
 
         public void Add(T row)

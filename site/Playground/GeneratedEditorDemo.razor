@@ -57,7 +57,7 @@
         @{
             var view = deliveries.RowView(f => f.Orders,
                 filter: r => r.Price.Value >= minimumPrice && r.Quantity.Value >= minimumQuantity,
-                sort: descending ? (a, b) => b.Price.Value.CompareTo(a.Price.Value) : null,
+                orderBy: r => descending ? r.Price.Value : 0m, descending: true,
                 group: groupOrders ? r => r.Quantity.Value == 1 ? L("Single", "単品") : L("Multiple", "複数") : null);
             var matches = view.Rows();
         }
@@ -129,8 +129,8 @@
     private EditorLayout<Shipment> LargeLayout() => new()
     {
         Tabs = false, PageSize = 50,
-        RowViews = highest ? [large!.RowView(f => f.Parcels, r => r.Price.Value >= 5001,
-            (a, b) => b.Price.Value.CompareTo(a.Price.Value))] : []
+        RowViews = highest ? [large!.RowView(f => f.Parcels, r => r.Price.Value, descending: true,
+            filter: r => r.Price.Value >= 5001)] : []
     };
     private EditSession<Shipment, ShipmentStructureEditing.Fields0>? large;
     private bool reject;

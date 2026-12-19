@@ -330,10 +330,12 @@ catch (ArgumentException) { }
 var supply = Deliveries.StructureSchema.BeginEdit(new Deliveries([
     new(7, 1, new("A", "East", 1), 10m), new(8, 2, new("B", "West", 1), 20m),
     new(9, 1, new("C", "East", 2), 20m), new(10, 3, new("D", "West", 1), 5m)]));
-var prices = supply.RowView(f => f.Orders, r => r.Price.Value >= 10m,
-    (a, b) => b.Price.Value.CompareTo(a.Price.Value), r => r.ShipTo.Site.Value);
+int keyReads = 0;
+var prices = supply.RowView(f => f.Orders, r => { keyReads++; return r.Price.Value; }, descending: true,
+    filter: r => r.Price.Value >= 10m, group: r => r.ShipTo.Site.Value);
 var singleOrders = supply.RowView(f => f.Orders, r => r.Quantity.Value == 1);
 var snapshot = prices.Rows();
+Check(keyReads == 3, "One sort key per matching row");
 Check(snapshot.Select(r => r.Key).SequenceEqual([8, 9, 7]) &&
     snapshot.Sum(r => r.Fields.Price.Value * r.Fields.Quantity.Value) == 70m &&
     singleOrders.Rows().Select(r => r.Key).SequenceEqual([7, 9]) && !supply.HasChanges, "Independent typed queries");

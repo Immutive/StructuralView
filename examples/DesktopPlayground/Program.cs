@@ -49,9 +49,9 @@ internal static class Program
         // 左の表と合計は同じ抽出条件を使い、右の表は保存順を維持する。
         bool filterOrders = false;
         var orderView = deliveries.RowView(f => f.Orders,
-            r => !filterOrders || r.Price.Value >= 10m,
-            (a, b) => filterOrders ? b.Price.Value.CompareTo(a.Price.Value) : 0,
-            r => filterOrders ? (r.Quantity.Value == 1 ? "Single" : "Multiple") : "");
+            orderBy: r => filterOrders ? r.Price.Value : 0m, descending: true,
+            filter: r => !filterOrders || r.Price.Value >= 10m,
+            group: r => filterOrders ? (r.Quantity.Value == 1 ? "Single" : "Multiple") : null);
         using var leftOrders = FormsGrid.CreateView(deliveries, orders.Source, [column], orderView, AddressPolicy, CultureInfo.InvariantCulture);
         using var rightOrders = WpfGrid.CreateWithGroups(deliveries, orders.Source, [column], AddressPolicy, CultureInfo.InvariantCulture);
         if (args.Contains("--check"))
