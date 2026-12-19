@@ -19,7 +19,9 @@ dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net11.0
 
 ## 設計と範囲
 
-[Runtime.cs](Runtime.cs) の Cursor は読み取り時に変更ノードを作らない。型付きの入口で受け取った値だけを辞書に保存し、元値に戻したら空の親まで取り除く。値の比較は decimal のスケールと浮動小数点のビットを保つ。独自スカラーの保存時の等価性は未対応。
+[Runtime.cs](Runtime.cs) の Cursor は読み取り時に変更ノードを作らない。型付きの入口で受け取った値だけを辞書に保存し、元値に戻したら空の親まで取り除く。生成した既定のスカラー項目は EqualityComparer<T>.Default で元値と比較する。同値なら元値を保持する。精度を区別する例は [Examples.cs](Examples.cs) で Schema と手動の Field に同じ比較規則を渡す。WithComparer で派生した Schema からの自動編集は未対応。
+
+[Domain](Domain/OrderDraft.cs) は通常の Core を参照し、生成型を公開せずにアプリ用の操作を提供する。[Consumer](Consumer/Program.cs) は別 DLL から移動後の古い抽出結果、同じキーの再追加、同値と実変更の同時入力を確認する。実行はリポジトリ直下で `dotnet run --project spikes/Editing/Consumer -c Release`。
 
 [Rows.cs](Rows.cs) では元の位置を既存行の ID、セッションで一意な負数を新規行の ID に使う。並び順の配列は構造変更時だけ作る。キー検索は初回線形で、削除した既存キーは元に戻せるように予約する。行取消は元の位置（範囲外なら末尾）に戻す。行削除でその行の未確定値は破棄する。ランダムな操作 300 回を固定シードで参照リストと照合する。
 

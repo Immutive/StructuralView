@@ -57,7 +57,7 @@ namespace Immutive.StructuralView.Editing
 
     public readonly record struct Slot<TOwner, T>(int Index);
 
-    public sealed class Field<T>(Cursor cursor, int index, T original)
+    public sealed class Field<T>(Cursor cursor, int index, T original, IEqualityComparer<T>? comparer = null)
     {
         public T OriginalValue => original;
         public T Value => cursor.Find()?.Values is { } map && map.TryGetValue(index, out var value)
@@ -66,17 +66,9 @@ namespace Immutive.StructuralView.Editing
 
         public void Set(T value)
         {
-            if (Same(value, original)) Revert();
+            if ((comparer ?? EqualityComparer<T>.Default).Equals(original, value)) Revert();
             else (cursor.Ensure().Values ??= new())[index] = value;
         }
-
-        private static bool Same(T a, T b) => (a, b) switch
-        {
-            (decimal x, decimal y) => decimal.GetBits(x).SequenceEqual(decimal.GetBits(y)),
-            (double x, double y) => BitConverter.DoubleToInt64Bits(x) == BitConverter.DoubleToInt64Bits(y),
-            (float x, float y) => BitConverter.SingleToInt32Bits(x) == BitConverter.SingleToInt32Bits(y),
-            _ => EqualityComparer<T>.Default.Equals(a, b)
-        };
 
         public void Revert()
         {

@@ -7,7 +7,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../tests/OrderExample/Order.cs" Link="Order.cs" />
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../tests/OrderExample/Labels*.resx" Link="%(Filename)%(Extension)" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)Library/Editing.csproj" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)ReviewCore/ReviewCore.csproj" />
+    <ProjectReference Condition="'$(UseShippingCore)' != 'true'" Include="$(MSBuildThisFileDirectory)ReviewCore/ReviewCore.csproj" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/StructuralView.Generator/StructuralView.Generator.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

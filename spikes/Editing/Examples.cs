@@ -1,6 +1,13 @@
 namespace GeneratedSample
 {
     using OrderExample;
+    using Immutive.StructuralView.Editing;
+
+    internal sealed class ExactAmount : IEqualityComparer<decimal>
+    {
+        public bool Equals(decimal x, decimal y) => decimal.GetBits(x).SequenceEqual(decimal.GetBits(y));
+        public int GetHashCode(decimal value) => value.GetHashCode();
+    }
 
     public static class Probe
     {
@@ -29,8 +36,21 @@ namespace GeneratedSample
 
             var hidden = Hidden.StructureSchema.BeginEdit(new Hidden("private", 1m));
             hidden.Fields.Amount.Set(1.00m);
+            Verify(!hidden.HasChanges && hidden.TryBuild(out var same, out _) &&
+                ReferenceEquals(same, hidden.Original), "equivalent amount");
+            hidden.Fields.Amount.Set(2.00m);
             Verify(hidden.HasChanges && hidden.TryBuild(out var saved, out _) && saved.Keeps("private") &&
-                decimal.GetBits(saved.Amount).SequenceEqual(decimal.GetBits(1.00m)), "factory and scale");
+                decimal.GetBits(saved.Amount).SequenceEqual(decimal.GetBits(2.00m)), "factory and scale");
+
+            // A manually bound editor and the corresponding schema share the same policy.
+            var exact = new ExactAmount();
+            var schema = Hidden.StructureSchema;
+            var precise = schema.WithComparer(schema.GetField<decimal>("Amount"), exact, "decimal-bits");
+            var amount = new Field<decimal>(new Cursor(), 0, hidden.Original.Amount, exact);
+            amount.Set(1.00m);
+            var preciseValue = Hidden.Update(hidden.Original, amount.Value);
+            Verify(amount.IsChanged && !schema.Compare(hidden.Original, preciseValue).HasChanges &&
+                precise.Compare(hidden.Original, preciseValue).HasChanges, "explicit precision");
 
             var address = new Address("Kyoto");
             var locations = Locations.StructureSchema.BeginEdit(new Locations(address, address));

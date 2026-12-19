@@ -11,6 +11,7 @@ public sealed record Table(string Id, int Count, Func<int, Row> At, Func<int, in
 {
     public Func<int, object?>? Preview { get; init; }
     public Func<int, string>? GroupAt { get; init; }
+    internal Func<int,int>? TokenAt { get; init; }
     public bool IsView { get; init; }
 }
 public sealed record Cell(string Id, object? Value, object? Original, bool Changed,
@@ -43,15 +44,22 @@ public sealed record Cell(string Id, object? Value, object? Original, bool Chang
     public static Table Repeat<K,T,F>(string id, Rows<K,T,F> rows,
         Func<T,K> key, Func<F,T,Part[]> describe) where K : notnull
     {
+        int TokenAt(int i) => (uint)i < (uint)rows.Count ? rows.TokenAt(i)
+            : throw new InvalidOperationException("Stale row");
         Row At(int i)
         {
+            int token = TokenAt(i);
             T item = rows.PreviewAt(i);
             var k = key(item);
-            int token = rows.TokenAt(i);
+            void Apply(Action action)
+            {
+                if (rows.Locate(token) < 0) throw new InvalidOperationException("Removed row");
+                action();
+            }
             return new(token, token < 0, token >= 0 && token != i,
-                describe(rows.At(i), item), index => rows.Move(k, index),
-                () => rows.Remove(k), () => rows.Revert(k));
+                describe(rows.At(i), item), index => Apply(() => rows.Move(k, index)),
+                () => Apply(() => rows.Remove(k)), () => Apply(() => rows.Revert(k)));
         }
-        return new(id, rows.Count, At, rows.Locate, rows.Removed, rows.Changed, rows.RevertAll) { Preview = i => rows.PreviewAt(i) };
+        return new(id, rows.Count, At, rows.Locate, rows.Removed, rows.Changed, rows.RevertAll) { TokenAt = TokenAt, Preview = i => rows.PreviewAt(i) };
     }
 }
