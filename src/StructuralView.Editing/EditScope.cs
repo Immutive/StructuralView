@@ -9,6 +9,7 @@ public sealed class EditScope<T>
     private readonly Cursor cursor;
     internal EditScope(T original, Cursor cursor) => (Original, this.cursor) = (original, cursor);
     public T Original { get; }
+    public EditMember? Describe(int index, string id) => cursor.Describe(index, id);
     public bool HasChanges => cursor.Find()?.Changed == true;
     public void Revert()
     {

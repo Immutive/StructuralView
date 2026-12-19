@@ -583,3 +583,9 @@ article .try-it:hover { background: #dceaff }
 .product-grid td input { text-align: right; font-variant-numeric: tabular-nums }
 .product-grid input[aria-invalid=true] { border-color: #9e2c11 }
 .product-grid #grid-result { color: var(--muted); min-height: 1.6em }
+
+#generated-editor { margin: 1.5rem 0; min-width: 0 }
+#generated-editor h2 { margin-bottom: .7rem }
+#generated-editor .sv-outline { outline: 2px solid #0c7669; outline-offset: -2px }
+#generated-editor .sv-outline strong { color: #0c6659 }
+#generated-editor .sv-price { display: flex; align-items: center; gap: .3em; max-width: 100% }

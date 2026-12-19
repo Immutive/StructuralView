@@ -16,6 +16,7 @@ public sealed class EditField<T>
         comparer = cursor.Comparer<T>(id);
     }
 
+    public string Id => cursor.Describe(index, id)?.Id ?? throw new InvalidOperationException("Excluded field.");
     public T OriginalValue { get; }
     public T Value => cursor.Find()?.Values is { } map && map.TryGetValue(index, out var value)
         ? (T)value! : OriginalValue;

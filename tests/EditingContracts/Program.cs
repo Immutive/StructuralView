@@ -267,4 +267,43 @@ var times = new EditRange([[Number(interval.Fields.Window.Start), Number(interva
 Check(interval.Paste(times, "25\t24", e => e is ArgumentOutOfRangeException) == PasteResult.Invalid &&
     !interval.HasChanges && interval.Paste(times, "25\t30") == PasteResult.Applied,
     "Validate complete interval with the domain constructor");
+var generated = Shipment.StructureSchema.Editor().Begin(original);
+var visitor = new InspectEditor();
+((IEditFields)generated.Fields).Visit(visitor);
+var priceColumn = generated.FieldId(fields.Parcels.All().Price);
+Check(visitor.Editable.Count(m => m.Id == priceColumn) == 2 &&
+    visitor.Editable.Select(m => m.Address).Distinct().Count() == visitor.Editable.Count &&
+    visitor.ReadOnly.SequenceEqual(["7", "5", "8", "8"]), "Typed visitor and computed columns");
+Check(generated.Fields.Parcels.ByKey(7).Price.Id == priceColumn, "Column identity");
+try
+{
+    generated.FieldId(fields.Parcels.ByKey(7).Price);
+    throw new Exception("Row selector accepted for a column");
+}
+catch (ArgumentException) { }
+var removedVisitor = new InspectEditor();
+((IEditFields)reduced.Fields).Visit(removedVisitor);
+Check(!removedVisitor.Editable.Any(m => m.Id == fields.Fee.Id), "Skip excluded field");
+var lines = generated.Fields.Parcels;
+lines.Move(7, 1);
+Check(lines.Changes().All(c => c.Operation == RowOperation.Moved) && lines.Changes().Count == 2, "Order");
+lines.Remove(7);
+lines.Add(new(9, 2, 3));
+Check(lines.Changes().Select(c => c.Operation).SequenceEqual([RowOperation.Removed, RowOperation.Added]),
+    "Survivors keep relative order");
+lines.RevertAll();
+Check(lines.Changes().Count == 0, "Clear row review");
 Console.WriteLine("Editing contracts passed");
+
+sealed class InspectEditor : IEditVisitor
+{
+    public List<EditMember> Editable { get; } = [];
+    public List<string> ReadOnly { get; } = [];
+    public void Field<V>(EditMember m, EditField<V> f, bool nullable) => Editable.Add(m);
+    public void Display<V>(EditMember m, Func<V> read) => ReadOnly.Add(read()?.ToString() ?? "");
+    public void Group(EditMember m, IEditFields fields) => fields.Visit(this);
+    public void Table<K, T, F>(EditMember m, EditRows<K, T, F> rows) where K : notnull where F : IEditFields
+    {
+        foreach (var k in rows.Keys()) rows.ByKey(k).Visit(this);
+    }
+}

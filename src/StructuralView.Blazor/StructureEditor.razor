@@ -1,0 +1,295 @@
+@using System.Globalization
+@using Immutive.StructuralView.Editing
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@typeparam T where T : class
+@typeparam TFields where TFields : IEditFields
+@implements IDisposable
+@inject IJSRuntime JS
+
+@{
+    var view = Project();
+    var pending = view.Items.Where(i => i.Pending).ToArray();
+    var problems = edit.Problems;
+    var errors = view.Items.Where(i => i.Invalid).ToArray();
+    var changes = view.Items.Count(i => i.Changed) + view.Operations.Count;
+    var tabs = view.Items.Select(i => i.Tab).Distinct().ToArray();
+    var current = tabs.Contains(tab) ? tab : tabs.FirstOrDefault();
+    var visible = view.Items.Where(i => (!Options.Tabs || i.Tab == current) && (!onlyChanges || i.Pending));
+    bool dirty = edit.HasChanges || edit.HasInvalidInput;
+    bool warnings = problems.Any(p => p.Warning);
+}
+@if (dirty && WarnOnLeave)
+{
+    <NavigationLock ConfirmExternalNavigation="true" OnBeforeInternalNavigation="Leave" />
+}
+<section class="sv-editor" aria-label="@L("Editor", "編集")" aria-busy="@(edit.IsSaving ? "true" : "false")">
+    <div class="sv-actions">
+        @if (Options.Tabs)
+        {
+            @foreach (var name in tabs)
+            {
+                var items = view.Items.Where(i => i.Tab == name);
+                <button type="button" class="sv-tab" aria-pressed="@Pressed(!review && current == name)"
+                        @onclick="() => { tab = name; review = false; }">@name @Count(items)</button>
+            }
+        }
+        <button type="button" class="sv-review" aria-pressed="@Pressed(review)" @onclick="() => review = !review">
+            @(review ? L("Back to editor", "編集に戻る") : L("Review", "変更確認")) (@changes)
+        </button>
+        @if (!review)
+        {
+            <label><input type="checkbox" class="sv-only" @bind="onlyChanges" /> @L("Changes and errors only", "変更とエラーのみ")</label>
+        }
+    </div>
+    <div aria-live="polite" class="sv-summary">@Count(view.Items)</div>
+    @foreach (var item in errors)
+    {
+        <button type="button" class="sv-error" @onclick="() => Reveal(item)">@item.Path · @(item.Error ?? L("Invalid input", "入力エラー"))</button>
+    }
+    @foreach (var problem in problems)
+    {
+        <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.Message)</p>
+    }
+    @if (view.Locked && !edit.IsSaving)
+    {
+        <p role="alert">@L("Some edits are locked. Restore access or reset before saving.", "編集制限を解除するか変更を取り消してください。")</p>
+    }
+    @if (review)
+    {
+        <div class="sv-scroll">
+            <table class="sv-diff">
+                <thead><tr><th>@L("Field", "項目")</th><th>@L("Before", "変更前")</th><th>@L("After", "変更後")</th></tr></thead>
+                <tbody>
+                @foreach (var item in pending)
+                {
+                    <tr><th scope="row"><button type="button" @onclick="() => Reveal(item)">@item.Path</button></th>
+                        <td>@item.Before</td><td>@(item.Invalid ? L("Invalid input", "入力エラー") : item.After)</td></tr>
+                }
+                @foreach (var operation in view.Operations)
+                {
+                    <tr><td colspan="3">@operation</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        @foreach (var panel in visible.OrderBy(i => i.Style.Order).GroupBy(i => (i.Panel, i.Table)))
+        {
+            <fieldset>
+                <legend>@(panel.Key.Table ?? (panel.Key.Panel.Length == 0 ? view.General : panel.Key.Panel)) @Count(panel)</legend>
+                @if (panel.Key.Table == null)
+                {
+                    <div class="sv-fields" style="--sv-columns:@Math.Clamp(Options.Columns, 1, 8)">
+                    @foreach (var item in panel)
+                    {
+                        @Control(item)
+                    }
+                    </div>
+                }
+                else
+                {
+                    var columns = panel.DistinctBy(i => i.Member.Id).ToArray();
+                    <div class="sv-scroll">
+                        <table class="sv-table">
+                            <thead><tr><th scope="col">@L("Row", "行")</th>
+                            @foreach (var column in columns) { <th scope="col">@column.Label</th> }
+                            </tr></thead>
+                            <tbody>
+                            @foreach (var line in panel.GroupBy(i => i.Row))
+                            {
+                                <tr><th scope="row">@line.Key @Count(line)</th>
+                                @foreach (var column in columns)
+                                {
+                                    <td>
+                                        @if (line.FirstOrDefault(i => i.Member.Id == column.Member.Id) is { } item)
+                                        {
+                                            @Control(item)
+                                        }
+                                    </td>
+                                }
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </fieldset>
+        }
+    }
+    <div class="sv-actions">
+        <button type="button" class="sv-reset" disabled="@(!dirty || edit.IsSaving)" @onclick="Reset">@L("Reset all", "すべて元に戻す")</button>
+        <button type="button" class="sv-save" disabled="@(!edit.HasChanges || edit.HasInvalidInput || edit.IsSaving ||
+                view.Locked || errors.Length != 0 || problems.Any(p => !p.Warning) || OnCommit == null)"
+                @onclick="() => Save(warnings)">
+            @(warnings ? L("Accept warnings and save", "警告を確認して保存") : L("Save", "保存"))
+        </button>
+        <span role="status">@notice</span>
+    </div>
+</section>
+
+@code {
+    [Parameter] public EditDefinition<T, TFields>? Schema { get; set; }
+    [Parameter] public T? Value { get; set; }
+    [Parameter] public EditSession<T, TFields>? Session { get; set; }
+    [Parameter] public CommitEdit<T>? OnCommit { get; set; }
+    [Parameter] public EditorLayout<T>? Layout { get; set; }
+    [Parameter] public CultureInfo Language { get; set; } = CultureInfo.CurrentUICulture;
+    [Parameter] public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
+    [Parameter] public Func<EditProblem, string>? ProblemText { get; set; }
+    [Parameter] public Func<Exception, bool>? ExpectedError { get; set; }
+    [Parameter] public bool WarnOnLeave { get; set; } = true;
+
+    private readonly EditorLayout<T> standard = new();
+    private EditorLayout<T> Options => Layout ?? standard;
+    private readonly string prefix = "sv-" + Guid.NewGuid().ToString("N") + "-";
+    private EditSession<T, TFields> edit = null!;
+    private EditSession<T, TFields>? owned;
+    private StructureSchema<T>? definition;
+    private T? source;
+    private string? tab, target, notice;
+    private bool review, onlyChanges;
+    private readonly Dictionary<string, ElementReference> elements = new();
+    private string L(string en, string ja) => Language.TwoLetterISOLanguageName == "ja" ? ja : en;
+    private static string Pressed(bool value) => value ? "true" : "false";
+    private string Count(IEnumerable<Item> items)
+    {
+        int changed = items.Count(i => i.Changed), invalid = items.Count(i => i.Invalid);
+        return changed + invalid == 0 ? "" :
+            L($"{changed} changed · {invalid} errors", $"変更 {changed} 件・エラー {invalid} 件");
+    }
+    private Projection<T, TFields> Project() => new(edit, Options, prefix, Language, Culture, elements);
+
+    protected override void OnParametersSet()
+    {
+        if (Session == null)
+        {
+            if (Schema == null || Value == null) throw new InvalidOperationException("Supply Session or Schema and Value.");
+            if (owned == null || !ReferenceEquals(Schema.Schema, definition) || !ReferenceEquals(Value, source))
+            {
+                if (owned != null && (owned.HasChanges || owned.HasInvalidInput || owned.IsSaving))
+                {
+                    notice = L("External update. Reset to reload.", "外部更新があります。取消後に再読み込みします。");
+                }
+                else
+                {
+                    source = Value;
+                    definition = Schema.Schema;
+                    owned = Schema.Begin(Value);
+                }
+            }
+        }
+        var next = Session ?? owned!;
+        if (ReferenceEquals(edit, next)) return;
+        Dispose();
+        edit = next;
+        edit.Changed += Changed;
+        review = onlyChanges = false;
+        tab = target = notice = null;
+    }
+    private void Changed(object? sender, EventArgs args) => _ = InvokeAsync(() => { notice = null; StateHasChanged(); });
+    public void Dispose() { if (edit != null) edit.Changed -= Changed; }
+    private async Task Leave(LocationChangingContext context)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", L("Discard unsaved edits?", "未保存の変更を破棄しますか？")))
+            context.PreventNavigation();
+    }
+    private void Reveal(Item item)
+    {
+        tab = item.Tab;
+        review = onlyChanges = false;
+        target = item.Input?.Id;
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (target is { } id)
+        {
+            target = null;
+            if (elements.TryGetValue(id, out var element)) await element.FocusAsync();
+        }
+    }
+    private void Reset()
+    {
+        edit.Revert();
+        review = onlyChanges = false;
+        OnParametersSet();
+    }
+    private async Task Save(bool confirmed)
+    {
+        if (OnCommit == null || edit.IsSaving) return;
+        var current = Project();
+        if (current.Locked || current.Items.Any(i => i.Invalid)) return;
+        try
+        {
+            var ok = confirmed ? await edit.CommitConfirmedAsync(OnCommit.Invoke) : await edit.CommitAsync(OnCommit.Invoke);
+            notice = ok ? L("Saved", "保存しました") : L("Save rejected", "保存されませんでした");
+            if (ok) review = onlyChanges = false;
+        }
+        catch (Exception e) when (e is ArgumentException or OperationCanceledException || ExpectedError?.Invoke(e) == true)
+        {
+            notice = L("Not saved. Check the values and retry.", "保存できませんでした。入力内容を確認してください。");
+        }
+    }
+
+    private RenderFragment Control(Item item) => @<div @key="item.Member.Address"
+        class="sv-control @(item.Changed ? Options.ChangedClass : null)" data-field="@item.Member.Id"
+        title="@(item.Changed ? L("Before: ", "変更前 ") + item.Before : null)">
+        @if (item.Input is { } input)
+        {
+            <label for="@input.Id">
+                @item.Label @if (item.Changed) { <strong>@Options.ChangedMark @L("Changed", "変更")</strong> }
+            </label>
+            @if (item.Style.Template != null && input.Access.CanEdit)
+            {
+                @item.Style.Template(input)
+            }
+            else if (!input.Access.CanEdit)
+            {
+                <input @ref="input.Element" id="@input.Id" readonly disabled="@(!input.Access.Focusable)" value="@input.Text" />
+            }
+            else if (item.Kind == typeof(bool) && !item.Unset)
+            {
+                <input @ref="input.Element" id="@input.Id" type="checkbox" checked="@(input.Text == bool.TrueString)"
+                    @onchange="e => input.Input(e.Value?.ToString() ?? string.Empty)" />
+            }
+            else if (item.Kind!.IsEnum && !item.Kind.IsDefined(typeof(FlagsAttribute), false))
+            {
+                <select @ref="input.Element" id="@input.Id" value="@input.Text" @onchange="e => input.Input(e.Value?.ToString() ?? string.Empty)">
+                    @if (!Enum.GetNames(item.Kind).Contains(input.Text))
+                    {
+                        <option disabled value="@input.Text">@input.Text</option>
+                    }
+                    @foreach (var option in Enum.GetNames(item.Kind))
+                    {
+                        <option value="@option">@(Options.Translate?.Invoke(item.Member, option) ?? option)</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <input @ref="input.Element" id="@input.Id" value="@input.Text" placeholder="@item.Style.Placeholder"
+                    aria-invalid="@Pressed(input.Invalid)" @onchange="e => input.Input(e.Value?.ToString() ?? string.Empty)" />
+            }
+            @if (item.Style.Hint != null) { <small>@item.Style.Hint</small> }
+            @if (item.Nullable && input.Access.CanEdit)
+            {
+                <button type="button" class="sv-null" disabled="@item.Unset" @onclick="() => item.Clear!()">
+                    @(item.Unset ? L("Unset", "未設定") : L("Set null", "未設定にする"))
+                </button>
+            }
+            @if (item.Pending && input.Access.CanEdit)
+            {
+                <button type="button" class="sv-undo" @onclick="() => item.Undo!()">@L("Undo", "元に戻す")</button>
+            }
+            @if (item.Changed)
+            {
+                <details><summary>@L("Original", "変更前")</summary><span>@item.Before</span></details>
+            }
+        }
+        else { <output aria-label="@item.Label">@item.Display</output> }
+    </div>;
+}

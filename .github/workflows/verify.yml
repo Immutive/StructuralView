@@ -106,7 +106,7 @@ jobs:
           python eng/compat.py "$RUNNER_TEMP"/feed/*.nupkg \
             --baseline "$RUNNER_TEMP/$file" --binary-baseline "$RUNNER_TEMP/$binary" \
             --report-baseline "$RUNNER_TEMP/$report"
-      - name: Exercise Editing packages from a separate model and application
+      - name: Exercise Editing and Blazor packages from a separate model and application
         if: matrix.suite == 'contracts' && runner.os == 'Linux'
         run: python eng/verify_editing.py
       - name: Compare the packaged binaries, XML documentation, manifest, README and license across two worktrees

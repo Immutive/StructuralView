@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
     <ProjectReference Include="../Playground.Core/Playground.Core.csproj" />
+    <ProjectReference Include="../../src/StructuralView.Blazor/StructuralView.Blazor.csproj" />
     <ProjectReference Include="../../examples/EditingDomain/EditingDomain.csproj" />
     <ProjectReference Include="../Scenarios/Scenarios.csproj" />
   </ItemGroup>

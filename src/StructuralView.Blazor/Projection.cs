@@ -1,0 +1,135 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Components;
+using Immutive.StructuralView.Editing;
+
+namespace Immutive.StructuralView.Blazor;
+
+internal sealed record Item(EditMember Member, string Label, string Tab, string Panel, string? Table,
+    string? Row, string Path, FieldStyle Style, EditorInput? Input, string? Display,
+    string? Before, string? After, bool Changed, bool Nullable, bool Unset, Action? Clear, Action? Undo,
+    Type? Kind, string? Error)
+{
+    internal bool Invalid => Input?.Invalid == true || Error != null;
+    internal bool Pending => Changed || Invalid;
+}
+
+internal sealed class Projection<T, F> : IEditVisitor where T : class where F : IEditFields
+{
+    private readonly EditorLayout<T> layout;
+    private readonly EditSession<T, F> session;
+    private readonly CultureInfo language;
+    private readonly CultureInfo culture;
+    private readonly Dictionary<string, FieldStyle> styles = new();
+    private readonly Dictionary<string, ElementReference> elements;
+    private readonly string prefix;
+    private string group = "";
+    private string? table;
+    private string? row;
+    private string trail = "";
+    private Func<EditAccess> parent = () => new(EditMode.Editable);
+    internal List<Item> Items { get; } = [];
+    internal List<string> Operations { get; } = [];
+    internal bool Locked { get; private set; }
+    internal string General => language.TwoLetterISOLanguageName == "ja" ? "基本" : "General";
+
+    internal Projection(EditSession<T, F> session, EditorLayout<T> layout, string prefix,
+        CultureInfo language, CultureInfo culture, Dictionary<string, ElementReference> elements)
+    {
+        this.elements = elements;
+        (this.layout, this.session, this.prefix, this.language, this.culture) =
+            (layout, session, prefix, language, culture);
+        foreach (var entry in layout.Styles) styles[session.FieldId(entry.Selection)] = entry.Style;
+        session.Fields.Visit(this);
+    }
+
+    private EditAccess Access(EditMember m) => layout.Access?.Invoke(m) ?? new(EditMode.Editable);
+    private string Name(EditMember m) => layout.Translate?.Invoke(m, m.Label(language)) ?? m.Label(language);
+    private FieldStyle Style(EditMember m) => styles.GetValueOrDefault(m.Id) ?? new();
+    private string Tab(FieldStyle style) => style.Tab ?? (table != null ? table : General);
+    private string Panel(FieldStyle style) => style.Group ?? (layout.Flatten ? "" : group);
+    private static string Join(string left, string right) => left.Length == 0 ? right : left + " / " + right;
+
+    public void Field<V>(EditMember m, EditField<V> field, bool nullable)
+    {
+        var ancestor = parent;
+        EditAccess Policy() => ancestor().Restrict(Access(m)).Restrict(new(session.IsSaving ? EditMode.Disabled : EditMode.Editable));
+        var policy = Policy();
+        if (field.IsChanged && !policy.CanEdit) Locked = true;
+        if (!policy.Visible) return;
+        var style = Style(m);
+        string label = style.Label ?? Name(m);
+        var converter = layout.Conversions.GetValueOrDefault(m.Id) as Conversion<V>;
+        string Format(V value) => converter == null ? Scalar<V>.Format(value, culture) : converter.Format(value, culture);
+        (bool, V) Parse(string value) => converter == null ? Scalar<V>.Parse(value, culture) : converter.Parse(value, culture);
+        var cell = field.Bind(Policy, Format, converter != null || Scalar<V>.Supported ? Parse : null);
+        if (!cell.Access.CanEdit && field.IsChanged) Locked = true;
+        string? error = layout.Error?.Invoke(m);
+        var input = new EditorInput(new(elements, prefix + m.Address.Replace('/', '-'), label, cell, error));
+        void Clear() { if (nullable && cell.Access.CanEdit) field.Set(default!); }
+        void Undo() { if (cell.Access.CanEdit) field.Revert(); }
+        string Exact(V value) => value is null ? "null" :
+            value is string { Length: 0 } ? "\"\"" : Scalar<V>.Format(value, culture);
+        Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style, input, null,
+            Exact(field.OriginalValue), Exact(field.Value), field.IsChanged, nullable,
+            nullable && field.Value is null && field.InvalidText == null, Clear, Undo, Scalar<V>.Type, error));
+    }
+
+    public void Display<V>(EditMember m, Func<V> read)
+    {
+        if (!parent().Restrict(Access(m)).Visible) return;
+        var style = Style(m);
+        var label = style.Label ?? Name(m);
+        string text;
+        try { text = Scalar<V>.Format(read(), culture); }
+        catch (ArgumentException) { text = "—"; }
+        Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style,
+            null, text, null, null, false, false, false, null, null, null, null));
+    }
+
+    public void Group(EditMember m, IEditFields fields)
+    {
+        var previous = (group, trail, parent);
+        var ancestor = parent;
+        parent = () => ancestor().Restrict(Access(m));
+        group = Join(group, Name(m));
+        trail = Join(trail, Name(m));
+        fields.Visit(this);
+        (group, trail, parent) = previous;
+    }
+
+    public void Table<K, V, R>(EditMember m, EditRows<K, V, R> rows)
+        where K : notnull where R : IEditFields
+    {
+        var previous = (table, row, trail, parent, group);
+        var ancestor = parent;
+        Func<EditAccess> policy = () => ancestor().Restrict(Access(m));
+        var name = Name(m);
+        table = Join(trail, name);
+        group = "";
+        foreach (var delta in rows.Changes())
+        {
+            var key = delta.Key.ToString()!;
+            if (!policy().CanEdit || layout.ShowRow?.Invoke(m, key) == false) Locked = true;
+            else
+            {
+                bool ja = language.TwoLetterISOLanguageName == "ja";
+                string op = delta.Operation switch
+                {
+                    RowOperation.Added => ja ? "追加" : "Added",
+                    RowOperation.Removed => ja ? "削除" : "Removed",
+                    _ => ja ? "移動" : "Moved"
+                };
+                Operations.Add($"{table} [{key}] {op} {delta.Before + 1} → {delta.After + 1}");
+            }
+        }
+        foreach (var key in rows.Keys())
+        {
+            string caption = key.ToString()!;
+            parent = () => layout.ShowRow?.Invoke(m, caption) == false ? default : policy();
+            row = caption;
+            trail = $"{table} [{caption}]";
+            rows.ByKey(key).Visit(this);
+        }
+        (table, row, trail, parent, group) = previous;
+    }
+}

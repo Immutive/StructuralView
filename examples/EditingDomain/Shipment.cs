@@ -48,3 +48,10 @@ public sealed record Dispatch(ImmutableArray<Depot> Depots, bool Express = false
 public sealed record Depot([property: StructureSchemaKey] int Id, ImmutableArray<Product> Products);
 
 public sealed record Product([property: StructureSchemaKey] int Id, string Name, decimal Price, int Fee);
+
+public enum Service { Economy, Priority }
+[Flags] public enum Handling { None = 0, Fragile = 1, Upright = 2 }
+
+[GenerateStructureSchema("delivery-options"), GenerateStructureEdits]
+public sealed record DeliveryOptions(bool Insured, Service Service, DateOnly ShipDate, int? Days,
+    [property: StructureSchemaScalar] Handling Handling);

@@ -101,3 +101,5 @@ To combine several operations in one application, [open a complete workflow](wor
 [Editing an immutable shipment](design.md) uses a separate model assembly. EditingContracts verifies programmatic updates, cancellation and persistence.
 
 [Edit a filtered table](design.md) in the Playground. Paste 8 and 2 into the first product to see both cells stay unchanged. Retry with 7 and 2 to update the detail and total together.
+
+Enter 1e- in a parcel price in the [generated shipment editor](design.md). Switch languages, layout and input components, then follow the error to the original field without losing the incomplete input.

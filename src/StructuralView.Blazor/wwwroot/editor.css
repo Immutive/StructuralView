@@ -1,0 +1,26 @@
+.sv-editor { color: inherit; margin: 1rem 0; min-width: 0; container-type: inline-size }
+.sv-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin-block: .8rem }
+.sv-editor fieldset { min-inline-size: 0; margin: .8rem 0; border: 1px solid #cdd8e5; border-radius: .65rem; padding: .9rem }
+.sv-editor legend { padding-inline: .4rem; font-weight: 600 }
+.sv-editor .sv-fields { display: grid; gap: .8rem; grid-template-columns: repeat(var(--sv-columns, 1), minmax(0, 1fr)) }
+.sv-editor :is(input:not([type=checkbox]), select, button), .sv-actions :is(button,select) {
+    background: white; color: #223c56; border: 1px solid #b8c8d8; border-radius: .4rem;
+    font: inherit; padding: .4rem .6rem; min-height: 2.25rem; max-width: 100%
+}
+.sv-editor button, .sv-actions button { cursor: pointer }
+.sv-editor :is(button[aria-pressed=true], .sv-save) { background: #154aa1; border-color: #154aa1; color: white }
+.sv-editor :disabled { opacity: .58; cursor: default }
+.sv-editor .sv-control { border-radius: .45rem; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding: .6rem; min-width: 0 }
+.sv-control > label { flex-basis: 100%; font-size: .9em; font-weight: 550 }
+.sv-editor .sv-control input:not([type=checkbox]) { flex: 1 1 8em; min-width: 5rem; width: 10em }
+.sv-editor .sv-changed { background: var(--sv-change-background, #fff2cb); color: #553800 }
+.sv-control strong { font-size: .84em; margin-inline-start: .5em }
+.sv-control summary { cursor: pointer }
+.sv-editor :is(.sv-error,[aria-invalid=true]), .sv-editor [role=alert] { color: #a22313; border-color: #c44235 }
+.sv-editor .sv-scroll { overflow-x: auto }
+.sv-editor table { width: 100%; border-collapse: collapse; text-align: start }
+.sv-editor :is(td,th) { text-align: start; padding: .45rem; border-bottom: 1px solid #d9e3ed }
+.sv-editor td .sv-control { min-width: 8rem }
+.sv-editor .sv-diff td { white-space: pre-wrap; overflow-wrap: anywhere }
+.sv-editor :focus-visible { outline: 3px solid #216fd2; outline-offset: 2px }
+@container (max-width: 34rem) { .sv-editor .sv-fields { grid-template-columns: 1fr } }

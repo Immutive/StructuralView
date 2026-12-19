@@ -286,3 +286,29 @@ Compose parent and cell policies with Restrict. Refresh the session after extern
 The clipboard uses tab-separated text with doubled quotes and quoted multiline cells. Text resembling a formula is prefixed with an apostrophe. The importer recognizes this escape. Numeric formatting and parsing come from each binding. A selection must match the rectangle exactly. Paste checks all destinations before writing and again after staging the entire candidate. Rejection restores the previous draft without a change event. Keep policy, conversion and validation callbacks pure. Recreate ranges after saving.
 
 In the Playground, express shipping requires an available carrier and reduces the maximum fee from 100 to 10. Selecting a problem reveals its field even on another page. Duplicating a product takes the current values with a fresh key. Paste rejects duplicate destinations and builds one complete candidate for domain validation. Supply an exception predicate to Paste to map expected constructor failures to Invalid. Unexpected exceptions roll back the batch and propagate.
+
+## Generate a Blazor editor
+
+Enable editing on the model and reference Immutive.StructuralView.Blazor in the UI. Load `_content/Immutive.StructuralView.Blazor/editor.css` in the host or supply your own styles. The [minimal and customized examples](../site/Playground/GeneratedEditorDemo.razor) use the same component.
+
+```razor
+@using Immutive.StructuralView.Blazor
+<StructureEditor Schema="@DeliveryOptions.StructureSchema.Editor()"
+                 Value="@initial" OnCommit="@AcceptOptions" />
+```
+
+Editor() pairs the schema with the typed session factory. To share a session, supply Session in place of Schema and Value. Generated IEditFields visit fields, groups and tables through the UI-independent IEditVisitor. Use All() to target a column. Session row identities distinguish individual inputs. Reacquire Session.Fields after saving. Return null to reject a save and check for external conflicts at the persistence boundary.
+
+| Model | Default behavior |
+|---|---|
+| Text and numbers | Text entry without digit grouping. Culture-aware decimal and exponent input |
+| Boolean and enum | Checkbox and select. Unknown enum values are retained |
+| Flags | Comma-separated names when marked StructureSchemaScalar |
+| Date and duration | Round-trip text with ISO date formats |
+| Nullable | Unset control. Conversion errors, null and zero remain distinct |
+| Required groups and keyed lists | Groups and tables with read-only keys and computed values |
+| Other | Unsupported scalar conversions are read-only. Unsupported editable shapes produce SVGEN002 |
+
+EditorLayout controls placement, input components and access. Combine FieldStyle Tab, Group and Order with Columns and Flatten. Templates receive EditorInput with text, validation state and guarded input. Bind Element to the focus target. Convert pairs display units with input conversion. Untouched values retain their precision. Language controls labels and Culture controls value formatting. Actions support English and Japanese. Labels come from the schema and Translate.
+
+Review lists visible fields that differ under schema comparison and structural row operations. Apply visibility rules to derived fields, row keys and messages too. Access and ShowRow control presentation. Authorize saves at the persistence boundary and guard host actions that remove a component or tab. The built-in leave prompt covers Blazor navigation and browser unload.

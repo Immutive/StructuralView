@@ -28,6 +28,14 @@ public sealed class EditSession<T, TFields> where T : class
         draft = new(context, Notify);
     }
 
+    public string FieldId(StructureSelection<T> selection)
+    {
+        var bound = selection.Bind(context);
+        if (bound.ElementSelectors.Any(s => !s.SelectsAll))
+            throw new ArgumentException("Use All() for a column definition.", nameof(selection));
+        return bound.Reference.FieldId.Value;
+    }
+
     public T Original { get; private set; }
     public TFields Fields => fields(Root);
     public bool HasChanges => draft.Root?.Changed == true;

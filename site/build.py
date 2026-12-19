@@ -61,6 +61,8 @@ def generate():
     clean(PUBLIC)
     shutil.copytree(app / "_framework", PUBLIC / "_framework")
     shutil.copytree(SITE / "assets", PUBLIC / "assets")
+    with (PUBLIC / "assets/site.css").open("a", encoding="utf-8") as css:
+        css.write((ROOT / "src/StructuralView.Blazor/wwwroot/editor.css").read_text(encoding="utf-8"))
     media = PUBLIC / "assets/media"
     media.mkdir(exist_ok=True)
     for image in (ROOT / "docs").glob("*.svg"):

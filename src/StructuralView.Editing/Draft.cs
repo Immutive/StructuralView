@@ -57,6 +57,18 @@ internal sealed class Cursor(Draft draft, DefinitionPath path, Cursor? parent = 
     // Member slots and session row IDs identify a target independently of its display position.
     internal string Address(int slot) => parent is null ? slot.ToString(System.Globalization.CultureInfo.InvariantCulture)
         : parent.Address(index) + "/" + slot.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    internal EditMember? Describe(int slot, string id)
+    {
+        draft.Check();
+        try
+        {
+            var field = draft.Context.Find(new([.. path.Steps, id]));
+            return new(field.Reference.FieldId.Value, Address(slot),
+                culture => field.GetDisplayName(new(culture, culture)));
+        }
+        catch (ArgumentException) { return null; } // Without removed this placement.
+    }
+
     internal Cursor Member(int slot, string id, bool repeated = false)
     {
         DefinitionPath child = new([.. path.Steps, id]);

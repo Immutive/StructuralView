@@ -28,6 +28,8 @@ public sealed partial class StructureSchemaGenerator
         b.AppendLine($"public static {Api}Editing.EditSession<{model}, Fields0> BeginEdit(this global::Immutive.StructuralView.StructureSchema<{model}> schema, {model} original) {{");
         b.AppendLine($"return new(schema, {definition}, original, s => new Fields0(s), Build0); }}");
 
+        b.AppendLine($"public static {Api}Editing.EditDefinition<{model}, Fields0> Editor(this {Api}StructureSchema<{model}> schema) => new(schema, value => BeginEdit(schema, value));");
+
         foreach (var node in nodes)
         {
             var type = node.Type;
@@ -71,10 +73,12 @@ public sealed partial class StructureSchemaGenerator
                 return;
             }
 
-            b.AppendLine($"public sealed class Fields{n} {{ private readonly {Api}Editing.EditScope<{owner}> scope; internal Fields{n}({Api}Editing.EditScope<{owner}> source) => scope = source;");
+            b.AppendLine($"public sealed class Fields{n} : {Api}Editing.IEditFields {{ private readonly {Api}Editing.EditScope<{owner}> scope; internal Fields{n}({Api}Editing.EditScope<{owner}> source) => scope = source;");
             b.AppendLine("public void Revert() => scope.Revert();");
             b.AppendLine("public bool HasChanges => scope.HasChanges;");
             var args = new Dictionary<Member, string>();
+            var visit = new StringBuilder();
+            visit.AppendLine($"void {Api}Editing.IEditFields.Visit({Api}Editing.IEditVisitor visitor) {{");
             for (int j = 0; j < node.Members.Count; j++)
             {
                 var m = node.Members[j];
@@ -90,6 +94,7 @@ public sealed partial class StructureSchemaGenerator
                     Reject(m.Symbol, "Reserved editing name");
                     return;
                 }
+                visit.Append($"if (scope.Describe({j}, {id}) is {{ }} m{j}) visitor.");
                 if (!parameters.Contains(m) || SymbolEqualityComparer.Default.Equals(m.Symbol, node.Key))
                 {
                     if (!parameters.Contains(m) && !factory && !m.Symbol.DeclaringSyntaxReferences.Any(r =>
@@ -98,18 +103,23 @@ public sealed partial class StructureSchemaGenerator
                         Reject(m.Symbol, "Unmapped state requires a factory");
                         return;
                     }
-                    // Computed values are available on the validated candidate only.
+                    var get = parameters.Contains(m) ? value : $"Build{n}(scope).{name}";
+                    visit.AppendLine($"Display(m{j}, () => {get});");
                     if (parameters.Contains(m)) b.AppendLine($"public {t} {name} => {value};");
                     args[m] = read;
                 }
                 else if (m.Kind == Kind.Scalar)
                 {
                     b.AppendLine($"public {Api}Editing.EditField<{t}> {name} => scope.Field<{t}>({j}, {id}, {value});");
+                    var nullable = m.Type.NullableAnnotation == NullableAnnotation.Annotated ||
+                        m.Type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
+                    visit.AppendLine($"Field(m{j}, this.{name}, {(nullable ? "true" : "false")});");
                     args[m] = path + ".Value";
                 }
                 else if (child != null && m.Kind == Kind.Group && m.Type.NullableAnnotation != NullableAnnotation.Annotated)
                 {
                     b.AppendLine($"public Fields{child.Index} {name} => new(scope.Group({j}, {id}, {value}));");
+                    visit.AppendLine($"Group(m{j}, this.{name});");
                     args[m] = $"Build{child.Index}(s.Group({j}, {id}, {read}))";
                 }
                 else if (child?.Key is { } key && m.Kind == Kind.Repeat && m.Type is INamedTypeSymbol list &&
@@ -119,6 +129,7 @@ public sealed partial class StructureSchemaGenerator
                     var item = TypeName(child.Type);
                     var row = $"{Api}Editing.EditRows<{TypeName(MemberType(key))}, {item}, Fields{child.Index}>";
                     b.AppendLine($"public {row} {name} => scope.Rows<{TypeName(MemberType(key))}, {item}, Fields{child.Index}>({j}, {id}, {value}, x => x.@{key.Name}, x => new Fields{child.Index}(x), Build{child.Index});");
+                    visit.AppendLine($"Table(m{j}, this.{name});");
                     var changed = path + ".Build()";
                     changed = $"global::System.Runtime.InteropServices.ImmutableCollectionsMarshal.AsImmutableArray({changed})";
                     args[m] = $"{path}.HasChanges ? {changed} : {read}";
@@ -129,6 +140,7 @@ public sealed partial class StructureSchemaGenerator
                     return;
                 }
             }
+            b.Append(visit).AppendLine("}");
             b.AppendLine("}");
             b.AppendLine($"private static {owner} Build{n}({Api}Editing.EditScope<{owner}> s) {{");
             b.AppendLine($"if (!s.HasChanges) return s.Original; var f = new Fields{n}(s);");

@@ -44,6 +44,27 @@ namespace Immutive.StructuralView.Editing
         return result;
     }
 
+        public IReadOnlyList<RowChange<K>> Changes()
+        {
+            if (State is not { } state) return [];
+            var changes = new List<RowChange<K>>();
+            foreach (var id in state.Deleted.Order())
+                changes.Add(new(key(original[id]), RowOperation.Removed, id, null));
+            // Compare survivors in their relative order. An insertion alone does not move every later row.
+            int survivor = 0;
+            for (int i = 0; i < state.Order.Count; i++)
+            {
+                int id = state.Order[i];
+                if (id < 0) changes.Add(new(key(Read(id)), RowOperation.Added, null, i));
+                else
+                {
+                    while (state.Deleted.Contains(survivor)) survivor++;
+                    if (id != survivor++) changes.Add(new(key(original[id]), RowOperation.Moved, id, i));
+                }
+            }
+            return changes;
+        }
+
         public int Count => State?.Order.Count ?? original.Count;
         private int IdAt(int index) => State?.Order[index] ?? index;
         private T Read(int id) => id >= 0 ? original[id] : State!.Added[id];

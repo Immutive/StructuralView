@@ -101,3 +101,5 @@ dotnet run --project tests/SelectionContracts -c Release -f net10.0
 [不変の出荷データの編集](design.ja.md) では別アセンブリにモデルを定義します。EditingContracts でプログラムからの変更、取消、保存を検証します。
 
 Playground で[抽出した表を編集](design.ja.md)できます。先頭の商品に 8 と 2 を貼り付けると両方のセルが元のまま残ります。7 と 2 で再試行すると詳細と合計が連動します。
+
+[生成した出荷編集画面](design.ja.md)で単価に 1e- を入力し、言語・配置・入力部品を変更します。未完成の入力を保持したまま、エラー一覧から対象へ移動できます。
