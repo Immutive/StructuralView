@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="f5c98811015809d9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>検証と編集 · StructuralView</title>
+<meta name="description" content="検証と編集 · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/concepts/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../editing/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <a href="../../ja/concepts/" >スキーマとデータ</a>
+        <a href="../../ja/selection/" >選択と読み取り</a>
+        <a href="../../ja/comparison/" >比較</a>
+        <a href="../../ja/display/" >表示と出力</a>
+        <a href="../../ja/editing/" aria-current="page">検証と編集</a>
+        <a href="../../ja/guide/" >導入と実行</a>
+        <a href="../../ja/adoption/" >採用の判断</a>
+        <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>検証と編集</h1>
+      <p><strong>下書き</strong>は、元のデータを保ったまま変更を一時的に記録する場所です。<strong>検証</strong>では、値がモデルに宣言した規則を満たすか調べます。すでにあるデータは、下書きを開かずに検証することもできます。</p>
+<h2 id="point">下書きで座標を 1 つ変える</h2>
+<p><a href="../concepts/#inputs">変更前の一覧</a> <code>before</code> を使います。編集を有効にするには <a href="../guide/#packages"><code>Immutive.StructuralView.Editing</code></a> を参照し、<a href="../concepts/#model"><code>Data</code></a> の <code>[GenerateStructureSchema("data")]</code> の上に <code>[GenerateStructureEdits]</code> を追加します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">before</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Items</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">;</span>
+<span class="n">x</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">15</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">OriginalValue</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">draft</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Value</span><span class="p">;</span></code></pre>
+<p><code>BeginEdit</code> で編集セッションを開きます。<code>ByKey("A")</code> で点 A を探し、<code>Set(15)</code> で下書きの X 座標を変えます。<strong><code>original</code> は 10、<code>draft</code> は 15</strong> です。<code>before</code> の点 A は (10, 1)、点 B は (20, 2) のままです。</p>
+<p><a href="../guide/#app">応用例を実行</a>して <code>website/sample/Basic.cs</code> の <code>Basic.Edit</code> の末尾にブレークポイントを置くと、両方の値を確認できます。</p>
+<p><strong>開発版の機能です。</strong> Validation と Editing は安定化候補です。リリース計画に組み込む前に<a href="https://github.com/Immutive/StructuralView/issues/171">検討中の範囲</a>を確認してください。</p>
+<h2 id="validate">応用例　入力範囲を検証する</h2>
+<p><a href="../examples/#service">決済サービス</a>では、1 回の支払いに対する最大試行回数を <code>MaxAttempts</code> で設定します。この項目には <code>[Range(1, 5)]</code> が付いています。最大試行回数が <strong>0</strong> の設定を取り込み、Validation パッケージで検証します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">imported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span><span class="s">"checkout"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"pay"</span><span class="p">,</span><span class="w"> </span><span class="s">"/pay"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="mi">0</span><span class="p">)))</span>
+<span class="p">]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">validation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Validate</span><span class="p">(</span><span class="n">imported</span><span class="p">);</span></code></pre>
+<p><code>validation.IsValid</code> は false です。<code>validation.Issues</code> に範囲違反が 1 件あります。違反の <code>GetMessage</code> に表示言語を渡すと、その言語の文言を取得できます。サンプルのリソースキーは <code>Retry_MaxAttempts_Range</code> です。</p>
+<h3 id="draft">下書きで最大試行回数を訂正する</h3>
+<p><a href="../examples/#compare">申請案 A</a> では、待ち時間が延び、最大試行回数も 2 回から 3 回に増えました。<a href="../playground/?tab=edit">設定の編集画面</a>で、待ち時間の変更を残して最大試行回数を 2 回に戻します。</p>
+<p><code>Data</code> と同様に <code>Service</code> にも <code>[GenerateStructureEdits]</code> を追加します。完全なスキーマを使い、<code>proposal</code> に申請案 A を渡します。履歴は 20 操作分を保持します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">proposal</span><span class="p">);</span>
+<span class="n">edit</span><span class="p">.</span><span class="nf">EnableHistory</span><span class="p">(</span><span class="mi">20</span><span class="p">);</span></code></pre>
+<p>アプリは入力欄の整数を <code>attempts</code> として渡し、支払いルートを ID で探します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">field</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Routes</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"pay"</span><span class="p">).</span><span class="n">Policy</span><span class="p">.</span><span class="n">Retry</span><span class="p">.</span><span class="n">MaxAttempts</span><span class="p">;</span>
+<span class="n">field</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="n">attempts</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Validation</span><span class="o">!</span><span class="p">.</span><span class="n">IsValid</span><span class="p">;</span></code></pre>
+<p><strong>0</strong> を入力します。整数なので <code>TryBuild</code> でレコードを構築できますが、指定した範囲を外れるため <code>valid</code> は false です。「元に戻す」で 3 に戻り、「やり直す」で 0 を再適用します。テキスト入力なら <code>HasInvalidInput</code> で変換エラーも確認します。</p>
+<h3 id="save">保存を拒否して再試行する</h3>
+<p>保存関数はアプリが用意します。ここでは <code>calls</code> を 0 から数え、保存の拒否を再現するときだけ <code>reject</code> を true にします。null を返すと保存を拒否します。成功時に返した値が次の基準 <code>edit.Original</code> になります。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="n">Task</span><span class="o">&lt;</span><span class="n">Service</span><span class="o">?&gt;</span><span class="w"> </span><span class="nf">Save</span><span class="p">(</span><span class="n">Service</span><span class="w"> </span><span class="n">candidate</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">calls</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Task</span><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Service</span><span class="o">?&gt;</span><span class="p">(</span><span class="n">reject</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">candidate</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">accepted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">CommitAsync</span><span class="p">(</span><span class="n">Save</span><span class="p">);</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th style="text-align: right;">下書き</th>
+<th style="text-align: right;">保存値</th>
+<th style="text-align: right;">保存関数の累計呼出回数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 で保存を試す</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>2 に直して「保存を拒否」を選ぶ</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>「B として保存」を選ぶ</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>範囲違反があると保存関数は呼ばれません。保存を拒否すると下書きが残ります。成功すると未保存の変更がなくなり、訂正版 B がメモリに保存されます。</p>
+<p><a href="../playground/?pair=a-b">申請案 A と B の比較</a>では訂正箇所だけが、<a href="../playground/?pair=live-b">本番 r42 と B の比較</a>では待ち時間の変更だけが分かります。本番は r42 のままです。URL には保存した B の試行回数が残ります。「リセット」で初期データに戻ります。未保存の下書きと操作履歴はページ移動で失われます。</p>
+<h2 id="integrate">アプリに組み込む</h2>
+<p>連動させる画面では 1 つのセッションを共有します。そのセッションから未保存差分と問題を読み、安定したキーで行を識別します。関連する変更は <code>Batch</code> でまとめられます。規則が警告を返したら内容を示し、確認を得てから <code>CommitConfirmedAsync</code> を使います。エラーがあれば保存は止まります。</p>
+<p>実際の保存関数では、認可、サーバー側での再検証、版の競合検出を行い、保存先が受け入れた値を返します。<a href="../api/editing-editsession-2/#member-commitasync"><code>CommitAsync</code></a> が false というだけでは原因を特定できません。保存先の障害と判断する前に、未保存差分の有無、入力エラー、検証結果、外部更新を確認します。</p>
+<p><strong>Blazor</strong>　UI プロジェクトで Blazor パッケージを参照し、<a href="../api/blazor-structureeditor-2/"><code>StructureEditor</code></a> に既存のセッションを渡します。コンポーネントに管理を任せる場合は <code>Schema</code>、<code>Value</code>、<code>OnCommit</code> を指定できます。</p>
+<p><strong>WinForms</strong>　Windows 向けのプロジェクトで <a href="../api/winforms-structureeditor/"><code>StructureEditor.Create(session)</code></a> を呼びます。UI スレッドで更新し、使い終えたコントロールを破棄します。</p>
+<p><strong>WPF</strong>　Windows 向けのプロジェクトで <a href="../api/wpf-structureeditor/"><code>StructureEditor.Create(session)</code></a> を呼びます。UI スレッドで更新し、使い終えたコントロールを破棄します。</p>
+<p><a href="../../sample.zip?rev=7c249dd3e95e0dd0">コードをダウンロード</a> · <a href="../api/editing-editsession-2/">編集の API</a> · <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/EditingContracts/DeclaredValidation.cs">保存拒否と再試行のテスト</a></p>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/display/">← 表示と出力</a>
+        <a rel="next" href="../../ja/guide/">導入と実行 →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/editing.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#point">下書きで座標を 1 つ変える</a><a href="#validate">応用例　入力範囲を検証する</a><a href="#integrate">アプリに組み込む</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

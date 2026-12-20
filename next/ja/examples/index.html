@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="f5c98811015809d9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サービス設定への応用 · StructuralView</title>
+<meta name="description" content="サービス設定への応用 · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/concepts/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../examples/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <a href="../../ja/concepts/" >スキーマとデータ</a>
+        <a href="../../ja/selection/" >選択と読み取り</a>
+        <a href="../../ja/comparison/" >比較</a>
+        <a href="../../ja/display/" >表示と出力</a>
+        <a href="../../ja/editing/" >検証と編集</a>
+        <a href="../../ja/guide/" >導入と実行</a>
+        <a href="../../ja/adoption/" >採用の判断</a>
+        <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>サービス設定への応用</h1>
+      <p>決済に 1 秒以上かかることがあるため、待ち時間を 2 秒に延ばす申請がありました。承認する前に、<a href="#compare">ほかの設定も変わっていないか</a>確かめます。</p>
+<h2 id="service">ルートを ID で識別する</h2>
+<p>架空の決済サービス <code>checkout</code> には、支払い用の <code>/pay</code> と稼働確認用の <code>/status</code> という 2 つのルートがあります。ルートごとに、待ち時間の上限（ミリ秒）と最大試行回数を <code>Policy</code> にまとめます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("service")]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span>
+<span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Route</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Routes</span><span class="p">);</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
+<span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Path</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Policy</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">TimeoutMs</span><span class="p">,</span><span class="w"> </span><span class="n">Retry</span><span class="w"> </span><span class="n">Retry</span><span class="p">);</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: Range(1, 5)]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">MaxAttempts</span><span class="p">);</span></code></pre>
+<p>この<a href="../playground/?file=model">スキーマ</a>で<a href="../concepts/#model">点の例</a>の <code>Item.Id</code> にあたるのが <code>Route.Id</code> です。支払いルートの ID は <code>pay</code>、URL のパスは <code>/pay</code> です。ID を使えば、パスや一覧での位置が変わっても同じルートを探せます。</p>
+<h2 id="review">本番の設定と申請案を用意する</h2>
+<p>現在の本番の設定を <strong>r42</strong>（<code>before</code>）、申請案を <strong>A</strong>（<code>after</code>）とします。変更のない <code>/status</code> は<a href="../concepts/#snapshots">元の値を共有</a>します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">payR42</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"pay"</span><span class="p">,</span><span class="w"> </span><span class="s">"/pay"</span><span class="p">,</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">TimeoutMs</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w">               </span><span class="n">Retry</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="n">MaxAttempts</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">)));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">payA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"pay"</span><span class="p">,</span><span class="w"> </span><span class="s">"/pay"</span><span class="p">,</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">TimeoutMs</span><span class="p">:</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span>
+<span class="w">               </span><span class="n">Retry</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="n">MaxAttempts</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">)));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"health"</span><span class="p">,</span><span class="w"> </span><span class="s">"/status"</span><span class="p">,</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">TimeoutMs</span><span class="p">:</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span>
+<span class="w">               </span><span class="n">Retry</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="n">MaxAttempts</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">)));</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span><span class="s">"checkout"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">payR42</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">payA</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">]</span><span class="w"> </span><span class="p">};</span></code></pre>
+<h2 id="compare">支払いの設定を比較する</h2>
+<p><code>ByKey("pay")</code> で両方の設定から<a href="#service">支払いルート</a>を探し、待ち時間と最大試行回数の <a href="../comparison/#select">2 項目を選んで比較</a>します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureFields</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Routes</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"pay"</span><span class="p">).</span><span class="n">Policy</span><span class="p">;</span>
+<span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">policy</span><span class="p">.</span><span class="n">TimeoutMs</span><span class="p">,</span><span class="w"> </span><span class="n">policy</span><span class="p">.</span><span class="n">Retry</span><span class="p">.</span><span class="n">MaxAttempts</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
+<p><a href="../playground/?tab=raw"><code>diff.Changes</code> の 2 件</a>を確認します。待ち時間は予定どおり 1,000 ms から 2,000 ms に延びました。<strong>最大試行回数も 2 回から 3 回に増えています。</strong> <a href="#history">訂正版 B</a> で最大試行回数を元に戻します。</p>
+<h3 id="try">設定を操作する</h3>
+<p><a href="../playground/">サービスの設定画面</a>で変更点を確認できます。次のリンクからは、それぞれの条件で試せます。</p>
+<ul>
+<li><a href="../playground/?reversed=1&amp;tab=tree">ルートを逆順にする</a>。位置が変わっても<a href="../selection/">キー</a>で <code>pay</code> をたどれるため、変更は 2 件とも支払いルートにあります。</li>
+<li><a href="../playground/?scope=time">待ち時間だけ比較する</a>場合と、<a href="../playground/?compact=1">両方を比較して試行回数を隠す</a>場合を見比べます。後者で待ち時間を 1000 に戻すと、<a href="../display/#visibility">非表示の変更が 1 件残ります</a>。</li>
+<li><a href="../playground/?pair=other">稼働確認用のルートだけを変更する</a>。「2 項目」から「サービス全体」に切り替えると変更が 0 件から 1 件になります。</li>
+<li><a href="../playground/?pair=same">r42 同士を比較する</a>。どちらの範囲でも変更は 0 件です。</li>
+</ul>
+<h2 id="history">訂正後の変更点を確かめる</h2>
+<p>訂正版 <strong>B</strong> では、待ち時間の変更を残して最大試行回数を 2 回に戻します。B はまだ申請案です。本番は r42 のままです。</p>
+<p>自分で訂正するには、<a href="../playground/?tab=edit">申請案 A の編集画面</a>で 0 を入力して検証エラーを確認し、2 に直します。「保存を拒否」を選び、次に「B として保存」を選びます。アプリが下書きを受け取るタイミングは<a href="../editing/#save">編集の手順</a>で確認できます。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>比較する設定</th>
+<th>変更点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../playground/?pair=a-b">A と B</a></td>
+<td>最大試行回数だけが 3 回から 2 回に減る</td>
+</tr>
+<tr>
+<td><a href="../playground/?pair=live-b">r42 と B</a></td>
+<td>待ち時間だけが 1,000 ms から 2,000 ms に延びる</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../playground/?pair=live-b&amp;tab=tree">両方のツリーでルートの順番を確認</a>し、<a href="../playground/?pair=live-b&amp;tab=report">比較結果を Markdown に出力</a>します。言語を切り替えても「API の値」の経路と件数は変わりません。各版の記録と閲覧権限の管理はアプリが担います。</p>
+<h2 id="exercises">手元で検査する</h2>
+<p><a href="../../sample.zip?rev=7c249dd3e95e0dd0">プロジェクトをダウンロード</a>して<a href="../guide/#app">サービス設定の例を実行</a>します。<code>website/sample/Exercises.cs</code> では、これまでの章で紹介した操作も検査しています。</p>
+<ul>
+<li><a href="../selection/#read">キーで値を読み取る</a>。戻り値の <a href="../api/structurevalue/"><code>StructureValue</code></a> が持つ点 A の変更前の X 座標は 10 です。</li>
+<li><a href="../selection/#missing">存在しないキーを調べる</a>。一覧にあるのは点 A と点 B だけなので、点 C を指定すると状態は <code>Missing</code> になります。</li>
+<li><a href="../concepts/#compute">計算項目を追加</a>して、リクエスト枠の残り回数を比較します。</li>
+<li><a href="../migration/#restore">選択を保存して開き直す</a>と、同じ経路と値を取得できます。</li>
+<li><a href="../editing/#validate">取り込んだ設定を検証</a>してから下書きを開きます。</li>
+</ul>
+<h3 id="other">ほかのデータ構造で試す</h3>
+<p>リポジトリには<a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/StructuralView.GeneratorTests/GeneratedShapes.cs">矩形配列と再帰する型の検査</a>や<a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">辞書のキー照合の検査</a>もあります。ページ下部に示した版のリポジトリと<a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/global.json">指定の SDK</a>を用意し、リポジトリのルートから実行します。</p>
+<pre><code class="language-sh">dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
+dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
+</code></pre>
+<p><a href="../api/generator/">生成された選択式を調べる</a> · <a href="../api/">API 一覧を開く</a></p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/examples.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#service">ルートを ID で識別する</a><a href="#review">本番の設定と申請案を用意する</a><a href="#compare">支払いの設定を比較する</a><a href="#history">訂正後の変更点を確かめる</a><a href="#exercises">手元で検査する</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

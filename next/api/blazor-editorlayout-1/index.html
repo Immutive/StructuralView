@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../../" data-search="a6c3f37da430a75a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditorLayout&lt;T&gt; · StructuralView</title>
+<meta name="description" content="EditorLayout&lt;T&gt; · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../../#demo" >Tutorial</a>
+      <a href="../../concepts/" >Guide</a>
+      <a href="../../api/" aria-current="page">API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../../ja/api/blazor-editorlayout-1/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../../#demo">Tutorial</a>
+        <a href="../../concepts/" >Schema and data</a>
+        <a href="../../selection/" >Select and read</a>
+        <a href="../../comparison/" >Compare</a>
+        <a href="../../display/" >Display and export</a>
+        <a href="../../editing/" >Validate and edit</a>
+        <a href="../../guide/" >Install and run</a>
+        <a href="../../adoption/" >Evaluate the fit</a>
+        <a href="../../migration/" >Upgrade safely</a>
+      <a href="../../api/" aria-current="page">API reference</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+<a href="../../api/">← API reference</a>      <h1>EditorLayout&lt;T&gt;</h1>
+      <p><a href="../#Blazor">API</a> · <a href="../../editing/">Blazor</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView.Blazor">Source</a></p><p>Presentation is keyed by schema placement. Row identity is provided separately.</p><p>NuGet · <code>Immutive.StructuralView.Blazor</code><br/>namespace · <code>Immutive.StructuralView.Blazor</code></p><pre class="api-signature"><code>class EditorLayout&lt;T&gt; where T : class</code></pre><h2 id="member-access">Access</h2><section class="api-entry" id="member-access-86638b4e20"><pre class="api-signature"><code>Func&lt;<a href="../editing-editmember/">EditMember</a>, <a href="../editing-editaccess/">EditAccess</a>&gt;? Access { get; init; }</code></pre><p>Resolve member permissions for the current view.</p></section><h2 id="member-changedclass">ChangedClass</h2><section class="api-entry" id="member-changedclass-b47462d59e"><pre class="api-signature"><code>string ChangedClass { get; init; }</code></pre><p>CSS class for changed fields.</p></section><h2 id="member-changedmark">ChangedMark</h2><section class="api-entry" id="member-changedmark-a16c49175e"><pre class="api-signature"><code>string ChangedMark { get; init; }</code></pre><p>Text marking a changed label.</p></section><h2 id="member-columns">Columns</h2><section class="api-entry" id="member-columns-6db5cfd731"><pre class="api-signature"><code>int Columns { get; init; }</code></pre><p>Number of field columns in the form.</p></section><h2 id="member-convert">Convert</h2><section class="api-entry" id="member-convert-efdb404a75"><pre class="api-signature"><code>EditorLayout&lt;T&gt; Convert&lt;V&gt;(<a href="../editing-editfield-1/">EditField</a>&lt;V&gt; example, Func&lt;V, CultureInfo, string&gt; format, Func&lt;string, CultureInfo, (bool Success, V Value)&gt; parse)</code></pre><p>Set culture-aware formatting and parsing for a column using a representative field.</p></section><h2 id="member-editorlayout">EditorLayout</h2><section class="api-entry" id="member-editorlayout-934c53b69c"><pre class="api-signature"><code>EditorLayout()</code></pre><p>Create a new EditorLayout&lt;T&gt; instance.</p></section><h2 id="member-error">Error</h2><section class="api-entry" id="member-error-8a3ef7d318"><pre class="api-signature"><code>Func&lt;<a href="../editing-editmember/">EditMember</a>, string?&gt;? Error { get; init; }</code></pre><p>Supply a view-specific diagnostic for a member.</p></section><h2 id="member-field">Field</h2><section class="api-entry" id="member-field-40b50f77e8"><pre class="api-signature"><code>EditorLayout&lt;T&gt; Field(<a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; selection, <a href="../blazor-fieldstyle/">FieldStyle</a> style)</code></pre><p>Apply a style to a selected placement and return this layout.</p></section><h2 id="member-flatten">Flatten</h2><section class="api-entry" id="member-flatten-cfeba4bf4e"><pre class="api-signature"><code>bool Flatten { get; init; }</code></pre><p>Whether to flatten nested groups.</p></section><h2 id="member-groupcolumns">GroupColumns</h2><section class="api-entry" id="member-groupcolumns-96cf43eeec"><pre class="api-signature"><code>IReadOnlyList&lt;<a href="../editing-editgroupcolumn-1/">EditGroupColumn</a>&lt;T&gt;&gt; GroupColumns { get; init; }</code></pre><p>Nested groups represented by summary cells.</p></section><h2 id="member-pagesize">PageSize</h2><section class="api-entry" id="member-pagesize-a005d6273e"><pre class="api-signature"><code>int PageSize { get; init; }</code></pre><p>Rows per table page. Zero (default) keeps all rows on one page.</p></section><h2 id="member-rowviews">RowViews</h2><section class="api-entry" id="member-rowviews-27de7af1d0"><pre class="api-signature"><code>IReadOnlyList&lt;<a href="../editing-editrowview/">EditRowView</a>&gt; RowViews { get; init; }</code></pre><p>Alternative ordering or filtering for tables.</p></section><h2 id="member-showrow">ShowRow</h2><section class="api-entry" id="member-showrow-4184d9e697"><pre class="api-signature"><code>Func&lt;<a href="../editing-editmember/">EditMember</a>, string, bool&gt;? ShowRow { get; init; }</code></pre><p>Decide whether a row appears in this view.</p></section><h2 id="member-tabs">Tabs</h2><section class="api-entry" id="member-tabs-286ca6e45a"><pre class="api-signature"><code>bool Tabs { get; init; }</code></pre><p>Whether to organize the form into tabs.</p></section><h2 id="member-translate">Translate</h2><section class="api-entry" id="member-translate-51c8713708"><pre class="api-signature"><code>Func&lt;<a href="../editing-editmember/">EditMember</a>, string, string&gt;? Translate { get; init; }</code></pre><p>Override the resolved label for a member.</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#member-access">Access</a><a href="#member-changedclass">ChangedClass</a><a href="#member-changedmark">ChangedMark</a><a href="#member-columns">Columns</a><a href="#member-convert">Convert</a><a href="#member-editorlayout">EditorLayout</a><a href="#member-error">Error</a><a href="#member-field">Field</a><a href="#member-flatten">Flatten</a><a href="#member-groupcolumns">GroupColumns</a><a href="#member-pagesize">PageSize</a><a href="#member-rowviews">RowViews</a><a href="#member-showrow">ShowRow</a><a href="#member-tabs">Tabs</a><a href="#member-translate">Translate</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

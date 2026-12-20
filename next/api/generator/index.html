@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../../" data-search="a6c3f37da430a75a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source generator · StructuralView</title>
+<meta name="description" content="Source generator · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../../#demo" >Tutorial</a>
+      <a href="../../concepts/" >Guide</a>
+      <a href="../../api/" aria-current="page">API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../../ja/api/generator/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../../#demo">Tutorial</a>
+        <a href="../../concepts/" >Schema and data</a>
+        <a href="../../selection/" >Select and read</a>
+        <a href="../../comparison/" >Compare</a>
+        <a href="../../display/" >Display and export</a>
+        <a href="../../editing/" >Validate and edit</a>
+        <a href="../../guide/" >Install and run</a>
+        <a href="../../adoption/" >Evaluate the fit</a>
+        <a href="../../migration/" >Upgrade safely</a>
+      <a href="../../api/" aria-current="page">API reference</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+<a href="../../api/">← API reference</a>      <h1>Source generator</h1>
+      <p><a href="../">API</a> · <a href="../../concepts/#model">Sample model</a></p><h2 id="section-1">Generated members</h2><h3 id="StructureSchema"><code>StructureSchema</code></h3><p>The generator adds this static extension property to your model. Build the model and consumers with C# 14 or newer.</p><h3 id="StructureFields"><code>StructureFields</code></h3><p>Start a typed selection here. For a name conflict on Data, use DataStructure.Schema and DataStructure.StructureFields.</p><h3 id="ByKey"><code>ByKey</code></h3><p>On a keyed collection, select the element by its declared key. For a dictionary, Key selects the key itself.</p><h3 id="ByIndex"><code>ByIndex</code></h3><p>Use the original zero-based position in an unkeyed sequence.</p><h3 id="Key"><code>Key</code></h3><p>Select a dictionary key using the dictionary's own matching rules.</p><h3 id="AllKeys"><code>AllKeys</code></h3><p>Select keys instead of the values in a dictionary.</p><h3 id="Where"><code>Where</code></h3><p>Filter using a scalar predicate. If either side matches, the comparison includes both sides.</p><h3 id="WhereDisplayValue"><code>WhereDisplayValue</code></h3><p>Filter by formatted text. A change in style or language may affect the selected scope.</p><h3 id="All"><code>All</code></h3><p>Select all matching elements. A selected field can produce many values.</p><h3 id="ByCoordinate"><code>ByCoordinate</code></h3><p>For a rectangular array, select a cell by its coordinates. Shape selects each dimension's lower bound and length.</p><h3 id="BeginEdit"><code>BeginEdit</code></h3><p>Use GenerateStructureEdits to generate a typed draft session factory. Pass the complete schema.</p><h3 id="Editor"><code>Editor</code></h3><p>Obtain the generated edit definition to bind the model and schema to an editor.</p><h2 id="section-2">Build diagnostics</h2><h3 id="SVGEN001"><code>SVGEN001 · Error</code></h3><p>Check model visibility, type parameters, schema ID and generated name conflicts.</p><h3 id="SVGEN002"><code>SVGEN002 · Error</code></h3><p>Inspect unsupported shapes and recursion on the reported member.</p><h3 id="SVGEN003"><code>SVGEN003 · Error</code></h3><p>Check field IDs, keys and display rules including format strings.</p><h3 id="SVGEN004"><code>SVGEN004 · Info</code></h3><p>A private backing field received an attribute intended for a public property. Check the property: target.</p><h3 id="SVGEN005"><code>SVGEN005 · Error</code></h3><p>Match the validation method's signature and dependencies to the declared members.</p><h3 id="SVGEN006"><code>SVGEN006 · Warning</code></h3><p>Use the full schema for validation or editing. Check the immediate call after selection or restoration.</p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#section-1">Generated members</a><a href="#section-2">Build diagnostics</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

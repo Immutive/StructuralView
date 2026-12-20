@@ -1,0 +1,1 @@
+{"version":"next","sha":"62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a","packages":["Immutive.StructuralView","Immutive.StructuralView.Validation","Immutive.StructuralView.Editing","Immutive.StructuralView.Blazor","Immutive.StructuralView.WinForms","Immutive.StructuralView.Wpf"],"runtime":"runtime-a10ada247ba655c3"}

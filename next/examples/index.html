@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../" data-search="a6c3f37da430a75a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare service settings · StructuralView</title>
+<meta name="description" content="Compare service settings · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../#demo" >Tutorial</a>
+      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../ja/examples/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../#demo">Tutorial</a>
+        <a href="../concepts/" >Schema and data</a>
+        <a href="../selection/" >Select and read</a>
+        <a href="../comparison/" >Compare</a>
+        <a href="../display/" >Display and export</a>
+        <a href="../editing/" >Validate and edit</a>
+        <a href="../guide/" >Install and run</a>
+        <a href="../adoption/" >Evaluate the fit</a>
+        <a href="../migration/" >Upgrade safely</a>
+      <a href="../api/" >API reference</a>
+      <a class="download" href="../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>Compare service settings</h1>
+      <p>A payment can take longer than one second. The team asks for a two-second timeout. Before accepting the proposal, <a href="#compare">check what else changed</a>.</p>
+<h2 id="service">Identify each route</h2>
+<p>The sample service, <code>checkout</code>, accepts payments at <code>/pay</code> and reports its health at <code>/status</code>. Each URL path belongs to a <strong>route</strong>. Each route has a <code>Policy</code> with a timeout in milliseconds and a limit on the number of attempts.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("service")]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span>
+<span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Route</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Routes</span><span class="p">);</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
+<span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Path</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Policy</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">TimeoutMs</span><span class="p">,</span><span class="w"> </span><span class="n">Retry</span><span class="w"> </span><span class="n">Retry</span><span class="p">);</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: Range(1, 5)]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">MaxAttempts</span><span class="p">);</span></code></pre>
+<p>In this <a href="../playground/?file=model">schema</a>, <code>Route.Id</code> serves the same purpose as <code>Item.Id</code> in <a href="../concepts/#model">the points example</a>. The payment route has ID <code>pay</code> and path <code>/pay</code>. Use the ID to find it even if the path or position changes.</p>
+<h2 id="review">Prepare the two versions</h2>
+<p>The current settings are revision <strong>r42</strong> (<code>before</code>). The proposed settings are <strong>A</strong> (<code>after</code>). Both <a href="../concepts/#snapshots">share the unchanged route</a> for <code>/status</code>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">payR42</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"pay"</span><span class="p">,</span><span class="w"> </span><span class="s">"/pay"</span><span class="p">,</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">TimeoutMs</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w">               </span><span class="n">Retry</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="n">MaxAttempts</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">)));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">payA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"pay"</span><span class="p">,</span><span class="w"> </span><span class="s">"/pay"</span><span class="p">,</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">TimeoutMs</span><span class="p">:</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span>
+<span class="w">               </span><span class="n">Retry</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="n">MaxAttempts</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">)));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"health"</span><span class="p">,</span><span class="w"> </span><span class="s">"/status"</span><span class="p">,</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">TimeoutMs</span><span class="p">:</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span>
+<span class="w">               </span><span class="n">Retry</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="n">MaxAttempts</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">)));</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span><span class="s">"checkout"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">payR42</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">payA</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">]</span><span class="w"> </span><span class="p">};</span></code></pre>
+<h2 id="compare">Check the payment settings</h2>
+<p>Use <code>ByKey("pay")</code> to find the <a href="#service">payment route</a> in both versions. <a href="../comparison/#select">Select two fields</a> on its policy and compare them.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureFields</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Routes</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"pay"</span><span class="p">).</span><span class="n">Policy</span><span class="p">;</span>
+<span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">policy</span><span class="p">.</span><span class="n">TimeoutMs</span><span class="p">,</span><span class="w"> </span><span class="n">policy</span><span class="p">.</span><span class="n">Retry</span><span class="p">.</span><span class="n">MaxAttempts</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
+<p><a href="../playground/?tab=raw">Inspect the two entries in <code>diff.Changes</code></a>. The timeout increases from 1,000 to 2,000 ms as requested. <strong>The maximum number of attempts also increases from 2 to 3.</strong> <a href="#history">Revision B</a> corrects the limit.</p>
+<h3 id="try">Try changing the settings</h3>
+<p><a href="../playground/">Open the service settings</a>. Each link below starts an independent check.</p>
+<ul>
+<li><a href="../playground/?reversed=1&amp;tab=tree">Reverse the routes</a>. The <a href="../selection/">key</a> still identifies <code>pay</code> in its new position. Both changes belong to it.</li>
+<li><a href="../playground/?scope=time">Compare just the timeout</a>, then <a href="../playground/?compact=1">compare both fields and hide the retry limit</a>. In the second view, set the timeout back to 1000. <a href="../display/#visibility">One hidden change remains</a>.</li>
+<li><a href="../playground/?pair=other">Change only the health check</a>. Switch from <strong>Both fields</strong> to <strong>All routes</strong>. The count goes from zero to one.</li>
+<li><a href="../playground/?pair=same">Compare r42 to itself</a>. The count stays at zero for both scopes.</li>
+</ul>
+<h2 id="history">Check the correction</h2>
+<p>Revision <strong>B</strong> keeps the longer timeout and restores the original limit of two attempts. It is still a proposal. Production remains at r42.</p>
+<p>To make the correction yourself, <a href="../playground/?tab=edit">edit proposal A</a>. Enter 0 to see the validation error, then enter 2. Choose <strong>Reject save</strong>, then <strong>Save as B</strong>. The <a href="../editing/#save">editing guide</a> explains when the application receives the draft.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Compare</th>
+<th>What changed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../playground/?pair=a-b">A and B</a></td>
+<td>Only the limit, from 3 attempts to 2</td>
+</tr>
+<tr>
+<td><a href="../playground/?pair=live-b">r42 and B</a></td>
+<td>Only the timeout, from 1,000 to 2,000 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../playground/?pair=live-b&amp;tab=tree">Check the route order in both trees</a>, then <a href="../playground/?pair=live-b&amp;tab=report">export the comparison as Markdown</a>. Switch languages and verify that the path and count in <strong>API data</strong> stay the same. The application tracks versions and controls access to them.</p>
+<h2 id="exercises">Run the checks locally</h2>
+<p><a href="../sample.zip?rev=7c249dd3e95e0dd0">Download the project</a> and <a href="../guide/#app">run the service sample</a>. Its <code>website/sample/Exercises.cs</code> also checks the operations from the earlier chapters.</p>
+<ul>
+<li><a href="../selection/#read">Read a value by key</a>. The returned <a href="../api/structurevalue/"><code>StructureValue</code></a> holds the original X coordinate of A, 10.</li>
+<li><a href="../selection/#missing">Check for a missing key</a>. The list contains points A and B, so the lookup for C returns <code>Missing</code>.</li>
+<li><a href="../concepts/#compute">Add a calculated field</a> to compare the remaining request quota.</li>
+<li><a href="../migration/#restore">Save and reopen a selection</a> to recover the same path and value.</li>
+<li><a href="../editing/#validate">Validate imported settings</a> before opening a draft.</li>
+</ul>
+<h3 id="other">Test other data structures</h3>
+<p>The repository includes checks for <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/StructuralView.GeneratorTests/GeneratedShapes.cs">a rectangular array and a recursive type</a> and for <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">matching dictionary keys</a>. Use the repository revision shown in the footer and its <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/global.json">SDK</a>. Run these commands from the repository root.</p>
+<pre><code class="language-sh">dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
+dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
+</code></pre>
+<p><a href="../api/generator/">Look up generated selectors</a> · <a href="../api/">Browse the API</a></p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/examples.md">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#service">Identify each route</a><a href="#review">Prepare the two versions</a><a href="#compare">Check the payment settings</a><a href="#history">Check the correction</a><a href="#exercises">Run the checks locally</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../" data-search="a6c3f37da430a75a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Display and export · StructuralView</title>
+<meta name="description" content="Display and export · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../#demo" >Tutorial</a>
+      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../ja/display/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../#demo">Tutorial</a>
+        <a href="../concepts/" >Schema and data</a>
+        <a href="../selection/" >Select and read</a>
+        <a href="../comparison/" >Compare</a>
+        <a href="../display/" aria-current="page">Display and export</a>
+        <a href="../editing/" >Validate and edit</a>
+        <a href="../guide/" >Install and run</a>
+        <a href="../adoption/" >Evaluate the fit</a>
+        <a href="../migration/" >Upgrade safely</a>
+      <a href="../api/" >API reference</a>
+      <a class="download" href="../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>Display and export</h1>
+      <p>A comparison records which values changed. Use <code>ForDisplay</code> to decide how those values appear in a table, tree or report. You can format the same comparison several ways.</p>
+<h2 id="export">Format the coordinates as three digits</h2>
+<p>Return to <a href="../comparison/#compare">the full comparison</a> so that <code>diff</code> includes both A and B. Set the integer format to <code>"D3"</code> and call <code>RenderMarkdown</code> to get the report as a string.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureStyle</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">NumberFormat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"D3"</span>
+<span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="n">style</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">markdown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">RenderMarkdown</span><span class="p">();</span></code></pre>
+<p>The two modified rows in <code>markdown</code> show the X coordinates with leading zeros.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Items / A / Position / X</td>
+<td style="text-align: right;"><code>010</code></td>
+<td style="text-align: right;"><code>015</code></td>
+</tr>
+<tr>
+<td>Items / B / Position / X</td>
+<td style="text-align: right;"><code>020</code></td>
+<td style="text-align: right;"><code>025</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The values in <code>diff</code> are still integers. To see the difference, add the snippet after the comparison in <a href="../guide/#run">the starter program</a> and print <code>markdown</code> with <code>Console.WriteLine(markdown)</code>. Change <code>"D3"</code> to <code>"D4"</code> and run again. The new X coordinate of A appears as <code>0015</code>.</p>
+<p>Use <code>RenderHtml</code>, <code>RenderJson</code> or <code>RenderXml</code> for other formats. To reopen the user's selection later, <a href="../migration/">save the selection separately</a>.</p>
+<h2 id="visibility">Choose what to show</h2>
+<p><a href="../comparison/#select">Selecting only A</a> leaves B out of the comparison. If one screen needs a shorter list and another needs the full result, compare both points and hide fields when you create each view.</p>
+<p><strong>Hiding is a display option.</strong> A result can still contain hidden values and raw keys. Check permissions on the server and send only the data the user may access.</p>
+<h2 id="service">Optional exercise with service settings</h2>
+<p>In the <a href="../examples/#service">payment service</a>, a request has a timeout and a limit on the number of attempts. The <a href="../examples/#compare">proposed settings</a> change both. Try these views of the same inputs.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>View</th>
+<th style="text-align: right;">Changes counted</th>
+<th style="text-align: right;">Hidden</th>
+<th>Limit on attempts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../playground/">Both fields</a></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td>Changed from 2 to 3</td>
+</tr>
+<tr>
+<td><a href="../playground/?scope=time">Timeout only</a></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td>Outside the comparison</td>
+</tr>
+<tr>
+<td><a href="../playground/?compact=1">Hide retry limit</a></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td>Compared and hidden</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Timeout only</strong> uses a narrower comparison.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureFields</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Routes</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"pay"</span><span class="p">).</span><span class="n">Policy</span><span class="p">;</span>
+<span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">policy</span><span class="p">.</span><span class="n">TimeoutMs</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
+<p><strong>Hide retry limit</strong> starts with the original two-field <code>diff</code>. Set <code>language</code> to a <code>CultureInfo</code> for the desired UI language.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">UICulture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">language</span><span class="w"> </span><span class="p">};</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">compact</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">style</span><span class="p">.</span><span class="n">WithMember</span><span class="o">&lt;</span><span class="n">Retry</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="k">nameof</span><span class="p">(</span><span class="n">Retry</span><span class="p">.</span><span class="n">MaxAttempts</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="w"> </span><span class="p">});</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="n">compact</span><span class="p">);</span></code></pre>
+<p><code>WithMember</code> hides every occurrence of <code>Retry.MaxAttempts</code> in this view. Use <code>WithPath</code> to target one location. To show both fields again, replace the last block with this line.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="n">style</span><span class="p">);</span></code></pre>
+<p>In the view with the retry limit hidden, set the timeout back to <strong>1000</strong>. The visible list is empty, but <code>ChangeCount</code> and <a href="../api/structuredisplaycomparison/#member-hiddenchangecount"><code>HiddenChangeCount</code></a> are both 1. The app can show “1 change hidden.”</p>
+<h3 id="mapping">Connect a table to the tree</h3>
+<p>For each <code>StructureDisplayChange</code> named <code>item</code> in <code>view.Changes</code>, the app reads the underlying values. In this example, the modified fields are integers.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">Change</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int?</span><span class="p">)</span><span class="n">change</span><span class="p">.</span><span class="n">Before</span><span class="o">?.</span><span class="n">Value</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int?</span><span class="p">)</span><span class="n">change</span><span class="p">.</span><span class="n">After</span><span class="o">?.</span><span class="n">Value</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">Visibility</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">StructureChangeVisibility</span><span class="p">.</span><span class="n">Hidden</span><span class="p">;</span></code></pre>
+<p>Use <code>change.Path</code> and the route key to select the same field in both views. Display nodes provide formatted text. <code>GetCounterpart</code> finds the corresponding node on the other side when one exists.</p>
+<p>For a tree that includes unchanged branches, start from <code>diff.After</code>. If the comparison was restricted, read the full schema. A change can be partly visible when a new group contains a hidden child. Use the comparison’s count even when the number of visible rows differs.</p>
+<h3 id="language">Switch the report language</h3>
+<p>The <a href="../sample.zip?rev=7c249dd3e95e0dd0">sample project</a> registers labels with <code>[assembly: StructureDisplayResource(typeof(Labels))]</code>. Switch the UI culture, call <code>ForDisplay</code> again and export the new view.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">report</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">RenderMarkdown</span><span class="p">();</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resource key</th>
+<th>Labels.resx</th>
+<th>Labels.ja.resx</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Policy_TimeoutMs</code></td>
+<td>Timeout</td>
+<td>タイムアウト</td>
+</tr>
+<tr>
+<td><code>Retry_MaxAttempts</code></td>
+<td>Max attempts</td>
+<td>最大試行回数</td>
+</tr>
+</tbody>
+</table></div>
+<p>The path, values and change count stay the same. Use <code>GetMissingTranslations</code> on the full schema to check labels. Supply additional resource keys for text the app chooses at runtime.</p>
+<p><a href="../api/structuredisplaycomparison/">API reference</a> · <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/DisplayContracts/DisplayChanges.cs">Tests for visibility and change counts</a></p>
+      <nav class="article-end" aria-label="Guide chapters">
+        <a rel="prev" href="../comparison/">← Compare</a>
+        <a rel="next" href="../editing/">Validate and edit →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/display.md">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#export">Format the coordinates as three digits</a><a href="#visibility">Choose what to show</a><a href="#service">Optional exercise with service settings</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

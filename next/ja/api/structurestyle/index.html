@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../../" data-search="f5c98811015809d9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StructureStyle · StructuralView</title>
+<meta name="description" content="StructureStyle · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../../ja/#demo" >チュートリアル</a>
+      <a href="../../../ja/concepts/" >ガイド</a>
+      <a href="../../../ja/api/" aria-current="page">API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../../api/structurestyle/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../../ja/#demo">チュートリアル</a>
+        <a href="../../../ja/concepts/" >スキーマとデータ</a>
+        <a href="../../../ja/selection/" >選択と読み取り</a>
+        <a href="../../../ja/comparison/" >比較</a>
+        <a href="../../../ja/display/" >表示と出力</a>
+        <a href="../../../ja/editing/" >検証と編集</a>
+        <a href="../../../ja/guide/" >導入と実行</a>
+        <a href="../../../ja/adoption/" >採用の判断</a>
+        <a href="../../../ja/migration/" >移行</a>
+      <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
+      <a class="download" href="../../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+<a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureStyle</h1>
+      <p><a href="../#display">API</a> · <a href="../../display/">表示を変えて出力する</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView">ソース</a></p><p>表示の言語・書式・配置です。元の値と差分は変えません。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>record StructureStyle</code></pre><p>書式の優先順位は元の経路、繰り返しの要素またはメンバー、宣言型、スキーマの項目書式、数値の共通書式です。 同じ範囲では左右別の書式を優先します。個別の書式が null を返した場合は既定の表示に戻ります。</p><p>基底型とインターフェイス · <code>IEquatable&lt;StructureStyle&gt;</code></p><h2 id="member-culture">Culture</h2><section class="api-entry" id="member-culture-24995fd15b"><pre class="api-signature"><code>CultureInfo Culture { get; init; }</code></pre><p>値の表示カルチャです。</p></section><h2 id="member-differencesonly">DifferencesOnly</h2><section class="api-entry" id="member-differencesonly-654f7b6449"><pre class="api-signature"><code>bool DifferencesOnly { get; init; }</code></pre><p>比較結果に差分に関連する行だけを表示します。</p></section><h2 id="member-hiddenpaths">HiddenPaths</h2><section class="api-entry" id="member-hiddenpaths-8f057a7f89"><pre class="api-signature"><code>IReadOnlyList&lt;<a href="../structurepath/">StructurePath</a>&gt; HiddenPaths { get; init; }</code></pre><p>比較後に表示から隠す位置です。元のChangesには影響しません。</p></section><h2 id="member-labels">Labels</h2><section class="api-entry" id="member-labels-00489bb76a"><pre class="api-signature"><code><a href="../structurelabels/">StructureLabels</a>? Labels { get; init; }</code></pre><p>列見出しや判定の文言を個別に指定します。</p></section><h2 id="member-layout">Layout</h2><section class="api-entry" id="member-layout-e1e1a16791"><pre class="api-signature"><code><a href="../structurelayout/">StructureLayout</a>? Layout { get; init; }</code></pre><p>表示の配置です。省略時は単一のツリーを階層表示し、比較は表示パスと値を表にします。</p></section><h2 id="member-numberformat">NumberFormat</h2><section class="api-entry" id="member-numberformat-b9e6d1e17e"><pre class="api-signature"><code>string? NumberFormat { get; init; }</code></pre><p>数値、数値を含む帳票値、数値キーの表示書式です。項目固有の書式を優先し、nullでは元の定義を使います。</p></section><h2 id="member-pathseparator">PathSeparator</h2><section class="api-entry" id="member-pathseparator-20176d9c09"><pre class="api-signature"><code>string PathSeparator { get; init; }</code></pre><p>親と子の表示名の区切りです。空文字も指定できます。</p></section><h2 id="member-segmentprefix">SegmentPrefix</h2><section class="api-entry" id="member-segmentprefix-dec9190909"><pre class="api-signature"><code>string SegmentPrefix { get; init; }</code></pre><p>表示パスの各要素の先頭に付ける文字です。</p></section><h2 id="member-segmentsuffix">SegmentSuffix</h2><section class="api-entry" id="member-segmentsuffix-658def11eb"><pre class="api-signature"><code>string SegmentSuffix { get; init; }</code></pre><p>表示パスの各要素の末尾に付ける文字です。</p></section><h2 id="member-structurestyle">StructureStyle</h2><section class="api-entry" id="member-structurestyle-1f2162209c"><pre class="api-signature"><code>StructureStyle()</code></pre><p>StructureStyle のインスタンスを作成します。</p></section><h2 id="member-uiculture">UICulture</h2><section class="api-entry" id="member-uiculture-9e025ec112"><pre class="api-signature"><code>CultureInfo UICulture { get; init; }</code></pre><p>項目名と見出しの表示言語です。</p></section><h2 id="member-usedefaultplacement">UseDefaultPlacement</h2><section class="api-entry" id="member-usedefaultplacement-c0a58b0629"><pre class="api-signature"><code>bool UseDefaultPlacement { get; init; }</code></pre><p>UseDefaults が有効な場合に、既定の表示順、非表示、階層、繰り返しの配置を適用します。</p></section><h2 id="member-usedefaults">UseDefaults</h2><section class="api-entry" id="member-usedefaults-d95717cb9b"><pre class="api-signature"><code>bool UseDefaults { get; init; }</code></pre><p>定義や属性で指定した項目名、書式、配置を使います。</p></section><h2 id="member-withelement">WithElement</h2><section class="api-entry" id="member-withelement-47a1bde817"><pre class="api-signature"><code>StructureStyle WithElement&lt;T, TElement&gt;(<a href="../structurerepeat-2/">StructureRepeat</a>&lt;T, TElement&gt; repeat, <a href="../structureitemstyle/">StructureItemStyle</a> item)</code></pre><p>指定した繰り返しの直下にあるすべての要素に表示設定を適用します。</p><p>ルートからグループをたどった先も指定できます。別の繰り返しの内側は指定できません。 辞書では値に WithFormat、キーに WithKeyFormat を使います。個々の WithPath が優先します。</p></section><h2 id="member-withenumlabels">WithEnumLabels</h2><section class="api-entry" id="member-withenumlabels-42c976cad3"><pre class="api-signature"><code>StructureStyle WithEnumLabels&lt;TEnum&gt;(Func&lt;TEnum, CultureInfo, string?&gt; translate) where TEnum : struct, Enum</code></pre><p>列挙値を UI カルチャに応じて翻訳します。null 許容の列挙型にも適用します。</p></section><h2 id="member-withmember">WithMember</h2><section class="api-entry" id="member-withmember-4f342f2964"><h3><a href="#member-withmember-4f342f2964">オーバーロード 1</a></h3><pre class="api-signature"><code>StructureStyle WithMember&lt;T, TGroup&gt;(<a href="../structuregroup-2/">StructureGroup</a>&lt;T, TGroup&gt; group, <a href="../structureitemstyle/">StructureItemStyle</a> item)</code></pre><p>ルート直下のグループを型付きで指定します。同じ型の同じメンバーに共通です。</p></section><section class="api-entry" id="member-withmember-ce48cea913"><h3><a href="#member-withmember-ce48cea913">オーバーロード 2</a></h3><pre class="api-signature"><code>StructureStyle WithMember&lt;T, TElement&gt;(<a href="../structurerepeat-2/">StructureRepeat</a>&lt;T, TElement&gt; repeat, <a href="../structureitemstyle/">StructureItemStyle</a> item)</code></pre><p>ルート直下の繰り返しを型付きで指定します。同じ型の同じメンバーに共通です。</p></section><section class="api-entry" id="member-withmember-e0d554b8e4"><h3><a href="#member-withmember-e0d554b8e4">オーバーロード 3</a></h3><pre class="api-signature"><code>StructureStyle WithMember&lt;T, TValue&gt;(<a href="../structurefield-2/">StructureField</a>&lt;T, TValue&gt; field, <a href="../structureitemstyle/">StructureItemStyle</a> item)</code></pre><p>ルート直下の単一値を型付きで指定します。同じ型の同じメンバーに共通です。</p></section><section class="api-entry" id="member-withmember-0c4274bdd1"><h3><a href="#member-withmember-0c4274bdd1">オーバーロード 4</a></h3><pre class="api-signature"><code>StructureStyle WithMember&lt;TOwner&gt;(string memberId, <a href="../structureitemstyle/">StructureItemStyle</a> item)</code></pre><p>その階層の入力型とメンバー ID で、すべての出現位置の表示設定を指定します。</p><p>実行時定義ではその階層の入力型と登録した ID を使います。同じ指定先では後の設定で置き換えます。</p></section><h2 id="member-withpath">WithPath</h2><section class="api-entry" id="member-withpath-2e69779f1a"><pre class="api-signature"><code>StructureStyle WithPath(<a href="../structurepath/">StructurePath</a> path, <a href="../structureitemstyle/">StructureItemStyle</a> item)</code></pre><p>元の経路だけに設定を適用します。指定した設定はメンバーの設定より優先します。</p><p>表示上の移動や平坦化の前の経路を指定します。同じ指定先では後の設定で置き換えます。</p></section><h2 id="member-withtype">WithType</h2><section class="api-entry" id="member-withtype-432a69a223"><pre class="api-signature"><code>StructureStyle WithType&lt;T&gt;(<a href="../structureitemstyle/">StructureItemStyle</a> item)</code></pre><p>指定した宣言型の表示規則をまとめて設定します。メンバーや経路で個別に上書きできます。</p></section><h2 id="member-withtypeformat">WithTypeFormat</h2><section class="api-entry" id="member-withtypeformat-146b6e95c7"><pre class="api-signature"><code>StructureStyle WithTypeFormat&lt;T&gt;(Func&lt;T, CultureInfo, string?&gt; format, <a href="../structureside/">StructureSide</a> side = Both)</code></pre><p>値とキーの宣言型に共通の書式を指定します。項目・経路の書式があればそちらを優先します。</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#member-culture">Culture</a><a href="#member-differencesonly">DifferencesOnly</a><a href="#member-hiddenpaths">HiddenPaths</a><a href="#member-labels">Labels</a><a href="#member-layout">Layout</a><a href="#member-numberformat">NumberFormat</a><a href="#member-pathseparator">PathSeparator</a><a href="#member-segmentprefix">SegmentPrefix</a><a href="#member-segmentsuffix">SegmentSuffix</a><a href="#member-structurestyle">StructureStyle</a><a href="#member-uiculture">UICulture</a><a href="#member-usedefaultplacement">UseDefaultPlacement</a><a href="#member-usedefaults">UseDefaults</a><a href="#member-withelement">WithElement</a><a href="#member-withenumlabels">WithEnumLabels</a><a href="#member-withmember">WithMember</a><a href="#member-withpath">WithPath</a><a href="#member-withtype">WithType</a><a href="#member-withtypeformat">WithTypeFormat</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

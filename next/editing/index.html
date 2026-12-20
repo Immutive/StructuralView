@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../" data-search="a6c3f37da430a75a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validate and edit · StructuralView</title>
+<meta name="description" content="Validate and edit · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../#demo" >Tutorial</a>
+      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../ja/editing/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../#demo">Tutorial</a>
+        <a href="../concepts/" >Schema and data</a>
+        <a href="../selection/" >Select and read</a>
+        <a href="../comparison/" >Compare</a>
+        <a href="../display/" >Display and export</a>
+        <a href="../editing/" aria-current="page">Validate and edit</a>
+        <a href="../guide/" >Install and run</a>
+        <a href="../adoption/" >Evaluate the fit</a>
+        <a href="../migration/" >Upgrade safely</a>
+      <a href="../api/" >API reference</a>
+      <a class="download" href="../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>Validate and edit</h1>
+      <p>A <strong>draft</strong> holds your changes while the original data stays intact. <strong>Validation</strong> checks whether a value follows the rules on your model. You can also validate an existing value without opening a draft.</p>
+<h2 id="point">Change one coordinate in a draft</h2>
+<p>Start from <a href="../concepts/#inputs">the original list</a>, <code>before</code>. To enable editing, reference <a href="../guide/#packages"><code>Immutive.StructuralView.Editing</code></a> and add <code>[GenerateStructureEdits]</code> above <code>[GenerateStructureSchema("data")]</code> on <a href="../concepts/#model"><code>Data</code></a>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">before</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Items</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">;</span>
+<span class="n">x</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">15</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">OriginalValue</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">draft</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Value</span><span class="p">;</span></code></pre>
+<p><code>BeginEdit</code> opens an editing session. <code>ByKey("A")</code> finds point A and <code>Set(15)</code> changes its X coordinate in the draft. <strong><code>original</code> is 10 and <code>draft</code> is 15.</strong> The points in <code>before</code> are still A (10, 1) and B (20, 2).</p>
+<p>To inspect both values, <a href="../guide/#app">run the full sample</a> and set a breakpoint at the end of <code>Basic.Edit</code> in <code>website/sample/Basic.cs</code>.</p>
+<p><strong>Development build.</strong> Validation and Editing are under review for stabilization. Check <a href="https://github.com/Immutive/StructuralView/issues/171">the current scope</a> before planning a release around them.</p>
+<h2 id="validate">Optional exercise with a validation rule</h2>
+<p>In the <a href="../examples/#service">payment service</a>, <code>MaxAttempts</code> limits the number of attempts per payment. The model declares <code>[Range(1, 5)]</code> on this field. Use the Validation package to check an imported value of <strong>0</strong>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">imported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span><span class="s">"checkout"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"pay"</span><span class="p">,</span><span class="w"> </span><span class="s">"/pay"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="mi">0</span><span class="p">)))</span>
+<span class="p">]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">validation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Validate</span><span class="p">(</span><span class="n">imported</span><span class="p">);</span></code></pre>
+<p><code>validation.IsValid</code> is false. The single issue in <code>validation.Issues</code> describes the range violation. Pass the desired culture to its <code>GetMessage</code> method for a translated message. The sample uses the resource key <code>Retry_MaxAttempts_Range</code>.</p>
+<h3 id="draft">Correct the limit in a draft</h3>
+<p><a href="../examples/#compare">Proposal A</a> extends the timeout and raises the limit from 2 attempts to 3. Keep the longer timeout and restore the limit to 2 in <a href="../playground/?tab=edit">the settings editor</a>.</p>
+<p>As with <code>Data</code>, add <code>[GenerateStructureEdits]</code> to <code>Service</code>. Use the full schema and pass A as <code>proposal</code>. The session keeps a history of 20 operations.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">proposal</span><span class="p">);</span>
+<span class="n">edit</span><span class="p">.</span><span class="nf">EnableHistory</span><span class="p">(</span><span class="mi">20</span><span class="p">);</span></code></pre>
+<p>The app passes the integer from the input as <code>attempts</code> and finds the payment route by ID.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">field</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Routes</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"pay"</span><span class="p">).</span><span class="n">Policy</span><span class="p">.</span><span class="n">Retry</span><span class="p">.</span><span class="n">MaxAttempts</span><span class="p">;</span>
+<span class="n">field</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="n">attempts</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Validation</span><span class="o">!</span><span class="p">.</span><span class="n">IsValid</span><span class="p">;</span></code></pre>
+<p>Enter <strong>0</strong>. It is an integer, so <code>TryBuild</code> can construct this record. It falls outside the allowed range, so <code>valid</code> is false. <strong>Undo</strong> restores 3 and <strong>Redo</strong> reapplies 0. For text inputs, check <code>HasInvalidInput</code> for conversion errors too.</p>
+<h3 id="save">Reject a save, then retry</h3>
+<p>The app supplies a save function. Here <code>calls</code> starts at 0 and <code>reject</code> is true only when simulating a rejection. Returning null declines the draft. On success the returned value becomes the new <code>edit.Original</code>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="n">Task</span><span class="o">&lt;</span><span class="n">Service</span><span class="o">?&gt;</span><span class="w"> </span><span class="nf">Save</span><span class="p">(</span><span class="n">Service</span><span class="w"> </span><span class="n">candidate</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">calls</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Task</span><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Service</span><span class="o">?&gt;</span><span class="p">(</span><span class="n">reject</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">candidate</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">accepted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">CommitAsync</span><span class="p">(</span><span class="n">Save</span><span class="p">);</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th style="text-align: right;">Draft</th>
+<th style="text-align: right;">Saved</th>
+<th style="text-align: right;">Calls so far</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Try to save 0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Enter 2 and choose <strong>Reject save</strong></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>Choose <strong>Save as B</strong></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The invalid value never reaches the save function. A rejected save keeps the draft. A successful save clears the pending change and stores revision B in memory.</p>
+<p><a href="../playground/?pair=a-b">Compare A to B</a> to see the correction. <a href="../playground/?pair=live-b">Compare production r42 to B</a> to see the remaining timeout change. Production stays at r42. The URL keeps the limit saved in B. <strong>Reset</strong> restores the original inputs. Leaving the page discards unsaved edits and undo history.</p>
+<h2 id="integrate">Connect an application</h2>
+<p>Use one session for related screens. Read pending changes and problems from that session, identify rows by stable keys and group related changes with <code>Batch</code>. When a rule issues a warning, show it and use <code>CommitConfirmedAsync</code> only after confirmation. Errors still block the save.</p>
+<p>In a real callback, verify permissions, rerun server-side checks, detect revision conflicts and return the snapshot the store accepted. A false return from <a href="../api/editing-editsession-2/#member-commitasync"><code>CommitAsync</code></a> alone cannot identify the cause. Check pending changes, input errors, validation and external updates before reporting a storage failure.</p>
+<p><strong>Blazor.</strong> Reference the Blazor package in the UI project. Pass an existing session to <a href="../api/blazor-structureeditor-2/"><code>StructureEditor</code></a> or supply <code>Schema</code>, <code>Value</code> and <code>OnCommit</code> for the component to manage the session.</p>
+<p><strong>WinForms.</strong> In a Windows project, use <a href="../api/winforms-structureeditor/"><code>StructureEditor.Create(session)</code></a>. Update on the UI thread and dispose the control when finished.</p>
+<p><strong>WPF.</strong> In a Windows project, use <a href="../api/wpf-structureeditor/"><code>StructureEditor.Create(session)</code></a>. Update on the UI thread and dispose the control when finished.</p>
+<p><a href="../sample.zip?rev=7c249dd3e95e0dd0">Download the code</a> · <a href="../api/editing-editsession-2/">Editing API</a> · <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/EditingContracts/DeclaredValidation.cs">Tests for rejection and retry</a></p>
+      <nav class="article-end" aria-label="Guide chapters">
+        <a rel="prev" href="../display/">← Display and export</a>
+        <a rel="next" href="../guide/">Install and run →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/editing.md">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#point">Change one coordinate in a draft</a><a href="#validate">Optional exercise with a validation rule</a><a href="#integrate">Connect an application</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

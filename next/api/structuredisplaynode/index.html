@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../../" data-search="a6c3f37da430a75a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StructureDisplayNode · StructuralView</title>
+<meta name="description" content="StructureDisplayNode · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../../#demo" >Tutorial</a>
+      <a href="../../concepts/" >Guide</a>
+      <a href="../../api/" aria-current="page">API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../../ja/api/structuredisplaynode/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../../#demo">Tutorial</a>
+        <a href="../../concepts/" >Schema and data</a>
+        <a href="../../selection/" >Select and read</a>
+        <a href="../../comparison/" >Compare</a>
+        <a href="../../display/" >Display and export</a>
+        <a href="../../editing/" >Validate and edit</a>
+        <a href="../../guide/" >Install and run</a>
+        <a href="../../adoption/" >Evaluate the fit</a>
+        <a href="../../migration/" >Upgrade safely</a>
+      <a href="../../api/" aria-current="page">API reference</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+<a href="../../api/">← API reference</a>      <h1>StructureDisplayNode</h1>
+      <p><a href="../#display">API</a> · <a href="../../display/">Format and export</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView">Source</a></p><p>An item shown on screen. All labels and values are plain text.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureDisplayNode</code></pre><h2 id="member-changekind">ChangeKind</h2><section class="api-entry" id="member-changekind-135768c6a3"><pre class="api-signature"><code><a href="../structurechangekind/">StructureChangeKind</a>? ChangeKind { get; }</code></pre><p>A change to this item itself.</p></section><h2 id="member-children">Children</h2><section class="api-entry" id="member-children-fa7674a733"><pre class="api-signature"><code>IReadOnlyList&lt;StructureDisplayNode&gt; Children { get; }</code></pre><p>The children of this display item.</p></section><h2 id="member-depth">Depth</h2><section class="api-entry" id="member-depth-c47f4c24ab"><pre class="api-signature"><code>int Depth { get; }</code></pre><p>The depth in the display tree, with the root at zero.</p></section><h2 id="member-directchange">DirectChange</h2><section class="api-entry" id="member-directchange-93545a298a"><pre class="api-signature"><code><a href="../structuredisplaychange/">StructureDisplayChange</a>? DirectChange { get; }</code></pre><p>A change to this item itself and its visibility.</p></section><h2 id="member-displayindex">DisplayIndex</h2><section class="api-entry" id="member-displayindex-145fc5ffa6"><pre class="api-signature"><code>int? DisplayIndex { get; }</code></pre><p>The zero-based position within the display parent, or null for the root.</p></section><h2 id="member-displaypath">DisplayPath</h2><section class="api-entry" id="member-displaypath-0cf5e8bfa0"><pre class="api-signature"><code>string DisplayPath { get; }</code></pre><p>The path assembled from display parents.</p></section><h2 id="member-enumeratenodes">EnumerateNodes</h2><section class="api-entry" id="member-enumeratenodes-0950d85b92"><pre class="api-signature"><code>IEnumerable&lt;StructureDisplayNode&gt; EnumerateNodes()</code></pre><p>Enumerates this item and its descendants depth first. Depth is relative to the display root.</p></section><h2 id="member-getsourcenode">GetSourceNode</h2><section class="api-entry" id="member-getsourcenode-2d105dcf42"><pre class="api-signature"><code><a href="../structurenode/">StructureNode</a> GetSourceNode()</code></pre><p>The item before the display transformation. For a dictionary key or parent created for display, this is the original dictionary entry.</p></section><h2 id="member-getsourcepath">GetSourcePath</h2><section class="api-entry" id="member-getsourcepath-611a251d76"><pre class="api-signature"><code><a href="../structurepath/">StructurePath</a> GetSourcePath()</code></pre><p>The path before the display transformation, including the actual key values.</p></section><h2 id="member-hasdisplaycollision">HasDisplayCollision</h2><section class="api-entry" id="member-hasdisplaycollision-ad56e485a6"><pre class="api-signature"><code>bool HasDisplayCollision { get; }</code></pre><p>True when the two scalar values differ but format to the same text.</p></section><h2 id="member-isboundary">IsBoundary</h2><section class="api-entry" id="member-isboundary-6628cff183"><pre class="api-signature"><code>bool IsBoundary { get; }</code></pre><p>A boundary where the structures differ and their children are no longer matched.</p></section><h2 id="member-isemptystring">IsEmptyString</h2><section class="api-entry" id="member-isemptystring-827c9910bf"><pre class="api-signature"><code>bool IsEmptyString { get; }</code></pre><p>True when the scalar is an empty string.</p></section><h2 id="member-isnull">IsNull</h2><section class="api-entry" id="member-isnull-f029f879ff"><pre class="api-signature"><code>bool IsNull { get; }</code></pre><p>True when the scalar is null. This distinguishes null from an empty string even when both look the same.</p></section><h2 id="member-kind">Kind</h2><section class="api-entry" id="member-kind-f089416bb4"><pre class="api-signature"><code><a href="../structurenodekind/">StructureNodeKind</a> Kind { get; }</code></pre><p>A scalar or group as shown on screen.</p></section><h2 id="member-name">Name</h2><section class="api-entry" id="member-name-3d1d2faa2d"><pre class="api-signature"><code>string Name { get; }</code></pre><p>The display name at this level.</p></section><h2 id="member-relatedchange">RelatedChange</h2><section class="api-entry" id="member-relatedchange-264bd69224"><pre class="api-signature"><code><a href="../structuredisplaychange/">StructureDisplayChange</a>? RelatedChange { get; }</code></pre><p>A direct change or a change inherited from the addition, removal or restructuring of an ancestor.</p></section><h2 id="member-role">Role</h2><section class="api-entry" id="member-role-b866932bb5"><pre class="api-signature"><code><a href="../structuredisplayrole/">StructureDisplayRole</a> Role { get; }</code></pre><p>Distinguishes original items from items created for dictionary display.</p></section><h2 id="member-sourceindex">SourceIndex</h2><section class="api-entry" id="member-sourceindex-710afa4ac9"><pre class="api-signature"><code>int? SourceIndex { get; }</code></pre><p>The zero-based position in the original array or list, or null if there is no position.</p></section><h2 id="member-status">Status</h2><section class="api-entry" id="member-status-b6e48faec0"><pre class="api-signature"><code>string Status { get; }</code></pre><p>The comparison verdict and notes, or an empty string for a single input.</p></section><h2 id="member-text">Text</h2><section class="api-entry" id="member-text-9f480a0bd0"><pre class="api-signature"><code>string Text { get; }</code></pre><p>The formatted text for the value and its status.</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#member-changekind">ChangeKind</a><a href="#member-children">Children</a><a href="#member-depth">Depth</a><a href="#member-directchange">DirectChange</a><a href="#member-displayindex">DisplayIndex</a><a href="#member-displaypath">DisplayPath</a><a href="#member-enumeratenodes">EnumerateNodes</a><a href="#member-getsourcenode">GetSourceNode</a><a href="#member-getsourcepath">GetSourcePath</a><a href="#member-hasdisplaycollision">HasDisplayCollision</a><a href="#member-isboundary">IsBoundary</a><a href="#member-isemptystring">IsEmptyString</a><a href="#member-isnull">IsNull</a><a href="#member-kind">Kind</a><a href="#member-name">Name</a><a href="#member-relatedchange">RelatedChange</a><a href="#member-role">Role</a><a href="#member-sourceindex">SourceIndex</a><a href="#member-status">Status</a><a href="#member-text">Text</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

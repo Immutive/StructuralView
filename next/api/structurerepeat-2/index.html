@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../../" data-search="a6c3f37da430a75a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StructureRepeat&lt;T, TElement&gt; · StructuralView</title>
+<meta name="description" content="StructureRepeat&lt;T, TElement&gt; · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../../#demo" >Tutorial</a>
+      <a href="../../concepts/" >Guide</a>
+      <a href="../../api/" aria-current="page">API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../../ja/api/structurerepeat-2/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../../#demo">Tutorial</a>
+        <a href="../../concepts/" >Schema and data</a>
+        <a href="../../selection/" >Select and read</a>
+        <a href="../../comparison/" >Compare</a>
+        <a href="../../display/" >Display and export</a>
+        <a href="../../editing/" >Validate and edit</a>
+        <a href="../../guide/" >Install and run</a>
+        <a href="../../adoption/" >Evaluate the fit</a>
+        <a href="../../migration/" >Upgrade safely</a>
+      <a href="../../api/" aria-current="page">API reference</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+<a href="../../api/">← API reference</a>      <h1>StructureRepeat&lt;T, TElement&gt;</h1>
+      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView">Source</a></p><p>A repeat in a schema and its element definition.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureRepeat&lt;T, TElement&gt;</code></pre><h2 id="member-all">All</h2><section class="api-entry" id="member-all-ac08868425"><pre class="api-signature"><code><a href="../structureelementselection-2/">StructureElementSelection</a>&lt;T, TElement&gt; All()</code></pre><p>Select all elements present in this input.</p></section><h2 id="member-allkeys">AllKeys</h2><section class="api-entry" id="member-allkeys-2f5582e8e1"><pre class="api-signature"><code><a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; AllKeys()</code></pre><p>Select all dictionary keys, or the elements themselves in a set of scalars.</p></section><h2 id="member-bycoordinate">ByCoordinate</h2><section class="api-entry" id="member-bycoordinate-1981a1646f"><pre class="api-signature"><code><a href="../structureelementselection-2/">StructureElementSelection</a>&lt;T, TElement&gt; ByCoordinate(params int[] indices)</code></pre><p>Select elements from the Cells of a rectangular array using the actual indices for each dimension.</p><p>Arrays with nonzero lower bounds are supported. A mismatched number of dimensions is rejected by the time Select runs.</p></section><h2 id="member-byindex">ByIndex</h2><section class="api-entry" id="member-byindex-211a4bbb30"><pre class="api-signature"><code><a href="../structureelementselection-2/">StructureElementSelection</a>&lt;T, TElement&gt; ByIndex(int index)</code></pre><p>Select the original zero-based position in a positional sequence.</p></section><h2 id="member-bykey">ByKey</h2><section class="api-entry" id="member-bykey-26fd07454d"><pre class="api-signature"><code><a href="../structureelementselection-2/">StructureElementSelection</a>&lt;T, TElement&gt; ByKey&lt;TKey&gt;(TKey key)</code></pre><p>Select a key from a repeat that matches by key.</p></section><h2 id="member-element">Element</h2><section class="api-entry" id="member-element-1666b1a504"><pre class="api-signature"><code><a href="../structureschema-1/">StructureSchema</a>&lt;TElement&gt; Element { get; }</code></pre><p>Reusable schema for reading one element.</p></section><h2 id="member-key">Key</h2><section class="api-entry" id="member-key-81ffe52525"><pre class="api-signature"><code><a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; Key&lt;TKey&gt;(TKey key)</code></pre><p>Look up the actual stored key using the dictionary's comparer. Select the element itself for a set of scalars.</p></section><h2 id="member-where">Where</h2><section class="api-entry" id="member-where-12d004e283"><pre class="api-signature"><code><a href="../structureelementselection-2/">StructureElementSelection</a>&lt;T, TElement&gt; Where&lt;TValue&gt;(<a href="../structurefield-2/">StructureField</a>&lt;TElement, TValue&gt; field, Func&lt;TValue, bool&gt; predicate)</code></pre><p>Select elements by testing one of their scalars. A match on either side includes the element in a comparison.</p></section><h2 id="member-wheredisplayvalue">WhereDisplayValue</h2><section class="api-entry" id="member-wheredisplayvalue-22e5c2e993"><pre class="api-signature"><code><a href="../structureelementselection-2/">StructureElementSelection</a>&lt;T, TElement&gt; WhereDisplayValue&lt;TValue&gt;(<a href="../structurefield-2/">StructureField</a>&lt;TElement, TValue&gt; field, <a href="../structurestyle/">StructureStyle</a> style, Func&lt;string, bool&gt; predicate)</code></pre><p>Select elements matching text formatted in the specified language and style.</p><p>If either side satisfies the condition, comparison uses both original values. Selections with predicates cannot be saved.</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#member-all">All</a><a href="#member-allkeys">AllKeys</a><a href="#member-bycoordinate">ByCoordinate</a><a href="#member-byindex">ByIndex</a><a href="#member-bykey">ByKey</a><a href="#member-element">Element</a><a href="#member-key">Key</a><a href="#member-where">Where</a><a href="#member-wheredisplayvalue">WhereDisplayValue</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

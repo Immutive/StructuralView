@@ -1,1 +1,16 @@
-{}
+{
+  "next": {
+    "bytes": 11507520,
+    "hash": "5a796f7b0322448c26c02b978d1c75b5bf5cbf8019d1d5a1f2331d4b530de190",
+    "packages": [
+      "Immutive.StructuralView",
+      "Immutive.StructuralView.Validation",
+      "Immutive.StructuralView.Editing",
+      "Immutive.StructuralView.Blazor",
+      "Immutive.StructuralView.WinForms",
+      "Immutive.StructuralView.Wpf"
+    ],
+    "revision": "62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a",
+    "sha": "62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a"
+  }
+}

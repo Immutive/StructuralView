@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="f5c98811015809d9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>選択を保存して更新後も使う · StructuralView</title>
+<meta name="description" content="選択を保存して更新後も使う · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/concepts/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../migration/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <a href="../../ja/concepts/" >スキーマとデータ</a>
+        <a href="../../ja/selection/" >選択と読み取り</a>
+        <a href="../../ja/comparison/" >比較</a>
+        <a href="../../ja/display/" >表示と出力</a>
+        <a href="../../ja/editing/" >検証と編集</a>
+        <a href="../../ja/guide/" >導入と実行</a>
+        <a href="../../ja/adoption/" >採用の判断</a>
+        <a href="../../ja/migration/" aria-current="page">移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>選択を保存して更新後も使う</h1>
+      <p>アプリを開くたびに点 A の X 座標を表示したいとします。利用者が選んだ項目を一度保存しておけば、入力が変わるたびに最新の値を取得できます。</p>
+<h2 id="restore">選択を保存して復元する</h2>
+<p><code>website/sample/Exercises.cs</code> の<a href="../selection/#read">点 A を選ぶ演習</a>の続きです。<code>schema</code> は完全な定義、<code>selected</code> は点 A の X 座標を選んだスキーマです。まずはモデルと照合規則を変えずに試します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">SaveSelection</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">restored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">RestoreSelection</span><span class="p">(</span><span class="n">saved</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restored</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">latest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restored</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p><code>SaveSelection()</code> が返す JSON には、キーと項目を特定する情報が入っています。この JSON をアプリで保存します。<code>RestoreSelection</code> で復元した選択を<a href="../concepts/#inputs">2 つの入力</a>に使うと、同じ経路から <code>before</code> では <strong>10</strong>、<code>after</code> では <strong>15</strong> を読み取れます。</p>
+<h2 id="changes">更新後は復元前に変更点を確認する</h2>
+<p>アプリを更新して座標の単位がピクセルからミリメートルに変わっても、項目名 <code>X</code> とキー <code>"A"</code> は一致するかもしれません。復元に成功しただけでは単位の変更に気付けません。</p>
+<p><code>RestoreSelection</code> を呼ぶ前に、以前の <code>StructureDefinitionSnapshot</code> と再構築した定義を比較します。項目 ID、計算 ID、キーの照合規則を確認してください。計算内容だけが変わり ID はそのままの場合もあるので、単位を確認し、既知の入力でも再検査します。</p>
+<ul>
+<li>復元時のエラーは、項目の廃止や要素指定の非互換が原因かもしれません。<a href="../api/structureselectionrestoreexception/"><code>StructureSelectionRestoreException.Errors</code></a> を確認し、旧データを残して利用者に代わりの項目を選んでもらいます。</li>
+<li>復元後の読み取り結果が <code>Missing</code> なら、今回の入力に点 A がない可能性があります。保存した選択を変更する前に<a href="../selection/#missing">要求したキーを確認</a>します。</li>
+</ul>
+<h2 id="rollback">元に戻せるように準備する</h2>
+<ol>
+<li>旧版のパッケージ一覧、利用者の選択、スキーマ定義、業務規則の版、入力例と期待結果を別に残します。</li>
+<li>ヘッダーで移行先の版を選び、<a href="../guide/#packages">パッケージ一覧</a>と<a href="https://github.com/Immutive/StructuralView/releases">リリースノート</a>を確認します。各プロジェクトの版をそろえ、モデルとそれを使うすべてのプロジェクトを再ビルドします。</li>
+<li>新旧両方のコードに同じ入力を渡し、キー、値の状態、変更、表示範囲を照合します。一覧を並べ替えた場合や点 A がない場合も試します。</li>
+<li>確認を終えてから移行後の設定を別名で保存します。古いクライアントが残る間は、その版で読めるデータも保持してください。</li>
+</ol>
+<p><strong>開発版を試す場合</strong>　新しい診断や生成コードを採用する前に、導入済みの版と比較します。<code>Select</code> の直後に完全なスキーマを必要とする操作を続けると、<code>SVGEN006</code> が通知する場合があります。選び直すときは元のスキーマを使います。日時キーの文字列表現は精度が上がることがあるため、行の照合には型付きのキーを使ってください。</p>
+<p>編集処理の移行では、完全なスキーマから <code>BeginEdit</code> と <code>Validate</code> を呼び出します。検証結果と行を照合するときは型付きの <code>Paths</code> を使います。表示用の <code>Targets</code> の文字列は変わることがあります。</p>
+<h2 id="storage">何を保存するか</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>データ</th>
+<th>ライブラリの操作</th>
+<th>アプリの責務</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>選択した項目と要素の ID</td>
+<td><code>SaveSelection</code> または <code>ExportSelection</code></td>
+<td>JSON を保存するか、指定の順序と階層を保って分割保存する</td>
+</tr>
+<tr>
+<td>スキーマ定義</td>
+<td><code>ExportStructure</code></td>
+<td>型と規則に安定した ID を付け、以前の定義と再構築した定義を照合する</td>
+</tr>
+<tr>
+<td>入力と改訂履歴</td>
+<td><code>Read</code> と <code>Compare</code> が入力を使う</td>
+<td>実データ、権限、出所を保持する</td>
+</tr>
+<tr>
+<td>表示内容</td>
+<td><code>RenderJson</code> または <code>RenderXml</code></td>
+<td>閲覧用の出力として扱う。選択の復元には使えない</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Where</code> を含む選択は関数を使うため <code>SaveSelection</code> が拒否します。条件の引数を保存し、信頼できるアプリのコードから規則を再構築します。</p>
+<h2 id="compatibility">互換性の範囲を確認する</h2>
+<p>v1.0 以降はサポート対象の公開範囲に <a href="https://semver.org/lang/ja/">SemVer</a> を適用します。対象は公開 API のソース・バイナリ互換性、再ビルド後の生成入口、仕様で定めた比較の意味、同じ契約のもとでのサポート対象の旧選択の読み込みです。生成補助型の名前、例外文面、未規定の列挙順、JSON の空白に依存しないでください。新しい選択は旧版で読めない場合があります。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/docs/compatibility.ja.md">この版の互換性情報</a> · <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/SelectionContracts/UpdateAudit.cs">移行の検査</a> · <a href="https://github.com/Immutive/StructuralView/tags">v1 以前のタグ</a></p>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/adoption/">← 採用の判断</a>
+        <a rel="next" href="../../ja/api/">API リファレンス →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/migration.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#restore">選択を保存して復元する</a><a href="#changes">更新後は復元前に変更点を確認する</a><a href="#rollback">元に戻せるように準備する</a><a href="#storage">何を保存するか</a><a href="#compatibility">互換性の範囲を確認する</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

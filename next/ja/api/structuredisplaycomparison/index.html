@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../../" data-search="f5c98811015809d9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StructureDisplayComparison · StructuralView</title>
+<meta name="description" content="StructureDisplayComparison · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../../ja/#demo" >チュートリアル</a>
+      <a href="../../../ja/concepts/" >ガイド</a>
+      <a href="../../../ja/api/" aria-current="page">API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../../api/structuredisplaycomparison/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../../ja/#demo">チュートリアル</a>
+        <a href="../../../ja/concepts/" >スキーマとデータ</a>
+        <a href="../../../ja/selection/" >選択と読み取り</a>
+        <a href="../../../ja/comparison/" >比較</a>
+        <a href="../../../ja/display/" >表示と出力</a>
+        <a href="../../../ja/editing/" >検証と編集</a>
+        <a href="../../../ja/guide/" >導入と実行</a>
+        <a href="../../../ja/adoption/" >採用の判断</a>
+        <a href="../../../ja/migration/" >移行</a>
+      <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
+      <a class="download" href="../../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+<a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureDisplayComparison</h1>
+      <p><a href="../#display">API</a> · <a href="../../display/">表示を変えて出力する</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView">ソース</a></p><p>左右の表示ツリーです。件数は比較が検出した変更を単位とします。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureDisplayComparison</code></pre><h2 id="member-after">After</h2><section class="api-entry" id="member-after-f136eaa520"><pre class="api-signature"><code><a href="../structuredisplaytree/">StructureDisplayTree</a> After { get; }</code></pre><p>変更後の表示です。</p></section><h2 id="member-before">Before</h2><section class="api-entry" id="member-before-4245454a83"><pre class="api-signature"><code><a href="../structuredisplaytree/">StructureDisplayTree</a> Before { get; }</code></pre><p>変更前の表示です。</p></section><h2 id="member-changecount">ChangeCount</h2><section class="api-entry" id="member-changecount-2b0b260188"><pre class="api-signature"><code>int ChangeCount { get; }</code></pre><p>元の変更総数です。</p></section><h2 id="member-changes">Changes</h2><section class="api-entry" id="member-changes-3e62357221"><pre class="api-signature"><code>IReadOnlyList&lt;<a href="../structuredisplaychange/">StructureDisplayChange</a>&gt; Changes { get; }</code></pre><p>非表示も含む全変更と表示状態を、元の比較順で返します。</p></section><h2 id="member-enumeratepairs">EnumeratePairs</h2><section class="api-entry" id="member-enumeratepairs-b0c4d8e25d"><pre class="api-signature"><code>IEnumerable&lt;(<a href="../structuredisplaynode/">StructureDisplayNode</a>? Before, <a href="../structuredisplaynode/">StructureDisplayNode</a>? After)&gt; EnumeratePairs(<a href="../structurecomparisonorder/">StructureComparisonOrder</a> order = After)</code></pre><p>左右の項目を対応付け、優先側の表示順で列挙します。表示にない側は null です。</p><p>反対側だけにある項目は、その側で次に対応する項目の直前、続く対応がなければ末尾に置きます。</p></section><h2 id="member-getcounterpart">GetCounterpart</h2><section class="api-entry" id="member-getcounterpart-3ffdc58f2c"><pre class="api-signature"><code><a href="../structuredisplaynode/">StructureDisplayNode</a>? GetCounterpart(<a href="../structuredisplaynode/">StructureDisplayNode</a> node)</code></pre><p>この画面の反対側で対応する項目です。片側だけの項目や別の画面の項目では null です。</p></section><h2 id="member-getsourceindex">GetSourceIndex</h2><section class="api-entry" id="member-getsourceindex-a6c86ddea5"><pre class="api-signature"><code>int? GetSourceIndex(<a href="../structuredisplaynode/">StructureDisplayNode</a> node, <a href="../structureside/">StructureSide</a> side)</code></pre><p>指定した側の元の一覧での位置です。非表示でも取得でき、位置がない場合は null です。</p></section><h2 id="member-getsourcenode">GetSourceNode</h2><section class="api-entry" id="member-getsourcenode-25b889d8d1"><pre class="api-signature"><code><a href="../structurenode/">StructureNode</a>? GetSourceNode(<a href="../structuredisplaynode/">StructureDisplayNode</a> node, <a href="../structureside/">StructureSide</a> side)</code></pre><p>表示前の左右のどちらかの項目を取得します。非表示でも元の比較にあれば取得できます。</p><p>片側だけにある項目の反対側や、別の画面の項目では null です。</p></section><h2 id="member-hiddenchangecount">HiddenChangeCount</h2><section class="api-entry" id="member-hiddenchangecount-3b5b046d62"><pre class="api-signature"><code>int HiddenChangeCount { get; }</code></pre><p>表示から除外された変更の数です。</p></section><h2 id="member-partiallyvisiblechangecount">PartiallyVisibleChangeCount</h2><section class="api-entry" id="member-partiallyvisiblechangecount-639211d51d"><pre class="api-signature"><code>int PartiallyVisibleChangeCount { get; }</code></pre><p>一部のみ表示された変更の数です。</p></section><h2 id="member-renderhtml">RenderHtml</h2><section class="api-entry" id="member-renderhtml-d303ea47e4"><pre class="api-signature"><code>string RenderHtml(<a href="../structurelayout/">StructureLayout</a>? layout = null)</code></pre><p>表示した名前と値を使って HTML 断片として返します。改行は LF です。</p></section><h2 id="member-renderjson">RenderJson</h2><section class="api-entry" id="member-renderjson-23106c8fc6"><pre class="api-signature"><code>string RenderJson(<a href="../structurelayout/">StructureLayout</a>? layout = null)</code></pre><p>表示した名前と値を使って JSON の表示レポートとして返します。</p></section><h2 id="member-rendermarkdown">RenderMarkdown</h2><section class="api-entry" id="member-rendermarkdown-767f1396a3"><pre class="api-signature"><code>string RenderMarkdown(<a href="../structurelayout/">StructureLayout</a>? layout = null)</code></pre><p>表示した名前と値を使って Markdown として返します。改行は LF です。</p></section><h2 id="member-renderxml">RenderXml</h2><section class="api-entry" id="member-renderxml-a78790390e"><pre class="api-signature"><code>string RenderXml(<a href="../structurelayout/">StructureLayout</a>? layout = null)</code></pre><p>表示した名前と値を使って XML の表示レポートとして返します。</p></section><h2 id="member-unrepresentedchangecount">UnrepresentedChangeCount</h2><section class="api-entry" id="member-unrepresentedchangecount-5077e55405"><pre class="api-signature"><code>int UnrepresentedChangeCount { get; }</code></pre><p>表示対象のうち、平坦化などにより直接対応する項目を持たない変更の数です。</p></section><h2 id="member-writehtml">WriteHtml</h2><section class="api-entry" id="member-writehtml-7845cdf548"><pre class="api-signature"><code>void WriteHtml(TextWriter writer, <a href="../structurelayout/">StructureLayout</a>? layout = null)</code></pre><p>表示した名前と値を使って HTML 断片として書き込みます。出力先の改行設定を使い、閉じません。</p></section><h2 id="member-writejson">WriteJson</h2><section class="api-entry" id="member-writejson-d845a9bef7"><pre class="api-signature"><code>void WriteJson(TextWriter writer, <a href="../structurelayout/">StructureLayout</a>? layout = null)</code></pre><p>表示した名前と値を使って JSON の表示レポートとして書き込みます。出力先は閉じません。</p></section><h2 id="member-writemarkdown">WriteMarkdown</h2><section class="api-entry" id="member-writemarkdown-4e305d7746"><pre class="api-signature"><code>void WriteMarkdown(TextWriter writer, <a href="../structurelayout/">StructureLayout</a>? layout = null)</code></pre><p>表示した名前と値を使って Markdown として書き込みます。出力先の改行設定を使い、閉じません。</p></section><h2 id="member-writexml">WriteXml</h2><section class="api-entry" id="member-writexml-c2331c4bef"><pre class="api-signature"><code>void WriteXml(TextWriter writer, <a href="../structurelayout/">StructureLayout</a>? layout = null)</code></pre><p>表示した名前と値を使って XML の表示レポートとして書き込みます。出力先は閉じません。</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#member-after">After</a><a href="#member-before">Before</a><a href="#member-changecount">ChangeCount</a><a href="#member-changes">Changes</a><a href="#member-enumeratepairs">EnumeratePairs</a><a href="#member-getcounterpart">GetCounterpart</a><a href="#member-getsourceindex">GetSourceIndex</a><a href="#member-getsourcenode">GetSourceNode</a><a href="#member-hiddenchangecount">HiddenChangeCount</a><a href="#member-partiallyvisiblechangecount">PartiallyVisibleChangeCount</a><a href="#member-renderhtml">RenderHtml</a><a href="#member-renderjson">RenderJson</a><a href="#member-rendermarkdown">RenderMarkdown</a><a href="#member-renderxml">RenderXml</a><a href="#member-unrepresentedchangecount">UnrepresentedChangeCount</a><a href="#member-writehtml">WriteHtml</a><a href="#member-writejson">WriteJson</a><a href="#member-writemarkdown">WriteMarkdown</a><a href="#member-writexml">WriteXml</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

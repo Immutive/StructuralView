@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../" data-search="a6c3f37da430a75a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare · StructuralView</title>
+<meta name="description" content="Compare · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../#demo" >Tutorial</a>
+      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../ja/comparison/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../#demo">Tutorial</a>
+        <a href="../concepts/" >Schema and data</a>
+        <a href="../selection/" >Select and read</a>
+        <a href="../comparison/" aria-current="page">Compare</a>
+        <a href="../display/" >Display and export</a>
+        <a href="../editing/" >Validate and edit</a>
+        <a href="../guide/" >Install and run</a>
+        <a href="../adoption/" >Evaluate the fit</a>
+        <a href="../migration/" >Upgrade safely</a>
+      <a href="../api/" >API reference</a>
+      <a class="download" href="../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>Compare</h1>
+      <p><code>Compare</code> matches two snapshots and reports which fields changed. The schema determines which fields to compare.</p>
+<h2 id="compare">Compare the whole list</h2>
+<p>Use <a href="../concepts/#inputs">the original inputs</a>. In <code>after</code>, the X coordinates are 15 for A and 25 for B. The generated <code>Data.StructureSchema</code> uses <code>Item.Id</code> to match A with A and B with B.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
+<p>The returned <a href="../api/structurecomparison/"><code>StructureComparison</code></a> contains the two trees, <code>diff.Before</code> and <code>diff.After</code>, and the sequence of changes, <code>diff.Changes</code>. Use <code>diff.HasChanges</code> when you only need to know whether anything changed.</p>
+<p>The <a href="../?file=compare#demo">full comparison</a> reports two changes to <code>Position.X</code>. Each change has a <code>Path</code> identifying the item and field. Its <code>Before</code> and <code>After</code> nodes hold the old and new values.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th style="text-align: right;">Position.X before</th>
+<th style="text-align: right;">Position.X after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">25</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="select">Compare only the X coordinate of A</h2>
+<p>Replace the comparison above with this code. <code>ByKey("A")</code> identifies the item, and <code>Select</code> creates a schema restricted to its <code>Position.X</code>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span>
+<span class="w">            </span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
+<p>Try <a href="../?scope=a&amp;file=compare#demo">A only</a>. The result contains <strong>one change, A from 10 to 15</strong>. B also changed, but it falls outside this comparison.</p>
+<p>Now select <strong>B only</strong> and check <strong>Keep B unchanged</strong>. The selection has zero changes while the full list still has one, the change to A. To see all changes, compare with the original schema.</p>
+<h2 id="reuse">Reuse results deliberately</h2>
+<p>A call to <code>Read</code> or <code>Compare</code> starts a new evaluation. Some values are read only when you open a detail. Keep both snapshots alive and unchanged for as long as you use the result. For a second view of the same changes, keep the comparison and <a href="../display/">change just the presentation</a>.</p>
+<p>If several comparisons share a baseline, use <code>CompareTrees</code> on trees read by the <strong>same schema instance</strong>. Building an equivalent selection again gives you a different instance. Release references to old results when closing a review. A retained tree may keep more data alive than the visible rows suggest.</p>
+      <nav class="article-end" aria-label="Guide chapters">
+        <a rel="prev" href="../selection/">← Select and read</a>
+        <a rel="next" href="../display/">Display and export →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/comparison.md">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#compare">Compare the whole list</a><a href="#select">Compare only the X coordinate of A</a><a href="#reuse">Reuse results deliberately</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

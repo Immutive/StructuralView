@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="f5c98811015809d9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自分のアプリに向いているか · StructuralView</title>
+<meta name="description" content="自分のアプリに向いているか · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/concepts/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../adoption/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <a href="../../ja/concepts/" >スキーマとデータ</a>
+        <a href="../../ja/selection/" >選択と読み取り</a>
+        <a href="../../ja/comparison/" >比較</a>
+        <a href="../../ja/display/" >表示と出力</a>
+        <a href="../../ja/editing/" >検証と編集</a>
+        <a href="../../ja/guide/" >導入と実行</a>
+        <a href="../../ja/adoption/" aria-current="page">採用の判断</a>
+        <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>自分のアプリに向いているか</h1>
+      <p>複数の画面で<strong>どの対象の、どの値が変わり、どの変更を表示しているか</strong>を一致させたいときに試す価値があります。値を 1 回読む場合や、決まった 2 項目を比較するだけの場合は、まず短い C# で要件を満たせるか確認します。</p>
+<h2 id="manual">自前で書く場合と比べる</h2>
+<p><a href="../concepts/#inputs">入門の 2 つの一覧</a>で、<code>Position.X</code> が変わった要素の件数だけを知りたいとします。両方に同じ ID が 1 件ずつあるなら、このループで十分です。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">before</span><span class="p">.</span><span class="n">Items</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">after</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">Single</span><span class="p">(</span>
+<span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<p>この入力で変わるのは <code>X</code> だけです。<a href="../../sample.zip?rev=7c249dd3e95e0dd0">サンプルプロジェクト</a>では、このループと<a href="../comparison/#compare">一覧全体の比較</a>の両方で変更が 2 件になることを検査しています。比較範囲を<a href="../?scope=a&amp;file=compare#demo">「A のみ」</a>に絞ると結果は 1 件になりますが、このループは引き続き 2 件とも数えます。</p>
+<p>このループは <code>Y</code> の変更や新しい ID の追加を数えません。照合先の ID が消えたり重複したりすると <code>Single</code> が例外を投げます。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>要件</th>
+<th>候補</th>
+<th>確認すること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>決まった項目を数個読みたい</td>
+<td>C# のプロパティ、LINQ、共通関数</td>
+<td>該当する要素がない場合とキーが重複する場合</td>
+</tr>
+<tr>
+<td>モデルを DTO に変換したい</td>
+<td>コンストラクターや Mapperly など</td>
+<td>変換後の 2 つの DTO を照合・比較する処理</td>
+</tr>
+<tr>
+<td>オブジェクトの差分を列挙したい</td>
+<td>CompareNETObjects などの比較ライブラリ</td>
+<td>キーを設定し、追加・削除・並べ替えを試す</td>
+</tr>
+<tr>
+<td>ツリー、一覧表、多言語の出力を一致させたい</td>
+<td>StructuralView のスキーマと比較結果を共有</td>
+<td>比較対象から外した変更と<a href="../display/">画面で隠した変更</a>の説明</td>
+</tr>
+</tbody>
+</table></div>
+<p>組み合わせることもできます。例えばマッパーで不変の設定を作り、レビュー画面で 2 つの版を比較します。<a href="../examples/#service">サービス設定の例</a>では<a href="../playground/?file=manual">自前の比較コード</a>も確認できます。</p>
+<h2 id="cost">導入時の作業を見積もる</h2>
+<ul>
+<li><strong>ビルド</strong>　実際のアプリで<a href="../guide/#packages">対象フレームワーク、生成器、パッケージの要件</a>を確認します。<a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT ライセンス</a>の表示を再配布物に含めてください。</li>
+<li><strong>データ</strong>　安定したキーを選び、不変かつ非循環の入力を各時点で確保します。同じインスタンスを書き換えると以前の状態が失われます。自分のモデルの新旧の型が異なる場合は、共通の構造にそろえます。</li>
+<li><strong>セキュリティ</strong>　クライアントへ送る前に閲覧権限を確認します。非表示の項目、生のキー、元の比較結果にも機密情報が残り得ます。永続化、競合の解決、承認、監査記録、本番反映はアプリの責務です。</li>
+<li><strong>保守</strong>　保存した選択と業務規則の版を管理します。保存先を更新する前に、実際の選択と既知の入力で<a href="../migration/">移行</a>を試します。</li>
+</ul>
+<h2 id="candidates">どこまでが検討中か</h2>
+<p><a href="https://github.com/Immutive/StructuralView/issues/16">製品ロードマップ</a>では Core の基本契約と追加の安定化候補を区別しています。開発版には検証、編集、各 UI のパッケージが含まれます。正式版での保証範囲は別途決まります。キーのないリスト、表計算ソフト、読み上げ、物理入力、混在 DPI に関する残件は<a href="https://github.com/Immutive/StructuralView/issues/171">編集要件</a>と<a href="https://github.com/Immutive/StructuralView/issues/191">実機での受入</a>で確認できます。</p>
+<h2 id="measure">同じ結果を得るまでの負荷を測る</h2>
+<p>コミット <code>52884938f6e1</code> の<a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">計測記録</a>では、キー付き 1,024 件のうち 103 件の変更をすべて取り出すのに、生成したスキーマで中央値 <strong>189.12 μs</strong>、割り当て <strong>108,456 バイト</strong>でした。Linux x64、.NET 10.0.16 で別々の入力を同じ順序で渡し、起動時間は除いています。この過去の測定値からブラウザーでの挙動、画面が保持するメモリ、閲覧中の版の性能は判断できません。</p>
+<ol>
+<li>自前の実装と<a href="../examples/">サンプル</a>に同じ入力を渡し、まず ID、変更種類、値を照合します。並べ替え、キーの欠損、表示外の枝だけの変更を含めます。</li>
+<li>初回起動とスキーマ構築を、繰り返しの比較から分けます。変更の有無なら <code>HasChanges</code>、一覧なら <code>Changes</code> を最後まで取得し、表示の時間も別に測ります。一度の集計には <code>VisitChanges</code> も使えます。途中で止めてもキーの読み取りが済んでいる場合があります。</li>
+<li>実際のデータ量で経過時間、割り当て量、保持メモリを比べます。まず 1 画面で結果の意味と性能要件を確認し、それまでは従来の実装に戻せるようにします。</li>
+</ol>
+<p><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/benchmarks/Competitors/README.ja.md">計測条件</a> · <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/docs/assurance.ja.md">検証範囲と限界</a></p>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/guide/">← 導入と実行</a>
+        <a rel="next" href="../../ja/migration/">移行 →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/adoption.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#manual">自前で書く場合と比べる</a><a href="#cost">導入時の作業を見積もる</a><a href="#candidates">どこまでが検討中か</a><a href="#measure">同じ結果を得るまでの負荷を測る</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

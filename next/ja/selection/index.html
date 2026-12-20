@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="f5c98811015809d9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID で点を選んで値を読む · StructuralView</title>
+<meta name="description" content="ID で点を選んで値を読む · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/concepts/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../selection/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <a href="../../ja/concepts/" >スキーマとデータ</a>
+        <a href="../../ja/selection/" aria-current="page">選択と読み取り</a>
+        <a href="../../ja/comparison/" >比較</a>
+        <a href="../../ja/display/" >表示と出力</a>
+        <a href="../../ja/editing/" >検証と編集</a>
+        <a href="../../ja/guide/" >導入と実行</a>
+        <a href="../../ja/adoption/" >採用の判断</a>
+        <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>ID で点を選んで値を読む</h1>
+      <p>点 A の X 座標はいくつでしょうか。<a href="../concepts/#inputs">最初の入力</a>では A が (10, 1)、B が (20, 2) にあります。B が先頭に来ても、A の X 座標 <strong>10</strong> を取得できるようにします。</p>
+<h2 id="read">1 つの値を読み取る</h2>
+<p>前の章の<a href="../concepts/#model">点のモデル</a>と変数 <code>before</code> を使います。<a href="../guide/#app">サンプルを実行</a>して、<code>website/sample/Exercises.cs</code> を 1 行ずつ追うこともできます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">xA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">xA</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<ol>
+<li><code>Data.StructureFields</code> から、モデルの定義に基づいて生成された項目をたどれます。<code>Items</code> で ID が <code>"A"</code> の要素を選び、その中の <code>Position.X</code> を指定します。</li>
+<li><code>schema.Select(xA)</code> で 1 項目に絞ったスキーマを作ります。元の <code>schema</code> は別の選択にも使えます。</li>
+<li><code>selected.Read(before)</code> で入力を読み取ります。LINQ の <code>Single()</code> は、<code>Values</code> の結果がちょうど 1 件のときにその 1 件を返します。</li>
+</ol>
+<p><code>current</code> を確認すると、<code>Status</code> は <code>Present</code>、<code>Value</code> は整数の <strong>10</strong> です。</p>
+<h2 id="keys">一覧を逆順にする</h2>
+<p>B が先頭、A が 2 番目になる新しい入力を作ります。元の <code>before</code> の先頭は A のままです。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">reversed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="k">with</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[..</span><span class="w"> </span><span class="n">before</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">Reverse</span><span class="p">()]</span>
+<span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">reversed</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p><code>moved.Value</code> は引き続き <strong>10</strong> です。<a href="../api/generator/#ByKey"><code>ByKey("A")</code></a> は <code>StructureSchemaKey</code> を付けた <code>Id</code> で要素をたどります。ID には同じ一覧の中で重複しない、null 以外の値を使います。<code>ByIndex(1)</code> は位置で照合する一覧でだけ使えます。</p>
+<h2 id="scope">すべての点の X 座標を読む</h2>
+<p><code>ByKey("A")</code> を <code>All()</code> に替えると、一覧のすべての要素をたどります。1 つの指定から 0 件以上の結果が返るようになります。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">allX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">items</span><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">coordinates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allX</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
+<p>今回の <code>coordinates</code> には <strong>10</strong> と <strong>20</strong> の 2 件が入ります。どちらも最初の 1 つの指定から得られたため、<code>SelectionIndex</code> はどちらも 0 です。</p>
+<h2 id="missing">存在しない ID を指定する</h2>
+<p>C、A の順に X 座標を要求します。入力にあるのは A と B だけです。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">xC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"C"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">requested</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">xC</span><span class="p">,</span><span class="w"> </span><span class="n">xA</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">requested</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>要求した ID</th>
+<th><code>SelectionIndex</code></th>
+<th><code>Status</code></th>
+<th>わかること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td>0</td>
+<td><code>Missing</code></td>
+<td>ID が C の要素はない</td>
+</tr>
+<tr>
+<td>A</td>
+<td>1</td>
+<td><code>Present</code></td>
+<td>X 座標は 10</td>
+</tr>
+</tbody>
+</table></div>
+<p>C の <code>Path</code> は <code>Items</code> までしか示しません。要求した ID を順番に保持し、結果ごとの <code>SelectionIndex</code> で元の指定を特定します。<code>All()</code> で複数の値が返ると、結果の通し番号だけでは対応がずれます。</p>
+<p>今回の <code>X</code> は <code>int</code> 型です。null を許す項目を持つモデルでは、値が null のときに <code>Status</code> を確認します。<code>Present</code> なら項目まで到達し、その値が null でした。<code>NullAncestor</code> なら途中の親が null だったため、その先に進めませんでした。</p>
+<h2 id="lists">ほかの一覧に応用する</h2>
+<p>一覧が入れ子のときは、外側から順に、一覧ごとに要素を指定します。実行時に項目を選ぶなら、<code>GetFields</code> で項目を列挙し、<code>TryGetField</code> でスキーマ ID と項目 ID に合う項目を探します。<code>GetSelection</code> には一覧ごとに 1 つずつ要素の指定を渡します。<code>Where</code> で条件を指定することもできます。比較では片側でも条件に合えば両側が対象になります。</p>
+<p><a href="../playground/?reversed=1&amp;tab=tree">サービス設定のルートを逆順にする</a>と、別のモデルでも同じ仕組みを試せます。<code>pay</code> が 2 番目に移っても、変更 2 件は同じルートにあります。</p>
+<p><a href="../api/structureschema-1/">選択の API</a> · <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">辞書と座標の実行例</a></p>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/concepts/">← スキーマとデータ</a>
+        <a rel="next" href="../../ja/comparison/">比較 →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/selection.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#read">1 つの値を読み取る</a><a href="#keys">一覧を逆順にする</a><a href="#scope">すべての点の X 座標を読む</a><a href="#missing">存在しない ID を指定する</a><a href="#lists">ほかの一覧に応用する</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>
