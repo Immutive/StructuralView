@@ -6,6 +6,10 @@ internal static class InventoryChecks
     public static void Run()
     {
         const string api = """
+            public readonly record struct Coordinate(int Row, int Column)
+            {
+                public override string ToString() => "Custom";
+            }
             public enum Mode { Take, Skip }
             public interface IReader { bool Read(); }
             public sealed class MarkerAttribute : System.Attribute { public string Key { get; set; } }
@@ -62,6 +66,11 @@ internal static class InventoryChecks
                                      "M:Cart`1.set_Count(System.Int32)", "P:Cart`1.Units", "F:Mode.Skip" })
             Expect(key, false);
         Expect("M:Hidden.Ignore", null);
+        Expect("M:Coordinate.Equals(Coordinate)", null);
+        Expect("M:Coordinate.GetHashCode", null);
+        Expect("M:Coordinate.op_Equality(Coordinate,Coordinate)", null);
+        Expect("M:Coordinate.ToString", false);
+        Expect("P:Coordinate.Row", false);
 
         void Expect(string key, bool? expected)
         {
