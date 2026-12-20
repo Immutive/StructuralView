@@ -66,6 +66,8 @@ Review findings do not fail the command. Invalid table formats and missing base 
 
 ## Trace a decision
 
+Start with `context --change`. Words and paths suggest [values and concepts](../docs/design.md#library-value-and-concepts) and [layers L0–L5](../AGENTS.md#要求を受けたときの判断). Check actual examples before editing and use `--base` afterwards. Negation, paraphrases and mixed intent can mislead the heuristic. When revising value, preserve IDs in both concept guides and refer to the adoption goals by name. Use `trace` to navigate these explicit links in either direction.
+
 `context --change` searches Japanese guides, API names, public declarations and Playground descriptions. Results include file names and line numbers. Repeat `--path` for repository-relative paths. Use `--base REF` for tracked changes between a commit and the working tree. Supply untracked paths explicitly. Combine these options as needed. No matches returns exit code 1. Check the source and implementation before drawing conclusions.
 
 The default uses the standard library and returns up to 1,800 characters. For an exact token cap, run `python -m pip install tiktoken` in a virtual environment and use `--budget 1024`. Try 1,536 for compatibility work. The cap covers citations and text in o200k_base tokens. First use needs network access or a cached dictionary.

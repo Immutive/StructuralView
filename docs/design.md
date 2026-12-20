@@ -17,7 +17,7 @@ This guide explains the design and the reasons for it. The [order example](../ex
 
 For concurrent views, keep each caller's state independent. [Reusing a read result](#evaluation-and-reuse) can share values across comparisons. Your getters, predicates and comparers must also be safe to run concurrently. Comparing the same reference can skip reads entirely. To check editable inputs, [take independent snapshots](overview.md#take-snapshots-of-editable-data).
 
-## Product value and concepts
+## Library value and concepts
 
 Developers working with immutable business data can define a structure once for reading, transformation, comparison, editing and validation. Adding a screen should not require copying identity or decision rules. The last column refers to the goals below.
 

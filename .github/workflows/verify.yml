@@ -43,12 +43,25 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE" HEAD -- eng/trace_roslyn.py eng/trace_graph.py eng/PlaygroundApi; then exit 0; fi
+          if git diff --quiet "$BASE" HEAD -- eng/trace_roslyn.py eng/trace_graph.py eng/trace_view.html eng/product_review.py eng/PlaygroundApi; then exit 0; fi
           python eng/dev.py trace --roslyn
           python - <<'PY'
           import json
           from pathlib import Path
           artifacts = Path("artifacts")
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              page = browser.new_page()
+              page.goto((artifacts / "trace/index.html").resolve().as_uri())
+              page.locator("#view details", has_text="提供価値から").locator("summary").click(timeout=5000)
+              for kind in ("value", "concept", "goal", "case", "requirement", "test",
+                           "requirement", "case", "goal", "concept", "value"):
+                  button = page.locator(f'#view button[data-key^="{kind}:"]').first
+                  button.click(timeout=5000)
+                  expect(page.locator(".focus .pill")).to_have_text(
+                      page.locator(f'#kind option[value="{kind}"]').text_content(timeout=5000))
+              browser.close()
           trace = json.loads((artifacts / "trace/roslyn.json").read_bytes())
           site = json.loads((artifacts / "playground-api/members.json").read_bytes())
           if trace["members"] != site:
