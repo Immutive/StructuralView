@@ -43,7 +43,8 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE" HEAD -- eng/trace_roslyn.py eng/trace_graph.py eng/trace_view.html eng/product_review.py eng/PlaygroundApi; then exit 0; fi
+          if git diff --quiet "$BASE" HEAD -- eng/trace_roslyn.py eng/trace_graph.py eng/trace_view.html eng/product_review.py eng/PlaygroundApi &&
+             git diff --quiet -GInternalsVisibleTo "$BASE" HEAD -- src Directory.Build.*; then exit 0; fi
           python eng/dev.py trace --roslyn
           python - <<'PY'
           import json

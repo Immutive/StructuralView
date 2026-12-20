@@ -7,7 +7,8 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
-PROJECTS = ("src/StructuralView", "src/StructuralView.Editing", "site/Scenarios", "examples/Workflows",
+PROJECTS = ("src/StructuralView", "src/StructuralView.Editing", "src/StructuralView.Validation",
+            "site/Scenarios", "examples/Workflows",
             "tests/StructuralView.EngineRegression", "tests/StructuralView.GraphRegression")
 
 

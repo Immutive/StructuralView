@@ -122,7 +122,8 @@ internal static class TraceAnalysis
                     {
                         var target = ((hit as IMethodSymbol)?.ReducedFrom ?? hit)?.OriginalDefinition;
                         if (target?.ContainingAssembly?.Name != Library || target.GetDocumentationCommentId() is not string key) continue;
-                        if (core || compilation.Assembly.Name == "Immutive.StructuralView.Editing") used.Add(key);
+                        if (core || compilation.Assembly.Name is "Immutive.StructuralView.Editing" or "Immutive.StructuralView.Validation")
+                            used.Add(key);
                         else
                         {
                             if (!tested.TryGetValue(key, out var sites)) tested[key] = sites = [];
