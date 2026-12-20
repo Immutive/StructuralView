@@ -66,7 +66,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=1567f110aa0674a4" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -203,7 +203,7 @@
 </tbody>
 </table></div>
 <p><code>ComparisonOrder</code> の既定は <code>After</code> です。変更前の表示順にする場合は <code>Before</code> を選びます。<code>ChangedSubtreeDepth</code> の既定の 0 では変わった枝の起点までを表示します。直下の子までなら 1、すべて展開するなら null です。</p>
-<p><code>RenderHtml</code> は文字列を返します。<code>WriteHtml</code> に渡した <code>TextWriter</code> は呼び出し側で閉じます。書き込みに失敗したら途中までの出力を破棄します。JSON と XML に入るのは書式化したセルなどの帳票の内容です。<a href="../selection/#restore">型付きの選択</a>は別に保存します。<a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/RenderContracts/StructuredReports.cs">各形式の出力テスト</a></p>
+<p><code>RenderHtml</code> は文字列を返します。<code>WriteHtml</code> に渡した <code>TextWriter</code> は呼び出し側で閉じます。書き込みに失敗したら途中までの出力を破棄します。JSON と XML に入るのは書式化したセルなどの帳票の内容です。<a href="../selection/#restore">型付きの選択</a>は別に保存します。<a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/tests/RenderContracts/StructuredReports.cs">各形式の出力テスト</a></p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structurecomparisonorder/#use-table">出力時に表の形を選ぶ · StructureComparisonOrder</a></details><h2 id="service">応用例　サービスの設定を表示する</h2>
 <p><a href="../examples/#service">決済サービス</a>では、支払いの待ち時間と最大試行回数を設定できます。<a href="../examples/#compare">申請案</a>ではこの 2 項目が変わりました。同じ入力で次の 3 通りを試します。</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -255,9 +255,9 @@
 <p><code>change.Path</code> とルートのキーを使うと、両方の画面で同じ項目を選択できます。書式を適用した文字列は表示ノードから取得します。<code>GetCounterpart</code> で反対側の対応ノードを探し、相手がない場合も扱います。</p>
 <p>変更のない枝を含むツリーには <code>diff.After</code> を使い、比較範囲を絞っていた場合は完全なスキーマで読み取ります。追加したグループの子を隠すと変更の一部だけが見えるため、画面の行数と変更件数が異なることがあります。件数は比較結果から取得します。</p>
 <p><a href="../api/structuredisplaynode/">表示ノード</a>には商品名などの分かりやすい見出しを付けられます。<code>StructureDisplayKey.FromMember</code> は直下の子を見出しに使います。元のキーなら <code>Identity</code>、元の位置なら <code>SourceIndex</code>、非表示や並べ替えを適用した位置なら <code>DisplayIndex</code> です。これらは異なる値を取ります。見出しに使った子を隠しても、見出しの文字は残ります。</p>
-<p>論理位置には <code>GetSourcePath()</code> で戻れます。<code>DirectChange</code> はこのノード自体の変更、<code>RelatedChange</code> は先祖の追加なども指します。異なるレイアウトを対応付けるには <code>EnumeratePairs()</code> を使い、片側がない場合も処理します。<a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/DisplayContracts/CollectionDisplay.cs">コレクションの例</a></p>
+<p>論理位置には <code>GetSourcePath()</code> で戻れます。<code>DirectChange</code> はこのノード自体の変更、<code>RelatedChange</code> は先祖の追加なども指します。異なるレイアウトを対応付けるには <code>EnumeratePairs()</code> を使い、片側がない場合も処理します。<a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/tests/DisplayContracts/CollectionDisplay.cs">コレクションの例</a></p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structurecollectiondisplay/#use-display-key">照合を保って一覧の見出しを変える · StructureCollectionDisplay</a><a href="../api/structuredisplaycomparison/#use-mapping">表示行から元の値に戻る · StructureDisplayComparison</a></details><h2 id="language">言語を切り替えて非表示の変更を確認する</h2>
-<p><strong>同じ <code>diff</code> を再利用</strong>します。<code>language</code> に <code>CultureInfo.GetCultureInfo("ja")</code> または <code>CultureInfo.GetCultureInfo("en")</code> を指定し、<code>ForDisplay</code> を呼び直します。<a href="../../sample.zip?rev=19a340e07acb4cce">サンプル</a>では <code>[assembly: StructureDisplayResource(typeof(Labels))]</code> で表示名を登録しています。</p>
+<p><strong>同じ <code>diff</code> を再利用</strong>します。<code>language</code> に <code>CultureInfo.GetCultureInfo("ja")</code> または <code>CultureInfo.GetCultureInfo("en")</code> を指定し、<code>ForDisplay</code> を呼び直します。<a href="../../sample.zip?rev=1567f110aa0674a4">サンプル</a>では <code>[assembly: StructureDisplayResource(typeof(Labels))]</code> で表示名を登録しています。</p>
 <p><a href="../examples/#compare">2 項目の比較</a>で試行回数だけを隠して出力します。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">UICulture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">language</span><span class="w"> </span><span class="p">};</span></code></pre>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">compact</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">style</span><wbr/><span class="p">.</span><span class="n">WithMember</span><span class="o">&lt;</span><span class="n">Retry</span><span class="o">&gt;</span><span class="p">(</span>
@@ -288,12 +288,12 @@
 <p><a href="../playground/?compact=1&amp;tab=report">試行回数を隠した帳票</a>で言語を切り替えてください。日英とも <code>view.ChangeCount</code> は <strong>2 件</strong>、うち <code>view.HiddenChangeCount</code> は <strong>1 件</strong>です。<code>view.Changes</code> を <code>item.Change.Path</code> で照合すると、隠した試行回数の <strong>2 → 3</strong> も残り、表示名だけが変わったと確認できます。</p>
 <p>翻訳漏れは完全なスキーマで <code>GetMissingTranslations</code> を使って調べます。実行時に決める文言はリソースキーを追加で指定します。</p>
 <p>見出しや注記には <a href="../api/structurelabels/"><code>StructureLabels</code></a> を使います。直接指定した表示名を優先し、それ以外は <code>ResourceResolver</code> が <code>RenderLabels.Added</code> などのキーと表示言語を受け取ります。null を返すと ja とその地域別言語では日本語、それ以外では英語になります。件数の書式で必須の <code>{0}</code> を省くと <code>FormatException</code> が発生します。</p>
-<p><a href="../api/structuredisplaycomparison/">表示の API</a> · <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/DisplayContracts/DisplayChanges.cs">可視性と件数のテスト</a></p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structuredisplaynameattribute/#use-resource">翻訳漏れを調べる · StructureDisplayNameAttribute</a><a href="../api/structurelabels/#use-labels">帳票の見出しを翻訳 · StructureLabels</a></details>
+<p><a href="../api/structuredisplaycomparison/">表示の API</a> · <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/tests/DisplayContracts/DisplayChanges.cs">可視性と件数のテスト</a></p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structuredisplaynameattribute/#use-resource">翻訳漏れを調べる · StructureDisplayNameAttribute</a><a href="../api/structurelabels/#use-labels">帳票の見出しを翻訳 · StructureLabels</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/comparison/">← 比較</a>
         <a rel="next" href="../../ja/validation/">Validation →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/display.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/website/content/display.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -301,10 +301,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">ビルド 05c8e661</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f">ビルド 00448de9</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

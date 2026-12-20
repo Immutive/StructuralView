@@ -66,7 +66,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=1567f110aa0674a4" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -81,7 +81,7 @@
 <span class="w">                 </span><span class="n">Language</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">Culture</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="o">/&gt;</span></code></pre>
 <p>On <strong>Parcels</strong>, change the quantity for parcel <strong>7</strong> from <strong>2</strong> to <strong>0</strong> and press Tab. The editor highlights the cell, links the error to it and disables <strong>Save</strong>. The original quantity stays <strong>2</strong>.</p>
 <p><img alt="Blazor editor with two parcels. Row 7 has a changed quantity of 0, a range error and a disabled Save button." src="../assets/blazor.png"/></p>
-<p>Unzip <a href="https://github.com/Immutive/StructuralView/archive/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784.zip">this version’s source</a>. Use the SDK in <code>global.json</code> and the .NET 10 runtime. Start the host from the repository root in development mode to serve local assets.</p>
+<p>Unzip <a href="https://github.com/Immutive/StructuralView/archive/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f.zip">this version’s source</a>. Use the SDK in <code>global.json</code> and the .NET 10 runtime. Start the host from the repository root in development mode to serve local assets.</p>
 <pre><code class="language-sh">dotnet run --project eng/BlazorModes/Host -c Release -- --environment Development --urls http://127.0.0.1:5180
 </code></pre>
 <p>Open <code>http://127.0.0.1:5180/server</code> and select <strong>Parcels</strong>. The same app also serves <code>/wasm</code> and <code>/auto</code>.</p>
@@ -107,7 +107,7 @@
 <p>Each editor subscribes to <code>Changed</code> and unsubscribes on <a href="../api/blazor-structureeditor-2/#member-dispose"><code>Dispose</code></a>. Supply <code>OnCommit</code> on each view that may save. Omitting both sources of a draft throws <code>InvalidOperationException</code>.</p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-structureeditor-2/#use-component">Share or create a Blazor draft · StructureEditor&lt;T, TFields&gt;</a></details><h2 id="model">Connect the model and Razor projects</h2>
 <ul>
-<li><strong>Model</strong> — Use <code>Immutive.StructuralView.Editing</code> and the Core generator on the immutable root. <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/examples/EditingDomain/Shipment.cs">Shipment.cs</a> includes the delivery window and resource type. The key identifies each parcel, the range constrains quantity and the total is read-only.</li>
+<li><strong>Model</strong> — Use <code>Immutive.StructuralView.Editing</code> and the Core generator on the immutable root. <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/examples/EditingDomain/Shipment.cs">Shipment.cs</a> includes the delivery window and resource type. The key identifies each parcel, the range constrains quantity and the total is read-only.</li>
 <li><strong>UI</strong> — Reference <code>Immutive.StructuralView.Blazor</code> <a href="../guide/#packages">at the same version</a>. It targets <code>net10.0</code>. Input and JavaScript interop need interactive rendering.</li>
 </ul>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("shipment"), GenerateStructureEdits]</span>
@@ -121,7 +121,7 @@
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">MaximumQuantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">999</span><span class="p">;</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Total</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Quantity</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
-<p>In <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/eng/BlazorModes/Client/Editor.razor">Editor.razor</a>, import <code>EditingDomain</code>, <code>Immutive.StructuralView.Blazor</code> and <code>System.Globalization</code>. Put these members inside <code>@code</code> for the <a href="#screen">first editor</a>.</p>
+<p>In <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/eng/BlazorModes/Client/Editor.razor">Editor.razor</a>, import <code>EditingDomain</code>, <code>Immutive.StructuralView.Blazor</code> and <code>System.Globalization</code>. Put these members inside <code>@code</code> for the <a href="#screen">first editor</a>.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">japanese</span><span class="p">;</span>
 <span class="k">private</span><span class="w"> </span><span class="n">CultureInfo</span><span class="w"> </span><span class="n">Language</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">CultureInfo</span><wbr/><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"ja-JP"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"en-US"</span><span class="p">);</span>
 
@@ -130,7 +130,7 @@
 
 <span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="w"> </span><span class="nf">Accept</span><span class="p">(</span><span class="n">Shipment</span><span class="w"> </span><span class="k">value</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="w">    </span><span class="n">Task</span><wbr/><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="p">(</span><span class="k">value</span><span class="p">);</span></code></pre>
-<p>The <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/eng/BlazorModes/Host/App.razor">host page</a> loads <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code>. The sample’s <code>Accept</code> keeps changes in memory.</p>
+<p>The <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/eng/BlazorModes/Host/App.razor">host page</a> loads <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code>. The sample’s <code>Accept</code> keeps changes in memory.</p>
 <h2 id="save">Correct an error and save</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -280,12 +280,12 @@
 <li><strong>Navigation</strong> — In component-owned mode, a new <code>Value</code> during editing prompts a reset before reload. <code>WarnOnLeave</code> defaults to true. The second view suppresses the duplicate prompt. Recovering a draft after disconnection requires app support.</li>
 <li><strong>Translation</strong> — <code>Language</code> selects messages, <code>Culture</code> controls conversion and <code>Labels</code> resolves keys like <code>EditorLabels.Save</code>. Use <code>EditorLayout.Translate</code> for captions. To flag warnings, set <code>ProblemText</code> to <code>p =&gt; p.Warning ? "⚠ " + p.GetMessage(Language) : p.GetMessage(Language)</code>.</li>
 </ul>
-<p>WebAssembly needs satellite assemblies at startup. The sample loads Japanese and uses English base resources. Parcel fields have translations. <strong>Parcels</strong> retains the model spelling. The <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/eng/verify_blazor.py">browser test</a> covers .NET 10 and 11 on Server, WebAssembly and Auto, including a repeat visit after WebAssembly loads.</p><details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">Localize and close the editor · StructureEditor&lt;T, TFields&gt;</a></details>
+<p>WebAssembly needs satellite assemblies at startup. The sample loads Japanese and uses English base resources. Parcel fields have translations. <strong>Parcels</strong> retains the model spelling. The <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/eng/verify_blazor.py">browser test</a> covers .NET 10 and 11 on Server, WebAssembly and Auto, including a repeat visit after WebAssembly loads.</p><details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">Localize and close the editor · StructureEditor&lt;T, TFields&gt;</a></details>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../ui/">← Compare UI options</a>
         <a rel="next" href="../wpf/">WPF →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/blazor.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/website/content/blazor.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -293,10 +293,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f">Build 00448de9</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
