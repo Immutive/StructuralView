@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=a00adf3f79ab5579" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=07a2280cbcfd8e80" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -87,10 +87,10 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><wbr/><span class="p">.</span><span class="n">IsValid</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><wbr/><span class="p">.</span><span class="n">Issues</span><wbr/><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="n">i</span><wbr/><span class="p">.</span><span class="n">Warning</span><span class="p">).</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
 <p><strong>101 点は範囲外</strong>です。<code>$/Points</code> に <code>RangeAttribute</code> のエラーが 1 件出ます。<strong>100 点</strong>に変えると <code>valid</code> は true、問題は 0 件です。レコード自体は変わりません。</p>
-<p><a href="../../sample.zip?rev=a00adf3f79ab5579">サンプル一式</a>を展開し、Editing を使わずに検証するプロジェクトを実行します。</p>
+<p><a href="../../sample.zip?rev=07a2280cbcfd8e80">サンプル一式</a>を展開し、Editing を使わずに検証するプロジェクトを実行します。</p>
 <pre><code class="language-sh">dotnet run --project website/validation
 </code></pre>
-<p><a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/website/sample/ValidationTour.cs">ValidationTour.cs</a> では <code>Immutive.StructuralView</code> と <code>System.ComponentModel.DataAnnotations</code>、LINQ、翻訳には <code>System.Globalization</code> を使います。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/sample/ValidationTour.cs">ValidationTour.cs</a> では <code>Immutive.StructuralView</code> と <code>System.ComponentModel.DataAnnotations</code>、LINQ、翻訳には <code>System.Globalization</code> を使います。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -209,7 +209,7 @@
 </tr>
 <tr>
 <td><a href="../selection/"><code>Read</code></a> の項目と照合する</td>
-<td>型付きの <code>Paths</code>。<a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/tests/ValidationContracts/Program.cs">注文と明細の検査</a>ではパス全体を使い、注文の <code>$/Period/Start</code> と明細 7 の <code>$/Rows/7/Period/Start</code> を区別します。</td>
+<td>型付きの <code>Paths</code>。<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/tests/ValidationContracts/Program.cs">注文と明細の検査</a>ではパス全体を使い、注文の <code>$/Period/Start</code> と明細 7 の <code>$/Rows/7/Period/Start</code> を区別します。</td>
 </tr>
 <tr>
 <td>位置や<a href="#messages">翻訳した文言</a>を表示する</td>
@@ -224,7 +224,7 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">english</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><wbr/><span class="p">.</span><span class="nf">GetMessage</span><span class="p">(</span><span class="n">en</span><span class="p">);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">missing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">GetMissingTranslations</span><span class="p">(</span><span class="n">ja</span><span class="p">,</span><span class="w"> </span><span class="n">includeValidation</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">);</span></code></pre>
 <p>同じ<a href="../api/structureviolation/">違反</a>から「開始時刻は終了時刻より前にしてください。」と「Start must precede end.」が得られます。<a href="../api/structureviolation/#member-getmessage"><code>GetMessage</code></a> は翻訳が見つからなければ <code>Message</code> を返します。</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/website/sample/Model.cs">Model.cs</a> で <code>[assembly: StructureDisplayResource(typeof(Labels))]</code> を指定し、<a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/website/sample/Labels.resx">既定言語</a>と<a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/website/sample/Labels.ja.resx">日本語</a>に次のキーを用意します。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/sample/Model.cs">Model.cs</a> で <code>[assembly: StructureDisplayResource(typeof(Labels))]</code> を指定し、<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/sample/Labels.resx">既定言語</a>と<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/sample/Labels.ja.resx">日本語</a>に次のキーを用意します。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -275,12 +275,12 @@
 <li><strong>生成</strong>　同じプロジェクトの生成スキーマからたどれるトップレベルの非ジェネリックな <code>partial class</code> や <code>partial record</code> では、生成器が <code>StructureRule</code> のシグネチャを検査して呼び出しを生成します。別のプロジェクトの規則を持つ型には <a href="../api/generatestructurevalidationattribute/"><code>GenerateStructureValidation</code></a> を明示します。不正な宣言は生成時に <code>SVGEN005</code>、実行時に <code>InvalidOperationException</code> になる場合があります。</li>
 <li><strong>配布</strong>　既定では生成した呼び出しを使い、なければ Reflection を使います。メタデータの取得には常に Reflection を使います。トリミング時はメンバー、属性、規則のメソッドを保持し、<a href="../adoption/">配布時の構成</a>で代表的なモデルを検証してください。</li>
 </ul>
-<p><a href="../api/structurevalidation/">Validation API</a> · <a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/tests/ValidationContracts/SchemaIdentity.cs">キー、辞書、計算項目の検査</a> · <a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/tests/ValidationContracts/TranslationAudit.cs">翻訳の検査</a></p>
+<p><a href="../api/structurevalidation/">Validation API</a> · <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/tests/ValidationContracts/SchemaIdentity.cs">キー、辞書、計算項目の検査</a> · <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/tests/ValidationContracts/TranslationAudit.cs">翻訳の検査</a></p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/invariants/">← Invariants</a>
         <a rel="next" href="../../ja/editing/">Editing →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/website/content/validation.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/content/validation.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -288,10 +288,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30">ビルド 5cd22068</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0">ビルド 4f1d7980</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
