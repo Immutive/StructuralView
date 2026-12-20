@@ -67,24 +67,24 @@
           <a href="../../../ja/adoption/" >採用の判断</a>
           <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=c7fc72d129808123" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=113d9beb5807878e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureAddedField&lt;T, TValue&gt;</h1>
-      <p><a href="../#define">API</a> · <a href="../../concepts/">スキーマを定義する</a> · <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/StructuralView">ソース</a></p><p>追加した項目の宣言型も保持する指定です。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureAddedField&lt;T, TValue&gt;</code></pre><div class="api-use" id="use-shared"><p><strong>計算項目を共有</strong></p><p>ExtendAll は宣言型が一致するすべての配置、ExtendShared は同じ定義の実体を使う配置が対象です。同じ Line 型でも部品だけに価格を追加できます。</p><p><strong>操作例</strong> · 取得関数を渡して追加項目を out で受け取り、parts.All().Get(price) で選びます。複数なら Scalar でまとめて登録するか、固定 ID のない直下の単一値だけを持つ計算モデルを使います。グループには個別に Extend を使います。</p><p><a href="../../concepts/#compute">ガイド · 計算項目を共有</a> · <a href="../../api/structureaddedfield-1/">StructureAddedField&lt;T&gt;</a> · <a href="../../api/structurescalarbuilder-1/">StructureScalarBuilder&lt;T&gt;</a> · <a href="../../api/structureschema-1/#member-extendall">StructureSchema&lt;T&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/StructuralView/Definitions.Additions.cs#L61">定義 · Definitions.Additions.cs · L61</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/website/sample/CoreTour.cs#L90">使用例 · CoreTour.cs · L90</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/tests/ExtensionScopes/Boundaries.cs#L42">関連テスト · Boundaries.cs · L42</a></p><p>基底型とインターフェイス · <code>StructureAddedField&lt;T&gt;</code></p>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src">原稿・ソース ↗</a></div>
+      <p><a href="../#define">API</a> · <a href="../../concepts/">スキーマを定義する</a> · <a href="https://github.com/Immutive/StructuralView/tree/47c47daba82aa30703f6429680c1dfaa8dd98b7690786fd9623099f88694c7d1/src/StructuralView">ソース</a></p><p>追加した項目の宣言型も保持する指定です。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureAddedField&lt;T, TValue&gt;</code></pre><div class="api-use" id="use-shared"><p><strong>計算項目を共有</strong></p><p>ExtendAll は宣言型が一致するすべての配置、ExtendShared は同じ定義の実体を使う配置が対象です。同じ Line 型でも部品だけに価格を追加できます。</p><p><strong>操作例</strong> · 取得関数を渡して追加項目を out で受け取り、parts.All().Get(price) で選びます。複数なら Scalar でまとめて登録するか、固定 ID のない直下の単一値だけを持つ計算モデルを使います。グループには個別に Extend を使います。</p><p><a href="../../concepts/#compute">ガイド · 計算項目を共有</a> · <a href="../../api/structureaddedfield-1/">StructureAddedField&lt;T&gt;</a> · <a href="../../api/structurescalarbuilder-1/">StructureScalarBuilder&lt;T&gt;</a> · <a href="../../api/structureschema-1/#member-extendall">StructureSchema&lt;T&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/47c47daba82aa30703f6429680c1dfaa8dd98b7690786fd9623099f88694c7d1/src/StructuralView/Definitions.Additions.cs#L61">定義 · Definitions.Additions.cs · L61</a>　<a href="https://github.com/Immutive/StructuralView/blob/47c47daba82aa30703f6429680c1dfaa8dd98b7690786fd9623099f88694c7d1/website/sample/CoreTour.cs#L90">使用例 · CoreTour.cs · L90</a>　<a href="https://github.com/Immutive/StructuralView/blob/47c47daba82aa30703f6429680c1dfaa8dd98b7690786fd9623099f88694c7d1/tests/ExtensionScopes/Boundaries.cs#L42">関連テスト · Boundaries.cs · L42</a></p><p>基底型とインターフェイス · <code>StructureAddedField&lt;T&gt;</code></p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/47c47daba82aa30703f6429680c1dfaa8dd98b7690786fd9623099f88694c7d1/src">原稿・ソース ↗</a></div>
     </article>
   </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c">ビルド 0fa411e2</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/47c47daba82aa30703f6429680c1dfaa8dd98b7690786fd9623099f88694c7d1">ビルド 47c47dab</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/47c47daba82aa30703f6429680c1dfaa8dd98b7690786fd9623099f88694c7d1/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
