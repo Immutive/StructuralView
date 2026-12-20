@@ -72,7 +72,7 @@ Once the candidate is ready, compare it with the [latest benchmark record](../be
 
 ## Build a candidate from a tag
 
-The [distribution workflow](../.github/workflows/release-package.yml) requires release approval, an existing tag pointing at a verified commit and an empty draft release with the same tag. Tags follow the form `v` plus three dot-separated integers, such as `v0.4.0`. The workflow rejects development suffixes such as `-alpha.1`.
+The [distribution workflow](../.github/workflows/release-package.yml) requires release approval, an existing tag pointing at a verified commit and an empty draft release with the same tag. Tags follow the form `v` plus three dot-separated integers, such as `v0.4.0`. The workflow rejects development suffixes such as `-alpha.1`. Set the draft’s `target_commitish` to the full commit SHA referenced by the tag.
 
 1. The [packaging script](../eng/pack.py) checks the clean working tree, tagged commit, package version and metadata. It builds each package once.
 2. Separate applications consume the Core file on .NET 10, .NET 11 and Linux x64 Native AOT. The script checks their results and verifies that the package SHA-256 stays the same throughout testing.

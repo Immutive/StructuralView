@@ -2,6 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+from api_index import _source
 from verify_examples import (CULTURES, PROJECTS, checkpoints, coverage, published, read, results,
                              verify_api, verify_results, write)
 
@@ -14,6 +15,20 @@ class PlaygroundGate(TestCase):
     def api(self, kind="call", file=None, line=10):
         return {"M:Cart.Add(int)": {"Signature": "Cart.Add(int)", "Uses": [
             {"File": file or self.file, "Kind": kind, "Line": line, "Start": line, "End": line}]}}
+
+    def test_source_links_accept_checked_in_razor_without_counting_it_as_a_playground_scenario(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = "site/Playground/View.razor"
+            (root / path).parent.mkdir(parents=True)
+            (root / path).touch()
+            (root / path).with_suffix(".js").touch()
+            self.assertIn(f"/blob/abc/{path}#L2", _source(root, "abc", path + ":2", "Playground"))
+            for target in ("site/Playground/Missing.razor", "site/../" + path, "site/Playground/View.js"):
+                with self.subTest(target=target), self.assertRaises(ValueError):
+                    _source(root, "abc", target + ":2", "Playground")
+            with self.assertRaises(ValueError):
+                published([{"Source": f"/blob/abc/{path}"}], [], "abc", {"01": 1})
 
     def test_only_registered_source_with_hits_can_contribute(self):
         for file in ("tests/App/Example.cs", "examples/Workflows/Program.cs", "site/Scenarios/Case02.cs"):

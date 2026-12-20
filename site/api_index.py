@@ -16,7 +16,7 @@ def _rows(root, name):
 def _source(root, revision, location, label):
     path, line = location.rsplit(":", 1)
     file = Path(path)
-    if (not line.isdigit() or file.suffix != ".cs" or file.parts[0] not in {"examples", "site", "tests"}
+    if (not line.isdigit() or file.suffix not in {".cs", ".razor"} or file.parts[0] not in {"examples", "site", "tests"}
             or ".." in file.parts or not (root / file).is_file()):
         raise ValueError(f"Expected a checked-in source location, got {location}")
     href = f"{REPOSITORY}/blob/{revision}/{path}#L{line}"

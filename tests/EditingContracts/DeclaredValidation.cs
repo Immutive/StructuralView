@@ -390,6 +390,11 @@ internal static class DeclaredValidation
         Require(probe.Paste(range, "-1") == PasteResult.Invalid && Probe.Built == 3 &&
             probe.Paste(range, "6") == PasteResult.Invalid && x.Value == 2 && notifications == 0, "Rollback");
         Require(probe.Paste(range, "3") == PasteResult.Applied && notifications == 1, "Paste");
+        x.Set(8);
+        Require(!await probe.CommitConfirmedAsync(Save) && saves == 1 &&
+            probe.Problems is [{ Target: "", Message: "Object error" }] &&
+            probe.Validation!.Issues.Single().Paths.Single().Equals(StructurePath.Root),
+            "Blank member names must fall back to an object-level error without saving");
         probe.Revert();
         Require(!probe.HasChanges && probe.Problems is [{ Warning: true }], "Revert");
     }
@@ -417,7 +422,8 @@ internal sealed class Probe : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         Instances++;
-        if (X == 6) yield return new("Unavailable", [nameof(X)]);
+        if (X == 6) yield return new("Unavailable", ["", nameof(X)]);
+        if (X == 8) yield return new("Object error", ["", " "]);
     }
 }
 

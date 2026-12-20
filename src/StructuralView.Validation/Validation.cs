@@ -176,8 +176,11 @@ public static partial class StructureValidation
 
             void Add(ValidationResult result, string code, E.StructurePath fallback, ValidationText? text = null)
             {
-                var targets = result.MemberNames.Select(name => values.TryGetValue(name, out var v)
-                    ? v.Path : path.Append(new E.PathSegment.Member(name))).DefaultIfEmpty(fallback).ToArray();
+                // An empty member name denotes a diagnostic on the object or attribute itself.
+                var targets = result.MemberNames.Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Select(name => values.TryGetValue(name, out var v)
+                        ? v.Path : path.Append(new E.PathSegment.Member(name)))
+                    .DefaultIfEmpty(fallback).ToArray();
                 issues.Add(new(code, result.ErrorMessage ?? code, targets, false) { Text = text });
             }
         }

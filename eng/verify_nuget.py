@@ -98,7 +98,7 @@ def verify_signature(package):
     print("NuGet.org のリポジトリ署名と公開時の所有者 Immutive を確認しました。", flush=True)
 
 
-def check_published(root, version, expected, name=NAME, *, preflight=False):
+def check_published(root, version, expected, name=NAME, *, preflight=False, commit=None):
     with TemporaryDirectory() as folder:
         package = Path(folder) / f"{name}.{version}.nupkg"
         url = f"{NUGET}/v3-flatcontainer/{name.lower()}/{version}/{package.name.lower()}"
@@ -115,12 +115,23 @@ def check_published(root, version, expected, name=NAME, *, preflight=False):
                 raise ValueError("署名以外に GitHub と NuGet.org の配布内容が異なる箇所があります。")
         if preflight or name != NAME:
             return True
-        # The quick start follows the release. The longer examples can already target the next build.
         current = ET.parse(root / "Directory.Build.props").findtext("PropertyGroup/Version")
-        guides = (QUICK, GUIDE, SKILL) if current == version else (QUICK,)
+        source, guides = root, (QUICK, GUIDE, SKILL)
+        if current != version:
+            # The current install command can pin a different package. Read the verified commit only.
+            if not commit:
+                raise ValueError("旧版の入門を照合するには配布元のコミットが必要です。")
+            path = subprocess.check_output(["git", "ls-tree", "--name-only", commit, "--", QUICK],
+                                           cwd=root, text=True).strip()
+            if not path:
+                print(f"{version} には入門がないため、署名と配布内容を照合しました。")
+                return True
+            source, guides = Path(folder) / "release", (QUICK,)
+            (source / QUICK).parent.mkdir(parents=True)
+            (source / QUICK).write_bytes(subprocess.check_output(["git", "show", f"{commit}:{QUICK}"], cwd=root))
         for sdk in sdks():
             for guide in guides:
-                try_guide(package, root, version, sdk, guide, online=True)
+                try_guide(package, source, version, sdk, guide, online=True)
         return True
 
 
@@ -145,7 +156,7 @@ def check_nuget(root, version, digest, published, pending=None):
             expected = check_package(download(url), version, commit, checksum, name if has_set else None)
             print(f"{name} {version}  Git {commit}  SHA-256 {checksum}", flush=True)
             if published:
-                check_published(root, version, expected, name)
+                check_published(root, version, expected, name, commit=commit)
             elif pending is not None and not check_published(root, version, expected, name, preflight=True):
                 queue.append(f"{name} {checksum}\n")
         if pending is not None:

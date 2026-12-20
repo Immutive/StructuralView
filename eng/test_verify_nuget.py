@@ -210,10 +210,20 @@ class NuGetTests(TestCase):
                     (root / "Directory.Build.props").write_text(
                         f"<Project><PropertyGroup><Version>{version}</Version></PropertyGroup></Project>")
                     guide.reset_mock()
-                    nuget.check_published(root, self.version, expected)
+                    with patch("subprocess.check_output", side_effect=[nuget.QUICK, b"tagged guide"]) as git:
+                        nuget.check_published(root, self.version, expected, commit=self.commit)
+                        if version == self.version:
+                            git.assert_not_called()
+                        else:
+                            self.assertEqual(git.call_args.args[0], ["git", "show", f"{self.commit}:{nuget.QUICK}"])
+                            self.assertNotEqual(guide.call_args.args[1], root)
                     self.assertEqual([c.args[3:5] for c in guide.call_args_list],
                                      [(sdk, doc) for sdk in ("10.0.405", "11.0.101") for doc in docs])
                     self.assertTrue(all(c.kwargs["online"] for c in guide.call_args_list))
+                guide.reset_mock()
+                with patch("subprocess.check_output", return_value=""):
+                    self.assertTrue(nuget.check_published(root, self.version, expected, commit=self.commit))
+                guide.assert_not_called()
             self.assertTrue(get.call_args.args[0].endswith("/immutive.structuralview.1.2.3.nupkg"))
 
     def test_guides_switch_only_the_expected_source_and_keep_the_old_release_working(self):
