@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="a6c3f37da430a75a">
+<html lang="en" data-version="next" data-base="../../" data-search="17fcbf642ced6a24">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,15 +53,15 @@
         <a href="../../adoption/" >Evaluate the fit</a>
         <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>StructureGrid&lt;T, TCell&gt;</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView">Source</a></p><p>Dimension bounds and elements of a rectangular array, matched by actual indices.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureGrid&lt;T, TCell&gt;</code></pre><h2 id="member-cells">Cells</h2><section class="api-entry" id="member-cells-34745c30a0"><pre class="api-signature"><code><a href="../structurerepeat-2/">StructureRepeat</a>&lt;T, TCell&gt; Cells { get; }</code></pre><p>A repeat whose elements can be selected by actual indices in each dimension.</p></section><h2 id="member-in">In</h2><section class="api-entry" id="member-in-c6b1ea9144"><h3><a href="#member-in-c6b1ea9144">Overload 1</a></h3><pre class="api-signature"><code>StructureGrid&lt;TParent, TCell&gt; In&lt;TParent&gt;(<a href="../structuregroup-2/">StructureGroup</a>&lt;TParent, T&gt; group)</code></pre><p>Select this array within a group.</p><p>For two nested groups, call In once on the original array declaration, as in grid.In(outer.GroupOf(inner)).</p></section><section class="api-entry" id="member-in-22dffe05ec"><h3><a href="#member-in-22dffe05ec">Overload 2</a></h3><pre class="api-signature"><code>StructureGrid&lt;TParent, TCell&gt; In&lt;TParent&gt;(<a href="../structureelementselection-2/">StructureElementSelection</a>&lt;TParent, T&gt; element)</code></pre><p>Select this array within a specified repeat element.</p><p>For a path through a group inside an element, build the path first, as in grid.In(element.Group(inner)).</p></section><h2 id="member-shape">Shape</h2><section class="api-entry" id="member-shape-60650b76b5"><pre class="api-signature"><code><a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; Shape { get; }</code></pre><p>Select the lower bound and length for each dimension, even for an empty array.</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">View source ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">Source</a></p><p>Dimension bounds and elements of a rectangular array, matched by actual indices.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureGrid&lt;T, TCell&gt;</code></pre><h2 id="member-cells">Cells</h2><section class="api-entry" id="member-cells-34745c30a0"><pre class="api-signature"><code><a href="../structurerepeat-2/">StructureRepeat</a>&lt;T, TCell&gt; Cells { get; }</code></pre><p>A repeat whose elements can be selected by actual indices in each dimension.</p></section><h2 id="member-in">In</h2><section class="api-entry" id="member-in-c6b1ea9144"><h3><a href="#member-in-c6b1ea9144">Overload 1</a></h3><pre class="api-signature"><code>StructureGrid&lt;TParent, TCell&gt; In&lt;TParent&gt;(<a href="../structuregroup-2/">StructureGroup</a>&lt;TParent, T&gt; group)</code></pre><p>Select this array within a group.</p><p>For two nested groups, call In once on the original array declaration, as in grid.In(outer.GroupOf(inner)).</p></section><section class="api-entry" id="member-in-22dffe05ec"><h3><a href="#member-in-22dffe05ec">Overload 2</a></h3><pre class="api-signature"><code>StructureGrid&lt;TParent, TCell&gt; In&lt;TParent&gt;(<a href="../structureelementselection-2/">StructureElementSelection</a>&lt;TParent, T&gt; element)</code></pre><p>Select this array within a specified repeat element.</p><p>For a path through a group inside an element, build the path first, as in grid.In(element.Group(inner)).</p></section><h2 id="member-shape">Shape</h2><section class="api-entry" id="member-shape-60650b76b5"><pre class="api-signature"><code><a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; Shape { get; }</code></pre><p>Select the lower bound and length for each dimension, even for an empty array.</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -69,10 +69,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

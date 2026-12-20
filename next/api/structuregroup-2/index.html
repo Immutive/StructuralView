@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="a6c3f37da430a75a">
+<html lang="en" data-version="next" data-base="../../" data-search="17fcbf642ced6a24">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,15 +53,15 @@
         <a href="../../adoption/" >Evaluate the fit</a>
         <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>StructureGroup&lt;T, TGroup&gt;</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView">Source</a></p><p>A group containing a reusable definition.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureGroup&lt;T, TGroup&gt;</code></pre><h2 id="member-definition">Definition</h2><section class="api-entry" id="member-definition-f5b4ab4c04"><pre class="api-signature"><code><a href="../structureschema-1/">StructureSchema</a>&lt;TGroup&gt; Definition { get; }</code></pre><p>Reusable definition for this group.</p></section><h2 id="member-get">Get</h2><section class="api-entry" id="member-get-3bc7f03dc3"><h3><a href="#member-get-3bc7f03dc3">Overload 1</a></h3><pre class="api-signature"><code><a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; Get&lt;TValue&gt;(<a href="../structurefield-2/">StructureField</a>&lt;TGroup, TValue&gt; field)</code></pre><p>Select a scalar in this group.</p></section><section class="api-entry" id="member-get-54d020ac36"><h3><a href="#member-get-54d020ac36">Overload 2</a></h3><pre class="api-signature"><code><a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; Get(<a href="../structureaddedfield-1/">StructureAddedField</a>&lt;TGroup&gt; field)</code></pre><p>Select a field added to this group.</p></section><h2 id="member-groupof">GroupOf</h2><section class="api-entry" id="member-groupof-ae440714d4"><pre class="api-signature"><code>StructureGroup&lt;T, TChild&gt; GroupOf&lt;TChild&gt;(StructureGroup&lt;TGroup, TChild&gt; group)</code></pre><p>Select a nested group.</p></section><h2 id="member-repeat">Repeat</h2><section class="api-entry" id="member-repeat-51e81e21c1"><pre class="api-signature"><code><a href="../structurerepeat-2/">StructureRepeat</a>&lt;T, TChild&gt; Repeat&lt;TChild&gt;(<a href="../structurerepeat-2/">StructureRepeat</a>&lt;TGroup, TChild&gt; repeat)</code></pre><p>Select a nested repeat.</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">View source ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">Source</a></p><p>A group containing a reusable definition.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureGroup&lt;T, TGroup&gt;</code></pre><h2 id="member-definition">Definition</h2><section class="api-entry" id="member-definition-f5b4ab4c04"><pre class="api-signature"><code><a href="../structureschema-1/">StructureSchema</a>&lt;TGroup&gt; Definition { get; }</code></pre><p>Reusable definition for this group.</p></section><h2 id="member-get">Get</h2><section class="api-entry" id="member-get-3bc7f03dc3"><h3><a href="#member-get-3bc7f03dc3">Overload 1</a></h3><pre class="api-signature"><code><a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; Get&lt;TValue&gt;(<a href="../structurefield-2/">StructureField</a>&lt;TGroup, TValue&gt; field)</code></pre><p>Select a scalar in this group.</p></section><section class="api-entry" id="member-get-54d020ac36"><h3><a href="#member-get-54d020ac36">Overload 2</a></h3><pre class="api-signature"><code><a href="../structureselection-1/">StructureSelection</a>&lt;T&gt; Get(<a href="../structureaddedfield-1/">StructureAddedField</a>&lt;TGroup&gt; field)</code></pre><p>Select a field added to this group.</p></section><h2 id="member-groupof">GroupOf</h2><section class="api-entry" id="member-groupof-ae440714d4"><pre class="api-signature"><code>StructureGroup&lt;T, TChild&gt; GroupOf&lt;TChild&gt;(StructureGroup&lt;TGroup, TChild&gt; group)</code></pre><p>Select a nested group.</p></section><h2 id="member-repeat">Repeat</h2><section class="api-entry" id="member-repeat-51e81e21c1"><pre class="api-signature"><code><a href="../structurerepeat-2/">StructureRepeat</a>&lt;T, TChild&gt; Repeat&lt;TChild&gt;(<a href="../structurerepeat-2/">StructureRepeat</a>&lt;TGroup, TChild&gt; repeat)</code></pre><p>Select a nested repeat.</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -69,10 +69,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

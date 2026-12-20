@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="a6c3f37da430a75a">
+<html lang="en" data-version="next" data-base="../" data-search="17fcbf642ced6a24">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,7 +53,7 @@
         <a href="../adoption/" aria-current="page">Evaluate the fit</a>
         <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -70,7 +70,7 @@
 <span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
-<p>Only <code>X</code> changes in these inputs. The <a href="../sample.zip?rev=7c249dd3e95e0dd0">sample project</a> checks that this loop and the <a href="../comparison/#compare">full comparison</a> both count two changes. <a href="../?scope=a&amp;file=compare#demo">Select A only</a> and the comparison returns one change. The loop still counts both.</p>
+<p>Only <code>X</code> changes in these inputs. The <a href="../sample.zip?rev=39b4f91665b47e0d">sample project</a> checks that this loop and the <a href="../comparison/#compare">full comparison</a> both count two changes. <a href="../?scope=a&amp;file=compare#demo">Select A only</a> and the comparison returns one change. The loop still counts both.</p>
 <p>The loop ignores changes to <code>Y</code> and skips new IDs. If an ID disappears or matches twice, <code>Single</code> throws.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -106,37 +106,43 @@
 <p>These approaches can coexist. For example, use a mapper to capture immutable settings, then compare two revisions in a review screen. See <a href="../examples/#service">the service settings example</a> and its <a href="../playground/?file=manual">plain C# comparison</a>.</p>
 <h2 id="cost">Budget for integration</h2>
 <ul>
-<li><strong>Build.</strong> Verify the <a href="../guide/#packages">framework, generator and package requirements</a> in the actual app. The project is <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT licensed</a>. Include the license notice with redistributed copies.</li>
+<li><strong>Build.</strong> Verify the <a href="../guide/#packages">framework, generator and package requirements</a> in the actual app. The project is <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT licensed</a>. Include the license notice with redistributed copies.</li>
 <li><strong>Data.</strong> Model stable keys and capture immutable, acyclic snapshots. Rolling a mutable object back in place loses the previous state. For incompatible versions of your own model, map both to a common structure first.</li>
 <li><strong>Security.</strong> Authorize access before sending anything to a client. A hidden field, a raw key or the underlying comparison can still contain sensitive data. The application owns persistence, concurrency, approvals, audit records and deployment.</li>
 <li><strong>Maintenance.</strong> Version saved choices and business rules. Test a <a href="../migration/">migration</a> against real selections and known inputs before updating the stored copy.</li>
 </ul>
-<h2 id="candidates">What is still under evaluation?</h2>
-<p><a href="https://github.com/Immutive/StructuralView/issues/16">The product roadmap</a> separates the Core contract from additional stabilization candidates. Development builds include validation, editing and UI packages. Their presence here does not establish a support commitment for a release. <a href="https://github.com/Immutive/StructuralView/issues/171">Editing scope</a> and <a href="https://github.com/Immutive/StructuralView/issues/191">device checks</a> track open questions about lists without keys, spreadsheets, screen readers, physical input and mixed DPI.</p>
+<h2 id="candidates">What to check before adopting v1.0</h2>
+<p>The <a href="https://github.com/Immutive/StructuralView/issues/16">roadmap</a> targets six packages for v1.0. Core, Validation, Editing, Blazor, WinForms and WPF are all included in this development build. Check the combination you intend to ship.</p>
+<ul>
+<li><strong>Model</strong>  Decide when to <a href="../editing/#values">edit by position</a> and when to follow a row by both parent and child keys. See the <a href="https://github.com/Immutive/StructuralView/issues/171">editing requirements</a> for supported shapes.</li>
+<li><strong>Deployment</strong>  Keep references aligned on .NET 10 and 11. With trimming or Native AOT, exercise generated code, validation attributes and labels under your actual publish settings. Check what metadata reflection and custom rules require.</li>
+<li><strong>Interface</strong>  Test the Blazor interactive mode or Windows desktop environment you use. Check the <a href="https://github.com/Immutive/StructuralView/issues/191">device results</a> for Excel, screen readers, touch and moving windows between displays with different DPI settings.</li>
+</ul>
+<p>The <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/StructuralView.AotSmoke/EditLimits.cs">Linux x64 Native AOT check</a> uses generated editing, a range attribute and a two-field rule. It does not cover arbitrary reflection, standalone validation or Windows UI publishing. Test your own model in the published application.</p>
 <h2 id="measure">Measure equivalent work</h2>
-<p>In a <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">recorded benchmark</a> at commit <code>52884938f6e1</code>, materializing 103 changes among 1,024 keyed entries took a median <strong>189.12 μs</strong> and allocated <strong>108,456 bytes</strong> with the generated schema on Linux x64, .NET 10.0.16. This historical measurement used distinct inputs in the same order and excluded startup. It cannot predict a browser session, memory retained by your UI or the performance of the version you are reading.</p>
+<p>In a <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">recorded benchmark</a> at commit <code>52884938f6e1</code>, materializing 103 changes among 1,024 keyed entries took a median <strong>189.12 μs</strong> and allocated <strong>108,456 bytes</strong> with the generated schema on Linux x64, .NET 10.0.16. This historical measurement used distinct inputs in the same order and excluded startup. It cannot predict a browser session, memory retained by your UI or the performance of the version you are reading.</p>
 <ol>
 <li>Replay the same inputs in your implementation and the <a href="../examples/">sample</a>. Verify IDs, kinds and values first. Include a reorder, a missing key and a change outside the visible branch.</li>
 <li>Separate cold startup and schema construction from repeated comparisons. Time <code>HasChanges</code> for a yes/no decision, materialize <code>Changes</code> for a list and time formatting separately. For one-pass aggregation consider <code>VisitChanges</code>. Early termination can still require reading the keys.</li>
 <li>Compare elapsed time, allocations and retained memory with your own data sizes. Keep the previous implementation available until one screen agrees on meaning and meets your budget.</li>
 </ol>
-<p><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/benchmarks/Competitors/README.md">Benchmark methodology</a> · <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/docs/assurance.md">Coverage and limits</a></p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/benchmarks/Competitors/README.md">Benchmark methodology</a> · <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/docs/assurance.md">Coverage and limits</a></p>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../guide/">← Install and run</a>
         <a rel="next" href="../migration/">Upgrade safely →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/adoption.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/adoption.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#manual">What would you write yourself?</a><a href="#cost">Budget for integration</a><a href="#candidates">What is still under evaluation?</a><a href="#measure">Measure equivalent work</a>    </nav>  </div>
+<a href="#manual">What would you write yourself?</a><a href="#cost">Budget for integration</a><a href="#candidates">What to check before adopting v1.0</a><a href="#measure">Measure equivalent work</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">Build 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

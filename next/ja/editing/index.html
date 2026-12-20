@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="f5c98811015809d9">
+<html lang="ja" data-version="next" data-base="../../" data-search="c5e0a2b90c72cae9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,7 +53,7 @@
         <a href="../../ja/adoption/" >採用の判断</a>
         <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -72,7 +72,40 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">draft</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Value</span><span class="p">;</span></code></pre>
 <p><code>BeginEdit</code> で編集セッションを開きます。<code>ByKey("A")</code> で点 A を探し、<code>Set(15)</code> で下書きの X 座標を変えます。<strong><code>original</code> は 10、<code>draft</code> は 15</strong> です。<code>before</code> の点 A は (10, 1)、点 B は (20, 2) のままです。</p>
 <p><a href="../guide/#app">応用例を実行</a>して <code>website/sample/Basic.cs</code> の <code>Basic.Edit</code> の末尾にブレークポイントを置くと、両方の値を確認できます。</p>
-<p><strong>開発版の機能です。</strong> Validation と Editing は安定化候補です。リリース計画に組み込む前に<a href="https://github.com/Immutive/StructuralView/issues/171">検討中の範囲</a>を確認してください。</p>
+<p><strong>開発版の機能です。</strong> Validation と Editing は v1.0 に向けて<a href="https://github.com/Immutive/StructuralView/issues/171">検証中</a>です。公開済みの Core 0.4.0 だけではこの章のコードを実行できません。</p>
+<h2 id="values">同じ値が二つあるときは位置で選ぶ</h2>
+<p><code>[5, 5]</code> の後ろの値だけを 6 にします。値に ID がないので、0 から数えた位置を指定します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("series"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Series</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Values</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">series</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Series</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Series</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">series</span><span class="p">);</span>
+<span class="n">edit</span><span class="p">.</span><span class="nf">EnableHistory</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Values</span><span class="p">.</span><span class="nf">ByIndex</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="nf">Set</span><span class="p">(</span><span class="mi">6</span><span class="p">);</span></code></pre>
+<p><a href="../../sample.zip?rev=39b4f91665b47e0d">サンプル一式</a>を展開し、そのフォルダーで <code>dotnet run --project website/sample -- --lists</code> を実行します。最初の 4 行に原本、下書き、Undo、Redo の結果が、最後の 2 行に次のレイヤーの例が表示されます。どちらのコードも <code>website/sample/Lists.cs</code> にあります。</p>
+<p>原本は <code>[5, 5]</code>、下書きは <code>[5, 6]</code> です。<code>edit.Undo()</code> で元に戻し、<code>edit.Redo()</code> で変更をやり直せます。</p>
+<p><code>ByIndex(1)</code> は呼んだ時点の下書きの格納順で 2 番目を指します。取得済みの項目は同じ下書き内で要素を移動してもその要素を指します。削除や保存後は項目を取り直してください。異なるスナップショット間でも同じ要素を追うには、点 A のように固定キーを持たせます。</p>
+<p>例えば <code>[5, 5]</code> の 2 要素を <code>Move(1, 0)</code> で入れ替えると、下書きには元に戻せる移動が残ります。確定前後の値を位置で比較すると差分は 0 件です。</p>
+<p>一覧全体の規則は、下書きから候補を構築したときに評価します。すべての要素を表示・コピーできる場合はエディターに詳細が表示されます。一部が非表示の場合などは概要だけが表示されます。表だけを置く場合は、アプリ側で同じ閲覧制限を守りながら <code>session.Problems</code> を表示します。</p>
+<h2 id="nested">親が違う二つの点 A を区別する</h2>
+<p>前面と背面のレイヤーに、それぞれ点 A があります。ここでは点を ID と X 座標だけの <code>Marker</code> で表します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("drawing"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Drawing</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Layer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Layers</span><span class="p">);</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Layer</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Marker</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Items</span><span class="p">);</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Marker</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">X</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">drawing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Drawing</span><span class="p">([</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Layer</span><span class="p">(</span><span class="s">"front"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">new</span><span class="w"> </span><span class="nf">Marker</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">)]),</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Layer</span><span class="p">(</span><span class="s">"back"</span><span class="p">,</span><span class="w">  </span><span class="p">[</span><span class="k">new</span><span class="w"> </span><span class="nf">Marker</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">)])</span>
+<span class="p">]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Drawing</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">drawing</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">back</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Layers</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"back"</span><span class="p">);</span>
+<span class="n">back</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">X</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">25</span><span class="p">);</span></code></pre>
+<p>背面の X だけが 20 から 25 になり、前面は 10 のままです。親の順序を変えても、レイヤーと点の両方のキーで対象を識別できます。<a href="../../sample.zip?rev=39b4f91665b47e0d">実行プロジェクト</a> の <code>website/sample/Lists.cs</code> で移動後の値も検査しています。</p>
 <h2 id="validate">応用例　入力範囲を検証する</h2>
 <p><a href="../examples/#service">決済サービス</a>では、1 回の支払いに対する最大試行回数を <code>MaxAttempts</code> で設定します。この項目には <code>[Range(1, 5)]</code> が付いています。最大試行回数が <strong>0</strong> の設定を取り込み、Validation パッケージで検証します。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">imported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span><span class="s">"checkout"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span>
@@ -133,26 +166,27 @@
 <h2 id="integrate">アプリに組み込む</h2>
 <p>連動させる画面では 1 つのセッションを共有します。そのセッションから未保存差分と問題を読み、安定したキーで行を識別します。関連する変更は <code>Batch</code> でまとめられます。規則が警告を返したら内容を示し、確認を得てから <code>CommitConfirmedAsync</code> を使います。エラーがあれば保存は止まります。</p>
 <p>実際の保存関数では、認可、サーバー側での再検証、版の競合検出を行い、保存先が受け入れた値を返します。<a href="../api/editing-editsession-2/#member-commitasync"><code>CommitAsync</code></a> が false というだけでは原因を特定できません。保存先の障害と判断する前に、未保存差分の有無、入力エラー、検証結果、外部更新を確認します。</p>
-<p><strong>Blazor</strong>　UI プロジェクトで Blazor パッケージを参照し、<a href="../api/blazor-structureeditor-2/"><code>StructureEditor</code></a> に既存のセッションを渡します。コンポーネントに管理を任せる場合は <code>Schema</code>、<code>Value</code>、<code>OnCommit</code> を指定できます。</p>
-<p><strong>WinForms</strong>　Windows 向けのプロジェクトで <a href="../api/winforms-structureeditor/"><code>StructureEditor.Create(session)</code></a> を呼びます。UI スレッドで更新し、使い終えたコントロールを破棄します。</p>
-<p><strong>WPF</strong>　Windows 向けのプロジェクトで <a href="../api/wpf-structureeditor/"><code>StructureEditor.Create(session)</code></a> を呼びます。UI スレッドで更新し、使い終えたコントロールを破棄します。</p>
-<p><a href="../../sample.zip?rev=7c249dd3e95e0dd0">コードをダウンロード</a> · <a href="../api/editing-editsession-2/">編集の API</a> · <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/tests/EditingContracts/DeclaredValidation.cs">保存拒否と再試行のテスト</a></p>
+<p><strong>Blazor</strong>　UI プロジェクトで Blazor パッケージを参照し、<a href="../api/blazor-structureeditor-2/"><code>StructureEditor</code></a> に既存のセッションを渡します。コンポーネントに管理を任せる場合は <code>Schema</code>、<code>Value</code>、<code>OnCommit</code> を指定できます。子表を親のセル内で開くには、レイアウトの <code>Tabs</code> を <code>false</code> にします。既定はタブ表示です。</p>
+<p>WebAssembly で言語を切り替える場合は、各言語のサテライトアセンブリを読み込みます。<code>Language</code> の変更だけでは不足した訳を取得できません。<a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/eng/BlazorModes/Host/App.razor">Blazor Web App の設定例</a>では、英語を既定のリソースにして <code>applicationCulture: "ja-JP"</code> で起動します。Auto では初回と再訪の両方を確認してください。</p>
+<p><strong>WinForms</strong>　Windows 向けのプロジェクトで <a href="../api/winforms-structureeditor/"><code>StructureEditor.Create(session)</code></a> を呼びます。UI スレッドで更新し、使い終えたコントロールを破棄します。表では <code>StructureGrid.Create(session, Drawing.StructureFields.Layers.Source)</code> で親の一覧を指定し、対象行のセルで子表を開きます。</p>
+<p><strong>WPF</strong>　Windows 向けのプロジェクトで <a href="../api/wpf-structureeditor/"><code>StructureEditor.Create(session)</code></a> を呼びます。UI スレッドで更新し、使い終えたコントロールを破棄します。 WinForms と同じく、親の一覧を指定した表から子表を開けます。</p>
+<p><a href="../../sample.zip?rev=39b4f91665b47e0d">コードをダウンロード</a> · <a href="../api/editing-editsession-2/">編集の API</a> · <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/EditingContracts/DeclaredValidation.cs">保存拒否と再試行のテスト</a></p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/display/">← 表示と出力</a>
         <a rel="next" href="../../ja/guide/">導入と実行 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/website/content/editing.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/editing.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#point">下書きで座標を 1 つ変える</a><a href="#validate">応用例　入力範囲を検証する</a><a href="#integrate">アプリに組み込む</a>    </nav>  </div>
+<a href="#point">下書きで座標を 1 つ変える</a><a href="#values">同じ値が二つあるときは位置で選ぶ</a><a href="#nested">親が違う二つの点 A を区別する</a><a href="#validate">応用例　入力範囲を検証する</a><a href="#integrate">アプリに組み込む</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

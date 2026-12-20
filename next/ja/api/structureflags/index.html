@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="f5c98811015809d9">
+<html lang="ja" data-version="next" data-base="../../../" data-search="c5e0a2b90c72cae9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,15 +53,15 @@
         <a href="../../../ja/adoption/" >採用の判断</a>
         <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureFlags</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView">ソース</a></p><p>Flags 列挙値のビットごとの表示名を、一つの表記にまとめます。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>static class StructureFlags</code></pre><h2 id="member-format">Format</h2><section class="api-entry" id="member-format-6f6d12e66d"><pre class="api-signature"><code>static string Format&lt;TEnum&gt;(TEnum value, CultureInfo culture, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>単一値や辞書キーを値の小さいビットから順に表示します。0 には 0 自体の表示名を使います。</p></section><h2 id="member-nullableset">NullableSet</h2><section class="api-entry" id="member-nullableset-3290047194"><pre class="api-signature"><code>static <a href="../structureschema-1/">StructureSchema</a>&lt;TEnum?&gt; NullableSet&lt;TEnum&gt;(string id, out <a href="../structurerepeat-2/">StructureRepeat</a>&lt;TEnum?, TEnum&gt; bits, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>繰り返しの要素に null も含むビット集合と、個々のビットを選ぶ指定を作ります。</p></section><h2 id="member-set">Set</h2><section class="api-entry" id="member-set-5ad9b8dc42"><pre class="api-signature"><code>static <a href="../structureschema-1/">StructureSchema</a>&lt;TEnum&gt; Set&lt;TEnum&gt;(string id, out <a href="../structurerepeat-2/">StructureRepeat</a>&lt;TEnum, TEnum&gt; bits, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>繰り返しの要素にも使えるビット集合と、個々のビットを選ぶ指定を作ります。</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">原稿・ソース ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">ソース</a></p><p>Flags 列挙値のビットごとの表示名を、一つの表記にまとめます。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>static class StructureFlags</code></pre><h2 id="member-format">Format</h2><section class="api-entry" id="member-format-6f6d12e66d"><pre class="api-signature"><code>static string Format&lt;TEnum&gt;(TEnum value, CultureInfo culture, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>単一値や辞書キーを値の小さいビットから順に表示します。0 には 0 自体の表示名を使います。</p></section><h2 id="member-nullableset">NullableSet</h2><section class="api-entry" id="member-nullableset-3290047194"><pre class="api-signature"><code>static <a href="../structureschema-1/">StructureSchema</a>&lt;TEnum?&gt; NullableSet&lt;TEnum&gt;(string id, out <a href="../structurerepeat-2/">StructureRepeat</a>&lt;TEnum?, TEnum&gt; bits, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>繰り返しの要素に null も含むビット集合と、個々のビットを選ぶ指定を作ります。</p></section><h2 id="member-set">Set</h2><section class="api-entry" id="member-set-5ad9b8dc42"><pre class="api-signature"><code>static <a href="../structureschema-1/">StructureSchema</a>&lt;TEnum&gt; Set&lt;TEnum&gt;(string id, out <a href="../structurerepeat-2/">StructureRepeat</a>&lt;TEnum, TEnum&gt; bits, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>繰り返しの要素にも使えるビット集合と、個々のビットを選ぶ指定を作ります。</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -69,10 +69,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

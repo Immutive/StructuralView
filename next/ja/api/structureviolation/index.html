@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="f5c98811015809d9">
+<html lang="ja" data-version="next" data-base="../../../" data-search="c5e0a2b90c72cae9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,15 +53,15 @@
         <a href="../../../ja/adoption/" >採用の判断</a>
         <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureViolation</h1>
-      <p><a href="../#Validation">API</a> · <a href="../../guide/">入力を検証する</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView.Validation">ソース</a></p><p>一つの規則違反と影響を受ける対象です。現在の表示言語でメッセージを得るには GetMessage を使います。</p><p>NuGet · <code>Immutive.StructuralView.Validation</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>record StructureViolation</code></pre><p>基底型とインターフェイス · <code>IEquatable&lt;StructureViolation&gt;</code></p><h2 id="member-code">Code</h2><section class="api-entry" id="member-code-bf1a039dc2"><pre class="api-signature"><code>string Code { get; init; }</code></pre><p>規則を識別するコードです。</p></section><h2 id="member-getmessage">GetMessage</h2><section class="api-entry" id="member-getmessage-8dcdb48005"><pre class="api-signature"><code>string GetMessage(CultureInfo language)</code></pre><p>検証をやり直さずに、このビュー向けのメッセージを取得します。</p></section><h2 id="member-message">Message</h2><section class="api-entry" id="member-message-3b51dd3824"><pre class="api-signature"><code>string Message { get; init; }</code></pre><p>既定の診断文言です。</p></section><h2 id="member-paths">Paths</h2><section class="api-entry" id="member-paths-2432f89b39"><pre class="api-signature"><code>IReadOnlyList&lt;<a href="../structurepath/">StructurePath</a>&gt; Paths { get; }</code></pre><p>検証結果が指すスキーマ上の型付きパスです。値の照合に使います。</p><p>文字列だけで手動作成した規則違反には型付きのパスがありません。</p></section><h2 id="member-structureviolation">StructureViolation</h2><section class="api-entry" id="member-structureviolation-6b58a7c9fd"><pre class="api-signature"><code>StructureViolation(string Code, string Message, IReadOnlyList&lt;string&gt; Targets, bool Warning)</code></pre><p>一つの規則違反と影響を受ける対象です。現在の表示言語でメッセージを得るには GetMessage を使います。</p></section><h2 id="member-targets">Targets</h2><section class="api-entry" id="member-targets-15c14a0569"><pre class="api-signature"><code>IReadOnlyList&lt;string&gt; Targets { get; init; }</code></pre><p>診断表示用の位置です。項目の照合には Paths を使います。</p></section><h2 id="member-warning">Warning</h2><section class="api-entry" id="member-warning-d3ec764c37"><pre class="api-signature"><code>bool Warning { get; init; }</code></pre><p>警告の場合に true です。</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">原稿・ソース ↗</a></div>
+      <p><a href="../#Validation">API</a> · <a href="../../guide/">入力を検証する</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView.Validation">ソース</a></p><p>一つの規則違反と影響を受ける対象です。現在の表示言語でメッセージを得るには GetMessage を使います。</p><p>NuGet · <code>Immutive.StructuralView.Validation</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>record StructureViolation</code></pre><p>基底型とインターフェイス · <code>IEquatable&lt;StructureViolation&gt;</code></p><h2 id="member-code">Code</h2><section class="api-entry" id="member-code-bf1a039dc2"><pre class="api-signature"><code>string Code { get; init; }</code></pre><p>規則を識別するコードです。</p></section><h2 id="member-getmessage">GetMessage</h2><section class="api-entry" id="member-getmessage-8dcdb48005"><pre class="api-signature"><code>string GetMessage(CultureInfo language)</code></pre><p>検証をやり直さずに、このビュー向けのメッセージを取得します。</p></section><h2 id="member-message">Message</h2><section class="api-entry" id="member-message-3b51dd3824"><pre class="api-signature"><code>string Message { get; init; }</code></pre><p>既定の診断文言です。</p></section><h2 id="member-paths">Paths</h2><section class="api-entry" id="member-paths-2432f89b39"><pre class="api-signature"><code>IReadOnlyList&lt;<a href="../structurepath/">StructurePath</a>&gt; Paths { get; }</code></pre><p>検証結果が指すスキーマ上の型付きパスです。値の照合に使います。</p><p>文字列だけで手動作成した規則違反には型付きのパスがありません。</p></section><h2 id="member-structureviolation">StructureViolation</h2><section class="api-entry" id="member-structureviolation-6b58a7c9fd"><pre class="api-signature"><code>StructureViolation(string Code, string Message, IReadOnlyList&lt;string&gt; Targets, bool Warning)</code></pre><p>一つの規則違反と影響を受ける対象です。現在の表示言語でメッセージを得るには GetMessage を使います。</p></section><h2 id="member-targets">Targets</h2><section class="api-entry" id="member-targets-15c14a0569"><pre class="api-signature"><code>IReadOnlyList&lt;string&gt; Targets { get; init; }</code></pre><p>診断表示用の位置です。項目の照合には Paths を使います。</p></section><h2 id="member-warning">Warning</h2><section class="api-entry" id="member-warning-d3ec764c37"><pre class="api-signature"><code>bool Warning { get; init; }</code></pre><p>警告の場合に true です。</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -69,10 +69,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

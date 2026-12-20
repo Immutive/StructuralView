@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="f5c98811015809d9">
+<html lang="ja" data-version="next" data-base="../../../" data-search="c5e0a2b90c72cae9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,15 +53,15 @@
         <a href="../../../ja/adoption/" >採用の判断</a>
         <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=7c249dd3e95e0dd0" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureElementSelector</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src/StructuralView">ソース</a></p><p>項目定義から実行時に作成する、繰り返し一つ分の要素の選択条件です。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureElementSelector</code></pre><h2 id="member-all">All</h2><section class="api-entry" id="member-all-a0b305ac32"><pre class="api-signature"><code>static StructureElementSelector All(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat)</code></pre><p>この繰り返しのすべての要素を選びます。</p></section><h2 id="member-bycoordinate">ByCoordinate</h2><section class="api-entry" id="member-bycoordinate-6ae6048add"><pre class="api-signature"><code>static StructureElementSelector ByCoordinate(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, params int[] indices)</code></pre><p>多次元配列の Cells から各次元の添字で一つの要素を選びます。</p></section><h2 id="member-byindex">ByIndex</h2><section class="api-entry" id="member-byindex-d7070586a5"><pre class="api-signature"><code>static StructureElementSelector ByIndex(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, int index)</code></pre><p>元の位置で照合する列から、0 始まりの位置で選びます。</p></section><h2 id="member-bykey">ByKey</h2><section class="api-entry" id="member-bykey-b0dbae142d"><pre class="api-signature"><code>static StructureElementSelector ByKey(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, object? key)</code></pre><p>キー付きの列、辞書、集合の要素をキーで選びます。キーの型変換は行いません。</p></section><h2 id="member-where">Where</h2><section class="api-entry" id="member-where-1dedd00139"><pre class="api-signature"><code>static StructureElementSelector Where&lt;TValue&gt;(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, <a href="../structurefieldinfo/">StructureFieldInfo</a> field, Func&lt;TValue, bool&gt; predicate)</code></pre><p>繰り返し内の単一値を、宣言された型のまま判定して要素を選びます。</p></section><h2 id="member-wheredisplayvalue">WhereDisplayValue</h2><section class="api-entry" id="member-wheredisplayvalue-3093a82399"><pre class="api-signature"><code>static StructureElementSelector WhereDisplayValue(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, <a href="../structurefieldinfo/">StructureFieldInfo</a> field, <a href="../structurestyle/">StructureStyle</a> style, Func&lt;string, bool&gt; predicate)</code></pre><p>繰り返し内の単一値を、指定したスタイルで書式化した文字列で判定します。</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/src">原稿・ソース ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">ソース</a></p><p>項目定義から実行時に作成する、繰り返し一つ分の要素の選択条件です。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureElementSelector</code></pre><h2 id="member-all">All</h2><section class="api-entry" id="member-all-a0b305ac32"><pre class="api-signature"><code>static StructureElementSelector All(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat)</code></pre><p>この繰り返しのすべての要素を選びます。</p></section><h2 id="member-bycoordinate">ByCoordinate</h2><section class="api-entry" id="member-bycoordinate-6ae6048add"><pre class="api-signature"><code>static StructureElementSelector ByCoordinate(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, params int[] indices)</code></pre><p>多次元配列の Cells から各次元の添字で一つの要素を選びます。</p></section><h2 id="member-byindex">ByIndex</h2><section class="api-entry" id="member-byindex-d7070586a5"><pre class="api-signature"><code>static StructureElementSelector ByIndex(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, int index)</code></pre><p>元の位置で照合する列から、0 始まりの位置で選びます。</p></section><h2 id="member-bykey">ByKey</h2><section class="api-entry" id="member-bykey-b0dbae142d"><pre class="api-signature"><code>static StructureElementSelector ByKey(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, object? key)</code></pre><p>キー付きの列、辞書、集合の要素をキーで選びます。キーの型変換は行いません。</p></section><h2 id="member-where">Where</h2><section class="api-entry" id="member-where-1dedd00139"><pre class="api-signature"><code>static StructureElementSelector Where&lt;TValue&gt;(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, <a href="../structurefieldinfo/">StructureFieldInfo</a> field, Func&lt;TValue, bool&gt; predicate)</code></pre><p>繰り返し内の単一値を、宣言された型のまま判定して要素を選びます。</p></section><h2 id="member-wheredisplayvalue">WhereDisplayValue</h2><section class="api-entry" id="member-wheredisplayvalue-3093a82399"><pre class="api-signature"><code>static StructureElementSelector WhereDisplayValue(<a href="../structurefieldinfo/">StructureFieldInfo</a> repeat, <a href="../structurefieldinfo/">StructureFieldInfo</a> field, <a href="../structurestyle/">StructureStyle</a> style, Func&lt;string, bool&gt; predicate)</code></pre><p>繰り返し内の単一値を、指定したスタイルで書式化した文字列で判定します。</p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -69,10 +69,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a">ビルド 62cde327</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/62cde327845cc88145e4cf6f05a660c3c2c3adf0d6099217a4d58c717d75400a/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
