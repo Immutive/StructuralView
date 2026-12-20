@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=6848c4b2bdd83aef" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=a00adf3f79ab5579" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -85,7 +85,7 @@
 <p>フォームで Pen の数量を <strong>3 → 9</strong>、Paper を <strong>5 → 0</strong> に変えます。どちらの部品にも新しい数量と Paper の範囲エラーが表示されます。原本の数量は 3 と 5 のままです。</p>
 <p><img alt="Windows Forms のフォームと DataGridView。Pen は 9、Paper は 0 で赤いエラーアイコンが付き、両方に保存値へ戻すボタンがある。" src="../../assets/winforms.png"/></p>
 <p>Paper の <strong>Restore（保存値に戻す）</strong> を押すと、両方で 5 に戻り、エラーが消えます。Pen は 9 のままです。</p>
-<p>Windows で<a href="https://github.com/Immutive/StructuralView/archive/c777ef3e20ecee306c4a309890576b75b186f0013fed8d7a1bf3e11e893e1e34.zip">この版のソース</a>を展開し、<code>global.json</code> の SDK と .NET 10 デスクトップ ランタイムを用意します。ルートで実行してください。</p>
+<p>Windows で<a href="https://github.com/Immutive/StructuralView/archive/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30.zip">この版のソース</a>を展開し、<code>global.json</code> の SDK と .NET 10 デスクトップ ランタイムを用意します。ルートで実行してください。</p>
 <pre><code class="language-sh">dotnet run --project website/ui/Desktop -- --winforms
 </code></pre>
 <p>修正前に <code>session.Problems</code> の 1 件を <a href="../api/winforms-structuregrid/#member-tryreveal"><code>grid.TryReveal(issue)</code></a> に渡すと該当箇所が開きます。抽出対象外ならフォームで <a href="../api/winforms-structureeditor/#member-tryreveal"><code>editor.TryReveal(issue)</code></a> を試します。修正済み、無効、非表示の項目では <code>false</code> になることがあります。全体のエラーや移動先のない診断は権限に応じて要約します。</p>
@@ -102,7 +102,7 @@
 <span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
 <span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span>
 <span class="w">    </span><span class="na">[property: Range(1, 99, ErrorMessage = "Enter 1 to 99.")]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Quantity</span><span class="p">);</span></code></pre>
-<p><a href="https://github.com/Immutive/StructuralView/blob/c777ef3e20ecee306c4a309890576b75b186f0013fed8d7a1bf3e11e893e1e34/website/ui/Desktop/WinFormsDemo.cs">WinFormsDemo.cs</a> と同様に <code>Immutive.StructuralView.WinForms</code> をインポートします。<a href="#screen">部品の生成</a>に続けて、表を下端に固定し、残りの領域にフォームを置きます。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/website/ui/Desktop/WinFormsDemo.cs">WinFormsDemo.cs</a> と同様に <code>Immutive.StructuralView.WinForms</code> をインポートします。<a href="#screen">部品の生成</a>に続けて、表を下端に固定し、残りの領域にフォームを置きます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Form</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Cart"</span><span class="p">,</span><span class="w"> </span><span class="n">ClientSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Size</span><span class="p">(</span><span class="mi">640</span><span class="p">,</span><span class="w"> </span><span class="mi">440</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
 <span class="n">editor</span><wbr/><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><wbr/><span class="p">.</span><span class="n">Fill</span><span class="p">;</span>
 <span class="n">grid</span><wbr/><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><wbr/><span class="p">.</span><span class="n">Bottom</span><span class="p">;</span>
@@ -187,7 +187,7 @@
 </table></div>
 <p>変更時に条件を再評価し、格納順は保ちます。列見出しでのソートは無効です。ページ分割はないので実際の行数で応答を確かめます。</p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/winforms-structuregrid/#use-winforms-grid">WinForms の表の作成方法 · StructureGrid</a></details><h3 id="groups">行の絞り込みと住所の要約列を組み合わせる</h3>
-<p><a href="https://github.com/Immutive/StructuralView/blob/c777ef3e20ecee306c4a309890576b75b186f0013fed8d7a1bf3e11e893e1e34/website/ui/Desktop/Addresses.cs">住所の例</a>では、住所を要約する列を <code>session.GroupColumn</code> で作ります。格納順なら <code>CreateWithGroups</code>、<code>Orders.Rows</code> を絞るなら同じ列と <code>RowView</code> を <code>CreateView</code> に渡します。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/website/ui/Desktop/Addresses.cs">住所の例</a>では、住所を要約する列を <code>session.GroupColumn</code> で作ります。格納順なら <code>CreateWithGroups</code>、<code>Orders.Rows</code> を絞るなら同じ列と <code>RowView</code> を <code>CreateView</code> に渡します。</p>
 <details><summary>注文のモデル、要約列、コピー制限の定義を見る</summary>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("orders"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Orders</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Rows</span><span class="p">);</span>
@@ -246,12 +246,12 @@
 <li><strong>部品を交換する場合</strong>　取り外した部品の <code>Dispose()</code> を呼びます。</li>
 <li><strong>どちらの場合も</strong>、アプリが追加したイベント購読は自分で解除します。</li>
 </ul>
-<p>入力を終え、権限を確認して<a href="../editing/#commit">候補を保存する</a>のはアプリ側です。<a href="https://github.com/Immutive/StructuralView/blob/c777ef3e20ecee306c4a309890576b75b186f0013fed8d7a1bf3e11e893e1e34/examples/DesktopPlayground/Program.cs">2 つの Windows UI での編集例</a>はメモリ上で下書きを共有します。</p>
+<p>入力を終え、権限を確認して<a href="../editing/#commit">候補を保存する</a>のはアプリ側です。<a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/examples/DesktopPlayground/Program.cs">2 つの Windows UI での編集例</a>はメモリ上で下書きを共有します。</p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/wpf/">← WPF</a>
         <a rel="next" href="../../ja/examples/">目的別の実行例 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/c777ef3e20ecee306c4a309890576b75b186f0013fed8d7a1bf3e11e893e1e34/website/content/winforms.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/website/content/winforms.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -259,10 +259,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/c777ef3e20ecee306c4a309890576b75b186f0013fed8d7a1bf3e11e893e1e34">ビルド c777ef3e</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30">ビルド 5cd22068</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/c777ef3e20ecee306c4a309890576b75b186f0013fed8d7a1bf3e11e893e1e34/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/5cd2206878520d18f6695e45cb90e586cc6193a358ffecd6e606a8e35f098b30/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
