@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Schema and data · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../#demo" >Tutorial</a>
-      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../overview/" aria-current="page">Guide</a>
       <a href="../api/" >API</a>
     </nav>
     <div class="tools">
@@ -44,16 +44,29 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../#demo">Tutorial</a>
-        <a href="../concepts/" aria-current="page">Schema and data</a>
-        <a href="../selection/" >Select and read</a>
-        <a href="../comparison/" >Compare</a>
-        <a href="../display/" >Display and export</a>
-        <a href="../editing/" >Validate and edit</a>
-        <a href="../guide/" >Install and run</a>
-        <a href="../adoption/" >Evaluate the fit</a>
-        <a href="../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" aria-current="page"class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -103,7 +116,8 @@
 </tbody>
 </table></div>
 <p>In the <a href="../#demo">tutorial’s schema tree</a>, follow <code>Items</code> to <code>Position</code>, then to <code>X</code> and <code>Y</code>. The tree defines these fields before you supply any data. You choose rows and columns when you produce a table.</p>
-<h2 id="inputs">Prepare two snapshots</h2>
+<p>Build a <a href="../selection/#lists">column picker</a> with <code>GetFields()</code> and <code>GetFields(parent)</code>. Every repeat has a definition for the element, even when the list is empty. For recursive types, <a href="#rules">limit the traversal depth</a>.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structurebuilder-1/#use-recursive">Build recursive definitions safely · StructureBuilder&lt;T&gt;</a><a href="../api/structurefieldinfo/#use-browse">Build a field picker without input · StructureFieldInfo</a></details><h2 id="inputs">Prepare two snapshots</h2>
 <p>A <strong>snapshot</strong> captures the data at one point in time. Keep the original list, <code>before</code>, and create a new one, <code>after</code>, where only the <code>X</code> coordinates of A and B change.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Data</span><span class="p">([</span>
 <span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)),</span>
@@ -120,13 +134,44 @@
 <p>Keep <strong>all reachable values</strong> immutable, including collection order and keys. If a UI mutates a list in place, capture a separate snapshot before and after the edit. Passing the same reference twice can skip reads and lose the evidence of a change.</p>
 <p>Recursive <strong>types</strong> are possible. Input instances must be acyclic, including branches outside the current selection. A shared child referenced from two branches has two logical locations. Freeze any external data used by getters, predicates or comparison functions as well. Make those functions deterministic and safe for concurrent callers when sharing a schema.</p>
 <h2 id="sources">Choose how to build the schema</h2>
+<p>All three paths produce a <a href="../api/structureschema-1/"><code>StructureSchema&lt;T&gt;</code></a>. Use the resulting schema's own field handles. A matching string ID alone cannot make a field from an independently built schema valid.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Start here</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You can annotate the root</td>
+<td><a href="../api/generator/">Source generator</a> and <code>Data.StructureFields</code></td>
+<td>The compiler checks generated names and key types. Unsupported shapes produce diagnostics. There is no automatic fallback to reflection.</td>
+</tr>
+<tr>
+<td>You inspect public members at runtime</td>
+<td><a href="../api/structureschema/#member-from"><code>StructureSchema.From&lt;Data&gt;("data")</code></a></td>
+<td>Reads attributes and supports <a href="../selection/#keys">typed overrides</a> on existing types. Requires metadata and dynamic code. Check trimming and Native AOT before choosing this path.</td>
+</tr>
+<tr>
+<td>You decide which getters exist</td>
+<td><a href="../api/structureschema/#member-define"><code>Define&lt;T&gt;</code></a> with a <a href="../api/structurebuilder-1/">builder</a></td>
+<td>Specify stable IDs, labels and keys yourself. You can choose fields conditionally when building the schema. <a href="../core/#start">Try two explicit getters</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use <code>Scalar</code> for a leaf, <code>Group</code> with a child schema, and <code>Repeat</code> for a sequence of objects. For lists of ordinary values use <code>RepeatValues</code>. For a list at the very root, <a href="../api/structureschema/#member-sequence"><code>Sequence</code> or <code>SequenceValues</code></a> avoids a wrapper model.</p>
+<details class="related"><summary>Related APIs and decisions (3)</summary><a href="../api/generatestructureschemaattribute/#use-schema">Choose a schema source · GenerateStructureSchemaAttribute</a><a href="../api/structurebuilder-1/#use-builder">Define scalar and group getters · StructureBuilder&lt;T&gt;</a><a href="../api/structurebuilder-1/#use-sequence">Start with a list or nest it · StructureBuilder&lt;T&gt;</a></details><h2 id="rules">Decide what one change means</h2>
+<p>Expanding <code>Position</code> gives a change for each coordinate. Treating it as one scalar produces one change to the point when both coordinates move. You then lose the ability to select <code>X</code> separately.</p>
 <ul>
-<li><strong>You own the model.</strong> Use the <a href="../api/generator/">generator</a> for typed field selection and compile-time diagnostics.</li>
-<li><strong>You receive an external type.</strong> Use <code>StructureSchema.Define&lt;T&gt;</code> to register getters and IDs explicitly. A computed field can live in one view.</li>
-<li><strong>You need to inspect public members at runtime.</strong> <code>StructureSchema.From&lt;T&gt;</code> uses reflection. Verify metadata retention and dynamic code requirements on the published application, especially with trimming or Native AOT.</li>
+<li><strong>Attributes.</strong> <code>StructureSchemaScalar</code> and <code>StructureSchemaStructure</code> choose the shape. <code>StructureSchemaIgnore</code> skips a member. Use <code>property:</code> on positional record parameters to target the public property.</li>
+<li><strong>Reflection.</strong> In <code>From&lt;T&gt;(id, configure)</code>, <a href="../api/structurerules/#member-for"><code>For&lt;T&gt;()</code></a> sets defaults by declared type. Use <code>Member</code> for a direct property or field, then <code>Elements&lt;TElement&gt;()</code> to target its elements. <code>AsScalar</code>, <code>AsStructure</code> and <code>Equality</code> let you control expansion and comparison independently. Member rules take precedence over type defaults. Conflicting choices at the same location can fail during definition.</li>
+<li><strong>Derived schemas.</strong> <code>Without</code> removes a field. <code>Transform</code> changes rules on a particular group or repetition. <a href="../comparison/#equality">Match keys and compare values separately</a>. Complete these changes before <code>Select</code>.</li>
 </ul>
-<h2 id="compute">Optional exercise with a computed field</h2>
-<p>This independent exercise uses an unannotated pair of integers for a request quota. The dashboard needs the number of remaining requests. Its data source stores only the limit and usage.</p>
+<p>For recursive models, use <code>RepeatSelf</code> for children of the same type, or <a href="../api/structuredeclaration-1/">declarations</a> and <code>GroupReference</code> or <code>RepeatReference</code> for mutual references. Inspect one level at a time with <code>GetFields(parent)</code>. To list two levels use <code>GetDescendants(parent, maxDepth: 2)</code>. Unbounded traversal through recursion throws <code>InvalidOperationException</code>. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ExtensionScopes/Program.cs">See the recursive tests</a>.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureelementrules-2/#use-reflection">Override reflected members · StructureElementRules&lt;T, TElement&gt;</a><a href="../api/structureschemaignoreattribute/#use-declaration">Decide what belongs to the model · StructureSchemaIgnoreAttribute</a></details><h2 id="compute">Add a field for one view</h2>
+<p>A view can add a calculation while keeping the original schema available to other consumers. For example, a dashboard needs a remaining quota. The input stores only the limit and usage.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">quota</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Limit</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Used</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"quota"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"limit"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">Limit</span><span class="p">);</span>
@@ -137,23 +182,58 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><span class="p">.</span><span class="n">GetField</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"remaining"</span><span class="p">);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">balance</span><span class="p">)</span>
 <span class="w">    </span><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">)).</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<p>The original schema still has two fields. <code>Extend</code> adds a third to <code>dashboard</code>. Usage rises from 60 to 85 and the selected balance falls from <strong>40 to 15</strong>. The code and checks are in <code>Exercises.cs</code> in the <a href="../sample.zip?rev=39b4f91665b47e0d">sample project</a>.</p>
+<p>The original schema still has two fields. <code>Extend</code> adds a third to <code>dashboard</code>. Usage rises from 60 to 85 and the selected balance falls from <strong>40 to 15</strong>. See <code>Exercises.cs</code> in the <a href="../sample.zip?rev=e409f6774141d430">download</a>.</p>
+<p>For the <a href="#inputs">point list</a>, add a derived value to each <code>Item</code> and request it for A. <a href="../core/#start">Run the Core examples</a> to see <strong>11 → 16</strong>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">ExtendAll</span><span class="o">&lt;</span><span class="n">Item</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="s">"metrics"</span><span class="p">,</span><span class="w"> </span><span class="s">"sum"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">Y</span><span class="p">,</span>
+<span class="w">    </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="n">contract</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">calculationId</span><span class="p">:</span><span class="w"> </span><span class="s">"x-plus-y/v1"</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">metrics</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="nf">Get</span><span class="p">(</span><span class="n">sum</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">delta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">).</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p><code>sum</code> describes the added field. <code>ByKey("A").Get(sum)</code> binds it to A. <code>"metrics"</code> identifies the extension and <code>"x-plus-y/v1"</code> records the formula version for a <a href="../selection/#contracts">definition check</a>.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Where the calculation belongs</th>
+<th>Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root only</td>
+<td><code>ExtendRoot</code>, including when the type also occurs recursively</td>
+</tr>
+<tr>
+<td>One group or collection</td>
+<td><a href="../api/structureschema-1/#member-extend"><code>Extend</code></a> with the corresponding group or repeat. A repeat supplies each element. A group outside a repeat supplies the root input.</td>
+</tr>
+<tr>
+<td>Every occurrence of a declared type</td>
+<td><code>ExtendAll</code>, including recursive placements within the original definition</td>
+</tr>
+<tr>
+<td>Every use of the same child definition</td>
+<td><code>ExtendShared</code> with the actual shared instance. Reusing its ID alone is insufficient.</td>
+</tr>
+</tbody>
+</table></div>
+<p>When several results depend on the same conversion, extend with a separate <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/TypedPricing/Program.cs">calculation model</a> and get its fields via <a href="../api/structureviewfields-2/"><code>StructureViewFields</code></a>. To adapt the entire input instead, <a href="../api/structureschema-1/#member-mapsource"><code>MapSource</code></a> converts each new input to the type the schema expects. Keep external prices or configuration fixed during evaluation.</p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureaddedfield-2/#use-shared">Share calculated fields · StructureAddedField&lt;T, TValue&gt;</a><a href="../api/structureschema-1/#use-addition">Add fields at one location · StructureSchema&lt;T&gt;</a></details>
       <nav class="article-end" aria-label="Guide chapters">
-        <a rel="prev" href="../#demo">← Tutorial</a>
+        <a rel="prev" href="../core/">← Core</a>
         <a rel="next" href="../selection/">Select and read →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/concepts.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/concepts.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#model">Mark the root and key with attributes</a><a href="#definition">Read the schema tree</a><a href="#inputs">Prepare two snapshots</a><a href="#snapshots">Keep the whole input stable</a><a href="#sources">Choose how to build the schema</a><a href="#compute">Optional exercise with a computed field</a>    </nav>  </div>
+<a href="#model">Mark the root and key with attributes</a><a href="#definition">Read the schema tree</a><a href="#inputs">Prepare two snapshots</a><a href="#snapshots">Keep the whole input stable</a><a href="#sources">Choose how to build the schema</a><a href="#rules">Decide what one change means</a><a href="#compute">Add a field for one view</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

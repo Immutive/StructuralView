@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="StructureDisplayResourceAttribute · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../../#demo" >Tutorial</a>
-      <a href="../../concepts/" >Guide</a>
+      <a href="../../overview/" >Guide</a>
       <a href="../../api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../../#demo">Tutorial</a>
-        <a href="../../concepts/" >Schema and data</a>
-        <a href="../../selection/" >Select and read</a>
-        <a href="../../comparison/" >Compare</a>
-        <a href="../../display/" >Display and export</a>
-        <a href="../../editing/" >Validate and edit</a>
-        <a href="../../guide/" >Install and run</a>
-        <a href="../../adoption/" >Evaluate the fit</a>
-        <a href="../../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../../overview/" >Choose packages</a>
+          <a href="../../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../../core/" >Core</a>
+          <a href="../../concepts/" class="topic">Schema and data</a>
+          <a href="../../selection/" class="topic">Select and read</a>
+          <a href="../../comparison/" class="topic">Compare</a>
+          <a href="../../display/" class="topic">Display and export</a>
+          <a href="../../validation/" >Validation</a>
+          <a href="../../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../../ui/" >Compare UI options</a>
+          <a href="../../blazor/" >Blazor</a>
+          <a href="../../wpf/" >WPF</a>
+          <a href="../../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../../examples/" >Examples</a>
+          <a href="../../performance/" >Performance</a>
+          <a href="../../adoption/" >Evaluate the fit</a>
+          <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>StructureDisplayResourceAttribute</h1>
-      <p><a href="../#display">API</a> · <a href="../../display/">Format and export</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">Source</a></p><p>Specify a resource for field and enum labels and validation messages on this type or assembly.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureDisplayResourceAttribute</code></pre><details><summary>Parameters</summary><ul><li><code>resourceType</code> · Type whose namespace and type name match the embedded resource's base name.</li></ul></details><p>Base types · <code>Attribute</code></p><h2 id="member-keypattern">KeyPattern</h2><section class="api-entry" id="member-keypattern-dd4cf7b28b"><pre class="api-signature"><code>string KeyPattern { get; init; }</code></pre><p>Build a label key using {Type}, {Member}, {Id} and {Namespace}. The default is {Type}_{Member}.</p></section><h2 id="member-resourcetype">ResourceType</h2><section class="api-entry" id="member-resourcetype-f082e7bbaf"><pre class="api-signature"><code>Type ResourceType { get; }</code></pre><p>Resource type used for labels and validation messages.</p></section><h2 id="member-structuredisplayresourceattribute">StructureDisplayResourceAttribute</h2><section class="api-entry" id="member-structuredisplayresourceattribute-35ed946afc"><pre class="api-signature"><code>StructureDisplayResourceAttribute(Type resourceType)</code></pre><p>Specify a resource for field and enum labels and validation messages on this type or assembly.</p><details><summary>Parameters</summary><ul><li><code>resourceType</code> · Type whose namespace and type name match the embedded resource's base name.</li></ul></details></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">View source ↗</a></div>
+      <p><a href="../#display">API</a> · <a href="../../display/">Format and export</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView">Source</a></p><p>Specify a resource for field and enum labels and validation messages on this type or assembly.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureDisplayResourceAttribute</code></pre><details><summary>Parameters</summary><ul><li><code>resourceType</code> · Type whose namespace and type name match the embedded resource's base name.</li></ul></details><div class="api-use" id="use-resource"><p><strong>Audit translated labels</strong></p><p>Use a literal for a fixed name or a provider for computed text. Resources support translation checks across a definition. Parent language fallback at display time can conceal a missing translation.</p><p><strong>Example</strong> · Apply [StructureDisplayResource(typeof(Labels))] and override one name with [StructureDisplayResourceKey("Total")]. Call GetMissingTranslations(uiCulture) and inspect each ResourceType and Key. Use GetString for display. Preserve provider methods when trimming.</p><p><a href="../../display/#language">Guide · Audit translated labels</a> · <a href="../../api/structuredisplaynameattribute/">StructureDisplayNameAttribute</a> · <a href="../../api/structuredisplayresourcekeyattribute/">StructureDisplayResourceKeyAttribute</a> · <a href="../../api/structureresourcekey/">StructureResourceKey</a> · <a href="../../api/structureschema-1/#member-getmissingtranslations">StructureSchema&lt;T&gt;</a></p><p><a href="#member-keypattern">KeyPattern</a> · <a href="#member-resourcetype">ResourceType</a> · <a href="#member-structuredisplayresourceattribute">StructureDisplayResourceAttribute</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Display.cs#L31">Source · Definitions.Display.cs · L31</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Metadata.cs#L131">Executed sample line · Metadata.cs · L131</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Model.cs#L6">Sample reference · Model.cs · L6</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayDefaults.cs#L10">Related test · DisplayDefaults.cs · L10</a></p><p>Base types · <code>Attribute</code></p><h2 id="member-keypattern">KeyPattern</h2><section class="api-entry" id="member-keypattern-dd4cf7b28b"><pre class="api-signature"><code>string KeyPattern { get; init; }</code></pre><p>Build a label key using {Type}, {Member}, {Id} and {Namespace}. The default is {Type}_{Member}.</p><p><a href="#use-resource">When and how · Audit translated labels</a> · <a href="../../display/#language">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Display.cs#L36">Source · Definitions.Display.cs · L36</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Metadata.cs#L132">Executed sample line · Metadata.cs · L132</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Metadata.cs#L12">Sample reference · Metadata.cs · L12</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayDefaults.cs#L10">Related test · DisplayDefaults.cs · L10</a></p></section><h2 id="member-resourcetype">ResourceType</h2><section class="api-entry" id="member-resourcetype-f082e7bbaf"><pre class="api-signature"><code>Type ResourceType { get; }</code></pre><p>Resource type used for labels and validation messages.</p><p><a href="#use-resource">When and how · Audit translated labels</a> · <a href="../../display/#language">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Display.cs#L34">Source · Definitions.Display.cs · L34</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Metadata.cs#L131">Executed sample line · Metadata.cs · L131</a></p></section><h2 id="member-structuredisplayresourceattribute">StructureDisplayResourceAttribute</h2><section class="api-entry" id="member-structuredisplayresourceattribute-35ed946afc"><pre class="api-signature"><code>StructureDisplayResourceAttribute(Type resourceType)</code></pre><p>Specify a resource for field and enum labels and validation messages on this type or assembly.</p><details><summary>Parameters</summary><ul><li><code>resourceType</code> · Type whose namespace and type name match the embedded resource's base name.</li></ul></details><p><a href="#use-resource">When and how · Audit translated labels</a> · <a href="../../display/#language">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Display.cs#L31">Source · Definitions.Display.cs · L31</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Model.cs#L6">Sample reference · Model.cs · L6</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayDefaults.cs#L10">Related test · DisplayDefaults.cs · L10</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="StructureSelectionError · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../../#demo" >Tutorial</a>
-      <a href="../../concepts/" >Guide</a>
+      <a href="../../overview/" >Guide</a>
       <a href="../../api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../../#demo">Tutorial</a>
-        <a href="../../concepts/" >Schema and data</a>
-        <a href="../../selection/" >Select and read</a>
-        <a href="../../comparison/" >Compare</a>
-        <a href="../../display/" >Display and export</a>
-        <a href="../../editing/" >Validate and edit</a>
-        <a href="../../guide/" >Install and run</a>
-        <a href="../../adoption/" >Evaluate the fit</a>
-        <a href="../../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../../overview/" >Choose packages</a>
+          <a href="../../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../../core/" >Core</a>
+          <a href="../../concepts/" class="topic">Schema and data</a>
+          <a href="../../selection/" class="topic">Select and read</a>
+          <a href="../../comparison/" class="topic">Compare</a>
+          <a href="../../display/" class="topic">Display and export</a>
+          <a href="../../validation/" >Validation</a>
+          <a href="../../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../../ui/" >Compare UI options</a>
+          <a href="../../blazor/" >Blazor</a>
+          <a href="../../wpf/" >WPF</a>
+          <a href="../../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../../examples/" >Examples</a>
+          <a href="../../performance/" >Performance</a>
+          <a href="../../adoption/" >Evaluate the fit</a>
+          <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>StructureSelectionError</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">Source</a></p><p>A problem preventing restoration of a saved selection.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>record StructureSelectionError</code></pre><details><summary>Parameters</summary><ul><li><code>SelectionIndex</code> · Zero-based index of the saved selector, or null for a problem affecting the entire selection.</li><li><code>SchemaId</code> · Schema ID of the original field, or null if unknown.</li><li><code>FieldId</code> · Original field ID, or null if unknown.</li><li><code>Message</code> · A human-readable description. Use identifiers for programmatic matching.</li></ul></details><p>Base types · <code>IEquatable&lt;StructureSelectionError&gt;</code></p><h2 id="member-fieldid">FieldId</h2><section class="api-entry" id="member-fieldid-cc49168143"><pre class="api-signature"><code>string? FieldId { get; init; }</code></pre><p>Original field ID, or null if unknown.</p></section><h2 id="member-message">Message</h2><section class="api-entry" id="member-message-5105284e6c"><pre class="api-signature"><code>string Message { get; init; }</code></pre><p>A human-readable description. Use identifiers for programmatic matching.</p></section><h2 id="member-schemaid">SchemaId</h2><section class="api-entry" id="member-schemaid-dff89e1b6d"><pre class="api-signature"><code>string? SchemaId { get; init; }</code></pre><p>Schema ID of the original field, or null if unknown.</p></section><h2 id="member-selectionindex">SelectionIndex</h2><section class="api-entry" id="member-selectionindex-2e6d04aea5"><pre class="api-signature"><code>int? SelectionIndex { get; init; }</code></pre><p>Zero-based index of the saved selector, or null for a problem affecting the entire selection.</p></section><h2 id="member-structureselectionerror">StructureSelectionError</h2><section class="api-entry" id="member-structureselectionerror-c4715b9405"><pre class="api-signature"><code>StructureSelectionError(int? SelectionIndex, string? SchemaId, string? FieldId, string Message)</code></pre><p>A problem preventing restoration of a saved selection.</p><details><summary>Parameters</summary><ul><li><code>SelectionIndex</code> · Zero-based index of the saved selector, or null for a problem affecting the entire selection.</li><li><code>SchemaId</code> · Schema ID of the original field, or null if unknown.</li><li><code>FieldId</code> · Original field ID, or null if unknown.</li><li><code>Message</code> · A human-readable description. Use identifiers for programmatic matching.</li></ul></details></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">View source ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView">Source</a></p><p>A problem preventing restoration of a saved selection.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>record StructureSelectionError</code></pre><details><summary>Parameters</summary><ul><li><code>SelectionIndex</code> · Zero-based index of the saved selector, or null for a problem affecting the entire selection.</li><li><code>SchemaId</code> · Schema ID of the original field, or null if unknown.</li><li><code>FieldId</code> · Original field ID, or null if unknown.</li><li><code>Message</code> · A human-readable description. Use identifiers for programmatic matching.</li></ul></details><div class="api-use" id="use-profile"><p><strong>Reopen a saved choice</strong></p><p>Save selectors to repeat a request on new snapshots. A failed restore returns no partial selection. Rebuild Where predicates in application code because SaveSelection cannot serialize them.</p><p><strong>Example</strong> · Pass selected.SaveSelection() to the full schema's RestoreSelection. Catch StructureSelectionRestoreException and list Errors in order. Use SelectionIndex to reopen the affected choice, or show a global error for null. Keep the previous settings on failure.</p><p><a href="../../migration/#restore">Guide · Reopen a saved choice</a> · <a href="../../api/structureschema-1/#member-saveselection">StructureSchema&lt;T&gt;</a> · <a href="../../api/structureselectionrestoreexception/">StructureSelectionRestoreException</a></p><p><a href="#member-fieldid">FieldId</a> · <a href="#member-message">Message</a> · <a href="#member-schemaid">SchemaId</a> · <a href="#member-selectionindex">SelectionIndex</a> · <a href="#member-structureselectionerror">StructureSelectionError</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.cs#L256">Source · Definitions.cs · L256</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Audit.cs#L125">Executed sample line · Audit.cs · L125</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Audit.cs#L124">Sample reference · Audit.cs · L124</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/MovingField.cs#L40">Related test · MovingField.cs · L40</a></p><p>Base types · <code>IEquatable&lt;StructureSelectionError&gt;</code></p><h2 id="member-fieldid">FieldId</h2><section class="api-entry" id="member-fieldid-cc49168143"><pre class="api-signature"><code>string? FieldId { get; init; }</code></pre><p>Original field ID, or null if unknown.</p><p><a href="#use-profile">When and how · Reopen a saved choice</a> · <a href="../../migration/#restore">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.cs#L256">Source · Definitions.cs · L256</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Audit.cs#L125">Executed sample line · Audit.cs · L125</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/MovingField.cs#L40">Related test · MovingField.cs · L40</a></p></section><h2 id="member-message">Message</h2><section class="api-entry" id="member-message-5105284e6c"><pre class="api-signature"><code>string Message { get; init; }</code></pre><p>A human-readable description. Use identifiers for programmatic matching.</p><p><a href="#use-profile">When and how · Reopen a saved choice</a> · <a href="../../migration/#restore">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.cs#L256">Source · Definitions.cs · L256</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Catalog.cs#L73">Executed sample line · Catalog.cs · L73</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Audit.cs#L126">Sample reference · Audit.cs · L126</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/Program.cs#L310">Related test · Program.cs · L310</a></p></section><h2 id="member-schemaid">SchemaId</h2><section class="api-entry" id="member-schemaid-dff89e1b6d"><pre class="api-signature"><code>string? SchemaId { get; init; }</code></pre><p>Schema ID of the original field, or null if unknown.</p><p><a href="#use-profile">When and how · Reopen a saved choice</a> · <a href="../../migration/#restore">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.cs#L256">Source · Definitions.cs · L256</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Audit.cs#L125">Executed sample line · Audit.cs · L125</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/Program.cs#L310">Related test · Program.cs · L310</a></p></section><h2 id="member-selectionindex">SelectionIndex</h2><section class="api-entry" id="member-selectionindex-2e6d04aea5"><pre class="api-signature"><code>int? SelectionIndex { get; init; }</code></pre><p>Zero-based index of the saved selector, or null for a problem affecting the entire selection.</p><p><a href="#use-profile">When and how · Reopen a saved choice</a> · <a href="../../migration/#restore">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.cs#L256">Source · Definitions.cs · L256</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Audit.cs#L125">Executed sample line · Audit.cs · L125</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/OrderWeights.cs#L48">Related test · OrderWeights.cs · L48</a></p></section><h2 id="member-structureselectionerror">StructureSelectionError</h2><section class="api-entry" id="member-structureselectionerror-c4715b9405"><pre class="api-signature"><code>StructureSelectionError(int? SelectionIndex, string? SchemaId, string? FieldId, string Message)</code></pre><p>A problem preventing restoration of a saved selection.</p><details><summary>Parameters</summary><ul><li><code>SelectionIndex</code> · Zero-based index of the saved selector, or null for a problem affecting the entire selection.</li><li><code>SchemaId</code> · Schema ID of the original field, or null if unknown.</li><li><code>FieldId</code> · Original field ID, or null if unknown.</li><li><code>Message</code> · A human-readable description. Use identifiers for programmatic matching.</li></ul></details><p><a href="#use-profile">When and how · Reopen a saved choice</a> · <a href="../../migration/#restore">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.cs#L256">Source · Definitions.cs · L256</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Catalog.cs#L51">Executed sample line · Catalog.cs · L51</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="c5e0a2b90c72cae9">
+<html lang="ja" data-version="next" data-base="../../../" data-search="3b7beebfffc41cd2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="StructureDisplayChange · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
 <link rel="icon" href="../../../assets/mark.svg">
 <link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="メイン">
       <a href="../../../ja/#demo" >チュートリアル</a>
-      <a href="../../../ja/concepts/" >ガイド</a>
+      <a href="../../../ja/overview/" >ガイド</a>
       <a href="../../../ja/api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="ドキュメント">
       <details open><summary>ガイド</summary>
       <a href="../../../ja/#demo">チュートリアル</a>
-        <a href="../../../ja/concepts/" >スキーマとデータ</a>
-        <a href="../../../ja/selection/" >選択と読み取り</a>
-        <a href="../../../ja/comparison/" >比較</a>
-        <a href="../../../ja/display/" >表示と出力</a>
-        <a href="../../../ja/editing/" >検証と編集</a>
-        <a href="../../../ja/guide/" >導入と実行</a>
-        <a href="../../../ja/adoption/" >採用の判断</a>
-        <a href="../../../ja/migration/" >移行</a>
+        <strong>はじめに</strong>
+          <a href="../../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../../ja/core/" >Core</a>
+          <a href="../../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../../ja/comparison/" class="topic">比較</a>
+          <a href="../../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../../ja/validation/" >Validation</a>
+          <a href="../../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../../ja/ui/" >UI の選び方</a>
+          <a href="../../../ja/blazor/" >Blazor</a>
+          <a href="../../../ja/wpf/" >WPF</a>
+          <a href="../../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../../ja/examples/" >目的別の実行例</a>
+          <a href="../../../ja/performance/" >性能とメモリ</a>
+          <a href="../../../ja/adoption/" >採用の判断</a>
+          <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureDisplayChange</h1>
-      <p><a href="../#display">API</a> · <a href="../../display/">表示を変えて出力する</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">ソース</a></p><p>比較で検出した一つの変更と左右の表示項目の対応です。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureDisplayChange</code></pre><h2 id="member-after">After</h2><section class="api-entry" id="member-after-4d4aae5951"><pre class="api-signature"><code><a href="../structuredisplaynode/">StructureDisplayNode</a>? After { get; }</code></pre><p>変更箇所を直接表す変更後の表示項目です。削除や非表示などで該当しない場合は null です。</p></section><h2 id="member-before">Before</h2><section class="api-entry" id="member-before-9f5268b0ae"><pre class="api-signature"><code><a href="../structuredisplaynode/">StructureDisplayNode</a>? Before { get; }</code></pre><p>変更箇所を直接表す変更前の表示項目です。追加や非表示などで該当しない場合は null です。</p></section><h2 id="member-change">Change</h2><section class="api-entry" id="member-change-bfd743f6e7"><pre class="api-signature"><code><a href="../structurechange/">StructureChange</a> Change { get; }</code></pre><p>元の比較結果に含まれる変更です。非表示の値を含む場合があります。</p></section><h2 id="member-visibility">Visibility</h2><section class="api-entry" id="member-visibility-0971fcee34"><pre class="api-signature"><code><a href="../structurechangevisibility/">StructureChangeVisibility</a> Visibility { get; }</code></pre><p>この変更の表示状態です。項目自体が残っても並べ替えが見えない場合があります。</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">原稿・ソース ↗</a></div>
+      <p><a href="../#display">API</a> · <a href="../../display/">表示を変えて出力する</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView">ソース</a></p><p>比較で検出した一つの変更と左右の表示項目の対応です。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureDisplayChange</code></pre><div class="api-use" id="use-visibility"><p><strong>画面に出ない差分を数える</strong></p><p>ForDisplay は差分を保持します。非表示、一部表示のほか、平坦化で直接対応する行がない場合があります。元の差分を読むと隠したデータも取得できます。</p><p><strong>操作例</strong> · 2 件の差分の一方を HiddenPaths で隠し、result.ForDisplay(style) の ChangeCount と HiddenChangeCount を確認します。結果は 2 と 1 です。前後でスタイルを分ける場合も DifferencesOnly は一致させます。</p><p><a href="../../display/#visibility">ガイド · 画面に出ない差分を数える</a> · <a href="../../api/structurechangevisibility/">StructureChangeVisibility</a> · <a href="../../api/structurecomparison/#member-fordisplay">StructureComparison</a> · <a href="../../api/structuredisplaycomparison/">StructureDisplayComparison</a> · <a href="../../api/structurestyle/#member-differencesonly">StructureStyle</a></p><p><a href="#member-after">After</a> · <a href="#member-before">Before</a> · <a href="#member-change">Change</a> · <a href="#member-visibility">Visibility</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDisplayComparison.cs#L17">定義 · StructureDisplayComparison.cs · L17</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/CoreTour.cs#L215">実行した例の行 · CoreTour.cs · L215</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Review.cs#L147">使用例 · Review.cs · L147</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayChanges.cs#L13">関連テスト · DisplayChanges.cs · L13</a></p><h2 id="member-after">After</h2><section class="api-entry" id="member-after-4d4aae5951"><pre class="api-signature"><code><a href="../structuredisplaynode/">StructureDisplayNode</a>? After { get; }</code></pre><p>変更箇所を直接表す変更後の表示項目です。削除や非表示などで該当しない場合は null です。</p><p><a href="#use-visibility">使い分けと操作例 · 画面に出ない差分を数える</a> · <a href="../../display/#visibility">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDisplayComparison.cs#L38">定義 · StructureDisplayComparison.cs · L38</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Review.cs#L157">実行した例の行 · Review.cs · L157</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/Program.cs#L48">使用例 · Program.cs · L48</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayChanges.cs#L15">関連テスト · DisplayChanges.cs · L15</a></p></section><h2 id="member-before">Before</h2><section class="api-entry" id="member-before-9f5268b0ae"><pre class="api-signature"><code><a href="../structuredisplaynode/">StructureDisplayNode</a>? Before { get; }</code></pre><p>変更箇所を直接表す変更前の表示項目です。追加や非表示などで該当しない場合は null です。</p><p><a href="#use-visibility">使い分けと操作例 · 画面に出ない差分を数える</a> · <a href="../../display/#visibility">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDisplayComparison.cs#L36">定義 · StructureDisplayComparison.cs · L36</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Review.cs#L159">実行した例の行 · Review.cs · L159</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/Program.cs#L48">使用例 · Program.cs · L48</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayChanges.cs#L14">関連テスト · DisplayChanges.cs · L14</a></p></section><h2 id="member-change">Change</h2><section class="api-entry" id="member-change-bfd743f6e7"><pre class="api-signature"><code><a href="../structurechange/">StructureChange</a> Change { get; }</code></pre><p>元の比較結果に含まれる変更です。非表示の値を含む場合があります。</p><p><a href="#use-visibility">使い分けと操作例 · 画面に出ない差分を数える</a> · <a href="../../display/#visibility">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDisplayComparison.cs#L32">定義 · StructureDisplayComparison.cs · L32</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/CoreTour.cs#L218">実行した例の行 · CoreTour.cs · L218</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/Program.cs#L49">使用例 · Program.cs · L49</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayChanges.cs#L13">関連テスト · DisplayChanges.cs · L13</a></p></section><h2 id="member-visibility">Visibility</h2><section class="api-entry" id="member-visibility-0971fcee34"><pre class="api-signature"><code><a href="../structurechangevisibility/">StructureChangeVisibility</a> Visibility { get; }</code></pre><p>この変更の表示状態です。項目自体が残っても並べ替えが見えない場合があります。</p><p><a href="#use-visibility">使い分けと操作例 · 画面に出ない差分を数える</a> · <a href="../../display/#visibility">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDisplayComparison.cs#L34">定義 · StructureDisplayComparison.cs · L34</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/CoreTour.cs#L215">実行した例の行 · CoreTour.cs · L215</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/Program.cs#L47">使用例 · Program.cs · L47</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayChanges.cs#L19">関連テスト · DisplayChanges.cs · L19</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

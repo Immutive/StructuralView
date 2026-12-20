@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPF でフォームと表を作る · StructuralView</title>
+<meta name="description" content="WPF でフォームと表を作る · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/overview/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../wpf/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <strong>はじめに</strong>
+          <a href="../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../ja/core/" >Core</a>
+          <a href="../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../ja/comparison/" class="topic">比較</a>
+          <a href="../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../ja/validation/" >Validation</a>
+          <a href="../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../ja/ui/" >UI の選び方</a>
+          <a href="../../ja/blazor/" >Blazor</a>
+          <a href="../../ja/wpf/" aria-current="page">WPF</a>
+          <a href="../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../ja/examples/" >目的別の実行例</a>
+          <a href="../../ja/performance/" >性能とメモリ</a>
+          <a href="../../ja/adoption/" >採用の判断</a>
+          <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>WPF でフォームと表を作る</h1>
+      <p><code>Immutive.StructuralView.Wpf</code> は、<a href="../editing/">Editing</a> のセッションから WPF の <code>UserControl</code> と <code>DataGrid</code> を作ります。オブジェクト全体を入力するならフォーム、行を見比べたり範囲を貼り付けたりするなら表を使います。両方に同じセッションを渡すと、入力、エラー、元の値を共有でき、画面ごとに書き換え可能なビューモデルを用意する手間が省けます。</p>
+<h2 id="screen">一つの入力を二つの画面で確認する</h2>
+<p>フォームで Pen の数量を <strong>3 から 9</strong> に、Paper の数量を <strong>5 から 0</strong> に変えます。下の WPF 画面は入力後の下書きです。元のカートの数量は 3 と 5 のままです。</p>
+<p><img alt="WPF のフォームと表。Pen は変更後の 9、Paper は 0 に感嘆符が付き、1 から 99 の入力を促すメッセージが出ている。" src="../../assets/wpf.png"/></p>
+<p>Paper の横の <strong>Restore（保存値に戻す）</strong> を押すと、フォームと表の両方で 5 に戻り、エラーが消えます。Pen は 9 のままです。Windows で再現するには、<a href="https://github.com/Immutive/StructuralView/archive/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa.zip">この版のソース</a>を展開し、<code>global.json</code> の SDK と .NET 10 デスクトップ ランタイムを用意します。リポジトリのルートから<a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop">デスクトップの実行例</a>を起動してください。</p>
+<pre><code class="language-sh">dotnet run --project website/ui/Desktop -- --wpf
+</code></pre>
+<p><code>session.Problems</code> の範囲エラーを <a href="../api/wpf-structuregrid/#member-tryreveal"><code>grid.TryReveal(issue)</code></a> に渡すと、必要なら詳細も開きます。表の抽出対象外なら <a href="../api/wpf-structureeditor/#member-tryreveal"><code>editor.TryReveal(issue)</code></a> を試します。修正済み、非表示、無効の項目などでは <code>false</code> が返ります。移動先のない診断や全体のエラーには、閲覧権限を考慮した要約を用意します。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/wpf-structureeditor/#use-wpf-reveal">WPF の問題箇所を開く · StructureEditor</a></details><h2 id="start">ウィンドウにフォームと表を置く</h2>
+<p><code>net10.0-windows</code> を対象に <code>UseWPF</code> を有効にし、UI プロジェクトから <code>Immutive.StructuralView.Wpf</code> を参照します。モデルを別プロジェクトに置く場合は、そこで Editing を参照し、Core の生成器を使います。上の実行例は比較のため両方の Windows UI を参照します。自分のアプリには<a href="../guide/#packages">使用する UI だけを追加</a>できます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">System.Collections.Immutable</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">System.ComponentModel.DataAnnotations</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Immutive.StructuralView</span><span class="p">;</span>
+
+<span class="na">[GenerateStructureSchema("cart"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Cart</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">Express</span><span class="p">,</span><span class="w"> </span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Items</span><span class="p">);</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
+<span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span>
+<span class="w">    </span><span class="na">[property: Range(1, 99, ErrorMessage = "Enter 1 to 99.")]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Quantity</span><span class="p">);</span></code></pre>
+<p><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/WpfDemo.cs">WpfDemo.cs</a> では <code>Immutive.StructuralView.Wpf</code> をインポートし、<code>using W = System.Windows.Controls;</code> と宣言します。<a href="../api/wpf-structureeditor/#member-create">フォーム</a>はセッションの全項目をたどり、<a href="../api/wpf-structuregrid/#member-create">表</a>は型付きで指定した繰り返しを行にします。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">cart</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Cart</span><span class="p">(</span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Pen"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Paper"</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cart</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">cart</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cart</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="n">Source</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">editor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureEditor</span><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">session</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">);</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">panel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">W</span><span class="p">.</span><span class="n">DockPanel</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Background</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="n">Windows</span><span class="p">.</span><span class="n">Media</span><span class="p">.</span><span class="n">Brushes</span><span class="p">.</span><span class="n">White</span><span class="w"> </span><span class="p">};</span>
+<span class="n">grid</span><span class="p">.</span><span class="n">Height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="n">W</span><span class="p">.</span><span class="n">DockPanel</span><span class="p">.</span><span class="nf">SetDock</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span><span class="w"> </span><span class="n">W</span><span class="p">.</span><span class="n">Dock</span><span class="p">.</span><span class="n">Bottom</span><span class="p">);</span>
+<span class="n">panel</span><span class="p">.</span><span class="n">Children</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">grid</span><span class="p">);</span>
+<span class="n">panel</span><span class="p">.</span><span class="n">Children</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">editor</span><span class="p">);</span></code></pre>
+<p><code>using</code> の有効範囲内で <code>window.Content = panel</code> を設定し、<code>window.ShowDialog()</code> を呼びます。表を下端に固定し、残りの領域をフォームが使います。既存の XAML に組み込むなら、それぞれを <code>ContentControl</code> に入れ、ウィンドウを閉じるまで保持します。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/wpf-structureeditor/#use-wpf-form">WPF フォームの接続 · StructureEditor</a></details><h2 id="layout">配置、入力部品、メッセージを調整する</h2>
+<ul>
+<li>フォームはグループと行の見出しを付けて項目を縦に並べ、スクロールできます。null を許さない <code>bool</code> の <code>Express</code> はチェックボックス、<code>Quantity</code> はテキスト欄です。行キー <code>Id</code>、計算項目、入力変換に対応しない型は読み取り専用です。</li>
+<li>一項目を選択式にする場合、<code>access</code> で自動生成の欄を隠し、<a href="../editing/#permissions">独自の WPF 部品を同じ下書きにつなぎます</a>。例として、選んだ数量を <code>session.Fields.Items.ByKey(1).Quantity.Set(6)</code> で反映し、<code>session.Changed</code> で部品を更新します。生成時に項目ごとのテンプレートを渡す機能はありません。</li>
+<li><a href="../api/editing-editaccess/"><code>EditAccess</code></a> で <code>ReadOnly</code>、<code>Disabled</code>、<code>Hidden</code> を使い分けます。コピー禁止には <code>AllowCopy: false</code> も指定します。各画面に必要な制限を設定し、外部で条件を変えたら <code>session.Refresh()</code> を呼びます。親の制限も適用されます。</li>
+<li>入力の変換は <code>culture</code>、UI の言語は <code>language</code>、<code>EditorLabels.Copy</code> などの文言の上書きは <code>labels</code> で指定します。範囲エラーはこのモデルで英語に固定しています。翻訳するには<a href="../validation/#messages">検証のリソース</a>を使います。</li>
+</ul>
+<p>範囲外の数値は検証エラーになります。<code>x</code> のように変換できない入力は訂正用に保持され、<code>session.HasInvalidInput</code> が true になります。<code>session.Problems</code> と併せて確認してください。WPF では自動化用のヘルプテキストやセルのツールチップにも診断が反映されます。</p>
+<h2 id="views">表示する行を選ぶ、詳細を開く</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>生成メソッド</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通常の行を表示</td>
+<td><a href="../api/wpf-structuregrid/#member-create"><code>Create</code></a></td>
+<td>下書きの格納順に並ぶ</td>
+</tr>
+<tr>
+<td>複数項目のグループを一つのセルに表示</td>
+<td><a href="../api/wpf-structuregrid/#member-createwithgroups"><code>CreateWithGroups</code></a></td>
+<td>行直下のグループごとに指定した要約列ができる</td>
+</tr>
+<tr>
+<td>行を抽出、整列、グループ分け</td>
+<td><a href="../api/wpf-structuregrid/#member-createview"><code>CreateView</code></a></td>
+<td>行の条件と要約列を一緒に指定できる。要約列がなければ <code>[]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>正の数量だけを別の表に出すには、次の <code>filtered</code> を別の表示領域に置きます。WPF の列見出しによるソートは無効です。次の条件で並べ替えた後、最初に現れた見出しの順に行をまとめます。下書きの格納順は変わりません。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">Items</span><span class="p">,</span>
+<span class="w">    </span><span class="n">orderBy</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">    </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="k">group</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"Bulk"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Standard"</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">filtered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">CreateView</span><span class="p">(</span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="n">rows</span><span class="p">);</span></code></pre>
+<p>9 と 0 のときに見えるのは Bulk の Pen だけです。Paper のエラーはセッションに残ります。<a href="#clipboard">6 と 4 を貼り付ける</a>と、両方の行が表示されます。変更後は条件が再評価されます。Windows の表は全体を処理し、ページ分割機能はありません。大量のデータを扱う場合は UI スレッドでの処理時間を確認してください。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/wpf-structuregrid/#use-wpf-grid">WPF の表の作成方法 · StructureGrid</a></details><h3 id="groups">住所を一つの列にまとめる</h3>
+<p>別の<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/Addresses.cs">住所の例</a>では、詳細で拠点を読めますが、コピーを許可するのは市区だけです。権限の指定には <code>Immutive.StructuralView.Editing</code> をインポートします。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("orders"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Orders</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Rows</span><span class="p">);</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Order</span><span class="p">([</span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="n">StructureSchemaKey</span><span class="p">]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="n">Address</span><span class="w"> </span><span class="n">ShipTo</span><span class="p">);</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Address</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">City</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Site</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Orders</span><span class="p">([</span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="s">"Tokyo"</span><span class="p">,</span><span class="w"> </span><span class="s">"HQ"</span><span class="p">))]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Orders</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">orders</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Orders</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Rows</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">ShipTo</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">column</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">GroupColumn</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Source</span><span class="p">,</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">City</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="nf">text</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Site</span><span class="p">)</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" · "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">""</span><span class="p">));</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">siteId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">FieldId</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Site</span><span class="p">);</span>
+<span class="n">EditAccess</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">EditMember</span><span class="w"> </span><span class="n">member</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">member</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">siteId</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><span class="p">.</span><span class="n">ReadOnly</span><span class="p">,</span><span class="w"> </span><span class="n">AllowCopy</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">)</span>
+<span class="w">    </span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><span class="p">.</span><span class="n">Editable</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">wpf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Immutive</span><span class="p">.</span><span class="n">StructuralView</span><span class="p">.</span><span class="n">Wpf</span><span class="p">.</span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">CreateWithGroups</span><span class="p">(</span>
+<span class="w">    </span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="n">Source</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">column</span><span class="p">],</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span></code></pre>
+<p>セルの要約は <strong>Tokyo</strong> です。HQ はコピー禁止なので、要約関数には <code>null</code> が渡ります。制限を守るため、渡された <code>text</code> 関数から値を取得します。このモデルで要約列の指定を省くと <code>NotSupportedException</code> が発生します。</p>
+<p>セルを選んで Enter、クリック、または <a href="../api/wpf-structuregrid/#member-opencurrentgroup"><code>wpf.OpenCurrentGroup()</code></a> で別ウィンドウの詳細を開きます。返されたエディターは表が管理します。通常のセルでは <code>null</code> が返ります。詳細には開いてからの変更件数が出ます。閉じても共有中の下書きは残ります。</p>
+<p>繰り返しが入れ子の場合は、<strong>親セルの中</strong>に子表を開きます。親の行を特定できるように、生成時には外側の繰り返しを指定します。Enter で開き、セルの入力を終えてから Esc で親に戻ります。表ごとに選択範囲を持ちます。</p>
+<h2 id="clipboard">コピー、貼り付け、メニューの追加</h2>
+<p>セルの入力を終え、先頭行の Quantity を選びます。上の画面で <a href="../api/wpf-structuregrid/#member-copyselection"><code>grid.CopySelection()</code></a> は <code>"9"</code> を返します。選択が飛び飛びだったり、コピーできない項目があったりすると <code>null</code> です。<a href="../api/wpf-structuregrid/#member-pasteselection"><code>grid.PasteSelection("6\r\n4")</code></a> は左上から 2 行分を一度だけ反映し、<code>Applied</code> を返します。キーや要約列を含む場合、表をはみ出す場合、検証に失敗する場合は全体が拒否されます。<a href="../api/editing-pasteresult/"><code>PasteResult</code></a> を確認してから結果を表示します。</p>
+<p>Ctrl+C と Ctrl+V はシステムのクリップボードを使います。選択範囲外を右クリックすると、そこが新しい選択の起点になります。WPF の <code>ContextMenu</code> にある Copy、Paste、SelectAll に、下書き全体を戻す操作を追加できます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">reset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">W</span><span class="p">.</span><span class="n">MenuItem</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Header</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Reset cart"</span><span class="w"> </span><span class="p">};</span>
+<span class="n">reset</span><span class="p">.</span><span class="n">Click</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">Revert</span><span class="p">();</span>
+<span class="n">grid</span><span class="p">.</span><span class="n">ContextMenu</span><span class="o">!</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">reset</span><span class="p">);</span></code></pre>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/wpf-structuregrid/#use-wpf-paste">WPF の範囲を転記 · StructureGrid</a></details><h2 id="lifetime">ウィンドウを閉じるまで購読を保つ</h2>
+<p>生成、変更、破棄を同じ UI スレッドで行い、バックグラウンドからの更新には <code>Dispatcher.InvokeAsync</code> を使います。モードレスの場合は <code>Closed</code> で自分のイベント購読を解除し、<a href="../api/wpf-structureeditor/#member-dispose"><code>editor.Dispose()</code></a> と <a href="../api/wpf-structuregrid/#member-dispose"><code>grid.Dispose()</code></a> を呼びます。<code>Show()</code> の直後に <code>using</code> の範囲を抜けると、表示中に購読が外れてしまいます。</p>
+<p>この例はメモリ上で編集します。入力を終えて権限を確認し、<a href="../editing/#commit">Editing で候補を保存する</a>処理はアプリ側で用意します。<a href="../ui/">UI パッケージの比較</a>と<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/DesktopPlayground/Program.cs">両方の Windows UI を同時に表示する例</a>も参照してください。</p><details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/wpf-structureeditor/#use-wpf-dispose">WPF の画面を解放 · StructureEditor</a></details>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/blazor/">← Blazor</a>
+        <a rel="next" href="../../ja/winforms/">WinForms →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/wpf.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#screen">一つの入力を二つの画面で確認する</a><a href="#start">ウィンドウにフォームと表を置く</a><a href="#layout">配置、入力部品、メッセージを調整する</a><a href="#views">表示する行を選ぶ、詳細を開く</a><a href="#clipboard">コピー、貼り付け、メニューの追加</a><a href="#lifetime">ウィンドウを閉じるまで購読を保つ</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

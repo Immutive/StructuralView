@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="RowChange&lt;K&gt; · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../../#demo" >Tutorial</a>
-      <a href="../../concepts/" >Guide</a>
+      <a href="../../overview/" >Guide</a>
       <a href="../../api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../../#demo">Tutorial</a>
-        <a href="../../concepts/" >Schema and data</a>
-        <a href="../../selection/" >Select and read</a>
-        <a href="../../comparison/" >Compare</a>
-        <a href="../../display/" >Display and export</a>
-        <a href="../../editing/" >Validate and edit</a>
-        <a href="../../guide/" >Install and run</a>
-        <a href="../../adoption/" >Evaluate the fit</a>
-        <a href="../../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../../overview/" >Choose packages</a>
+          <a href="../../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../../core/" >Core</a>
+          <a href="../../concepts/" class="topic">Schema and data</a>
+          <a href="../../selection/" class="topic">Select and read</a>
+          <a href="../../comparison/" class="topic">Compare</a>
+          <a href="../../display/" class="topic">Display and export</a>
+          <a href="../../validation/" >Validation</a>
+          <a href="../../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../../ui/" >Compare UI options</a>
+          <a href="../../blazor/" >Blazor</a>
+          <a href="../../wpf/" >WPF</a>
+          <a href="../../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../../examples/" >Examples</a>
+          <a href="../../performance/" >Performance</a>
+          <a href="../../adoption/" >Evaluate the fit</a>
+          <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>RowChange&lt;K&gt;</h1>
-      <p><a href="../#Editing">API</a> · <a href="../../editing/">Edit a draft</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView.Editing">Source</a></p><p>A structural change keyed by row, with positions on each side where present.</p><p>NuGet · <code>Immutive.StructuralView.Editing</code><br/>namespace · <code>Immutive.StructuralView.Editing</code></p><pre class="api-signature"><code>record RowChange&lt;K&gt;</code></pre><p>Base types · <code>IEquatable&lt;RowChange&lt;K&gt;&gt;</code></p><h2 id="member-after">After</h2><section class="api-entry" id="member-after-db963801e7"><pre class="api-signature"><code>int? After { get; init; }</code></pre><p>Updated row position, if present.</p></section><h2 id="member-before">Before</h2><section class="api-entry" id="member-before-81b898f802"><pre class="api-signature"><code>int? Before { get; init; }</code></pre><p>Original row position, if present.</p></section><h2 id="member-key">Key</h2><section class="api-entry" id="member-key-fa60b3a771"><pre class="api-signature"><code>K Key { get; init; }</code></pre><p>The model key or, for an unkeyed value, its draft-local row ID.</p></section><h2 id="member-operation">Operation</h2><section class="api-entry" id="member-operation-d5b98cd2f3"><pre class="api-signature"><code><a href="../editing-rowoperation/">RowOperation</a> Operation { get; init; }</code></pre><p>The structural operation on the row.</p></section><h2 id="member-rowchange">RowChange</h2><section class="api-entry" id="member-rowchange-19e356c05d"><pre class="api-signature"><code>RowChange(K Key, <a href="../editing-rowoperation/">RowOperation</a> Operation, int? Before, int? After)</code></pre><p>A structural change keyed by row, with positions on each side where present.</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">View source ↗</a></div>
+      <p><a href="../#Editing">API</a> · <a href="../../editing/">Edit a draft</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing">Source</a></p><p>A structural change keyed by row, with positions on each side where present.</p><p>NuGet · <code>Immutive.StructuralView.Editing</code><br/>namespace · <code>Immutive.StructuralView.Editing</code></p><pre class="api-signature"><code>record RowChange&lt;K&gt;</code></pre><div class="api-use" id="use-row-result"><p><strong>Interpret additions, removals and moves</strong></p><p>A structural result describes a row relative to the baseline. An absent position distinguishes an addition or removal from a move. A draft-local row ID cannot identify the same row in a later session.</p><p><strong>Example</strong> · Removing the first row A produces the equivalent of new RowChange&lt;string&gt;("A", RowOperation.Removed, 0, null) in rows.Changes(). Use After for Added and both positions for Moved. Constructing the record never edits the list.</p><p><a href="../../editing/#nested">Guide · Interpret additions, removals and moves</a> · <a href="../../api/editing-rowoperation/">RowOperation</a></p><p><a href="#member-after">After</a> · <a href="#member-before">Before</a> · <a href="#member-key">Key</a> · <a href="#member-operation">Operation</a> · <a href="#member-rowchange">RowChange</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditVisitor.cs#L43">Source · EditVisitor.cs · L43</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs#L181">Executed sample line · EditTour.cs · L181</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/Program.cs#L399">Related test · Program.cs · L399</a></p><p>Base types · <code>IEquatable&lt;RowChange&lt;K&gt;&gt;</code></p><h2 id="member-after">After</h2><section class="api-entry" id="member-after-db963801e7"><pre class="api-signature"><code>int? After { get; init; }</code></pre><p>Updated row position, if present.</p><p><a href="#use-row-result">When and how · Interpret additions, removals and moves</a> · <a href="../../editing/#nested">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditVisitor.cs#L43">Source · EditVisitor.cs · L43</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs#L181">Executed sample line · EditTour.cs · L181</a></p></section><h2 id="member-before">Before</h2><section class="api-entry" id="member-before-81b898f802"><pre class="api-signature"><code>int? Before { get; init; }</code></pre><p>Original row position, if present.</p><p><a href="#use-row-result">When and how · Interpret additions, removals and moves</a> · <a href="../../editing/#nested">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditVisitor.cs#L43">Source · EditVisitor.cs · L43</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs#L181">Executed sample line · EditTour.cs · L181</a></p></section><h2 id="member-key">Key</h2><section class="api-entry" id="member-key-fa60b3a771"><pre class="api-signature"><code>K Key { get; init; }</code></pre><p>The model key or, for an unkeyed value, its draft-local row ID.</p><p><a href="#use-row-result">When and how · Interpret additions, removals and moves</a> · <a href="../../editing/#nested">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditVisitor.cs#L43">Source · EditVisitor.cs · L43</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs#L181">Executed sample line · EditTour.cs · L181</a></p></section><h2 id="member-operation">Operation</h2><section class="api-entry" id="member-operation-d5b98cd2f3"><pre class="api-signature"><code><a href="../editing-rowoperation/">RowOperation</a> Operation { get; init; }</code></pre><p>The structural operation on the row.</p><p><a href="#use-row-result">When and how · Interpret additions, removals and moves</a> · <a href="../../editing/#nested">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditVisitor.cs#L43">Source · EditVisitor.cs · L43</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs#L181">Executed sample line · EditTour.cs · L181</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/Program.cs#L399">Related test · Program.cs · L399</a></p></section><h2 id="member-rowchange">RowChange</h2><section class="api-entry" id="member-rowchange-19e356c05d"><pre class="api-signature"><code>RowChange(K Key, <a href="../editing-rowoperation/">RowOperation</a> Operation, int? Before, int? After)</code></pre><p>A structural change keyed by row, with positions on each side where present.</p><p><a href="#use-row-result">When and how · Interpret additions, removals and moves</a> · <a href="../../editing/#nested">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditVisitor.cs#L43">Source · EditVisitor.cs · L43</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

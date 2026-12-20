@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Validate and edit · StructuralView</title>
-<meta name="description" content="Validate and edit · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<title>Editing · Edit an immutable model · StructuralView</title>
+<meta name="description" content="Editing · Edit an immutable model · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../#demo" >Tutorial</a>
-      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../overview/" aria-current="page">Guide</a>
       <a href="../api/" >API</a>
     </nav>
     <div class="tools">
@@ -44,25 +44,41 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../#demo">Tutorial</a>
-        <a href="../concepts/" >Schema and data</a>
-        <a href="../selection/" >Select and read</a>
-        <a href="../comparison/" >Compare</a>
-        <a href="../display/" >Display and export</a>
-        <a href="../editing/" aria-current="page">Validate and edit</a>
-        <a href="../guide/" >Install and run</a>
-        <a href="../adoption/" >Evaluate the fit</a>
-        <a href="../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" aria-current="page">Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
-      <h1>Validate and edit</h1>
-      <p>A <strong>draft</strong> holds your changes while the original data stays intact. <strong>Validation</strong> checks whether a value follows the rules on your model. You can also validate an existing value without opening a draft.</p>
-<h2 id="point">Change one coordinate in a draft</h2>
-<p>Start from <a href="../concepts/#inputs">the original list</a>, <code>before</code>. To enable editing, reference <a href="../guide/#packages"><code>Immutive.StructuralView.Editing</code></a> and add <code>[GenerateStructureEdits]</code> above <code>[GenerateStructureSchema("data")]</code> on <a href="../concepts/#model"><code>Data</code></a>.</p>
+      <h1>Editing · Edit an immutable model</h1>
+      <p>Open a <strong>session</strong> on an immutable snapshot. Change a <strong>draft</strong>, keep unfinished text, review the difference and accept a new snapshot only after the application saves it. A console application, your own controls and the optional UI packages can all use this workflow.</p>
+<p>For a single known correction, a C# <code>with</code> expression may suffice. A session becomes useful when several views must agree on the current input, the undo history, which errors block saving and what remains after a rejected save.</p>
+<h2 id="point">Change one coordinate without a UI</h2>
+<p>Reference <a href="../guide/#packages"><code>Immutive.StructuralView.Editing</code></a> in the model project. It brings in <a href="../core/">Core</a>, its generator and <a href="../validation/">Validation</a>. Import <code>Immutive.StructuralView</code>, the model namespace and, for bindings and diagnostics, <code>Immutive.StructuralView.Editing</code>.</p>
+<p>Use <a href="../guide/#packages">matching development sources</a>. Editing is <a href="https://github.com/Immutive/StructuralView/issues/171">under evaluation for v1.0</a>.</p>
+<p>In the <a href="../concepts/#model"><code>Data</code> model</a>, add <a href="../api/generatestructureeditsattribute/"><code>GenerateStructureEdits</code></a> alongside <code>[GenerateStructureSchema("data")]</code>. The <a href="../concepts/#inputs">input</a> <code>before</code> contains A (10, 1) and B (20, 2).</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span>
 <span class="w">    </span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">before</span><span class="p">);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Items</span>
@@ -70,24 +86,54 @@
 <span class="n">x</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">15</span><span class="p">);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">OriginalValue</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">draft</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Value</span><span class="p">;</span></code></pre>
-<p><code>BeginEdit</code> opens an editing session. <code>ByKey("A")</code> finds point A and <code>Set(15)</code> changes its X coordinate in the draft. <strong><code>original</code> is 10 and <code>draft</code> is 15.</strong> The points in <code>before</code> are still A (10, 1) and B (20, 2).</p>
-<p>To inspect both values, <a href="../guide/#app">run the full sample</a> and set a breakpoint at the end of <code>Basic.Edit</code> in <code>website/sample/Basic.cs</code>.</p>
-<p><strong>Development build.</strong> Validation and Editing are <a href="https://github.com/Immutive/StructuralView/issues/171">being tested for v1.0</a>. These examples require more than the released Core 0.4.0 package.</p>
-<h2 id="values">Select the second of two equal values</h2>
-<p>Change only the second 5 in <code>[5, 5]</code> to 6. These values have no IDs, so use a zero-based position.</p>
+<p><strong><code>original</code> is 10 and <code>draft</code> is 15.</strong> The original points remain intact. <code>BeginEdit</code> uses a complete schema. A schema narrowed with <code>Select</code> could omit dependencies and is rejected. The generated <code>Fields</code> bind to the current draft. See <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Basic.cs">Basic.Edit</a> for the complete method. <code>IsChanged</code> tracks a replacement value, while <code>HasChanges</code> covers the session. Setting X back to a value equal to its original under the schema comparer removes the replacement.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add, remove or move elements</td>
+<td><a href="#values">Value lists</a> or <a href="#nested">keyed records</a></td>
+</tr>
+<tr>
+<td>Keep input that cannot yet be parsed</td>
+<td><a href="#input">Input and validation</a></td>
+</tr>
+<tr>
+<td>Review or discard a set of changes</td>
+<td><a href="#history">History and comparison</a></td>
+</tr>
+<tr>
+<td>Save, handle warnings or resolve a conflict</td>
+<td><a href="#commit">Commit</a> and <a href="#external">external updates</a></td>
+</tr>
+<tr>
+<td>Build a custom editor</td>
+<td><a href="#grid">Row views</a>, <a href="#permissions">access and clipboard</a>, <a href="#integrate">notifications</a></td>
+</tr>
+</tbody>
+</table></div>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/editing-editsession-2/#use-session">Keep a draft apart from its baseline · EditSession&lt;T, TFields&gt;</a><a href="../api/generatestructureeditsattribute/#use-edit-model">Choose how to rebuild the model · GenerateStructureEditsAttribute</a></details><h2 id="values">Select the second of two equal values</h2>
+<p>Change only the second 5 in <code>[5, 5]</code> to 6. These values have no IDs, so use a zero-based position. Import <code>System.Collections.Immutable</code> for the list type.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("series"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Series</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Values</span><span class="p">);</span></code></pre>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">series</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Series</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">]);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Series</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">series</span><span class="p">);</span>
 <span class="n">edit</span><span class="p">.</span><span class="nf">EnableHistory</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
 <span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Values</span><span class="p">.</span><span class="nf">ByIndex</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="nf">Set</span><span class="p">(</span><span class="mi">6</span><span class="p">);</span></code></pre>
-<p>Unpack the <a href="../sample.zip?rev=39b4f91665b47e0d">sample project</a> and run <code>dotnet run --project website/sample -- --lists</code> from the extracted folder. The first four lines show the original, draft, Undo and Redo. The last two show the layers in the next example. Both examples are in <code>website/sample/Lists.cs</code>.</p>
+<p>Unpack the <a href="../sample.zip?rev=e409f6774141d430">sample project</a> and run <code>dotnet run --project website/sample -- --lists</code>. The first four lines show the original, draft, Undo and Redo. The last two show the layers below. Both examples are in <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Lists.cs">Lists.cs</a>.</p>
 <p>The original stays <code>[5, 5]</code>. The draft contains <code>[5, 6]</code>. Call <code>edit.Undo()</code> to restore the pair and <code>edit.Redo()</code> to apply the change again.</p>
-<p><code>ByIndex(1)</code> looks up the second item in the draft’s current storage order. An existing binding follows its item when you move it within that draft. Obtain a fresh binding after removal or a successful save. To follow an item across snapshots, give it a stable key as you did for point A.</p>
-<p>For example, swapping the two items in <code>[5, 5]</code> with <code>Move(1, 0)</code> records a move you can undo. Comparing those snapshots by value at each position gives zero differences.</p>
-<p>A list rule runs on the rebuilt candidate. The editor can show the message for a fully visible, copyable list. A hidden or unavailable item can cause a generic notice instead. When hosting a grid alone, provide a summary for <code>session.Problems</code> and apply the same visibility checks.</p>
+<ul>
+<li><code>ByIndex(1)</code> looks up the second item in the draft’s <strong>current storage order</strong>. An existing binding follows its item across moves in that draft. Use <code>Add</code>, <code>RemoveAt</code>, <code>Move</code> and <code>RevertAll</code> to change the list. Obtain new bindings after removal or a successful save.</li>
+<li>Moving one 5 above the other with <code>Move(1, 0)</code> is undoable, even though comparing the snapshots by position yields zero differences. To track a row across snapshots, give it a stable model key.</li>
+<li>A rule on the entire list runs on the rebuilt candidate. Respect access restrictions when reporting a list problem. A grid hosted alone needs an application-provided summary of <code>session.Problems</code>.</li>
+</ul>
 <h2 id="nested">Distinguish two points named A</h2>
-<p>The front and back layers each contain a point named A. Represent a point with a <code>Marker</code> containing its ID and X coordinate.</p>
+<p>The front and back layers each contain a point named A. Identify both the layer and its child.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("drawing"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Drawing</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Layer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Layers</span><span class="p">);</span>
 
@@ -105,15 +151,236 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Drawing</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">drawing</span><span class="p">);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">back</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Layers</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"back"</span><span class="p">);</span>
 <span class="n">back</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">X</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">25</span><span class="p">);</span></code></pre>
-<p>Only the back layer’s X changes from 20 to 25. The front layer retains 10. Both keys identify the point even after you reorder the layers. See <code>website/sample/Lists.cs</code> in the <a href="../sample.zip?rev=39b4f91665b47e0d">runnable project</a> for the check after moving a layer.</p>
-<h2 id="validate">Optional exercise with a validation rule</h2>
+<p>Only the back layer’s X changes from 20 to 25. The front layer retains 10. Both keys still work after a move. Keys must be unique within each parent, non-null and stable. A removed original key remains reserved until commit.</p>
+<p>For a flat example, start a fresh <a href="#point"><code>Data</code> session</a> with <code>var session = Data.StructureSchema.BeginEdit(before);</code> and take <code>var rows = session.Fields.Items;</code>. <a href="../api/editing-editrows-3/"><code>EditRows</code></a> separates changes inside rows from changes to the collection.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="n">rows</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)));</span>
+<span class="n">rows</span><span class="p">.</span><span class="nf">Remove</span><span class="p">(</span><span class="s">"A"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">structural</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="nf">Changes</span><span class="p">();</span>
+<span class="n">rows</span><span class="p">.</span><span class="nf">Revert</span><span class="p">(</span><span class="s">"A"</span><span class="p">);</span>
+<span class="n">rows</span><span class="p">.</span><span class="nf">RevertAll</span><span class="p">();</span></code></pre>
+<p><code>structural</code> records A removed from position 0 and C added at position 1. B retains its relative order. <code>Revert("A")</code> restores A, then <code>RevertAll()</code> resets the list. Read <code>PendingRows()</code> for changed fields and invalid text. Inspect <code>Changes()</code> for additions, removals and moves, with <a href="../api/editing-rowchange-1/">before and after positions</a>. A move uses <code>Move(key, newIndex)</code> on keyed rows.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/editing-editrows-3/#use-rows">Track row changes separately · EditRows&lt;K, T, TFields&gt;</a><a href="../api/editing-rowchange-1/#use-row-result">Interpret additions, removals and moves · RowChange&lt;K&gt;</a></details><h2 id="input">Separate text, typed values and rule violations</h2>
+<p>The next example uses the <a href="../validation/#rules">HourRange</a> model. In addition to bounds on each hour, it declares two rules. Start must precede end. An end after 20 produces a warning.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("appointment"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Appointment</span><span class="p">(</span><span class="n">HourRange</span><span class="w"> </span><span class="n">Hours</span><span class="p">);</span></code></pre>
+<p>Run <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs">EditTour.cs</a> from the <a href="../sample.zip?rev=e409f6774141d430">download</a>. It checks the following operations without a UI or a database.</p>
+<pre><code class="language-sh">dotnet run --project website/sample -- --editing
+</code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Appointment</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">HourRange</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Appointment</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">original</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">Start</span><span class="p">;</span>
+<span class="n">start</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">11</span><span class="p">);</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">parsed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">start</span><span class="p">.</span><span class="nf">SetInput</span><span class="p">(</span><span class="s">"-"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">.</span><span class="nf">TryParse</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="n">n</span><span class="p">));</span></code></pre>
+<p><a href="../api/editing-editfield-1/#member-setinput"><code>SetInput</code></a> calls your parser. The text <code>"-"</code> cannot yet be converted. <code>parsed</code> is false, <code>InvalidText</code> is <code>"-"</code> and the last typed <code>Value</code> is still <strong>11</strong>. Dependent rules wait. <code>HasInvalidInput</code> blocks construction and saving even when <code>Problems</code> is empty.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="n">start</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">18</span><span class="p">);</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">built</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">TryBuild</span><span class="p">(</span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">draft</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">failure</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">violations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Validation</span><span class="o">!</span><span class="p">.</span><span class="n">Issues</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">targets</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Problems</span><span class="p">;</span></code></pre>
+<p><code>Set(18)</code> clears the invalid text. The record accepts <code>(18, 17)</code>, so <strong><code>built</code> is true</strong>. The order rule fails. <code>Validation.Issues</code> contains one violation and <code>Problems</code> contains two field diagnostics. Even a confirmed commit stops before the save callback.</p>
+<p>Generated sessions enable declared rules by default. <code>BeginEdit(original, validation: false)</code> opts out of those rules. <code>EnableValidation()</code> enables them later. Use <code>Validation</code> for declared rules and <code>Problems</code> for the combined declared, manual and asynchronous diagnostics. <a href="../api/editing-editproblem/#member-getmessage"><code>EditProblem.GetMessage</code></a> resolves a declared message in the view’s language.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/editing-editfield-1/#use-input">Keep invalid text for correction · EditField&lt;T&gt;</a></details><h2 id="history">Undo a group and preview the difference</h2>
+<pre tabindex="0"><code class="language-csharp"><span class="n">start</span><span class="p">.</span><span class="nf">Revert</span><span class="p">();</span>
+<span class="n">edit</span><span class="p">.</span><span class="nf">EnableHistory</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="n">edit</span><span class="p">.</span><span class="nf">Batch</span><span class="p">(</span><span class="n">fields</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">fields</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">Start</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+<span class="w">    </span><span class="n">fields</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">End</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">21</span><span class="p">);</span>
+<span class="p">});</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">undone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">Undo</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">restored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">Redo</span><span class="p">();</span></code></pre>
+<p><code>start.Revert()</code> drops that field’s replacement and invalid text. <code>EnableHistory(5)</code> starts a new history at this point. The two writes form one synchronous <a href="../api/editing-editsession-2/#member-batch"><code>Batch</code></a>. Undo returns to (9, 17), Redo restores (10, 21). Throwing from the batch rolls back its draft writes. Nested batches are unsupported.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">edit</span><span class="p">.</span><span class="nf">TryBuild</span><span class="p">(</span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">changed</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">reason</span><span class="p">))</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">InvalidOperationException</span><span class="p">(</span><span class="s">"Cannot preview."</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">differences</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Appointment</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">edit</span><span class="p">.</span><span class="n">Original</span><span class="p">,</span><span class="w"> </span><span class="n">changed</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">differences</span><span class="p">.</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Count</span><span class="p">();</span></code></pre>
+<p><code>count</code> is <strong>2</strong>. This compares the candidate against the last accepted snapshot, independently of how many operations produced it. Use <code>CanUndo</code> and <code>CanRedo</code> for controls. A new edit after Undo drops the redo branch. <code>edit.Revert()</code> discards all current draft changes. <code>EnableHistory(0)</code> disables history.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/editing-editsession-2/#use-history">Undo several writes as one · EditSession&lt;T, TFields&gt;</a></details><h2 id="commit">Decide when to save</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it establishes</th>
+<th>What can stop it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../api/editing-editsession-2/#member-trybuild"><code>TryBuild</code></a></td>
+<td>Returns a candidate for preview without saving. With no changes, returns the original.</td>
+<td>Unconverted text gives false with a <code>FormatException</code>. An optional <code>expected</code> predicate turns selected construction exceptions into false. Other exceptions propagate.</td>
+</tr>
+<tr>
+<td><a href="../api/editing-editsession-2/#member-commitasync"><code>CommitAsync</code></a></td>
+<td>Checks the draft and constructed candidate, then calls your save function. Returns true only for an accepted snapshot.</td>
+<td>No changes, invalid input, outstanding external data, unfinished required checks, errors, warnings or a null save result give false.</td>
+</tr>
+<tr>
+<td><a href="../api/editing-editsession-2/#member-commitconfirmedasync"><code>CommitConfirmedAsync</code></a></td>
+<td>Allows warnings after you present them and obtain confirmation.</td>
+<td>All other checks still apply. The method itself does not ask the user.</td>
+</tr>
+</tbody>
+</table></div>
+<p>This in-memory save function rejects its first invocation and accepts its second. The draft ends at 21, so the initial attempt stops on a warning. <strong><code>calls</code> is still zero.</strong></p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">calls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">Task</span><span class="o">&lt;</span><span class="n">Appointment</span><span class="o">?&gt;</span><span class="w"> </span><span class="nf">Save</span><span class="p">(</span><span class="n">Appointment</span><span class="w"> </span><span class="k">value</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">token</span><span class="p">.</span><span class="nf">ThrowIfCancellationRequested</span><span class="p">();</span>
+<span class="w">    </span><span class="n">calls</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Task</span><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Appointment</span><span class="o">?&gt;</span><span class="p">(</span><span class="n">calls</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">value</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">bool</span><span class="w"> </span><span class="n">blocked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="k">await</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">CommitAsync</span><span class="p">(</span><span class="n">Save</span><span class="p">);</span></code></pre>
+<p>The sample simulates confirmation and a retry for the same unchanged draft.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">bool</span><span class="w"> </span><span class="n">accepted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">CommitConfirmedAsync</span><span class="p">(</span><span class="n">Save</span><span class="p">);</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">HasChanges</span><span class="p">;</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">retried</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">CommitConfirmedAsync</span><span class="p">(</span><span class="n">Save</span><span class="p">);</span></code></pre>
+<p><code>accepted</code> is false and <code>pending</code> is true. The retry succeeds. <code>edit.Original</code> now holds (10, 21), history is reset and the initial <code>original</code> still holds (9, 17). Return the actual snapshot accepted by storage, including any server corrections. Reacquire field bindings after success.</p>
+<p>A false result alone cannot identify a storage failure. Inspect the session and track whether your callback ran. Cancellation and unexpected exceptions can propagate. The session retains the draft on failure. If a write might have reached storage, check the saved revision before retrying. The application handles authorization, server validation, conflict detection and durability. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/EditingStorage/ShipmentFile.cs">File-saving example</a>.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/editing-editsession-2/#use-commit">Preview, save or confirm warnings · EditSession&lt;T, TFields&gt;</a></details><h2 id="external">Check availability and handle a newer snapshot</h2>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Appointment</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">original</span><span class="p">);</span>
+<span class="n">session</span><span class="p">.</span><span class="nf">ValidateWith</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">Start</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="p">[</span><span class="n">f</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">Start</span><span class="p">.</span><span class="nf">Problem</span><span class="p">(</span><span class="s">"Opens at 8."</span><span class="p">)]</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">[]);</span>
+<span class="n">session</span><span class="p">.</span><span class="nf">ValidateWithAsync</span><span class="p">((</span><span class="k">value</span><span class="p">,</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">Task</span><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">IReadOnlyList</span><span class="o">&lt;</span><span class="n">EditProblem</span><span class="o">&gt;&gt;</span><span class="p">(</span>
+<span class="w">        </span><span class="k">value</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">Start</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">[</span><span class="k">new</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">"Already booked."</span><span class="p">)]</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">[]));</span>
+<span class="n">session</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">Start</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">ValidateAsync</span><span class="p">();</span></code></pre>
+<p><a href="../api/editing-editsession-2/#member-validatewith"><code>ValidateWith</code></a> registers an application callback alongside declared rules. Use <code>field.Problem(...)</code> for that draft location or an empty target for the whole session. Registering another callback replaces the earlier one. Instance-based attributes and <code>IValidatableObject</code> run on the rebuilt candidate during commit. A clean preview cannot guarantee a clean commit.</p>
+<p><a href="../api/editing-editsession-2/#member-validatewithasync"><code>ValidateWithAsync</code></a> makes a current check mandatory. The sample simulates a booking service. At 10 the check is <code>Completed</code> <strong>with an error</strong>. Read <code>Problems</code>. Changing the start invalidates old results. Call <code>ValidateAsync</code> again before saving.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th><a href="../api/editing-editcheckstate/"><code>AsyncState</code></a></th>
+<th>Application action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Disabled</code></td>
+<td>No asynchronous check is configured. Pass null to detach one.</td>
+</tr>
+<tr>
+<td><code>Required</code></td>
+<td>Resolve local errors, then run the check.</td>
+</tr>
+<tr>
+<td><code>Pending</code></td>
+<td>Wait. Superseded results cannot overwrite a newer draft.</td>
+</tr>
+<tr>
+<td><code>Completed</code></td>
+<td>Review problems. Errors still block saving.</td>
+</tr>
+<tr>
+<td><code>Failed</code></td>
+<td>Handle the exception and retry. Cancellation of the current check returns to <code>Required</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<pre tabindex="0"><code class="language-csharp"><span class="n">session</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">Start</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">11</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">ValidateAsync</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">latest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Appointment</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">HourRange</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="p">));</span>
+<span class="n">session</span><span class="p">.</span><span class="nf">ObserveExternal</span><span class="p">(</span><span class="n">latest</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">localStart</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Hours</span><span class="p">.</span><span class="n">Start</span><span class="p">.</span><span class="n">Value</span><span class="p">;</span></code></pre>
+<p><code>ObserveExternal</code> compares the supplied instance with the original by reference. A different instance becomes <code>ExternalUpdate</code>. The local start remains 11 and saving is blocked. Compare the draft with the incoming value before offering a choice. <a href="../api/editing-editsession-2/#member-reloadexternal"><code>ReloadExternal()</code></a> discards the draft and history, installs (8, 16) and invalidates old bindings. The application decides how to merge conflicting changes.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/editing-editcheckstate/#use-remote">Wait for a current check · EditCheckState</a><a href="../api/editing-editsession-2/#use-conflict">Decide whether to discard local changes · EditSession&lt;T, TFields&gt;</a></details><h2 id="grid">Sort a view without reordering storage</h2>
+<p>Return to the original two points. A <a href="../api/editing-editsession-2/#member-rowview"><code>RowView</code></a> can filter, sort and group a session table. Here the filter leaves both points. Check for an empty result before indexing in your own application.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">editor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Editor</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">editor</span><span class="p">.</span><span class="nf">Begin</span><span class="p">(</span><span class="n">before</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">Items</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">.</span><span class="n">Value</span><span class="p">,</span>
+<span class="w">    </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">top</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">Rows</span><span class="p">()[</span><span class="mi">0</span><span class="p">];</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">firstKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="nf">Keys</span><span class="p">()[</span><span class="mi">0</span><span class="p">];</span></code></pre>
+<p>Use the generated <a href="../api/editing-editdefinition-2/"><code>Editor()</code></a> when a component needs both <code>Schema</code> and the session factory <code>Begin</code>. Here <code>editor.Begin(before)</code> gives the same starting state as <code>BeginEdit(before)</code>.</p>
+<p>B is first on screen because its X is 20. A is still first in storage. <code>Rows()</code> captures membership and order but the fields remain live. Call it again after edits. The overload without a sort key keeps storage order before grouping. Ties keep storage order and groups follow first occurrence. <code>Project(rows)</code> returns null for another table and an empty list for no matches. Use only permitted data in group names.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/editing-editgroupcolumn-1/#use-column">Summarize a group without leaking values · EditGroupColumn&lt;T&gt;</a><a href="../api/editing-editrowview/#use-query">Filter rows without reordering storage · EditRowView</a></details><h2 id="permissions">Bind custom controls and enforce view permissions</h2>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">EditAccess</span><span class="p">(</span><span class="n">EditMode</span><span class="p">.</span><span class="n">Editable</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">cell</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">top</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">.</span><span class="nf">Bind</span><span class="p">(</span>
+<span class="w">    </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">access</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="nf">ToString</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">.</span><span class="nf">TryParse</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="n">n</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">EditRange</span><span class="p">([[</span><span class="n">cell</span><span class="p">]]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">copied</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">range</span><span class="p">.</span><span class="nf">Copy</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">applied</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">Paste</span><span class="p">(</span><span class="n">range</span><span class="p">,</span><span class="w"> </span><span class="s">"5"</span><span class="p">);</span>
+<span class="n">access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">EditAccess</span><span class="p">(</span><span class="n">EditMode</span><span class="p">.</span><span class="n">ReadOnly</span><span class="p">,</span><span class="w"> </span><span class="n">AllowCopy</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">);</span>
+<span class="n">session</span><span class="p">.</span><span class="nf">Refresh</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">canCopy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cell</span><span class="p">.</span><span class="n">Access</span><span class="p">.</span><span class="n">CanCopy</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">denied</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">Paste</span><span class="p">(</span><span class="n">range</span><span class="p">,</span><span class="w"> </span><span class="s">"10"</span><span class="p">);</span></code></pre>
+<p><a href="../api/editing-editfield-1/#member-bind"><code>Bind</code></a> gives a control an <a href="../api/editing-editcell/"><code>EditCell</code></a> with a live access policy, formatter and parser. Without a parser it permits at most reading. Copy yields <code>"20"</code>. Pasting 5 moves B below A on screen while the binding still refers to B. After the policy change, <code>canCopy</code> is false, paste is denied and <code>Copy()</code> returns null.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th><a href="../api/editing-editmode/"><code>EditMode</code></a></th>
+<th>Display</th>
+<th>Focus</th>
+<th>Input</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Hidden</code> (default)</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>Disabled</code></td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>ReadOnly</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>Editable</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>With a parser</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../api/editing-editaccess/#member-restrict"><code>EditAccess.Restrict</code></a> combines parent and child limits. Copy needs focus and <code>AllowCopy</code>. Direct <code>Input</code> retains invalid text. An <a href="../api/editing-editrange/"><code>EditRange</code></a> freezes a nonempty rectangle in display order. Rebuild it after the selection or baseline changes. <code>Paste</code> applies the whole tab-separated rectangle or rolls back. <a href="../api/editing-pasteresult/"><code>PasteResult</code></a> distinguishes <code>Applied</code>, wrong shape, denial, invalid values and stale bindings.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">Position</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">xId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">FieldId</span><span class="p">(</span><span class="n">point</span><span class="p">.</span><span class="n">X</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">column</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">GroupColumn</span><span class="p">(</span><span class="n">point</span><span class="p">.</span><span class="n">Source</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="n">point</span><span class="p">.</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s">"—"</span><span class="p">);</span>
+<span class="kt">string</span><span class="w"> </span><span class="nf">Summary</span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">column</span><span class="p">.</span><span class="nf">Format</span><span class="p">(</span><span class="n">id</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">xId</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">cell</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">null</span><span class="p">);</span></code></pre>
+<p><code>All()</code> identifies a column across rows. <code>FieldId</code> rejects a specific row selector. <a href="../api/editing-editsession-2/#member-groupcolumn"><code>GroupColumn</code></a> lets a custom table summarize a group. <code>Format</code> provides no text for missing, invalid or copy-restricted cells. The summary is “—” here and becomes “5” when copying is allowed. View permissions cannot prevent direct access to the model or <code>Set</code>. Enforce data access and save permissions in the application.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/editing-editaccess/#use-permissions">Guard input and copying separately · EditAccess</a><a href="../api/editing-editrange/#use-range">Apply a rectangle atomically · EditRange</a></details><h2 id="integrate">Connect more than one view</h2>
+<p>Share one session. In the sample, <code>RevertAll()</code> first restores A and B. Changing A’s X to 25 updates a second preview from B to A.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">preview</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">Rows</span><span class="p">()[</span><span class="mi">0</span><span class="p">].</span><span class="n">Key</span><span class="p">;</span>
+<span class="k">void</span><span class="w"> </span><span class="nf">OnChanged</span><span class="p">(</span><span class="kt">object?</span><span class="w"> </span><span class="n">sender</span><span class="p">,</span><span class="w"> </span><span class="n">EventArgs</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">preview</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">Rows</span><span class="p">()[</span><span class="mi">0</span><span class="p">].</span><span class="n">Key</span><span class="p">;</span>
+<span class="n">session</span><span class="p">.</span><span class="n">Changed</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">OnChanged</span><span class="p">;</span>
+<span class="k">try</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">rows</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">.</span><span class="nf">Set</span><span class="p">(</span><span class="mi">25</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">finally</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">session</span><span class="p">.</span><span class="n">Changed</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">OnChanged</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<p><a href="../api/editing-editsession-2/#member-changed"><code>Changed</code></a> runs synchronously on the notifying thread. Serialize writes, marshal UI updates to the appropriate thread, avoid writes while <code>IsSaving</code> and unsubscribe on disposal. Call <code>Refresh()</code> when permissions or another external condition changes. This also invalidates cached checks.</p>
+<ul>
+<li><strong>Generic editors.</strong> For known models use <code>Fields</code> directly. For a reusable renderer, pass an <a href="../api/editing-ieditvisitor/"><code>IEditVisitor</code></a> to <code>IEditFields.Visit</code>. Handle editable values, deferred display values, groups and tables separately. <code>EditMember.Id</code> identifies a placement and <code>Address</code> identifies the draft location including its row. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/Program.cs">Visitor example</a>.</li>
+<li><strong>Model constraints.</strong> Generated editing supports scalars, required groups, and non-null <code>ImmutableArray&lt;T&gt;</code> or <code>IReadOnlyList&lt;T&gt;</code> collections of supported scalars or keyed rows. Keep the entire graph immutable and acyclic. Unkeyed records need keys. Use <a href="../api/structureconstructorattribute/"><code>StructureConstructor</code></a> to select the public constructor or <a href="../api/structurefactoryattribute/"><code>StructureFactory</code></a> on a public static method taking the original first to retain private state. Match parameters to member names and types. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/EditingDomain/Shipment.cs">Both patterns</a>.</li>
+<li><strong>Cost.</strong> The draft tracks changed branches and can reuse untouched objects. Rebuilding a changed list allocates a new sequence. Bounded history copies draft state. The preview can reuse clean original rows and rule outcomes for unchanged inputs. Paste and commit check all rows when validation is enabled. <a href="../performance/">Measurements</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/DeclaredValidation.cs">Validation checks</a>.</li>
+</ul>
+<p><a href="../ui/">Compare the UI packages</a> for controls that handle session notifications.</p>
+<p><a href="../blazor/">Blazor</a> can attach to the session or own it. For WebAssembly, load the required satellite assemblies before switching languages. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes/Host/App.razor">Host example</a>.
+<a href="../wpf/">WPF</a> can use <code>StructureEditor.Create(session)</code> on the UI thread. Dispose the editor when done.
+<a href="../winforms/">WinForms</a> can use <code>StructureEditor.Create(session)</code> on the UI thread. Dispose the editor when done.</p>
+<details class="related"><summary>Related APIs and decisions (5)</summary><a href="../api/editing-editdefinition-2/#use-definition-factory">Pass a typed session factory · EditDefinition&lt;T, TFields&gt;</a><a href="../api/editing-editmember/#use-member-address">Distinguish a column from a cell · EditMember</a><a href="../api/editing-editscope-1/#use-scope-binding">Bind generated slots · EditScope&lt;T&gt;</a><a href="../api/editing-editsession-2/#use-notify">Synchronize a second view · EditSession&lt;T, TFields&gt;</a><a href="../api/editing-ieditfields/#use-custom-ui">Build a custom editor · IEditFields</a></details><h2 id="validate">Optional exercise with a validation rule</h2>
 <p>In the <a href="../examples/#service">payment service</a>, <code>MaxAttempts</code> limits the number of attempts per payment. The model declares <code>[Range(1, 5)]</code> on this field. Use the Validation package to check an imported value of <strong>0</strong>.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">imported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span><span class="s">"checkout"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Route</span><span class="p">(</span><span class="s">"pay"</span><span class="p">,</span><span class="w"> </span><span class="s">"/pay"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Retry</span><span class="p">(</span><span class="mi">0</span><span class="p">)))</span>
 <span class="p">]);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">validation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Validate</span><span class="p">(</span><span class="n">imported</span><span class="p">);</span></code></pre>
 <p><code>validation.IsValid</code> is false. The single issue in <code>validation.Issues</code> describes the range violation. Pass the desired culture to its <code>GetMessage</code> method for a translated message. The sample uses the resource key <code>Retry_MaxAttempts_Range</code>.</p>
-<h3 id="draft">Correct the limit in a draft</h3>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/editing-editfield-1/#use-edit-validation">Combine declared and application rules · EditField&lt;T&gt;</a></details><h3 id="draft">Correct the limit in a draft</h3>
 <p><a href="../examples/#compare">Proposal A</a> extends the timeout and raises the limit from 2 attempts to 3. Keep the longer timeout and restore the limit to 2 in <a href="../playground/?tab=edit">the settings editor</a>.</p>
 <p>As with <code>Data</code>, add <code>[GenerateStructureEdits]</code> to <code>Service</code>. Use the full schema and pass A as <code>proposal</code>. The session keeps a history of 20 operations.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">proposal</span><span class="p">);</span>
@@ -163,30 +430,22 @@
 </table></div>
 <p>The invalid value never reaches the save function. A rejected save keeps the draft. A successful save clears the pending change and stores revision B in memory.</p>
 <p><a href="../playground/?pair=a-b">Compare A to B</a> to see the correction. <a href="../playground/?pair=live-b">Compare production r42 to B</a> to see the remaining timeout change. Production stays at r42. The URL keeps the limit saved in B. <strong>Reset</strong> restores the original inputs. Leaving the page discards unsaved edits and undo history.</p>
-<h2 id="integrate">Connect an application</h2>
-<p>Use one session for related screens. Read pending changes and problems from that session, identify rows by stable keys and group related changes with <code>Batch</code>. When a rule issues a warning, show it and use <code>CommitConfirmedAsync</code> only after confirmation. Errors still block the save.</p>
-<p>In a real callback, verify permissions, rerun server-side checks, detect revision conflicts and return the snapshot the store accepted. A false return from <a href="../api/editing-editsession-2/#member-commitasync"><code>CommitAsync</code></a> alone cannot identify the cause. Check pending changes, input errors, validation and external updates before reporting a storage failure.</p>
-<p><strong>Blazor.</strong> Reference the Blazor package in the UI project. Pass an existing session to <a href="../api/blazor-structureeditor-2/"><code>StructureEditor</code></a> or supply <code>Schema</code>, <code>Value</code> and <code>OnCommit</code> for the component to manage the session. Set the layout’s <code>Tabs</code> to <code>false</code> to open child tables inside their parent cells. Tabs are on by default.</p>
-<p>For a multilingual WebAssembly app, load the satellite assemblies for the languages you offer. Switching <code>Language</code> does not download missing translations. The <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/eng/BlazorModes/Host/App.razor">Blazor Web App example</a> starts with <code>applicationCulture: "ja-JP"</code> and uses English base resources. Test both the first and subsequent visits in Auto mode.</p>
-<p><strong>WinForms.</strong> In a Windows project, use <a href="../api/winforms-structureeditor/"><code>StructureEditor.Create(session)</code></a>. Update on the UI thread and dispose the control when finished. For a grid, pass the parent list to <code>StructureGrid.Create(session, Drawing.StructureFields.Layers.Source)</code> and open the child table in its parent row.</p>
-<p><strong>WPF.</strong> In a Windows project, use <a href="../api/wpf-structureeditor/"><code>StructureEditor.Create(session)</code></a>. Update on the UI thread and dispose the control when finished. As in WinForms, select the parent list for the grid to open a child table within a row.</p>
-<p><a href="../sample.zip?rev=39b4f91665b47e0d">Download the code</a> · <a href="../api/editing-editsession-2/">Editing API</a> · <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/EditingContracts/DeclaredValidation.cs">Tests for rejection and retry</a></p>
       <nav class="article-end" aria-label="Guide chapters">
-        <a rel="prev" href="../display/">← Display and export</a>
-        <a rel="next" href="../guide/">Install and run →</a>
+        <a rel="prev" href="../validation/">← Validation</a>
+        <a rel="next" href="../ui/">Compare UI options →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/editing.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/editing.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#point">Change one coordinate in a draft</a><a href="#values">Select the second of two equal values</a><a href="#nested">Distinguish two points named A</a><a href="#validate">Optional exercise with a validation rule</a><a href="#integrate">Connect an application</a>    </nav>  </div>
+<a href="#point">Change one coordinate without a UI</a><a href="#values">Select the second of two equal values</a><a href="#nested">Distinguish two points named A</a><a href="#input">Separate text, typed values and rule violations</a><a href="#history">Undo a group and preview the difference</a><a href="#commit">Decide when to save</a><a href="#external">Check availability and handle a newer snapshot</a><a href="#grid">Sort a view without reordering storage</a><a href="#permissions">Bind custom controls and enforce view permissions</a><a href="#integrate">Connect more than one view</a><a href="#validate">Optional exercise with a validation rule</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

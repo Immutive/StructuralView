@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which package do I need? · StructuralView</title>
+<meta name="description" content="Which package do I need? · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
+<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../#demo" >Tutorial</a>
+      <a href="../overview/" aria-current="page">Guide</a>
+      <a href="../api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../ja/overview/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../#demo">Tutorial</a>
+        <strong>Start here</strong>
+          <a href="../overview/" aria-current="page">Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
+      <a href="../api/" >API reference</a>
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>Which package do I need?</h1>
+      <p>StructuralView lets you <strong>define the shape and identity of fields once</strong> for immutable .NET models. After rows move, you can still find a value by ID, compare it and show it in a table in another language.</p>
+<h2 id="choose">Start from a task</h2>
+<ul>
+<li><strong>Read, compare or export</strong> → <a href="../core/">Core</a>. Generate a schema, compute fields, make typed selections, inspect changes and produce trees, tables and multilingual reports.</li>
+<li><strong>Check imported data</strong> → <a href="../validation/">Validation</a>. Apply rules to individual fields or across fields and locate the affected values. No editing session is required.</li>
+<li><strong>Correct data while keeping the original</strong> → <a href="../editing/">Editing</a>. Retain even unparsed input in a draft, validate, undo and confirm a save. You can use your own UI or a command line.</li>
+<li><strong>Build an editor</strong> → <a href="../ui/">Compare UI options and screens</a>. Pick one package for your framework.</li>
+</ul>
+<h2 id="dependencies">Package dependencies</h2>
+<p>Each arrow points from a package to a <strong>direct dependency</strong>. Select a name to see code and results.</p>
+<div class="package-map" style="height:19.25rem"><svg aria-hidden="true" preserveaspectratio="none" viewbox="0 0 600 308"><defs><marker id="arrow" markerheight="6" markerwidth="6" orient="auto" refx="5" refy="3"><path d="M0 0L6 3L0 6Z" fill="#4265ab"></path></marker></defs><g fill="none" marker-end="url(#arrow)" stroke="#4265ab" stroke-width="2"><path d="M300 220 L300 259" data-from="Validation" data-to="Core"></path><path d="M385 132 v22 H530 V242 H385 v17" data-from="Editing" data-to="Core"></path><path d="M300 132 L300 171" data-from="Editing" data-to="Validation"></path><path d="M100 44 L233 83" data-from="Blazor" data-to="Editing"></path><path d="M300 44 L300 83" data-from="WinForms" data-to="Editing"></path><path d="M500 44 L366 83" data-from="WPF" data-to="Editing"></path></g></svg><a href="../core/" style="left:50%;width:94%;top:16.5rem">Core</a><a href="../validation/" style="left:50%;width:94%;top:11.0rem">Validation</a><a href="../editing/" style="left:50%;width:94%;top:5.5rem">Editing</a><a href="../blazor/" style="left:16.6667%;width:31.3333%;top:0.0rem">Blazor</a><a href="../winforms/" style="left:50%;width:31.3333%;top:0.0rem">WinForms</a><a href="../wpf/" style="left:83.3333%;width:31.3333%;top:0.0rem">WPF</a></div>
+<p>When you reference a package directly, NuGet restores its dependencies and follows their dependencies in turn. These indirect references are <strong>transitive</strong>. The diagram shows the StructuralView packages. The list below also includes external dependencies.</p>
+<dl class="package-list"><dt><a href="../core/">Core</a><br/><code>Immutive.StructuralView</code></dt><dd><span>Direct dependencies</span> —<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../validation/">Validation</a><br/><code>Immutive.StructuralView.Validation</code></dt><dd><span>Direct dependencies</span> Core<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../editing/">Editing</a><br/><code>Immutive.StructuralView.Editing</code></dt><dd><span>Direct dependencies</span> Core, Validation<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../blazor/">Blazor</a><br/><code>Immutive.StructuralView.Blazor</code></dt><dd><span>Direct dependencies</span> Editing, Microsoft.AspNetCore.Components.Web<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../winforms/">WinForms</a><br/><code>Immutive.StructuralView.WinForms</code></dt><dd><span>Direct dependencies</span> Editing<br/><span>Target</span> <code>net10.0-windows</code></dd><dt><a href="../wpf/">WPF</a><br/><code>Immutive.StructuralView.Wpf</code></dt><dd><span>Direct dependencies</span> Editing<br/><span>Target</span> <code>net10.0-windows</code></dd></dl>
+<p>Editing depends directly on <strong>both</strong> Core and Validation. Adding Editing brings in all three.
+For Blazor, Editing is a direct dependency. Validation and Core are transitive. The desktop packages are independent of Blazor.</p>
+<h2 id="projects">Where to add references</h2>
+<ol>
+<li><strong>Model</strong>. Reference the package that supplies the attributes on your types. Core suffices for schema generation. Its NuGet package includes the C# source generator that produces <code>StructureSchema</code> and <code>StructureFields</code> at build time. You can also use <a href="../concepts/#sources">explicit definitions or reflection</a>.</li>
+<li><strong>Application</strong>. Reference Validation where you check data. A model project that declares a <code>[StructureRule]</code> also needs Validation.</li>
+<li><strong>Editing</strong>. Make Editing available to the model that declares <code>[GenerateStructureEdits]</code> and the code that calls <code>BeginEdit</code>. The application determines the session lifetime and when to save.</li>
+<li><strong>Presentation</strong>. Add the UI package in the project that builds the screen. Adding a web interface keeps the model independent of the web framework.</li>
+</ol>
+<p>In a single project, start with the smallest reference that includes your features. Keep product versions aligned and rebuild both model and consumer.</p>
+<p><strong>Trying development code?</strong> This graph corresponds to the displayed commit. See <a href="../guide/#packages">Install and run</a> for published Core support, development project references and generator setup.</p>
+<p><a href="../adoption/#manual">Compare with hand-written code</a> · <a href="../performance/">Performance and memory</a> · <a href="../examples/">Examples by task</a></p>
+      <nav class="article-end" aria-label="Guide chapters">
+        <a rel="prev" href="../#demo">← Tutorial</a>
+        <a rel="next" href="../guide/">Install and run →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/overview.md">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#choose">Start from a task</a><a href="#dependencies">Package dependencies</a><a href="#projects">Where to add references</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

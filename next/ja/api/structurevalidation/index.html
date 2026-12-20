@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="c5e0a2b90c72cae9">
+<html lang="ja" data-version="next" data-base="../../../" data-search="3b7beebfffc41cd2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="StructureValidation · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
 <link rel="icon" href="../../../assets/mark.svg">
 <link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="メイン">
       <a href="../../../ja/#demo" >チュートリアル</a>
-      <a href="../../../ja/concepts/" >ガイド</a>
+      <a href="../../../ja/overview/" >ガイド</a>
       <a href="../../../ja/api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="ドキュメント">
       <details open><summary>ガイド</summary>
       <a href="../../../ja/#demo">チュートリアル</a>
-        <a href="../../../ja/concepts/" >スキーマとデータ</a>
-        <a href="../../../ja/selection/" >選択と読み取り</a>
-        <a href="../../../ja/comparison/" >比較</a>
-        <a href="../../../ja/display/" >表示と出力</a>
-        <a href="../../../ja/editing/" >検証と編集</a>
-        <a href="../../../ja/guide/" >導入と実行</a>
-        <a href="../../../ja/adoption/" >採用の判断</a>
-        <a href="../../../ja/migration/" >移行</a>
+        <strong>はじめに</strong>
+          <a href="../../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../../ja/core/" >Core</a>
+          <a href="../../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../../ja/comparison/" class="topic">比較</a>
+          <a href="../../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../../ja/validation/" >Validation</a>
+          <a href="../../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../../ja/ui/" >UI の選び方</a>
+          <a href="../../../ja/blazor/" >Blazor</a>
+          <a href="../../../ja/wpf/" >WPF</a>
+          <a href="../../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../../ja/examples/" >目的別の実行例</a>
+          <a href="../../../ja/performance/" >性能とメモリ</a>
+          <a href="../../../ja/adoption/" >採用の判断</a>
+          <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureValidation</h1>
-      <p><a href="../#Validation">API</a> · <a href="../../guide/">入力を検証する</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView.Validation">ソース</a></p><p>スキーマとモデルのメタデータを使って不変のスナップショットを検証します。</p><p>NuGet · <code>Immutive.StructuralView.Validation</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>static class StructureValidation</code></pre><h2 id="member-getmissingtranslations">GetMissingTranslations</h2><section class="api-entry" id="member-getmissingtranslations-ed6c1f4617"><pre class="api-signature"><code>static IReadOnlyList&lt;<a href="../structureresourcekey/">StructureResourceKey</a>&gt; GetMissingTranslations&lt;T&gt;(this <a href="../structureschema-1/">StructureSchema</a>&lt;T&gt; schema, CultureInfo uiCulture, bool includeValidation, params <a href="../structureresourcekey/">StructureResourceKey</a>[] additionalResources)</code></pre><p>検証規則のメッセージを含め、指定した言語のファイルにない翻訳を調べます。</p><p><code>RequiresUnreferencedCode</code> · トリミング警告を確認し、実行時に使うメタデータを保持します。</p><p>モデルを構築せずに宣言をたどります。動的なエラー文言には追加のキーを指定してください。</p></section><h2 id="member-validate">Validate</h2><section class="api-entry" id="member-validate-6d0a33a2ab"><pre class="api-signature"><code>static <a href="../structurevalidationresult/">StructureValidationResult</a> Validate&lt;T&gt;(this <a href="../structureschema-1/">StructureSchema</a>&lt;T&gt; schema, T model, bool useGeneratedRules = true)</code></pre><p>構築済みのモデルを検証します。リフレクションで規則を呼び出すには useGeneratedRules に false を指定します。</p><p><code>RequiresUnreferencedCode</code> · トリミング警告を確認し、実行時に使うメタデータを保持します。</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">原稿・ソース ↗</a></div>
+      <p><a href="../#Validation">API</a> · <a href="../../validation/">入力を検証する</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Validation">ソース</a></p><p>スキーマとモデルのメタデータを使って不変のスナップショットを検証します。</p><p>NuGet · <code>Immutive.StructuralView.Validation</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>static class StructureValidation</code></pre><div class="api-use" id="use-validate"><p><strong>既存の入力を検証</strong></p><p>Validate は下書きなしで構築済みモデルを検証します。項目を絞ると依存先が欠け得るため、完全なスキーマを使います。選択済みのスキーマは拒否されます。Reflection 用のメタデータも必要です。</p><p><strong>操作例</strong> · Points に [Range(0, 100)] を付けると Score.StructureSchema.Validate(new Score(101)) は違反が 1 件の無効な結果になり、100 では成功します。useGeneratedRules を false にすると Reflection 経由の結果を比較できます。</p><p><a href="../../validation/#standalone">ガイド · 既存の入力を検証</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Validation/Validation.cs#L71">定義 · Validation.cs · L71</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Exercises.cs#L65">実行した例の行 · Exercises.cs · L65</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/DeclaredValidation.cs#L68">関連テスト · DeclaredValidation.cs · L68</a></p><h2 id="member-getmissingtranslations">GetMissingTranslations</h2><div class="api-use" id="use-messages"><p><strong>検証済みの診断を翻訳</strong></p><p>複数言語で同じ検証結果を使います。Message は代替文です。読める文が表示されても指定言語のリソースに訳がない場合があります。</p><p><strong>操作例</strong> · 同じ Order 違反で issue.GetMessage(ja) と issue.GetMessage(en) を呼びます。配布前に schema.GetMissingTranslations(ja, includeValidation: true) で規則の文言も含めて翻訳漏れを検査します。</p><p><a href="../../validation/#messages">ガイド · 検証済みの診断を翻訳</a> · <a href="../../api/structureviolation/#member-getmessage">StructureViolation</a></p></div><section class="api-entry" id="member-getmissingtranslations-ed6c1f4617"><pre class="api-signature"><code>static IReadOnlyList&lt;<a href="../structureresourcekey/">StructureResourceKey</a>&gt; GetMissingTranslations&lt;T&gt;(this <a href="../structureschema-1/">StructureSchema</a>&lt;T&gt; schema, CultureInfo uiCulture, bool includeValidation, params <a href="../structureresourcekey/">StructureResourceKey</a>[] additionalResources)</code></pre><p>検証規則のメッセージを含め、指定した言語のファイルにない翻訳を調べます。</p><p><code>RequiresUnreferencedCode</code> · トリミング警告を確認し、実行時に使うメタデータを保持します。</p><p>モデルを構築せずに宣言をたどります。動的なエラー文言には追加のキーを指定してください。</p><p><a href="#use-messages">使い分けと操作例 · 検証済みの診断を翻訳</a> · <a href="../../validation/#messages">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Validation/ValidationTranslations.cs#L12">定義 · ValidationTranslations.cs · L12</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/ValidationTour.cs#L78">実行した例の行 · ValidationTour.cs · L78</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/Program.cs#L102">関連テスト · Program.cs · L102</a></p></section><h2 id="member-validate">Validate</h2><section class="api-entry" id="member-validate-6d0a33a2ab"><pre class="api-signature"><code>static <a href="../structurevalidationresult/">StructureValidationResult</a> Validate&lt;T&gt;(this <a href="../structureschema-1/">StructureSchema</a>&lt;T&gt; schema, T model, bool useGeneratedRules = true)</code></pre><p>構築済みのモデルを検証します。リフレクションで規則を呼び出すには useGeneratedRules に false を指定します。</p><p><code>RequiresUnreferencedCode</code> · トリミング警告を確認し、実行時に使うメタデータを保持します。</p><p><a href="#use-validate">使い分けと操作例 · 既存の入力を検証</a> · <a href="../../validation/#standalone">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Validation/Validation.cs#L75">定義 · Validation.cs · L75</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Exercises.cs#L65">実行した例の行 · Exercises.cs · L65</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/DeclaredValidation.cs#L68">関連テスト · DeclaredValidation.cs · L68</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

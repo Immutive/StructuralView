@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="c5e0a2b90c72cae9">
+<html lang="ja" data-version="next" data-base="../../../" data-search="3b7beebfffc41cd2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="StructureFlags · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
 <link rel="icon" href="../../../assets/mark.svg">
 <link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="メイン">
       <a href="../../../ja/#demo" >チュートリアル</a>
-      <a href="../../../ja/concepts/" >ガイド</a>
+      <a href="../../../ja/overview/" >ガイド</a>
       <a href="../../../ja/api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="ドキュメント">
       <details open><summary>ガイド</summary>
       <a href="../../../ja/#demo">チュートリアル</a>
-        <a href="../../../ja/concepts/" >スキーマとデータ</a>
-        <a href="../../../ja/selection/" >選択と読み取り</a>
-        <a href="../../../ja/comparison/" >比較</a>
-        <a href="../../../ja/display/" >表示と出力</a>
-        <a href="../../../ja/editing/" >検証と編集</a>
-        <a href="../../../ja/guide/" >導入と実行</a>
-        <a href="../../../ja/adoption/" >採用の判断</a>
-        <a href="../../../ja/migration/" >移行</a>
+        <strong>はじめに</strong>
+          <a href="../../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../../ja/core/" >Core</a>
+          <a href="../../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../../ja/comparison/" class="topic">比較</a>
+          <a href="../../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../../ja/validation/" >Validation</a>
+          <a href="../../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../../ja/ui/" >UI の選び方</a>
+          <a href="../../../ja/blazor/" >Blazor</a>
+          <a href="../../../ja/wpf/" >WPF</a>
+          <a href="../../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../../ja/examples/" >目的別の実行例</a>
+          <a href="../../../ja/performance/" >性能とメモリ</a>
+          <a href="../../../ja/adoption/" >採用の判断</a>
+          <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureFlags</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">ソース</a></p><p>Flags 列挙値のビットごとの表示名を、一つの表記にまとめます。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>static class StructureFlags</code></pre><h2 id="member-format">Format</h2><section class="api-entry" id="member-format-6f6d12e66d"><pre class="api-signature"><code>static string Format&lt;TEnum&gt;(TEnum value, CultureInfo culture, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>単一値や辞書キーを値の小さいビットから順に表示します。0 には 0 自体の表示名を使います。</p></section><h2 id="member-nullableset">NullableSet</h2><section class="api-entry" id="member-nullableset-3290047194"><pre class="api-signature"><code>static <a href="../structureschema-1/">StructureSchema</a>&lt;TEnum?&gt; NullableSet&lt;TEnum&gt;(string id, out <a href="../structurerepeat-2/">StructureRepeat</a>&lt;TEnum?, TEnum&gt; bits, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>繰り返しの要素に null も含むビット集合と、個々のビットを選ぶ指定を作ります。</p></section><h2 id="member-set">Set</h2><section class="api-entry" id="member-set-5ad9b8dc42"><pre class="api-signature"><code>static <a href="../structureschema-1/">StructureSchema</a>&lt;TEnum&gt; Set&lt;TEnum&gt;(string id, out <a href="../structurerepeat-2/">StructureRepeat</a>&lt;TEnum, TEnum&gt; bits, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>繰り返しの要素にも使えるビット集合と、個々のビットを選ぶ指定を作ります。</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">原稿・ソース ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView">ソース</a></p><p>Flags 列挙値のビットごとの表示名を、一つの表記にまとめます。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>static class StructureFlags</code></pre><div class="api-use" id="use-bits"><p><strong>フラグのビットを比べる</strong></p><p>有効なビットを集合の要素にすると個別の追加・削除が分かります。まとめた表示名だけが必要なら列挙型のまま単一値にします。</p><p><strong>操作例</strong> · 項目には Flags、ルートには Set を使います。NullableSet なら null と有効なビットが 0 個の状態を分けられます。Format ではビット順に名前を連結し、0 は 0 用の名前で表示します。</p><p><a href="../../selection/#lists">ガイド · フラグのビットを比べる</a> · <a href="../../api/structurebuilder-1/#member-flags">StructureBuilder&lt;T&gt;</a></p><p><a href="#member-format">Format</a> · <a href="#member-nullableset">NullableSet</a> · <a href="#member-set">Set</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Flags.cs#L8">定義 · Definitions.Flags.cs · L8</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Inventory.cs#L147">実行した例の行 · Inventory.cs · L147</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/TypedPricing/MatchingRules.cs#L47">関連テスト · MatchingRules.cs · L47</a></p><h2 id="member-format">Format</h2><section class="api-entry" id="member-format-6f6d12e66d"><pre class="api-signature"><code>static string Format&lt;TEnum&gt;(TEnum value, CultureInfo culture, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>単一値や辞書キーを値の小さいビットから順に表示します。0 には 0 自体の表示名を使います。</p><p><a href="#use-bits">使い分けと操作例 · フラグのビットを比べる</a> · <a href="../../selection/#lists">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Flags.cs#L32">定義 · Definitions.Flags.cs · L32</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Inventory.cs#L176">実行した例の行 · Inventory.cs · L176</a></p></section><h2 id="member-nullableset">NullableSet</h2><section class="api-entry" id="member-nullableset-3290047194"><pre class="api-signature"><code>static <a href="../structureschema-1/">StructureSchema</a>&lt;TEnum?&gt; NullableSet&lt;TEnum&gt;(string id, out <a href="../structurerepeat-2/">StructureRepeat</a>&lt;TEnum?, TEnum&gt; bits, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>繰り返しの要素に null も含むビット集合と、個々のビットを選ぶ指定を作ります。</p><p><a href="#use-bits">使い分けと操作例 · フラグのビットを比べる</a> · <a href="../../selection/#lists">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Flags.cs#L16">定義 · Definitions.Flags.cs · L16</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Inventory.cs#L147">実行した例の行 · Inventory.cs · L147</a></p></section><h2 id="member-set">Set</h2><section class="api-entry" id="member-set-5ad9b8dc42"><pre class="api-signature"><code>static <a href="../structureschema-1/">StructureSchema</a>&lt;TEnum&gt; Set&lt;TEnum&gt;(string id, out <a href="../structurerepeat-2/">StructureRepeat</a>&lt;TEnum, TEnum&gt; bits, Func&lt;TEnum, CultureInfo, string?&gt;? valueLabel = null) where TEnum : struct, Enum</code></pre><p>繰り返しの要素にも使えるビット集合と、個々のビットを選ぶ指定を作ります。</p><p><a href="#use-bits">使い分けと操作例 · フラグのビットを比べる</a> · <a href="../../selection/#lists">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Flags.cs#L11">定義 · Definitions.Flags.cs · L11</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Inventory.cs#L148">実行した例の行 · Inventory.cs · L148</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/TypedPricing/MatchingRules.cs#L47">関連テスト · MatchingRules.cs · L47</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

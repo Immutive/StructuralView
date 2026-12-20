@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compare service settings · StructuralView</title>
-<meta name="description" content="Compare service settings · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<title>Examples by task · StructuralView</title>
+<meta name="description" content="Examples by task · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../#demo" >Tutorial</a>
-      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../overview/" aria-current="page">Guide</a>
       <a href="../api/" >API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,77 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../#demo">Tutorial</a>
-        <a href="../concepts/" >Schema and data</a>
-        <a href="../selection/" >Select and read</a>
-        <a href="../comparison/" >Compare</a>
-        <a href="../display/" >Display and export</a>
-        <a href="../editing/" >Validate and edit</a>
-        <a href="../guide/" >Install and run</a>
-        <a href="../adoption/" >Evaluate the fit</a>
-        <a href="../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" aria-current="page">Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
-      <h1>Compare service settings</h1>
-      <p>A payment can take longer than one second. The team asks for a two-second timeout. Before accepting the proposal, <a href="#compare">check what else changed</a>.</p>
-<h2 id="service">Identify each route</h2>
+      <h1>Examples by task</h1>
+      <p>Each small example stands alone. Extract the <a href="../sample.zip?rev=e409f6774141d430">sample ZIP</a> and run the commands from its root. The UI guides link to their own runnable projects.</p>
+<h2 id="quick">Try one operation</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Run</th>
+<th>Observe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../guide/#run">Match two points by ID</a></td>
+<td><code>dotnet run --project website/quickstart</code></td>
+<td>A and B each increase by five</td>
+</tr>
+<tr>
+<td><a href="../core/#features">Compute, select and format</a></td>
+<td><code>dotnet run --project website/sample -- --core</code></td>
+<td>The sum of coordinates changes from 11 to 16</td>
+</tr>
+<tr>
+<td><a href="../validation/#standalone">Check a range and two related fields</a></td>
+<td><code>dotnet run --project website/validation</code></td>
+<td>101 is out of range. Reversed hours target two fields</td>
+</tr>
+<tr>
+<td><a href="../editing/#commit">Retry a commit</a></td>
+<td><code>dotnet run --project website/sample -- --editing</code></td>
+<td>Reuse the draft after a rejected save</td>
+</tr>
+<tr>
+<td><a href="../editing/#nested">Edit nested or positional items</a></td>
+<td><code>dotnet run --project website/sample -- --lists</code></td>
+<td>Only one of two items with the same ID changes</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <a href="../ui/#screens">screens and interactions</a>, open the project in the corresponding UI guide. The console ZIP omits UI controls.</p>
+<h2 id="service">Combine features in a service configuration review</h2>
+<p><a href="../playground/">Open the Playground</a> to see the C# you choose and its result side by side. This walkthrough combines selection, comparison and display.</p>
+<p>A payment can take longer than one second. The team asks for a two-second timeout. Before accepting the proposal, <a href="#compare">check what else changed</a>.</p>
 <p>The sample service, <code>checkout</code>, accepts payments at <code>/pay</code> and reports its health at <code>/status</code>. Each URL path belongs to a <strong>route</strong>. Each route has a <code>Policy</code> with a timeout in milliseconds and a limit on the number of attempts.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("service")]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Service</span><span class="p">(</span>
@@ -129,7 +182,7 @@
 </table></div>
 <p><a href="../playground/?pair=live-b&amp;tab=tree">Check the route order in both trees</a>, then <a href="../playground/?pair=live-b&amp;tab=report">export the comparison as Markdown</a>. Switch languages and verify that the path and count in <strong>API data</strong> stay the same. The application tracks versions and controls access to them.</p>
 <h2 id="exercises">Run the checks locally</h2>
-<p><a href="../sample.zip?rev=39b4f91665b47e0d">Download the project</a> and <a href="../guide/#app">run the service sample</a>. Its <code>website/sample/Exercises.cs</code> also checks the operations from the earlier chapters.</p>
+<p><a href="../sample.zip?rev=e409f6774141d430">Download the project</a> and <a href="../guide/#app">run the service sample</a>. Its <code>website/sample/Exercises.cs</code> also checks the operations from the earlier chapters.</p>
 <ul>
 <li><a href="../selection/#read">Read a value by key</a>. The returned <a href="../api/structurevalue/"><code>StructureValue</code></a> holds the original X coordinate of A, 10.</li>
 <li><a href="../selection/#missing">Check for a missing key</a>. The list contains points A and B, so the lookup for C returns <code>Missing</code>.</li>
@@ -138,23 +191,27 @@
 <li><a href="../editing/#validate">Validate imported settings</a> before opening a draft.</li>
 </ul>
 <h3 id="other">Test other data structures</h3>
-<p>The repository includes checks for <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/StructuralView.GeneratorTests/GeneratedShapes.cs">a rectangular array and a recursive type</a> and for <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">matching dictionary keys</a>. Use the repository revision shown in the footer and its <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/global.json">SDK</a>. Run these commands from the repository root.</p>
+<p>The repository includes checks for <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.GeneratorTests/GeneratedShapes.cs">a rectangular array and a recursive type</a> and for <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">matching dictionary keys</a>. Use the repository revision shown in the footer and its <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/global.json">SDK</a>. Run these commands from the repository root.</p>
 <pre><code class="language-sh">dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
 dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
 </code></pre>
 <p><a href="../api/generator/">Look up generated selectors</a> · <a href="../api/">Browse the API</a></p>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/examples.md">View source ↗</a></div>
+      <nav class="article-end" aria-label="Guide chapters">
+        <a rel="prev" href="../winforms/">← WinForms</a>
+        <a rel="next" href="../performance/">Performance →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/examples.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#service">Identify each route</a><a href="#review">Prepare the two versions</a><a href="#compare">Check the payment settings</a><a href="#history">Check the correction</a><a href="#exercises">Run the checks locally</a>    </nav>  </div>
+<a href="#quick">Try one operation</a><a href="#service">Combine features in a service configuration review</a><a href="#review">Prepare the two versions</a><a href="#compare">Check the payment settings</a><a href="#history">Check the correction</a><a href="#exercises">Run the checks locally</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

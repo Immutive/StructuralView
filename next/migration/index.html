@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Save a selection and reopen it after an upgrade · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../#demo" >Tutorial</a>
-      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../overview/" aria-current="page">Guide</a>
       <a href="../api/" >API</a>
     </nav>
     <div class="tools">
@@ -44,16 +44,29 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../#demo">Tutorial</a>
-        <a href="../concepts/" >Schema and data</a>
-        <a href="../selection/" >Select and read</a>
-        <a href="../comparison/" >Compare</a>
-        <a href="../display/" >Display and export</a>
-        <a href="../editing/" >Validate and edit</a>
-        <a href="../guide/" >Install and run</a>
-        <a href="../adoption/" >Evaluate the fit</a>
-        <a href="../migration/" aria-current="page">Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" aria-current="page">Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -68,7 +81,8 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restored</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">latest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restored</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
 <p><code>SaveSelection()</code> produces JSON that identifies the key and field. The app stores this JSON. After <code>RestoreSelection</code>, the same selection reads <strong>10</strong> from <code>before</code> and <strong>15</strong> from <code>after</code>. Both results refer to the same path in the <a href="../concepts/#inputs">two inputs</a>.</p>
-<h2 id="changes">Check what changed before restoring</h2>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structureschema-1/#use-profile">Reopen a saved choice · StructureSchema&lt;T&gt;</a></details><h2 id="changes">Check what changed before restoring</h2>
+<p>See <a href="../selection/#contracts">exporting a definition</a> for the information to compare.</p>
 <p>Imagine an upgrade that switches coordinates from pixels to millimetres. The field name <code>X</code> and key <code>"A"</code> can still match. A successful restore alone cannot tell you that the unit changed.</p>
 <p>Before calling <code>RestoreSelection</code>, compare the previous <code>StructureDefinitionSnapshot</code> against the rebuilt definition. Check field IDs, calculation IDs and key policies. Verify units and replay known values as well. A calculation can change while its ID stays the same.</p>
 <ul>
@@ -119,12 +133,12 @@
 <p>A selection containing <code>Where</code> uses executable code. <code>SaveSelection</code> rejects it. Store the predicate parameters and rebuild the rule from trusted application code.</p>
 <h2 id="compatibility">Understand compatibility</h2>
 <p>Starting with v1.0, <a href="https://semver.org/">SemVer</a> applies to the supported public surface. This covers public source and binary compatibility, generated entry points after a rebuild, documented comparison semantics and reading supported older selections under the same contract. Avoid depending on generated helper names, exception text, unspecified iteration order or JSON whitespace. Newer selections may be unreadable by older clients.</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/docs/compatibility.md">Version-specific compatibility notes</a> · <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/SelectionContracts/UpdateAudit.cs">Migration checks</a> · <a href="https://github.com/Immutive/StructuralView/tags">Pre-v1 tags</a></p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/docs/compatibility.md">Version-specific compatibility notes</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/UpdateAudit.cs">Migration checks</a> · <a href="https://github.com/Immutive/StructuralView/tags">Pre-v1 tags</a></p>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../adoption/">← Evaluate the fit</a>
         <a rel="next" href="../api/">API reference →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/migration.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/migration.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -132,10 +146,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

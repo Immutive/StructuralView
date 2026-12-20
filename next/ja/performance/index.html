@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>性能とメモリ · StructuralView</title>
+<meta name="description" content="性能とメモリ · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/overview/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../performance/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <strong>はじめに</strong>
+          <a href="../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../ja/core/" >Core</a>
+          <a href="../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../ja/comparison/" class="topic">比較</a>
+          <a href="../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../ja/validation/" >Validation</a>
+          <a href="../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../ja/ui/" >UI の選び方</a>
+          <a href="../../ja/blazor/" >Blazor</a>
+          <a href="../../ja/wpf/" >WPF</a>
+          <a href="../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../ja/examples/" >目的別の実行例</a>
+          <a href="../../ja/performance/" aria-current="page">性能とメモリ</a>
+          <a href="../../ja/adoption/" >採用の判断</a>
+          <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>性能とメモリ</h1>
+      <p>最初に、変更の有無だけでよいか、1 回で集計するか、結果を後で開くかを決めます。<code>Compare</code> の呼び出しだけを測ると、結果を読む時点の処理が計測から漏れます。</p>
+<h2 id="evaluation">評価する範囲を選ぶ</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>知りたいこと</th>
+<th>測る操作</th>
+<th>処理の範囲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>変更があるか</td>
+<td><a href="../api/structurecomparison/#member-haschanges"><code>HasChanges</code></a></td>
+<td>最初の差分で停止。照合のためにキーはすべて読んでいる場合がある</td>
+</tr>
+<tr>
+<td>何件変わったか</td>
+<td><a href="../api/structureschema-1/#member-visitchanges"><code>VisitChanges</code></a></td>
+<td>比較しながら差分を通知。1 つの入力なら <code>VisitValues</code></td>
+</tr>
+<tr>
+<td>どこがどう変わったか</td>
+<td><code>diff.Changes.ToArray()</code></td>
+<td>最後まで列挙して詳細を保持し、配列を確保。<code>diff.Before</code> と <code>diff.After</code> を再利用できる</td>
+</tr>
+<tr>
+<td>別の画面にどう見せるか</td>
+<td><a href="../display/#tables"><code>ForDisplay</code> と出力</a>を個別に計測</td>
+<td>書式や配置の処理が変更検出より重い場合がある</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../core/#start">Core の実行例</a>では<a href="../concepts/#inputs">点の一覧</a>で座標の変更を 2 件数えます。A を変更し B を削除した場合も <strong>2 件</strong>です。<code>Modified</code> だけを数えると削除が漏れます。集計する型の定義はクラス内に、呼び出しはメソッド内に置きます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Counter</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">IStructureChangeVisitor</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Total</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">private</span><span class="w"> </span><span class="k">set</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">Modified</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="k">in</span><span class="w"> </span><span class="n">StructureVisitPath</span><span class="w"> </span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">after</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Total</span><span class="o">++</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">Structural</span><span class="p">(</span><span class="n">StructureChange</span><span class="w"> </span><span class="n">change</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Total</span><span class="o">++</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Counter</span><span class="p">();</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">complete</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">VisitChanges</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">,</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">counter</span><span class="p">);</span></code></pre>
+<p><code>complete</code> は <code>true</code>、<code>counter.Total</code> は <strong>2</strong> です。受け手が構造体なら <code>ref</code> を付けて最終状態を受け取り、クラスならそのまま渡します。途中で停止するにはコールバックで <code>false</code> を返します。走査の戻り値も <code>false</code> になります。後続の処理で例外が発生しても、受け取った通知は取り消されません。<a href="../api/structurevisitpath/">走査中の経路</a>を後で使うなら、コールバック内で <code>ToPath()</code> を呼びます。</p>
+<p><a href="../api/istructurevaluevisitor/">値の走査</a>では子の前に <code>Enter</code>、グループの完了後に <code>Leave</code> が呼ばれます。<code>Value&lt;T&gt;</code> には null を含む単一値が渡されます。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/ArrayVisits.cs">途中終了のテスト</a></p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/istructurechangevisitor/#use-visitor">順に処理して途中で止める · IStructureChangeVisitor</a></details><h2 id="memory">必要な結果だけを保持する</h2>
+<ul>
+<li>不変の入力を替えて同じスキーマを使えます。<code>Select</code> は対象外の計算を省けますが、キーや条件判定の値は取得する場合があります。複数の取得関数で同じデータを使う場合は<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/benchmarks/price-sharing.ja.md">負荷の大きい中間計算を共有</a>できます。</li>
+<li>一覧と詳細で同じ<a href="../comparison/#reuse">比較結果</a>を使い、取得済みの値や失敗を再利用します。別の <code>Read</code> では新たに評価が始まります。同一参照の比較では取得自体を省くことがあります。</li>
+<li>レビューを終えたら比較、ツリー、表示結果への参照を外します。<code>Where</code> や <code>WhereDisplayValue</code> を使うと片側だけを残しても両方の入力が保持される場合があります。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ChangeReuse/SnapshotSharing.cs">保持範囲のテスト</a></li>
+<li>大量に出力するときは <code>WriteHtml</code> などで書き込み先を渡すと、アプリで全体を 1 つの文字列にする処理を省けます。表示の中間データや書き込み先のバッファにはメモリが必要です。</li>
+</ul>
+<h2 id="measure">実測値の読み方と手元での検証</h2>
+<p><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">過去の計測</a>では、同じ順序の別々の入力で<strong>キー付きの明細 1,024 件中 103 件の単価</strong>を変更しました。上の 2 行はどちらも件数の取得で、最後の行は全差分の保持です。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>生成スキーマ、.NET 10.0.16</th>
+<th style="text-align: right;">1 回あたりの中央値</th>
+<th style="text-align: right;">1 回あたりの割り当て</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VisitChanges</code> で集計</td>
+<td style="text-align: right;">63.61 μs</td>
+<td style="text-align: right;">13,640 B</td>
+</tr>
+<tr>
+<td><code>Changes.Count()</code></td>
+<td style="text-align: right;">186.83 μs</td>
+<td style="text-align: right;">107,608 B</td>
+</tr>
+<tr>
+<td><code>Changes.ToArray()</code></td>
+<td style="text-align: right;">189.12 μs</td>
+<td style="text-align: right;">108,456 B</td>
+</tr>
+</tbody>
+</table></div>
+<p>Linux x64、AMD EPYC 7763、.NET のプロセッサ数 2、Release ビルド、階層型コンパイル無効、コミット <code>52884938f6e1</code>（0.4.0-alpha.1）で測定しました。準備後に 4 プロセスで測った中央値です。割り当ては呼び出しスレッドが対象です。初回起動、保持メモリ、画面の負荷、現在の版の性能は別途測定してください。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/benchmarks/README.ja.md">標準の検査</a>は別の 512 件の入力を使います。<code>global.json</code> の SDK と .NET 10 ランタイムを用意し、リポジトリのルートで実行します。</p>
+<pre><code class="language-sh">dotnet run --project benchmarks/StructuralView.Benchmarks -c Release -- --verify
+</code></pre>
+<p><code>median_us</code>、<code>B/op</code>、保持バイト数（<code>live_B</code>）を分けて比べます。表示は <code>--display</code>、不規則な ID や逆順の一覧は <code>--keys</code> で試せます。速度を比べる前に ID、変更の種類、件数を照合してください。実際の環境でも変更なし、先頭だけ、末尾だけ、通常の編集を繰り返し測ります。</p>
+<p><a href="../editing/">Editing</a> ではセッション作成、入力ごとの検証、モデルの再構築を別々に計測します。表示する行を減らしても、下書き全体にまたがる規則の検証範囲は狭まりません。</p>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/examples/">← 目的別の実行例</a>
+        <a rel="next" href="../../ja/adoption/">採用の判断 →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/performance.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#evaluation">評価する範囲を選ぶ</a><a href="#memory">必要な結果だけを保持する</a><a href="#measure">実測値の読み方と手元での検証</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

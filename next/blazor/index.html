@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blazor · Generate a form and editable tables · StructuralView</title>
+<meta name="description" content="Blazor · Generate a form and editable tables · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
+<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../#demo" >Tutorial</a>
+      <a href="../overview/" aria-current="page">Guide</a>
+      <a href="../api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../ja/blazor/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../#demo">Tutorial</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" aria-current="page">Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
+      <a href="../api/" >API reference</a>
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>Blazor · Generate a form and editable tables</h1>
+      <p><code>Immutive.StructuralView.Blazor</code> turns one <a href="../editing/">Editing session</a> into a form with fields for individual values, sections for groups and tables for lists. You can replace one control, change the table order or open a second view without making a second copy of the draft.</p>
+<h2 id="screen">See a validation error in the table</h2>
+<p>Here a user changed the quantity of parcel <strong>7</strong> from <strong>2</strong> to <strong>0</strong>. The editor highlights that cell, links the error to it and disables <strong>Save</strong>. The original still holds <strong>2</strong>.</p>
+<p><img alt="Blazor editor with two parcels. Row 7 has a changed quantity of 0, a range error and a disabled Save button." src="../assets/blazor.png"/></p>
+<p>Unzip <a href="https://github.com/Immutive/StructuralView/archive/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa.zip">the source for this version</a>. Use the SDK in <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/global.json">global.json</a> and the .NET 10 runtime. Run this command from the repository root. Development mode serves the static assets for the local build. Open <code>http://127.0.0.1:5180/server</code> and choose <strong>Parcels</strong>. The same app serves <code>/wasm</code> and <code>/auto</code>.</p>
+<pre><code class="language-sh">dotnet run --project eng/BlazorModes/Host -c Release -- --environment Development --urls http://127.0.0.1:5180
+</code></pre>
+<h2 id="start">Connect a model to a Razor component</h2>
+<p>Reference <a href="../editing/"><code>Immutive.StructuralView.Editing</code></a> in the model project and <a href="../guide/#packages"><code>Immutive.StructuralView.Blazor</code></a> in the UI. The UI package targets <code>net10.0</code>. Use <a href="../api/blazor-structureeditor-2/"><code>StructureEditor</code></a> in an interactive render mode for input and JavaScript interop. With an existing hand-built form, you can bind to Editing directly.</p>
+<p><strong>Model.</strong> Enable schema and editing code generation on the immutable root. The complete <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/EditingDomain/Shipment.cs">Shipment.cs</a> includes the delivery window and the resource type. The key identifies a row, the range constrains its quantity and the calculated total is read-only.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("shipment"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Shipment</span><span class="p">(</span><span class="n">DeliveryWindow</span><span class="w"> </span><span class="n">Window</span><span class="p">,</span><span class="w"> </span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Parcel</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Parcels</span><span class="p">,</span>
+<span class="w">    </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Fee</span><span class="p">,</span><span class="w"> </span><span class="kt">string?</span><span class="w"> </span><span class="n">Note</span><span class="p">);</span>
+
+<span class="na">[StructureDisplayResource(typeof(ShipmentText))]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Parcel</span><span class="p">([</span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="n">StructureSchemaKey</span><span class="p">]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Price</span><span class="p">,</span>
+<span class="w">    </span><span class="na">[property: System.ComponentModel.DataAnnotations.Range(1, Parcel.MaximumQuantity)]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Quantity</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">MaximumQuantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">999</span><span class="p">;</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Total</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Quantity</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<p><strong>Component.</strong> In <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes/Client/Editor.razor">Editor.razor</a>, import <code>EditingDomain</code>, <code>Immutive.StructuralView.Blazor</code> and <code>System.Globalization</code>. Put these members inside <code>@code</code>. Keep the session across renders.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">japanese</span><span class="p">;</span>
+<span class="k">private</span><span class="w"> </span><span class="n">CultureInfo</span><span class="w"> </span><span class="n">Language</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">CultureInfo</span><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"ja-JP"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"en-US"</span><span class="p">);</span>
+
+<span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">ShipmentEditSession</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Shipment</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Shipment</span><span class="p">(</span><span class="k">new</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="k">new</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mf">5m</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mf">9m</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)],</span><span class="w"> </span><span class="mf">1m</span><span class="p">,</span><span class="w"> </span><span class="s">"Box"</span><span class="p">));</span>
+
+<span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="w"> </span><span class="nf">Accept</span><span class="p">(</span><span class="n">Shipment</span><span class="w"> </span><span class="k">value</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">Task</span><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="p">(</span><span class="k">value</span><span class="p">);</span></code></pre>
+<p>Place the component in the Razor markup. The language switch belongs to the host. The <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes/Host/App.razor">host page</a> loads the packaged stylesheet through <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="o">&lt;</span><span class="n">label</span><span class="o">&gt;&lt;</span><span class="n">input</span><span class="w"> </span><span class="n">type</span><span class="o">=</span><span class="s">"checkbox"</span><span class="w"> </span><span class="n">@bind</span><span class="o">=</span><span class="s">"japanese"</span><span class="w"> </span><span class="o">/&gt;</span><span class="w"> </span><span class="n">Japanese</span><span class="o">&lt;/</span><span class="n">label</span><span class="o">&gt;</span>
+<span class="o">&lt;</span><span class="n">StructureEditor</span><span class="w"> </span><span class="n">Session</span><span class="o">=</span><span class="s">"@edit"</span><span class="w"> </span><span class="n">OnCommit</span><span class="o">=</span><span class="s">"@Accept"</span>
+<span class="w">                 </span><span class="n">Language</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">Culture</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="o">/&gt;</span></code></pre>
+<p>Use <strong><code>Session</code></strong> for shared state, history or app-driven commands. For one self-contained form, supply <strong><code>Schema</code></strong> from <code>Shipment.StructureSchema.Editor()</code> and <strong><code>Value</code></strong> from a stable snapshot instead. The component then creates its own session. Omitting both sources throws <code>InvalidOperationException</code>. Supply <strong><code>OnCommit</code></strong> to enable saving in either case.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-structureeditor-2/#use-component">Share or create a Blazor draft · StructureEditor&lt;T, TFields&gt;</a></details><h2 id="save">Correct an error and accept a snapshot</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action in the first table</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enter <strong>0</strong> in the first quantity and press Tab</td>
+<td>The 1–999 rule fails. Choose the message to focus the field. Invalid numeric text also blocks saving and stays available for correction.</td>
+</tr>
+<tr>
+<td>Enter <strong>4</strong> and press Tab</td>
+<td>Total becomes <strong>20</strong>. <strong>Original</strong> shows <strong>2</strong>. <strong>Review</strong> lists one change.</td>
+</tr>
+<tr>
+<td>Use the host's <strong>Undo</strong>, then <strong>Redo</strong></td>
+<td>The error returns, then clears. The host calls <code>edit.EnableHistory(8)</code> to keep these steps.</td>
+</tr>
+<tr>
+<td>Choose <strong>Save</strong></td>
+<td>The accepted quantity becomes <strong>4</strong>. The pending change and history clear. The sample stores data in memory.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="../api/blazor-commitedit-1/"><code>CommitEdit&lt;T&gt;</code></a> callback receives a candidate and cancellation token. Check authorization, the stored revision and the rules again at the server. Return the snapshot actually accepted, or <code>null</code> to keep the draft for retry. Warnings change the action to <strong>Accept warnings and save</strong>. Errors, unresolved external updates and outstanding asynchronous checks block saving.</p>
+<p>The editor reports a failed save for <code>ArgumentException</code>, cancellation or an exception recognized by <code>ExpectedError</code>. For a remote save, <code>ExpectedError="@(e =&gt; e is System.Net.Http.HttpRequestException)"</code> handles a request failure. Other exceptions propagate. <strong>Reset all</strong> discards the draft edits. The restore arrow reverts one field.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-commitedit-1/#use-blazor-save">Connect the save button · CommitEdit&lt;T&gt;</a></details><h2 id="layout">Show the same draft in two layouts</h2>
+<p>Choose <strong>Customize</strong> in the host. This adds a second editor. In the first, choose <strong>General</strong>. Change the second editor's note from <strong>Box</strong> to <strong>Bag</strong> and press Tab. Both notes now read <strong>Bag</strong>. Only the first editor has a save callback. <strong>Reset all</strong> in either editor resets both.</p>
+<p><img alt="Second view with a read-only fee, custom note box, two-column delivery window and parcel 8 first in a paged table." src="../assets/blazor-form.png"/></p>
+<pre tabindex="0"><code class="language-csharp"><span class="o">&lt;</span><span class="n">StructureEditor</span><span class="w"> </span><span class="n">Session</span><span class="o">=</span><span class="s">"@edit"</span><span class="w"> </span><span class="n">Layout</span><span class="o">=</span><span class="s">"@Customize()"</span>
+<span class="w">                 </span><span class="n">Language</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">Culture</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">WarnOnLeave</span><span class="o">=</span><span class="s">"false"</span><span class="w"> </span><span class="o">/&gt;</span></code></pre>
+<p>Import <code>Immutive.StructuralView.Editing</code> for <code>EditMode</code>. This <a href="../api/blazor-editorlayout-1/"><code>EditorLayout&lt;T&gt;</code></a> combines a <a href="#grid">row view</a> with a <a href="#input">note template</a>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="n">EditorLayout</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">Customize</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Shipment</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">Parcels</span><span class="p">,</span>
+<span class="w">        </span><span class="n">orderBy</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">Price</span><span class="p">.</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">        </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">Price</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">5m</span><span class="p">,</span>
+<span class="w">        </span><span class="k">group</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"3+"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"≤ 2"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">EditorLayout</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">&gt;</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Tabs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="p">,</span><span class="w"> </span><span class="n">Columns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">PageSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">RowViews</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">rows</span><span class="p">],</span>
+<span class="w">        </span><span class="n">Access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Fee</span><span class="p">.</span><span class="n">Id</span>
+<span class="w">            </span><span class="o">?</span><span class="w"> </span><span class="n">EditMode</span><span class="p">.</span><span class="n">ReadOnly</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">EditMode</span><span class="p">.</span><span class="n">Editable</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><span class="p">.</span><span class="n">Window</span><span class="p">.</span><span class="n">Start</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Order</span><span class="p">:</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="w">     </span><span class="p">.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><span class="p">.</span><span class="n">Fee</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Label</span><span class="p">:</span><span class="w"> </span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"送料（参照のみ）"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Fee (read only)"</span><span class="p">))</span>
+<span class="w">     </span><span class="p">.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><span class="p">.</span><span class="n">Note</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Label</span><span class="p">:</span><span class="w"> </span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"備考"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Note"</span><span class="p">,</span><span class="w"> </span><span class="n">Template</span><span class="p">:</span><span class="w"> </span><span class="n">NoteBox</span><span class="p">));</span>
+<span class="p">}</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Setting and effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrange the form</td>
+<td><code>Columns</code> uses 1–8 columns. <code>Flatten</code> removes the default group divisions. <a href="../api/blazor-fieldstyle/"><code>FieldStyle</code></a> sets a field's <code>Tab</code>, <code>Group</code>, <code>Order</code>, <code>Label</code>, <code>Hint</code> and <code>Placeholder</code>. Lower orders come first.</td>
+</tr>
+<tr>
+<td>Flag changes</td>
+<td>Set <code>ChangedClass</code> to a CSS class you provide and <code>ChangedMark</code> to a visible symbol. <strong>Changes and errors only</strong> narrows the display.</td>
+</tr>
+<tr>
+<td>Limit actions</td>
+<td><code>Access</code> returns <a href="../api/editing-editaccess/"><code>EditAccess</code></a>. <code>ReadOnly</code> permits focus, <code>Disabled</code> prevents it and <code>Hidden</code> omits the field. Set <code>AllowCopy</code> separately. A child inherits parent restrictions. A changed field that loses edit access can block saving in that view.</td>
+</tr>
+<tr>
+<td>Add a local check</td>
+<td><code>Error</code> supplies a message for the current view. Put a rule that must hold in every view in <a href="../validation/">Validation</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-form">Arrange a form by placement · EditorLayout&lt;T&gt;</a></details><h2 id="input">Replace one input</h2>
+<p>The editor chooses a checkbox for a Boolean value, a list for a regular enum, checkboxes for supported flags and a date input for <code>DateOnly</code>. A field without a parser is read-only. Use <a href="../api/blazor-editorlayout-1/#member-convert"><code>Convert</code></a> with a representative field and a culture-aware formatter and parser to change text conversion across a column.</p>
+<p>For different markup, use <code>FieldStyle.Template</code>. The note template receives <a href="../api/blazor-editorinput/"><code>EditorInput</code></a> when the field is editable.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="n">RenderFragment</span><span class="o">&lt;</span><span class="n">EditorInput</span><span class="o">&gt;</span><span class="w"> </span><span class="n">NoteBox</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="err">@</span><span class="o">&lt;</span><span class="n">textarea</span><span class="w"> </span><span class="n">@ref</span><span class="o">=</span><span class="s">"input.Element"</span><span class="w"> </span><span class="n">id</span><span class="o">=</span><span class="s">"@input.Id"</span><span class="w"> </span><span class="n">aria</span><span class="o">-</span><span class="n">label</span><span class="o">=</span><span class="s">"@input.Label"</span>
+<span class="w">        </span><span class="n">aria</span><span class="o">-</span><span class="n">invalid</span><span class="o">=</span><span class="s">"@(input.Invalid ? "</span><span class="k">true</span><span class="s">" : "</span><span class="k">false</span><span class="s">")"</span>
+<span class="w">        </span><span class="n">aria</span><span class="o">-</span><span class="n">describedby</span><span class="o">=</span><span class="s">"@(input.Invalid ? input.Id + "</span><span class="o">-</span><span class="n">error</span><span class="s">" : null)"</span>
+<span class="w">        </span><span class="k">value</span><span class="o">=</span><span class="s">"@input.Text"</span><span class="w"> </span><span class="n">@onchange</span><span class="o">=</span><span class="s">"e =&gt; input.Input(e.Value?.ToString() ?? string.Empty)"</span><span class="w"> </span><span class="o">/&gt;</span><span class="p">;</span></code></pre>
+<p>Keep the ID, label, error association and element reference so that users can follow an error to the control. <code>Text</code> includes unconverted input. <code>Input</code> checks access and returns whether conversion succeeded. A successful conversion can still violate a rule. The template has no direct setter for the draft.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-editorinput/#use-blazor-input">Customize conversion or the control · EditorInput</a></details><h2 id="grid">Filter, navigate and copy rows</h2>
+<ul>
+<li><strong>Sort and group.</strong> The <a href="../api/editing-editsession-2/#member-rowview"><code>RowView</code></a> above keeps prices of at least 5, sorts highest first and groups by quantity. Parcel 8 appears first at 9. Change parcel 7's price to 4 in the first editor. Its row disappears from the second table but the change stays in <strong>Review</strong>. <code>PageSize = 1</code> shows one row per page. Zero shows all rows. Filtering and sorting preserve storage order. Supply your own query controls or context menu.</li>
+<li><strong>Restrict visibility.</strong> Use <code>ShowRow</code> for a row visibility policy. For a keyless list its identity is local to the draft. A filter can be cleared by <strong>Include filtered-out rows</strong>. Never rely on filtering for authorization. Use only permitted values in group headings.</li>
+<li><strong>Open details.</strong> For a group within a row, pass a session <a href="../api/editing-editsession-2/#member-groupcolumn"><code>GroupColumn</code></a> to <code>GroupColumns</code> to show a summary and open its fields. Details cannot contain another group column or table. For a repeated child, tabs are the default. With <code>Tabs = false</code>, press Enter on its cell button, Tab through the child controls and Escape to close. Child tables keep their own pages and selections.</li>
+<li><strong>Transfer a rectangle.</strong> Drag or use Shift + arrow keys on the current page. Ctrl+C copies tab-separated values. Ctrl+V pastes from the top-left cell. You can also enter coordinates in <strong>Copy or paste a range</strong>. Use HTTPS or localhost and allow clipboard access. A stale, inaccessible or invalid target can reject the entire paste. Select again after a page or view change.</li>
+<li><strong>Export a draft.</strong> Open <strong>Review</strong> to download HTML before saving. Invalid input, locked edits or a change that cannot be copied can disable export. This report describes a draft and cannot establish that a save succeeded.</li>
+</ul>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-grid">Shape a Blazor table · EditorLayout&lt;T&gt;</a></details><h3 id="paste">Try a two-cell paste</h3>
+<p>Start with the original table. Focus the first price, press Shift + Right, then Ctrl+C. A spreadsheet receives <strong>5</strong> and <strong>2</strong> in adjacent cells. Edit the two cells there, copy them and paste at the first price in Blazor.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Price and quantity</th>
+<th>Result for parcel 7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>7</strong> and <strong>0</strong></td>
+<td>The invalid quantity rejects both values. Price stays <strong>5</strong> and quantity stays <strong>2</strong>.</td>
+</tr>
+<tr>
+<td><strong>7</strong> and <strong>3</strong></td>
+<td>Both values enter the draft. <strong>Review</strong> shows two changes. You can download <code>draft-changes.html</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="lifecycle">Manage rendering, language and cleanup</h2>
+<p><strong>Own the session where the draft should live.</strong> The component subscribes to <code>Changed</code> and Blazor calls <a href="../api/blazor-structureeditor-2/#member-dispose"><code>Dispose</code></a> to detach and release grid interop. For a separate summary, subscribe in the host, use <code>InvokeAsync(StateHasChanged)</code> and unsubscribe on disposal. Serialize writes. In component-owned mode, a new <code>Value</code> reference during editing prompts a reset before reload. <code>WarnOnLeave</code> defaults to true. The second view disables its duplicate prompt. A prompt cannot recover a draft after a lost circuit.</p>
+<p><strong>Choose language separately from number formats.</strong> <code>Language</code> selects messages, <code>Culture</code> controls conversion and <code>Labels</code> can resolve keys such as <code>EditorLabels.Save</code>. Use <code>ProblemText</code> to customize issues, for example <code>p =&gt; p.Warning ? "⚠ " + p.GetMessage(Language) : p.GetMessage(Language)</code>. Use <code>EditorLayout.Translate</code> for view-specific captions. The sample has Japanese resources for parcel fields. The table name <strong>Parcels</strong> retains the model spelling.</p>
+<p>WebAssembly needs the corresponding satellite assemblies at startup. The host requests Japanese and uses English base resources. The <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/verify_blazor.py">browser test</a> checks .NET 10 and 11 in Server, WebAssembly and Auto, including a repeat visit after WebAssembly loads.</p>
+<p><a href="../ui/">Compare UI packages</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes">Run the complete Blazor app</a> · <a href="../editing/">Build a custom UI with Editing</a></p><details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">Localize and close the editor · StructureEditor&lt;T, TFields&gt;</a></details>
+      <nav class="article-end" aria-label="Guide chapters">
+        <a rel="prev" href="../ui/">← Compare UI options</a>
+        <a rel="next" href="../wpf/">WPF →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/blazor.md">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#screen">See a validation error in the table</a><a href="#start">Connect a model to a Razor component</a><a href="#save">Correct an error and accept a snapshot</a><a href="#layout">Show the same draft in two layouts</a><a href="#input">Replace one input</a><a href="#grid">Filter, navigate and copy rows</a><a href="#lifecycle">Manage rendering, language and cleanup</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

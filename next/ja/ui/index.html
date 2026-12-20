@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI を選ぶ · StructuralView</title>
+<meta name="description" content="UI を選ぶ · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/overview/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../ui/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <strong>はじめに</strong>
+          <a href="../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../ja/core/" >Core</a>
+          <a href="../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../ja/comparison/" class="topic">比較</a>
+          <a href="../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../ja/validation/" >Validation</a>
+          <a href="../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../ja/ui/" aria-current="page">UI の選び方</a>
+          <a href="../../ja/blazor/" >Blazor</a>
+          <a href="../../ja/wpf/" >WPF</a>
+          <a href="../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../ja/examples/" >目的別の実行例</a>
+          <a href="../../ja/performance/" >性能とメモリ</a>
+          <a href="../../ja/adoption/" >採用の判断</a>
+          <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>UI を選ぶ</h1>
+      <p>フォームと表を同じ編集セッションにつなぐと、フォームで直した値が表にも反映されます。元の値、検証結果、取り消し履歴を画面ごとに同期する処理を省けます。</p>
+<h2 id="screens">実際の画面とコード</h2>
+<ul>
+<li><a href="../blazor/">Blazor</a>　対話型の Web アプリにフォームと表を置きます。項目テンプレート、ページ分割、変更の確認と保存を試せます。</li>
+<li><a href="../wpf/#screen">WPF</a>　ウィンドウにフォームと <code>DataGrid</code> を置き、数量の変更と入力エラーを両方に表示します。</li>
+<li><a href="../winforms/#screen">WinForms</a>　既存のフォームにエディターと <code>DataGridView</code> を組み込みます。範囲の貼り付けやメニューを試せます。</li>
+<li><a href="../editing/#integrate">自作の UI</a>　入力部品や画面遷移が決まっているなら Editing だけで実装できます。値の入力、通知、エラーへの移動、購読の解除をアプリで扱います。</li>
+</ul>
+<p>読み取り専用の表やツリーを作るだけなら <a href="../display/#tables">Core の出力</a>で始められます。</p>
+<h2 id="shared">画面を増やす前に決めること</h2>
+<p>編集状態を共有する範囲ごとにセッションを 1 つ用意します。2 画面で独立して編集したい場合は別々に開きます。同時更新の競合やデータベースへの保存は<a href="../editing/#external">アプリで処理</a>します。</p>
+<ul>
+<li><strong>入力</strong>　数値の途中の文字列と、変換できた範囲外の数値を区別します。<a href="../editing/#input">未変換の入力</a>と検証結果を両方確認してください。</li>
+<li><strong>一覧</strong>　並べ替え、絞り込み、行のグループ分けは表示を変えます。非表示の行にもエラーが残る場合があります。構造上のグループを 1 列に要約して詳細を開く操作とは別です。</li>
+<li><strong>権限</strong>　フィルターを認可の代わりに使えません。閲覧、編集、コピーの可否を<a href="../editing/#permissions">すべての画面</a>に適用し、サーバー側でも再判定します。</li>
+<li><strong>保存</strong>　両方の画面で編集を終え、下書きを確認してから<a href="../editing/#commit">確定</a>します。保存に失敗した場合は同じ下書きを表示し続けます。</li>
+</ul>
+<h2 id="platforms">実装の違い</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>環境</th>
+<th>部品と一覧の構成</th>
+<th>操作と後始末</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../blazor/#layout">Blazor</a></td>
+<td>Razor でテンプレートを差し替え、子表はタブまたはセル内。ページ分割あり</td>
+<td>ブラウザーのクリップボード権限が必要。独自メニューはアプリで用意。破棄はコンポーネントの寿命に従う</td>
+</tr>
+<tr>
+<td><a href="../wpf/#views">WPF</a></td>
+<td>標準コントロールを配置し、行のクエリは <code>CreateView</code>。自前の部品は下書きに接続</td>
+<td><code>ContextMenu</code> と OS のクリップボード。ウィンドウを閉じたら UI スレッドで <code>Dispose</code></td>
+</tr>
+<tr>
+<td><a href="../winforms/#views">WinForms</a></td>
+<td>コントロールをコンテナーに追加し、要約列は <code>CreateWithGroups</code>。行のクエリは <code>CreateView</code></td>
+<td><code>ContextMenuStrip</code> と OS のクリップボード。親フォームによる破棄または明示的な <code>Dispose</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../overview/#projects">各プロジェクトの依存関係</a> · <a href="../guide/#packages">版をそろえて導入する</a></p>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/editing/">← Editing</a>
+        <a rel="next" href="../../ja/blazor/">Blazor →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/ui.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#screens">実際の画面とコード</a><a href="#shared">画面を増やす前に決めること</a><a href="#platforms">実装の違い</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

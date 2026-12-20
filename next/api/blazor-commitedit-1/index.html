@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="CommitEdit&lt;T&gt; · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../../#demo" >Tutorial</a>
-      <a href="../../concepts/" >Guide</a>
+      <a href="../../overview/" >Guide</a>
       <a href="../../api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,33 +44,46 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../../#demo">Tutorial</a>
-        <a href="../../concepts/" >Schema and data</a>
-        <a href="../../selection/" >Select and read</a>
-        <a href="../../comparison/" >Compare</a>
-        <a href="../../display/" >Display and export</a>
-        <a href="../../editing/" >Validate and edit</a>
-        <a href="../../guide/" >Install and run</a>
-        <a href="../../adoption/" >Evaluate the fit</a>
-        <a href="../../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../../overview/" >Choose packages</a>
+          <a href="../../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../../core/" >Core</a>
+          <a href="../../concepts/" class="topic">Schema and data</a>
+          <a href="../../selection/" class="topic">Select and read</a>
+          <a href="../../comparison/" class="topic">Compare</a>
+          <a href="../../display/" class="topic">Display and export</a>
+          <a href="../../validation/" >Validation</a>
+          <a href="../../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../../ui/" >Compare UI options</a>
+          <a href="../../blazor/" >Blazor</a>
+          <a href="../../wpf/" >WPF</a>
+          <a href="../../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../../examples/" >Examples</a>
+          <a href="../../performance/" >Performance</a>
+          <a href="../../adoption/" >Evaluate the fit</a>
+          <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>CommitEdit&lt;T&gt;</h1>
-      <p><a href="../#Blazor">API</a> · <a href="../../editing/">Blazor</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView.Blazor">Source</a></p><p>Persist a candidate and return the accepted snapshot, or null to keep the draft.</p><p>NuGet · <code>Immutive.StructuralView.Blazor</code><br/>namespace · <code>Immutive.StructuralView.Blazor</code></p><pre class="api-signature"><code>delegate Task&lt;T?&gt; CommitEdit&lt;T&gt;(T value, CancellationToken token) where T : class</code></pre>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">View source ↗</a></div>
+      <p><a href="../#Blazor">API</a> · <a href="../../blazor/">Blazor</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Blazor">Source</a></p><p>Persist a candidate and return the accepted snapshot, or null to keep the draft.</p><p>NuGet · <code>Immutive.StructuralView.Blazor</code><br/>namespace · <code>Immutive.StructuralView.Blazor</code></p><pre class="api-signature"><code>delegate Task&lt;T?&gt; CommitEdit&lt;T&gt;(T value, CancellationToken token) where T : class</code></pre><div class="api-use" id="use-blazor-save"><p><strong>Connect the save button</strong></p><p>The component handles draft interaction. The host owns persistence, authorization and concurrency checks. Classify only failures the application can handle as expected.</p><p><strong>Example</strong> · Set OnCommit to a callback that passes the candidate and cancellation token to storage. Return the accepted model for a new baseline or null on rejection. Keep the draft for correction and retry. For a known storage exception use a predicate such as ex =&gt; ex is BookingConflictException for ExpectedError. Unexpected exceptions propagate.</p><p><a href="../../blazor/#save">Guide · Connect the save button</a> · <a href="../../api/blazor-structureeditor-2/#member-oncommit">StructureEditor&lt;T, TFields&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Blazor/EditorLayout.cs#L8">Source · EditorLayout.cs · L8</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes/Client/Editor.razor#L11">Sample reference · Editor.razor · L11</a></p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">View source ↗</a></div>
     </article>
   </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

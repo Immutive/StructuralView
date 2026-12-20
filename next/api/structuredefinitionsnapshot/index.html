@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="StructureDefinitionSnapshot · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../../#demo" >Tutorial</a>
-      <a href="../../concepts/" >Guide</a>
+      <a href="../../overview/" >Guide</a>
       <a href="../../api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../../#demo">Tutorial</a>
-        <a href="../../concepts/" >Schema and data</a>
-        <a href="../../selection/" >Select and read</a>
-        <a href="../../comparison/" >Compare</a>
-        <a href="../../display/" >Display and export</a>
-        <a href="../../editing/" >Validate and edit</a>
-        <a href="../../guide/" >Install and run</a>
-        <a href="../../adoption/" >Evaluate the fit</a>
-        <a href="../../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../../overview/" >Choose packages</a>
+          <a href="../../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../../core/" >Core</a>
+          <a href="../../concepts/" class="topic">Schema and data</a>
+          <a href="../../selection/" class="topic">Select and read</a>
+          <a href="../../comparison/" class="topic">Compare</a>
+          <a href="../../display/" class="topic">Display and export</a>
+          <a href="../../validation/" >Validation</a>
+          <a href="../../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../../ui/" >Compare UI options</a>
+          <a href="../../blazor/" >Blazor</a>
+          <a href="../../wpf/" >WPF</a>
+          <a href="../../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../../examples/" >Examples</a>
+          <a href="../../performance/" >Performance</a>
+          <a href="../../adoption/" >Evaluate the fit</a>
+          <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>StructureDefinitionSnapshot</h1>
-      <p><a href="../#define">API</a> · <a href="../../concepts/">Define a schema</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">Source</a></p><p>Immutable snapshot of schema structure and explicitly declared meaning IDs.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureDefinitionSnapshot</code></pre><p>Saved data excludes input values, getters, display functions and comparison functions. An empty diff does not prove that functions have the same meaning.</p><h2 id="member-compare">Compare</h2><section class="api-entry" id="member-compare-66151b8a99"><pre class="api-signature"><code>IReadOnlyList&lt;<a href="../structuredefinitiondifference/">StructureDefinitionDifference</a>&gt; Compare(StructureDefinitionSnapshot after)</code></pre><p>Compare versions with the same schema ID. Report additions, removals and differences in parent, type, units or calculation rules.</p><p>Consumers decide which changes to allow. Translation and formatting changes are excluded. Format 1 key policy IDs are treated as unspecified. If both sides omit their IDs, differences in policy cannot be detected.</p></section><h2 id="member-fromjson">FromJson</h2><section class="api-entry" id="member-fromjson-f379c8bdb4"><pre class="api-signature"><code>static StructureDefinitionSnapshot FromJson(string json)</code></pre><p>Validate the format version, references, graph and meaning IDs before restoring.</p></section><h2 id="member-schemaid">SchemaId</h2><section class="api-entry" id="member-schemaid-f97a1f0413"><pre class="api-signature"><code>string SchemaId { get; }</code></pre><p>Root schema ID.</p></section><h2 id="member-tojson">ToJson</h2><section class="api-entry" id="member-tojson-6ce6ddfb85"><pre class="api-signature"><code>string ToJson()</code></pre><p>Serialize to JSON without inputs or functions.</p></section><h2 id="member-version">Version</h2><section class="api-entry" id="member-version-2a98e233de"><pre class="api-signature"><code>int Version { get; }</code></pre><p>Storage format version.</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">View source ↗</a></div>
+      <p><a href="../#define">API</a> · <a href="../../concepts/">Define a schema</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView">Source</a></p><p>Immutable snapshot of schema structure and explicitly declared meaning IDs.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureDefinitionSnapshot</code></pre><p>Saved data excludes input values, getters, display functions and comparison functions. An empty diff does not prove that functions have the same meaning.</p><div class="api-use" id="use-contract"><p><strong>Audit changes in meaning</strong></p><p>A selection can still resolve after a unit or formula changes. Declare meaning IDs and stable, distinct type IDs so the application can review compatibility independently of current values.</p><p><strong>Example</strong> · Set unitId to "px" with WithContract and save ExportStructure(typeId).ToJson(). Reload using FromJson and Compare against a fresh export with the same schema ID. Changing to "mm" reports Modified. Inspect Before and After before accepting it.</p><p><a href="../../selection/#contracts">Guide · Audit changes in meaning</a> · <a href="../../api/structuredefinitionchangekind/">StructureDefinitionChangeKind</a> · <a href="../../api/structuredefinitiondifference/">StructureDefinitionDifference</a> · <a href="../../api/structuredefinitionfield/">StructureDefinitionField</a> · <a href="../../api/structurefieldcontract/">StructureFieldContract</a> · <a href="../../api/structureschema-1/#member-withcontract">StructureSchema&lt;T&gt;</a></p><p><a href="#member-compare">Compare</a> · <a href="#member-fromjson">FromJson</a> · <a href="#member-schemaid">SchemaId</a> · <a href="#member-tojson">ToJson</a> · <a href="#member-version">Version</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDefinitionSnapshot.cs#L97">Source · StructureDefinitionSnapshot.cs · L97</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/CoreTour.cs#L29">Executed sample line · CoreTour.cs · L29</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/SavedScreens.cs#L50">Sample reference · SavedScreens.cs · L50</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ExtensionScopes/BulkViews.cs#L59">Related test · BulkViews.cs · L59</a></p><h2 id="member-compare">Compare</h2><section class="api-entry" id="member-compare-66151b8a99"><pre class="api-signature"><code>IReadOnlyList&lt;<a href="../structuredefinitiondifference/">StructureDefinitionDifference</a>&gt; Compare(StructureDefinitionSnapshot after)</code></pre><p>Compare versions with the same schema ID. Report additions, removals and differences in parent, type, units or calculation rules.</p><p>Consumers decide which changes to allow. Translation and formatting changes are excluded. Format 1 key policy IDs are treated as unspecified. If both sides omit their IDs, differences in policy cannot be detected.</p><p><a href="#use-contract">When and how · Audit changes in meaning</a> · <a href="../../selection/#contracts">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDefinitionSnapshot.cs#L158">Source · StructureDefinitionSnapshot.cs · L158</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/CoreTour.cs#L32">Executed sample line · CoreTour.cs · L32</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/SavedScreens.cs#L58">Sample reference · SavedScreens.cs · L58</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ExtensionScopes/BulkViews.cs#L59">Related test · BulkViews.cs · L59</a></p></section><h2 id="member-fromjson">FromJson</h2><section class="api-entry" id="member-fromjson-f379c8bdb4"><pre class="api-signature"><code>static StructureDefinitionSnapshot FromJson(string json)</code></pre><p>Validate the format version, references, graph and meaning IDs before restoring.</p><p><a href="#use-contract">When and how · Audit changes in meaning</a> · <a href="../../selection/#contracts">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDefinitionSnapshot.cs#L135">Source · StructureDefinitionSnapshot.cs · L135</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/CoreTour.cs#L31">Executed sample line · CoreTour.cs · L31</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/SavedScreens.cs#L57">Sample reference · SavedScreens.cs · L57</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ExtensionScopes/BulkViews.cs#L80">Related test · BulkViews.cs · L80</a></p></section><h2 id="member-schemaid">SchemaId</h2><section class="api-entry" id="member-schemaid-f97a1f0413"><pre class="api-signature"><code>string SchemaId { get; }</code></pre><p>Root schema ID.</p><p><a href="#use-contract">When and how · Audit changes in meaning</a> · <a href="../../selection/#contracts">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDefinitionSnapshot.cs#L128">Source · StructureDefinitionSnapshot.cs · L128</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Audit.cs#L82">Executed sample line · Audit.cs · L82</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.MetadataAcceptance/Program.cs#L429">Related test · Program.cs · L429</a></p></section><h2 id="member-tojson">ToJson</h2><section class="api-entry" id="member-tojson-6ce6ddfb85"><pre class="api-signature"><code>string ToJson()</code></pre><p>Serialize to JSON without inputs or functions.</p><p><a href="#use-contract">When and how · Audit changes in meaning</a> · <a href="../../selection/#contracts">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDefinitionSnapshot.cs#L131">Source · StructureDefinitionSnapshot.cs · L131</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/CoreTour.cs#L29">Executed sample line · CoreTour.cs · L29</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/SavedScreens.cs#L50">Sample reference · SavedScreens.cs · L50</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ExtensionScopes/BulkViews.cs#L80">Related test · BulkViews.cs · L80</a></p></section><h2 id="member-version">Version</h2><section class="api-entry" id="member-version-2a98e233de"><pre class="api-signature"><code>int Version { get; }</code></pre><p>Storage format version.</p><p><a href="#use-contract">When and how · Audit changes in meaning</a> · <a href="../../selection/#contracts">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/StructureDefinitionSnapshot.cs#L126">Source · StructureDefinitionSnapshot.cs · L126</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Audit.cs#L82">Executed sample line · Audit.cs · L82</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.MetadataAcceptance/Program.cs#L430">Related test · Program.cs · L430</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

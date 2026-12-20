@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Install and run · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../#demo" >Tutorial</a>
-      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../overview/" aria-current="page">Guide</a>
       <a href="../api/" >API</a>
     </nav>
     <div class="tools">
@@ -44,16 +44,29 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../#demo">Tutorial</a>
-        <a href="../concepts/" >Schema and data</a>
-        <a href="../selection/" >Select and read</a>
-        <a href="../comparison/" >Compare</a>
-        <a href="../display/" >Display and export</a>
-        <a href="../editing/" >Validate and edit</a>
-        <a href="../guide/" aria-current="page">Install and run</a>
-        <a href="../adoption/" >Evaluate the fit</a>
-        <a href="../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" aria-current="page">Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -62,7 +75,7 @@
       <h1>Install and run</h1>
       <p>The comparison from the tutorial needs only the Core package.</p>
 <h2 id="run">Run the sample locally</h2>
-<p>Unzip the <a href="../sample.zip?rev=39b4f91665b47e0d">sample projects</a> and run this command from the extracted folder. Use the .NET 10 SDK, or the .NET 11 SDK with the .NET 10 runtime.</p>
+<p>Unzip the <a href="../sample.zip?rev=e409f6774141d430">sample projects</a> and run this command from the extracted folder. Use the .NET 10 SDK, or the .NET 11 SDK with the .NET 10 runtime.</p>
 <pre><code class="language-sh">dotnet run --project website/quickstart
 </code></pre>
 <p>The program prints two lines, <code>A: 10 -&gt; 15</code> and <code>B: 20 -&gt; 25</code>. In <code>website/quickstart/Program.cs</code>, change the X coordinate of B in the second list from 25 back to 20 and run again. Only the change to A remains.</p>
@@ -111,49 +124,24 @@
 <p>The sample targets <code>net10.0</code> and requires C# 14 or later. Start with <code>Immutive.StructuralView</code> for the comparison. The Core package includes the generator. In a multi-project solution, build the model project with the generator and rebuild its consumers against the same release. Import <code>Immutive.StructuralView</code> and the model namespace.</p>
 <p><strong>For comparison only</strong>, the minimal example above also runs with <a href="https://www.nuget.org/packages/Immutive.StructuralView/0.4.0">Core 0.4.0 on NuGet</a>. For validation, editing and UI features, reference the development projects listed below at the same commit.</p>
 <p><strong>To try this development build</strong>, adapt the <code>ProjectReference</code> paths in the extracted <code>website/quickstart/Sample.props</code> to the location of your model project. Keep <code>OutputItemType="Analyzer"</code> and <code>ReferenceOutputAssembly="false"</code> on the generator reference.</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Direct dependencies</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Immutive.StructuralView</code></td>
-<td>—</td>
-</tr>
-<tr>
-<td><code>Immutive.StructuralView.Validation</code></td>
-<td>Core</td>
-</tr>
-<tr>
-<td><code>Immutive.StructuralView.Editing</code></td>
-<td>Core, Validation</td>
-</tr>
-<tr>
-<td><code>Immutive.StructuralView.Blazor</code></td>
-<td>Editing, Microsoft.AspNetCore.Components.Web</td>
-</tr>
-<tr>
-<td><code>Immutive.StructuralView.WinForms</code></td>
-<td>Editing</td>
-</tr>
-<tr>
-<td><code>Immutive.StructuralView.Wpf</code></td>
-<td>Editing</td>
-</tr>
-</tbody>
-</table></div>
-<p>For imported models, reference <a href="../api/structurevalidation/">Validation</a> in the model project. Use DataAnnotations for a single field and <code>[StructureRule]</code> on a static bool method for related fields. Include every validated public member in the schema and preserve member metadata when trimming.</p>
+<p>Choose the smallest reference for your project from the <a href="../overview/#dependencies">dependency diagram</a>.</p>
+<p>Find the matching projects in <a href="https://github.com/Immutive/StructuralView/archive/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa.zip">the full source</a>.</p>
+<pre tabindex="0"><code class="language-text">src/StructuralView/StructuralView.csproj
+src/StructuralView.Validation/StructuralView.Validation.csproj
+src/StructuralView.Editing/StructuralView.Editing.csproj
+src/StructuralView.Blazor/StructuralView.Blazor.csproj
+src/StructuralView.WinForms/StructuralView.WinForms.csproj
+src/StructuralView.Wpf/StructuralView.Wpf.csproj</code></pre>
+<p>Use the <a href="../examples/#quick">commands by task</a> to run individual examples.</p>
+<p>For imported models, reference <a href="../validation/">Validation</a> in the model project. Use DataAnnotations for a single field and <code>[StructureRule]</code> on a static bool method for related fields. Include every validated public member in the schema and preserve member metadata when trimming.</p>
 <p>In the full example, a <a href="../editing/">draft</a> holds and validates edits while the original data stays intact. For comparisons alone, you can omit <code>[GenerateStructureEdits]</code> and the UI packages.</p>
 <h2 id="troubleshoot">If the generated properties are missing</h2>
 <p>Check the <strong>target framework</strong> as well as the installed SDK. A .NET 8 project cannot directly reference a <code>net10.0</code> library. Look for generator diagnostics on the model assembly. With positional records, use <code>property:</code> for the key attribute. A <code>field:</code> attribute can land on a private backing field.</p>
       <nav class="article-end" aria-label="Guide chapters">
-        <a rel="prev" href="../editing/">← Validate and edit</a>
-        <a rel="next" href="../adoption/">Evaluate the fit →</a>
+        <a rel="prev" href="../overview/">← Choose packages</a>
+        <a rel="next" href="../core/">Core →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/guide.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/guide.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -161,10 +149,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation · 不変モデルの単独検証 · StructuralView</title>
+<meta name="description" content="Validation · 不変モデルの単独検証 · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/overview/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../validation/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <strong>はじめに</strong>
+          <a href="../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../ja/core/" >Core</a>
+          <a href="../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../ja/comparison/" class="topic">比較</a>
+          <a href="../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../ja/validation/" aria-current="page">Validation</a>
+          <a href="../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../ja/ui/" >UI の選び方</a>
+          <a href="../../ja/blazor/" >Blazor</a>
+          <a href="../../ja/wpf/" >WPF</a>
+          <a href="../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../ja/examples/" >目的別の実行例</a>
+          <a href="../../ja/performance/" >性能とメモリ</a>
+          <a href="../../ja/adoption/" >採用の判断</a>
+          <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>Validation · 不変モデルの単独検証</h1>
+      <p>入力チェックや取り込み時のデータ検証に使えます。保存済みのスナップショットも対象にできます。1 回の呼び出しでスキーマをたどり、各項目の値と項目間の関係を調べ、エラー・警告と対象の位置を返します。<strong>編集セッションも UI も不要です。</strong></p>
+<h2 id="standalone">101 点を範囲外と判定する</h2>
+<p>モデルのプロジェクトで <a href="../guide/#packages"><code>Immutive.StructuralView.Validation</code></a> を参照します。NuGet では依存先の <a href="../core/">Core</a> からスキーマとソース生成器が入ります。名前空間は <code>Immutive.StructuralView</code> と <code>System.ComponentModel.DataAnnotations</code> を使います。以下の例は LINQ と <code>System.Globalization</code> も使います。</p>
+<p>開発版を試す場合は同じリビジョンの<a href="../guide/#packages">ソースプロジェクト</a>を使ってください。公開済みの Core パッケージ単体ではこの例を実行できません。</p>
+<p>位置指定レコードでは、生成される<strong>プロパティ</strong>に <code>Range</code> を付けます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("score")]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Score</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: Range(0, 100)]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Points</span><span class="p">);</span></code></pre>
+<p>呼び出し側のメソッドで、構築済みの値を <a href="../api/structurevalidation/#member-validate"><code>Validate</code></a> に渡します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Score</span><span class="p">(</span><span class="mi">101</span><span class="p">);</span>
+<span class="n">StructureValidationResult</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Score</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Validate</span><span class="p">(</span><span class="n">score</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="n">IsValid</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="n">Issues</span><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="n">i</span><span class="p">.</span><span class="n">Warning</span><span class="p">).</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
+<p><strong><code>valid</code> は false</strong> です。エラーは 1 件で、コードは <code>RangeAttribute</code>、対象は <code>$/Points</code> です。<code>new Score(100)</code> なら検証に成功し、問題は 0 件です。入力したレコードはそのまま残ります。</p>
+<p><a href="../../sample.zip?rev=e409f6774141d430">サンプル一式</a>を展開し、展開先で実行します。このプロジェクトは Core と Validation だけを参照します。このページの検査は <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/ValidationTour.cs">ValidationTour.cs</a> にあります。</p>
+<pre><code class="language-sh">dotnet run --project website/validation
+</code></pre>
+<p>数値 1 つなら範囲を直接調べても十分です。同じ型が複数の行に現れる場合や、一つの規則で複数の項目を検査する場合は、Validation がスキーマに沿って構造をたどり、行を識別し、対象の値に戻れるパスを返します。取込時と編集時に同じ規則を使えます。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structurevalidation/#use-validate">既存の入力を検証 · StructureValidation</a></details><h2 id="rules">検証規則を選ぶ</h2>
+<p>予約の開始時刻が <code>18</code>、終了時刻が <code>9</code> なら、個々の時刻は範囲内でも順序が逆です。終了時刻が <code>21</code> なら警告付きで許容します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("hours")]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">partial</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">HourRange</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: Range(0, 23)]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Start</span><span class="p">,</span>
+<span class="w">    </span><span class="na">[property: Range(1, 24)]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">End</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="na">[StructureRule(nameof(Start), nameof(End),</span>
+<span class="na">        Code = "Order", ErrorMessage = "Start must precede end.")]</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">Ordered</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">end</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
+
+<span class="w">    </span><span class="na">[StructureRule(nameof(End), Warning = true,</span>
+<span class="na">        ErrorMessage = "Check the late finish.")]</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">RegularHours</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">end</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>書き方</th>
+<th>違反時の結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必須、範囲、長さ、パターン</td>
+<td>DataAnnotations の <code>Required</code>、<code>Range</code>、<code>StringLength</code>、<code>RegularExpression</code> など</td>
+<td>その項目のエラー。null を許さない場合は <code>Required</code> も指定します。</td>
+</tr>
+<tr>
+<td>単項目や複数項目に独自の条件を付ける</td>
+<td>static な <code>bool</code> メソッドに <a href="../api/structureruleattribute/"><code>StructureRule</code></a> を付ける</td>
+<td>false を返すと指定した全項目を対象に 1 件の違反が出ます。<code>Code</code> の既定はメソッド名、<code>ErrorMessage</code> の既定はコードです。</td>
+</tr>
+<tr>
+<td>注意を促しながら値を許容する</td>
+<td>規則に <code>Warning = true</code> を付ける</td>
+<td>警告は結果に残ります。警告だけなら <code>IsValid</code> は true です。</td>
+</tr>
+<tr>
+<td>構築後のオブジェクト全体や検証コンテキストを使う</td>
+<td>独自の <code>ValidationAttribute</code> または <a href="#integrate"><code>IValidatableObject</code></a></td>
+<td>返した項目がエラーの対象です。項目名がなければ属性の対象またはオブジェクトに付きます。</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>nameof</code> には <strong>CLR のメンバー名</strong>を引数順に指定し、引数の型を宣言と一致させます。規則ごとに固有のメソッド名を付け、1 つ以上の値引数を取ります。同じ入力から同じ結果を返し、副作用を持たない規則にします。例外を投げると検証が中断するため、通常の違反では false を返します。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/generatestructurevalidationattribute/#use-rules">項目間の依存を宣言 · GenerateStructureValidationAttribute</a></details><h2 id="issues">違反した項目をすべて特定する</h2>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HourRange</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">HourRange</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Validate</span><span class="p">(</span><span class="n">hours</span><span class="p">).</span><span class="n">Issues</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">affected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">hours</span><span class="p">).</span><span class="n">Values</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="n">Paths</span><span class="p">.</span><span class="nf">Contains</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">Path</span><span class="p">))</span>
+<span class="w">    </span><span class="p">.</span><span class="nf">ToDictionary</span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">Path</span><span class="p">.</span><span class="n">LastSegment</span><span class="o">!</span><span class="p">.</span><span class="n">MemberId</span><span class="o">!</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">Value</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">late</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Validate</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">HourRange</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">21</span><span class="p">));</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>入力</th>
+<th><a href="../api/structurevalidationresult/#member-isvalid"><code>IsValid</code></a></th>
+<th><a href="../api/structurevalidationresult/#member-issues"><code>Issues</code></a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(9, 17)</code></td>
+<td>true</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><code>(18, 9)</code></td>
+<td>false</td>
+<td><code>$/Start</code> と <code>$/End</code> を対象に <code>Order</code> エラー 1 件</td>
+</tr>
+<tr>
+<td><code>(9, 21)</code></td>
+<td>true</td>
+<td><code>$/End</code> を対象に <code>RegularHours</code> 警告 1 件</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Single()</code> は結果が 1 件と分かっているこの例で使います。アプリでは <code>Issues</code> を列挙し、<code>Code</code> で処理を分け、<code>Warning</code> で警告を見分け、<code>Paths</code> で <a href="../selection/"><code>Read</code></a> の値と照合します。読み取り順にかかわらず <code>Start = 18</code> と <code>End = 9</code> を取得できます。同名の項目が複数行に現れる場合は、<strong>パス全体</strong>をキーにしてください。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ValidationContracts/Program.cs">注文と明細の検査</a>では同じ時間帯を 2 か所で使い、<code>$/Period/Start</code> と <code>$/Rows/7/Period/Start</code> で注文自体と明細 7 を区別します。</p>
+<p><code>Targets</code> は診断用の文字列です。型の違うキーが同じ文字列になることがあります。<a href="../api/structureviolation/">違反を手動で構築</a>すると対象は文字列のみで、<code>Paths</code> は空になります。入力欄への移動に使う場合は元の検証結果を残します。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structurevalidationresult/#use-issues">一つの違反を複数の項目へ · StructureValidationResult</a></details><h2 id="messages">再検証せずに言語を切り替える</h2>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">ja</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CultureInfo</span><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="s">"ja"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CultureInfo</span><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="s">"en"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">japanese</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="nf">GetMessage</span><span class="p">(</span><span class="n">ja</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">english</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="nf">GetMessage</span><span class="p">(</span><span class="n">en</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">missing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">GetMissingTranslations</span><span class="p">(</span><span class="n">ja</span><span class="p">,</span><span class="w"> </span><span class="n">includeValidation</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">);</span></code></pre>
+<p>同じ<a href="../api/structureviolation/">違反</a>から「開始時刻は終了時刻より前にしてください。」と「Start must precede end.」が得られます。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Model.cs">Model.cs</a> で <code>[assembly: StructureDisplayResource(typeof(Labels))]</code> を指定し、<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Labels.resx">既定言語</a>と<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/Labels.ja.resx">日本語</a>のファイルに次のキーを用意しています。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>リソースキー</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HourRange_Start</code></td>
+<td>項目名。<a href="../display/">表示</a>と検証で共有できます。</td>
+</tr>
+<tr>
+<td><code>HourRange_Start_Range</code></td>
+<td>属性の文言。<code>{0}</code> は項目名、<code>{1}</code> と <code>{2}</code> は下限と上限です。末尾の <code>Attribute</code> は省きます。</td>
+</tr>
+<tr>
+<td><code>HourRange_Order</code>、<code>HourRange_RegularHours</code></td>
+<td>型名と規則のコードを組み合わせ、文全体を登録します。</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../api/structureviolation/#member-getmessage"><code>GetMessage</code></a> は指定言語で翻訳を探し、解決できなければ <code>Message</code> を返します。<a href="../api/structurevalidation/#member-getmissingtranslations"><code>GetMissingTranslations</code></a> は親言語で補わず、指定言語のファイルを調べます。<code>includeValidation: true</code> で宣言したメッセージも対象になります。この例の <code>ja</code> には不足がありません。動的な文言には <code>StructureResourceKey</code> を追加指定します。検査は宣言を読み、モデルの構築や規則の実行は行いません。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structurevalidation/#use-messages">検証済みの診断を翻訳 · StructureValidation</a></details><h2 id="integrate">既存の検証処理と組み合わせる</h2>
+<p>既存の .NET の検証処理を利用し、<code>IValidatableObject.Validate</code> から対象項目名を含む <code>ValidationResult</code> を返せます。ここでは予約済みの名前を検出します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("entry")]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Entry</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">IValidatableObject</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="n">ValidationResult</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">Validate</span><span class="p">(</span><span class="n">ValidationContext</span><span class="w"> </span><span class="n">context</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">Name</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"system"</span><span class="p">)</span>
+<span class="w">            </span><span class="k">yield</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">ValidationResult</span><span class="p">(</span><span class="s">"Reserved name"</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">nameof</span><span class="p">(</span><span class="n">Name</span><span class="p">)]);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">reflected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Validate</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span><span class="w"> </span><span class="n">useGeneratedRules</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">reserved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Entry</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Validate</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">Entry</span><span class="p">(</span><span class="s">"system"</span><span class="p">));</span></code></pre>
+<p><code>reserved</code> には <code>$/Name</code> を対象にした <code>IValidatableObject</code> のエラーが 1 件あります。外部の検証処理が返す任意の文言はアプリ側で翻訳します。<code>reflected</code> では先ほどの時刻の規則を Reflection で呼び、生成した呼び出しと同じ 2 つのパスを取得します。</p>
+<p>同じ文字列を持つ外部の診断を並べることもできます。次の例では対象が同じ <code>$/Name</code> でも、型付きのパスは渡せないので <code>hasLocation</code> は false です。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">external</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">StructureViolation</span><span class="p">(</span><span class="s">"Duplicate"</span><span class="p">,</span><span class="w"> </span><span class="s">"Already registered."</span><span class="p">,</span>
+<span class="w">    </span><span class="na">["$/Name"]</span><span class="p">,</span><span class="w"> </span><span class="n">Warning</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">hasLocation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">external</span><span class="p">.</span><span class="n">Paths</span><span class="p">.</span><span class="n">Count</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></code></pre>
+<h2 id="constraints">スキーマと配布時の制約を確認する</h2>
+<ul>
+<li><strong>検証対象</strong>　不変かつ非循環のスナップショットを完全なスキーマで検証します。<a href="../selection/">選択</a>後のスキーマを渡すと <code>ArgumentException</code> が発生します。規則が使う読み取り可能な公開メンバーをすべて含めてください。CLR の計算プロパティには属性を付けられます。対応するメンバーがない表示用の仮想項目には検証のメタデータがありません。</li>
+<li><strong>生成</strong>　同じプロジェクトの生成スキーマからたどれるトップレベルの非ジェネリックな <code>partial class</code> または <code>partial record</code> では、生成器が <code>StructureRule</code> を検出し、シグネチャを検査して呼び出しコードを生成します。別のモデルプロジェクトの型には <a href="../api/generatestructurevalidationattribute/"><code>GenerateStructureValidation</code></a> を明示できます。規則の宣言が不正なら生成時に <code>SVGEN005</code>、実行時の検出では <code>InvalidOperationException</code> になる場合があります。</li>
+<li><strong>配布</strong>　既定では生成された呼び出しを使い、なければ Reflection で呼びます。メタデータの取得にはどちらも Reflection を使います。トリミング時はメンバー、属性、規則のメソッドを保持し、<a href="../adoption/">配布時の構成</a>で代表的なモデルを検証してください。</li>
+<li><strong>アプリの担当</strong>　<code>Validate</code> は構築済みのモデルを同期的に検証します。入力の変換、外部への問い合わせ、警告時の判断、保存はアプリが受け持ちます。コンストラクターが拒否した値は渡せません。</li>
+</ul>
+<p><a href="../editing/#input">Editing</a> では構築前の下書きの値も検査できます。インスタンスを必要とする規則は候補を構築した後、保存前に実行します。セッションでは警告に<a href="../editing/#commit">明示的な確認</a>が必要です。外部への問い合わせは <a href="../editing/#external"><code>ValidateWithAsync</code></a> で登録できます。</p>
+<p><a href="../api/structurevalidation/">Validation API</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ValidationContracts/SchemaIdentity.cs">キー、辞書、計算項目の検査</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ValidationContracts/TranslationAudit.cs">翻訳の検査</a></p>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/display/">← 表示と出力</a>
+        <a rel="next" href="../../ja/editing/">Editing →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/validation.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#standalone">101 点を範囲外と判定する</a><a href="#rules">検証規則を選ぶ</a><a href="#issues">違反した項目をすべて特定する</a><a href="#messages">再検証せずに言語を切り替える</a><a href="#integrate">既存の検証処理と組み合わせる</a><a href="#constraints">スキーマと配布時の制約を確認する</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

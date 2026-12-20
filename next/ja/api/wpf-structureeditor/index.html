@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="c5e0a2b90c72cae9">
+<html lang="ja" data-version="next" data-base="../../../" data-search="3b7beebfffc41cd2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="StructureEditor · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
 <link rel="icon" href="../../../assets/mark.svg">
 <link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="メイン">
       <a href="../../../ja/#demo" >チュートリアル</a>
-      <a href="../../../ja/concepts/" >ガイド</a>
+      <a href="../../../ja/overview/" >ガイド</a>
       <a href="../../../ja/api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="ドキュメント">
       <details open><summary>ガイド</summary>
       <a href="../../../ja/#demo">チュートリアル</a>
-        <a href="../../../ja/concepts/" >スキーマとデータ</a>
-        <a href="../../../ja/selection/" >選択と読み取り</a>
-        <a href="../../../ja/comparison/" >比較</a>
-        <a href="../../../ja/display/" >表示と出力</a>
-        <a href="../../../ja/editing/" >検証と編集</a>
-        <a href="../../../ja/guide/" >導入と実行</a>
-        <a href="../../../ja/adoption/" >採用の判断</a>
-        <a href="../../../ja/migration/" >移行</a>
+        <strong>はじめに</strong>
+          <a href="../../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../../ja/core/" >Core</a>
+          <a href="../../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../../ja/comparison/" class="topic">比較</a>
+          <a href="../../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../../ja/validation/" >Validation</a>
+          <a href="../../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../../ja/ui/" >UI の選び方</a>
+          <a href="../../../ja/blazor/" >Blazor</a>
+          <a href="../../../ja/wpf/" >WPF</a>
+          <a href="../../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../../ja/examples/" >目的別の実行例</a>
+          <a href="../../../ja/performance/" >性能とメモリ</a>
+          <a href="../../../ja/adoption/" >採用の判断</a>
+          <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureEditor</h1>
-      <p><a href="../#Wpf">API</a> · <a href="../../editing/">WPF</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView.Wpf">ソース</a></p><p>ネイティブ UI 用のセッションビューです。作成、更新、破棄は所有元の UI スレッドで行います。</p><p>NuGet · <code>Immutive.StructuralView.Wpf</code><br/>namespace · <code>Immutive.StructuralView.Wpf</code></p><pre class="api-signature"><code>class StructureEditor</code></pre><p>基底型とインターフェイス · <code>UserControl</code>, <code>IDisposable</code></p><h2 id="member-create">Create</h2><section class="api-entry" id="member-create-8651bc70b7"><pre class="api-signature"><code>static StructureEditor Create&lt;T, F&gt;(<a href="../editing-editsession-2/">EditSession</a>&lt;T, F&gt; session, Func&lt;<a href="../editing-editmember/">EditMember</a>, <a href="../editing-editaccess/">EditAccess</a>&gt;? access = null, CultureInfo? culture = null, <a href="../structurelabels/">StructureLabels</a>? labels = null, CultureInfo? language = null) where T : class where F : <a href="../editing-ieditfields/">IEditFields</a></code></pre><p>フォームの UI スレッドでバインドし、書式、言語、EditorLabels.* の上書きを個別に指定します。使用後はビューを破棄してください。</p></section><h2 id="member-dispose">Dispose</h2><section class="api-entry" id="member-dispose-86563933a8"><pre class="api-signature"><code>void Dispose()</code></pre><p>このビューをセッションから切り離します。</p></section><h2 id="member-tryreveal">TryReveal</h2><section class="api-entry" id="member-tryreveal-c6a3aa589f"><pre class="api-signature"><code>bool TryReveal(<a href="../editing-editproblem/">EditProblem</a> problem)</code></pre><p>現在の診断を表示中の項目に対応付けます。非表示または無効な項目は飛ばします。</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">原稿・ソース ↗</a></div>
+      <p><a href="../#Wpf">API</a> · <a href="../../wpf/">WPF</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Wpf">ソース</a></p><p>ネイティブ UI 用のセッションビューです。作成、更新、破棄は所有元の UI スレッドで行います。</p><p>NuGet · <code>Immutive.StructuralView.Wpf</code><br/>namespace · <code>Immutive.StructuralView.Wpf</code></p><pre class="api-signature"><code>class StructureEditor</code></pre><div class="api-use" id="use-wpf-form"><p><strong>WPF フォームの接続</strong></p><p>セッションの項目とグループを標準フォームで操作します。別の画面と入力途中の内容も共有する場合は部品の外でセッションを保持します。生成、更新、破棄は所有 UI スレッドで行います。</p><p><strong>操作例</strong> · StructureEditor.Create(session) で作り、DockPanel の panel.Children.Add(editor) で追加します。数量を入力して session.Fields を確認します。閉じるまで部品を保持し、バックグラウンドからの更新には Dispatcher を使います。</p><p><a href="../../wpf/#start">ガイド · WPF フォームの接続</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/Desktop/StructureEditor.cs#L12">定義 · StructureEditor.cs · L12</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/Addresses.cs#L49">使用例 · Addresses.cs · L49</a></p><p>基底型とインターフェイス · <code>UserControl</code>, <code>IDisposable</code></p><h2 id="member-create">Create</h2><section class="api-entry" id="member-create-8651bc70b7"><pre class="api-signature"><code>static StructureEditor Create&lt;T, F&gt;(<a href="../editing-editsession-2/">EditSession</a>&lt;T, F&gt; session, Func&lt;<a href="../editing-editmember/">EditMember</a>, <a href="../editing-editaccess/">EditAccess</a>&gt;? access = null, CultureInfo? culture = null, <a href="../structurelabels/">StructureLabels</a>? labels = null, CultureInfo? language = null) where T : class where F : <a href="../editing-ieditfields/">IEditFields</a></code></pre><p>フォームの UI スレッドでバインドし、書式、言語、EditorLabels.* の上書きを個別に指定します。使用後はビューを破棄してください。</p><p><a href="#use-wpf-form">使い分けと操作例 · WPF フォームの接続</a> · <a href="../../wpf/#start">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/Desktop/StructureEditor.cs#L20">定義 · StructureEditor.cs · L20</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/WpfDemo.cs#L18">使用例 · WpfDemo.cs · L18</a></p></section><h2 id="member-dispose">Dispose</h2><div class="api-use" id="use-wpf-dispose"><p><strong>WPF の画面を解放</strong></p><p>フォームと表は編集セッションを購読します。ウィンドウを閉じるだけでは共有中の下書きを採用するか破棄するかは決まりません。</p><p><strong>操作例</strong> · 画面の入れ替えやウィンドウ終了時に所有する各部品の Dispose を UI スレッドで呼びます。詳細画面の解放は表に任せます。残すセッションとほかの購読者は別に管理します。</p><p><a href="../../wpf/#lifetime">ガイド · WPF の画面を解放</a> · <a href="../../api/wpf-structuregrid/#member-dispose">StructureGrid</a></p></div><section class="api-entry" id="member-dispose-86563933a8"><pre class="api-signature"><code>void Dispose()</code></pre><p>このビューをセッションから切り離します。</p><p><a href="#use-wpf-dispose">使い分けと操作例 · WPF の画面を解放</a> · <a href="../../wpf/#lifetime">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Wpf/StructureEditor.cs#L20">定義 · StructureEditor.cs · L20</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/WpfDemo.cs#L18">使用例 · WpfDemo.cs · L18</a></p></section><h2 id="member-tryreveal">TryReveal</h2><div class="api-use" id="use-wpf-reveal"><p><strong>WPF の問題箇所を開く</strong></p><p>フォームや表で現在の診断から操作可能な項目に移動します。抽出対象外の行、無効または非表示の項目にはその画面でフォーカスできない場合があります。</p><p><strong>操作例</strong> · ガイドの Paper に 0 を入れると絞り込んだ表の TryReveal(issue) は false です。同じ問題を全体の表やフォームに渡します。フォームの入力欄では範囲のメッセージがオートメーションのヘルプにも出ます。</p><p><a href="../../wpf/#screen">ガイド · WPF の問題箇所を開く</a> · <a href="../../api/wpf-structuregrid/#member-tryreveal">StructureGrid</a></p></div><section class="api-entry" id="member-tryreveal-c6a3aa589f"><pre class="api-signature"><code>bool TryReveal(<a href="../editing-editproblem/">EditProblem</a> problem)</code></pre><p>現在の診断を表示中の項目に対応付けます。非表示または無効な項目は飛ばします。</p><p><a href="#use-wpf-reveal">使い分けと操作例 · WPF の問題箇所を開く</a> · <a href="../../wpf/#screen">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/Desktop/StructureEditor.cs#L43">定義 · StructureEditor.cs · L43</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/DesktopPlayground/Program.cs#L197">使用例 · Program.cs · L197</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

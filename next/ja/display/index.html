@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="c5e0a2b90c72cae9">
+<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="表示と出力 · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="メイン">
       <a href="../../ja/#demo" >チュートリアル</a>
-      <a href="../../ja/concepts/" aria-current="page">ガイド</a>
+      <a href="../../ja/overview/" aria-current="page">ガイド</a>
       <a href="../../ja/api/" >API</a>
     </nav>
     <div class="tools">
@@ -44,16 +44,29 @@
     <nav class="sidebar" aria-label="ドキュメント">
       <details open><summary>ガイド</summary>
       <a href="../../ja/#demo">チュートリアル</a>
-        <a href="../../ja/concepts/" >スキーマとデータ</a>
-        <a href="../../ja/selection/" >選択と読み取り</a>
-        <a href="../../ja/comparison/" >比較</a>
-        <a href="../../ja/display/" aria-current="page">表示と出力</a>
-        <a href="../../ja/editing/" >検証と編集</a>
-        <a href="../../ja/guide/" >導入と実行</a>
-        <a href="../../ja/adoption/" >採用の判断</a>
-        <a href="../../ja/migration/" >移行</a>
+        <strong>はじめに</strong>
+          <a href="../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../ja/core/" >Core</a>
+          <a href="../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../ja/comparison/" class="topic">比較</a>
+          <a href="../../ja/display/" aria-current="page"class="topic">表示と出力</a>
+          <a href="../../ja/validation/" >Validation</a>
+          <a href="../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../ja/ui/" >UI の選び方</a>
+          <a href="../../ja/blazor/" >Blazor</a>
+          <a href="../../ja/wpf/" >WPF</a>
+          <a href="../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../ja/examples/" >目的別の実行例</a>
+          <a href="../../ja/performance/" >性能とメモリ</a>
+          <a href="../../ja/adoption/" >採用の判断</a>
+          <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -93,10 +106,83 @@
 </table></div>
 <p><code>diff</code> の値は整数のままです。<a href="../guide/#run">最小例</a>の比較の直後に上のコードを追加し、<code>Console.WriteLine(markdown)</code> で出力してみましょう。<code>"D3"</code> を <code>"D4"</code> に変えて再実行すると、点 A の変更後の X 座標は <code>0015</code> と表示されます。</p>
 <p>ほかの形式には <code>RenderHtml</code>、<code>RenderJson</code>、<code>RenderXml</code> を使えます。利用者の選択を後で開き直すには、<a href="../migration/">選択を別途保存</a>します。</p>
-<h2 id="visibility">表示する項目を選ぶ</h2>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structurecomparison/#use-export">帳票を文字列または出力先へ · StructureComparison</a></details><h2 id="visibility">表示する項目を選ぶ</h2>
 <p><a href="../comparison/#select">点 A だけを選んで比較</a>すると、点 B は比較対象から外れます。画面によって一部の変更だけを見せたい場合は、両方の点を比較してから、画面ごとに不要な項目を隠します。</p>
 <p><strong>非表示は見せ方の設定です。</strong> 元のキーや隠した値は結果に残ることがあります。サーバー側で権限を確認し、利用者が閲覧できるデータだけを送信してください。</p>
-<h2 id="service">応用例　サービスの設定を表示する</h2>
+<p>一覧全体の比較から A の X 座標だけを隠すには、その項目の<a href="../selection/#identity">論理位置</a>を求めます。対象を絞って読むのは位置を調べるためです。<code>diff</code> は引き続き<strong>両方の点</strong>を比較した結果です。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">xA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">xA</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">().</span><span class="n">Path</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">compact</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">StructureStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">HiddenPaths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">location</span><span class="p">]</span><span class="w"> </span><span class="p">});</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">compact</span><span class="p">.</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">c</span><span class="p">.</span><span class="n">Visibility</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">StructureChangeVisibility</span><span class="p">.</span><span class="n">Visible</span><span class="p">).</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
+<p><a href="../core/#start">Core の実行例</a>では <code>compact.ChangeCount</code> は <strong>2</strong> のまま、<code>HiddenChangeCount</code> は <strong>1</strong>、全体が見えるのは B の X 座標の 20 → 25 だけです。<code>compact.Changes</code> には非表示の変更も含まれます。各項目の <a href="../api/structurechangevisibility/"><code>Visibility</code></a> を確認します。非表示の子があるグループは <code>PartiallyVisible</code> になることがあります。<code>UnrepresentedChangeCount</code> は見える変更の中で、直接表す表示ノードがないものを数えます。</p>
+<p>宣言型には <code>WithType</code>、同じメンバーの全配置には <code>WithMember</code>、一覧の要素には <code>WithElement</code>、1 か所だけなら <code>WithPath</code> で<a href="../api/structureitemstyle/">項目のスタイル</a>に <code>Hidden</code> や <code>Order</code> を指定します。より具体的な規則を優先し、同じ対象に再指定すると設定を置き換えます。比較で変わらない行も表示するなら <code>DifferencesOnly = false</code> にします。</p>
+<details class="related"><summary>関連 API と使い分け (3)</summary><a href="../api/structurebuilder-1/#use-placement">既定の配置を指定 · StructureBuilder&lt;T&gt;</a><a href="../api/structurechangevisibility/#use-visibility">画面に出ない差分を数える · StructureChangeVisibility</a><a href="../api/structureitemstyle/#use-override">一か所と全配置を使い分ける · StructureItemStyle</a></details><h2 id="formats">等価性を保ったまま数値の書式を変える</h2>
+<p><a href="../api/structurestyle/"><code>StructureStyle</code></a> の <code>Culture</code> は数値と日付の書式、<code>UICulture</code> は項目名や見出しの言語を指定します。数値の型に合わせて、今回の整数には <code>D3</code>、小数を桁区切り付きで小数点以下 2 桁まで表示するには <code>N2</code> などを選びます。</p>
+<p>書式は経路、要素やメンバー、型、スキーマの <code>WithFormat</code>、<code>NumberFormat</code> の順で優先されます。<code>WithTypeFormat&lt;T&gt;</code> で左右別に指定したり、<code>ForDisplay</code> にスタイルを 2 つ渡したりできます。<code>UseDefaultPlacement = false</code> では既定の配置を、<code>UseDefaults = false</code> ではさらに既定の表示名や書式も外します。</p>
+<p>異なる金額が丸めで同じ文字列になると <a href="../api/structuredisplaynode/#member-hasdisplaycollision"><code>HasDisplayCollision</code></a> で分かります。何が変わったかは元の <code>change.Before</code> と <code>change.After</code> で確認します。同額と判定する条件を変えたいなら<a href="../comparison/#equality">比較規則を変更</a>してください。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structureitemstyle/#use-style">一つの表示を整える · StructureItemStyle</a></details><h2 id="tables">ツリーと横持ちの表を出力する</h2>
+<p>一覧全体の <code>diff</code> を使い、<code>System.Globalization</code> と <code>System.IO</code> をインポートします。最初の書式指定を次の例に置き換えます。<a href="../core/#start">手元で実行</a>すると、点ごとに 1 行の Markdown 表を確認できます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">StructureStyle</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Culture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CultureInfo</span><span class="p">.</span><span class="n">InvariantCulture</span><span class="p">,</span>
+<span class="w">    </span><span class="n">UICulture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CultureInfo</span><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="s">"en"</span><span class="p">),</span>
+<span class="w">    </span><span class="n">NumberFormat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"D3"</span>
+<span class="p">});</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">wide</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureLayout</span><span class="p">.</span><span class="nf">Flat</span><span class="p">(</span><span class="n">StructureTableShape</span><span class="p">.</span><span class="n">Wide</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">RenderMarkdown</span><span class="p">(</span><span class="n">wide</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">tree</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="n">After</span><span class="p">.</span><span class="nf">RenderJson</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">StructureLayout</span><span class="p">.</span><span class="nf">Tree</span><span class="p">());</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">StringWriter</span><span class="p">();</span>
+<span class="n">view</span><span class="p">.</span><span class="nf">WriteHtml</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span><span class="w"> </span><span class="n">wide</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">InlineValues</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="w"> </span><span class="p">});</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Items</th>
+<th>Position / X</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>010 → 015 (Modified)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>020 → 025 (Modified)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>view.After</code> には表示対象の変更後の値 <strong>015</strong> と <strong>025</strong> が含まれます。HTML では前後の値が別のセルになります。同じ表示結果の<a href="../api/structurelayout/">レイアウト</a>を変えて出力すると、書式化したテキストを再利用できます。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>出力の目的</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>階層を見せる</td>
+<td>1 つの入力に <code>Tree</code>。スナップショット全体の場合は完全なスキーマで <code>Read</code></td>
+</tr>
+<tr>
+<td>変更点を一覧にする</td>
+<td><code>Flat</code> で経路ごとに 1 行なら <code>Path</code>、繰り返しの中で項目ごとに 1 行なら <code>Long</code></td>
+</tr>
+<tr>
+<td>複数の項目を列で見比べる</td>
+<td><code>Wide</code>。<code>InlineValues = false</code> で各項目を変更前・後・判定の 3 列に分ける</td>
+</tr>
+<tr>
+<td>親ごとに節を分ける</td>
+<td><code>Grouped</code> と、グループ化する深さ <code>Depth</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ComparisonOrder</code> の既定は <code>After</code> です。変更前の表示順にする場合は <code>Before</code> を選びます。<code>ChangedSubtreeDepth</code> の既定の 0 では変わった枝の起点までを表示します。直下の子までなら 1、すべて展開するなら null です。</p>
+<p><code>RenderHtml</code> は文字列を返します。<code>WriteHtml</code> に渡した <code>TextWriter</code> は呼び出し側で閉じます。書き込みに失敗したら途中までの出力を破棄します。JSON と XML に入るのは書式化したセルなどの帳票の内容です。<a href="../selection/#restore">型付きの選択</a>は別に保存します。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/RenderContracts/StructuredReports.cs">各形式の出力テスト</a></p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structurecomparisonorder/#use-table">出力時に表の形を選ぶ · StructureComparisonOrder</a></details><h2 id="service">応用例　サービスの設定を表示する</h2>
 <p><a href="../examples/#service">決済サービス</a>では、支払いの待ち時間と最大試行回数を設定できます。<a href="../examples/#compare">申請案</a>ではこの 2 項目が変わりました。同じ入力で次の 3 通りを試します。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -142,7 +228,7 @@
 <p><code>WithMember</code> はこの表示に含まれるすべての <code>Retry.MaxAttempts</code> を隠します。特定の位置だけに適用するには <code>WithPath</code> を使います。両方の項目を再び表示するには、最後のコードを次の 1 行に置き換えます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="n">style</span><span class="p">);</span></code></pre>
 <p>試行回数を隠したまま待ち時間を <strong>1000</strong> に戻します。画面の変更一覧は空ですが、<code>ChangeCount</code> と <a href="../api/structuredisplaycomparison/#member-hiddenchangecount"><code>HiddenChangeCount</code></a> はどちらも 1 です。利用者に「非表示の変更 1 件」と伝えられます。</p>
-<h3 id="mapping">一覧表とツリーを連動させる</h3>
+<h2 id="mapping">一覧表とツリーを連動させる</h2>
 <p><code>view.Changes</code> にある各 <code>StructureDisplayChange</code> を <code>item</code> として元の値を取得します。この例で変更した項目は整数です。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">Change</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int?</span><span class="p">)</span><span class="n">change</span><span class="p">.</span><span class="n">Before</span><span class="o">?.</span><span class="n">Value</span><span class="p">;</span>
@@ -150,8 +236,10 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">Visibility</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">StructureChangeVisibility</span><span class="p">.</span><span class="n">Hidden</span><span class="p">;</span></code></pre>
 <p><code>change.Path</code> とルートのキーを使うと、両方の画面で同じ項目を選択できます。書式を適用した文字列は表示ノードから取得します。<code>GetCounterpart</code> で反対側の対応ノードを探し、相手がない場合も扱います。</p>
 <p>変更のない枝を含むツリーには <code>diff.After</code> を使い、比較範囲を絞っていた場合は完全なスキーマで読み取ります。追加したグループの子を隠すと変更の一部だけが見えるため、画面の行数と変更件数が異なることがあります。件数は比較結果から取得します。</p>
-<h3 id="language">レポートの言語を切り替える</h3>
-<p><a href="../../sample.zip?rev=39b4f91665b47e0d">サンプルプロジェクト</a>では <code>[assembly: StructureDisplayResource(typeof(Labels))]</code> で表示名を登録します。表示言語を切り替えて <code>ForDisplay</code> を再び呼び出し、新しい表示内容を出力します。</p>
+<p><a href="../api/structuredisplaynode/">表示ノード</a>には商品名などの分かりやすい見出しを付けられます。<code>StructureDisplayKey.FromMember</code> は直下の子を見出しに使います。元のキーなら <code>Identity</code>、元の位置なら <code>SourceIndex</code>、非表示や並べ替えを適用した位置なら <code>DisplayIndex</code> です。これらは異なる値を取ります。見出しに使った子を隠しても、見出しの文字は残ります。</p>
+<p>論理位置には <code>GetSourcePath()</code> で戻れます。<code>DirectChange</code> はこのノード自体の変更、<code>RelatedChange</code> は先祖の追加なども指します。異なるレイアウトを対応付けるには <code>EnumeratePairs()</code> を使い、片側がない場合も処理します。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/CollectionDisplay.cs">コレクションの例</a></p>
+<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structurecollectiondisplay/#use-display-key">照合を保って一覧の見出しを変える · StructureCollectionDisplay</a><a href="../api/structuredisplaycomparison/#use-mapping">表示行から元の値に戻る · StructureDisplayComparison</a></details><h2 id="language">レポートの言語を切り替える</h2>
+<p><a href="../../sample.zip?rev=e409f6774141d430">サンプルプロジェクト</a>では <code>[assembly: StructureDisplayResource(typeof(Labels))]</code> で表示名を登録します。表示言語を切り替えて <code>ForDisplay</code> を再び呼び出し、新しい表示内容を出力します。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">report</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">RenderMarkdown</span><span class="p">();</span></code></pre>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -175,23 +263,24 @@
 </tbody>
 </table></div>
 <p>経路、元の値、変更件数は変わりません。完全なスキーマで <code>GetMissingTranslations</code> を使うと表示名の翻訳漏れを調べられます。実行時にアプリが決める文言はリソースキーを追加で指定します。</p>
-<p><a href="../api/structuredisplaycomparison/">API リファレンス</a> · <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/DisplayContracts/DisplayChanges.cs">可視性と変更件数のテスト</a></p>
+<p>レポートの見出しや注記には <a href="../api/structurelabels/"><code>StructureLabels</code></a> を使います。直接指定した表示名が優先されます。それ以外は <code>ResourceResolver</code> が <code>RenderLabels.Added</code> などのキーと表示言語を受け取ります。null を返すと ja とその地域別の言語では日本語、それ以外では英語になります。件数の書式には <code>{0}</code> を含めます。必要なプレースホルダーが欠けると <code>FormatException</code> が発生します。</p>
+<p><a href="../api/structuredisplaycomparison/">API リファレンス</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayChanges.cs">可視性と変更件数のテスト</a></p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structuredisplaynameattribute/#use-resource">翻訳漏れを調べる · StructureDisplayNameAttribute</a><a href="../api/structurelabels/#use-labels">帳票の見出しを翻訳 · StructureLabels</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/comparison/">← 比較</a>
-        <a rel="next" href="../../ja/editing/">検証と編集 →</a>
+        <a rel="next" href="../../ja/validation/">Validation →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/display.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/display.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#export">座標を 3 桁で表示する</a><a href="#visibility">表示する項目を選ぶ</a><a href="#service">応用例　サービスの設定を表示する</a>    </nav>  </div>
+<a href="#export">座標を 3 桁で表示する</a><a href="#visibility">表示する項目を選ぶ</a><a href="#formats">等価性を保ったまま数値の書式を変える</a><a href="#tables">ツリーと横持ちの表を出力する</a><a href="#service">応用例　サービスの設定を表示する</a><a href="#mapping">一覧表とツリーを連動させる</a><a href="#language">レポートの言語を切り替える</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="EditRange · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../../#demo" >Tutorial</a>
-      <a href="../../concepts/" >Guide</a>
+      <a href="../../overview/" >Guide</a>
       <a href="../../api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../../#demo">Tutorial</a>
-        <a href="../../concepts/" >Schema and data</a>
-        <a href="../../selection/" >Select and read</a>
-        <a href="../../comparison/" >Compare</a>
-        <a href="../../display/" >Display and export</a>
-        <a href="../../editing/" >Validate and edit</a>
-        <a href="../../guide/" >Install and run</a>
-        <a href="../../adoption/" >Evaluate the fit</a>
-        <a href="../../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../../overview/" >Choose packages</a>
+          <a href="../../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../../core/" >Core</a>
+          <a href="../../concepts/" class="topic">Schema and data</a>
+          <a href="../../selection/" class="topic">Select and read</a>
+          <a href="../../comparison/" class="topic">Compare</a>
+          <a href="../../display/" class="topic">Display and export</a>
+          <a href="../../validation/" >Validation</a>
+          <a href="../../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../../ui/" >Compare UI options</a>
+          <a href="../../blazor/" >Blazor</a>
+          <a href="../../wpf/" >WPF</a>
+          <a href="../../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../../examples/" >Examples</a>
+          <a href="../../performance/" >Performance</a>
+          <a href="../../adoption/" >Evaluate the fit</a>
+          <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>EditRange</h1>
-      <p><a href="../#Editing">API</a> · <a href="../../editing/">Edit a draft</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView.Editing">Source</a></p><p>A frozen rectangle in display order. Recreate it after selection or baseline changes.</p><p>NuGet · <code>Immutive.StructuralView.Editing</code><br/>namespace · <code>Immutive.StructuralView.Editing</code></p><pre class="api-signature"><code>class EditRange</code></pre><h2 id="member-copy">Copy</h2><section class="api-entry" id="member-copy-5dd15f5a74"><pre class="api-signature"><code>string? Copy()</code></pre><p>Encode tab-separated cells, or return null if any cell forbids copying or is stale.</p></section><h2 id="member-editrange">EditRange</h2><section class="api-entry" id="member-editrange-df837a2833"><pre class="api-signature"><code>EditRange(IEnumerable&lt;IEnumerable&lt;<a href="../editing-editcell/">EditCell</a>&gt;&gt; selection)</code></pre><p>Capture a nonempty rectangle of cells in display order.</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">View source ↗</a></div>
+      <p><a href="../#Editing">API</a> · <a href="../../editing/">Edit a draft</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing">Source</a></p><p>A frozen rectangle in display order. Recreate it after selection or baseline changes.</p><p>NuGet · <code>Immutive.StructuralView.Editing</code><br/>namespace · <code>Immutive.StructuralView.Editing</code></p><pre class="api-signature"><code>class EditRange</code></pre><div class="api-use" id="use-range"><p><strong>Apply a rectangle atomically</strong></p><p>Use a frozen range for an all-or-nothing paste. Individual conversion failures in direct input can keep text, but a failed paste restores the draft. Copy requires every selected cell to permit it.</p><p><strong>Example</strong> · Create new EditRange([[cell]]) and call session.Paste(range, "5"). Check for Applied. On Shape check dimensions, on Denied permissions, on Invalid conversion and rules. Recreate a Stale range after saving or changing selection.</p><p><a href="../../editing/#permissions">Guide · Apply a rectangle atomically</a> · <a href="../../api/editing-editsession-2/#member-paste">EditSession&lt;T, TFields&gt;</a> · <a href="../../api/editing-pasteresult/">PasteResult</a></p><p><a href="#member-copy">Copy</a> · <a href="#member-editrange">EditRange</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditRange.cs#L6">Source · EditRange.cs · L6</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs#L147">Executed sample line · EditTour.cs · L147</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/EditingDomain/CatalogEditor.cs#L109">Sample reference · CatalogEditor.cs · L109</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/DeclaredValidation.cs#L137">Related test · DeclaredValidation.cs · L137</a></p><h2 id="member-copy">Copy</h2><section class="api-entry" id="member-copy-5dd15f5a74"><pre class="api-signature"><code>string? Copy()</code></pre><p>Encode tab-separated cells, or return null if any cell forbids copying or is stale.</p><p><a href="#use-range">When and how · Apply a rectangle atomically</a> · <a href="../../editing/#permissions">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditRange.cs#L19">Source · EditRange.cs · L19</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs#L148">Executed sample line · EditTour.cs · L148</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/EditingDomain/CatalogEditor.cs#L113">Sample reference · CatalogEditor.cs · L113</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/Program.cs#L267">Related test · Program.cs · L267</a></p></section><h2 id="member-editrange">EditRange</h2><section class="api-entry" id="member-editrange-df837a2833"><pre class="api-signature"><code>EditRange(IEnumerable&lt;IEnumerable&lt;<a href="../editing-editcell/">EditCell</a>&gt;&gt; selection)</code></pre><p>Capture a nonempty rectangle of cells in display order.</p><p><a href="#use-range">When and how · Apply a rectangle atomically</a> · <a href="../../editing/#permissions">Guide</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView.Editing/EditRange.cs#L11">Source · EditRange.cs · L11</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/sample/EditTour.cs#L147">Executed sample line · EditTour.cs · L147</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/EditingDomain/CatalogEditor.cs#L109">Sample reference · CatalogEditor.cs · L109</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/EditingContracts/DeclaredValidation.cs#L137">Related test · DeclaredValidation.cs · L137</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

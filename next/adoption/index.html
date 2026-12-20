@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Is StructuralView a good fit? · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../#demo" >Tutorial</a>
-      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../overview/" aria-current="page">Guide</a>
       <a href="../api/" >API</a>
     </nav>
     <div class="tools">
@@ -44,16 +44,29 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../#demo">Tutorial</a>
-        <a href="../concepts/" >Schema and data</a>
-        <a href="../selection/" >Select and read</a>
-        <a href="../comparison/" >Compare</a>
-        <a href="../display/" >Display and export</a>
-        <a href="../editing/" >Validate and edit</a>
-        <a href="../guide/" >Install and run</a>
-        <a href="../adoption/" aria-current="page">Evaluate the fit</a>
-        <a href="../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" aria-current="page">Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -70,7 +83,7 @@
 <span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">item</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
-<p>Only <code>X</code> changes in these inputs. The <a href="../sample.zip?rev=39b4f91665b47e0d">sample project</a> checks that this loop and the <a href="../comparison/#compare">full comparison</a> both count two changes. <a href="../?scope=a&amp;file=compare#demo">Select A only</a> and the comparison returns one change. The loop still counts both.</p>
+<p>Only <code>X</code> changes in these inputs. The <a href="../sample.zip?rev=e409f6774141d430">sample project</a> checks that this loop and the <a href="../comparison/#compare">full comparison</a> both count two changes. <a href="../?scope=a&amp;file=compare#demo">Select A only</a> and the comparison returns one change. The loop still counts both.</p>
 <p>The loop ignores changes to <code>Y</code> and skips new IDs. If an ID disappears or matches twice, <code>Single</code> throws.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -106,7 +119,7 @@
 <p>These approaches can coexist. For example, use a mapper to capture immutable settings, then compare two revisions in a review screen. See <a href="../examples/#service">the service settings example</a> and its <a href="../playground/?file=manual">plain C# comparison</a>.</p>
 <h2 id="cost">Budget for integration</h2>
 <ul>
-<li><strong>Build.</strong> Verify the <a href="../guide/#packages">framework, generator and package requirements</a> in the actual app. The project is <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT licensed</a>. Include the license notice with redistributed copies.</li>
+<li><strong>Build.</strong> Verify the <a href="../guide/#packages">framework, generator and package requirements</a> in the actual app. The project is <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT licensed</a>. Include the license notice with redistributed copies.</li>
 <li><strong>Data.</strong> Model stable keys and capture immutable, acyclic snapshots. Rolling a mutable object back in place loses the previous state. For incompatible versions of your own model, map both to a common structure first.</li>
 <li><strong>Security.</strong> Authorize access before sending anything to a client. A hidden field, a raw key or the underlying comparison can still contain sensitive data. The application owns persistence, concurrency, approvals, audit records and deployment.</li>
 <li><strong>Maintenance.</strong> Version saved choices and business rules. Test a <a href="../migration/">migration</a> against real selections and known inputs before updating the stored copy.</li>
@@ -118,20 +131,20 @@
 <li><strong>Deployment</strong>  Keep references aligned on .NET 10 and 11. With trimming or Native AOT, exercise generated code, validation attributes and labels under your actual publish settings. Check what metadata reflection and custom rules require.</li>
 <li><strong>Interface</strong>  Test the Blazor interactive mode or Windows desktop environment you use. Check the <a href="https://github.com/Immutive/StructuralView/issues/191">device results</a> for Excel, screen readers, touch and moving windows between displays with different DPI settings.</li>
 </ul>
-<p>The <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/StructuralView.AotSmoke/EditLimits.cs">Linux x64 Native AOT check</a> uses generated editing, a range attribute and a two-field rule. It does not cover arbitrary reflection, standalone validation or Windows UI publishing. Test your own model in the published application.</p>
+<p>The <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.AotSmoke/EditLimits.cs">Linux x64 Native AOT check</a> uses generated editing, a range attribute and a two-field rule. It does not cover arbitrary reflection, standalone validation or Windows UI publishing. Test your own model in the published application.</p>
 <h2 id="measure">Measure equivalent work</h2>
-<p>In a <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">recorded benchmark</a> at commit <code>52884938f6e1</code>, materializing 103 changes among 1,024 keyed entries took a median <strong>189.12 μs</strong> and allocated <strong>108,456 bytes</strong> with the generated schema on Linux x64, .NET 10.0.16. This historical measurement used distinct inputs in the same order and excluded startup. It cannot predict a browser session, memory retained by your UI or the performance of the version you are reading.</p>
+<p>Review the <a href="../performance/#measure">measurement conditions and results</a>, then compare using your own inputs.</p>
 <ol>
 <li>Replay the same inputs in your implementation and the <a href="../examples/">sample</a>. Verify IDs, kinds and values first. Include a reorder, a missing key and a change outside the visible branch.</li>
 <li>Separate cold startup and schema construction from repeated comparisons. Time <code>HasChanges</code> for a yes/no decision, materialize <code>Changes</code> for a list and time formatting separately. For one-pass aggregation consider <code>VisitChanges</code>. Early termination can still require reading the keys.</li>
 <li>Compare elapsed time, allocations and retained memory with your own data sizes. Keep the previous implementation available until one screen agrees on meaning and meets your budget.</li>
 </ol>
-<p><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/benchmarks/Competitors/README.md">Benchmark methodology</a> · <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/docs/assurance.md">Coverage and limits</a></p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/benchmarks/Competitors/README.md">Benchmark methodology</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/docs/assurance.md">Coverage and limits</a></p>
       <nav class="article-end" aria-label="Guide chapters">
-        <a rel="prev" href="../guide/">← Install and run</a>
+        <a rel="prev" href="../performance/">← Performance</a>
         <a rel="next" href="../migration/">Upgrade safely →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/adoption.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/adoption.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -139,10 +152,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

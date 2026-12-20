@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinForms でフォームと表を作る · StructuralView</title>
+<meta name="description" content="WinForms でフォームと表を作る · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
+<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../ja/"><img width="31" height="31" src="../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../ja/#demo" >チュートリアル</a>
+      <a href="../../ja/overview/" aria-current="page">ガイド</a>
+      <a href="../../ja/api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../winforms/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../ja/#demo">チュートリアル</a>
+        <strong>はじめに</strong>
+          <a href="../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../ja/core/" >Core</a>
+          <a href="../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../ja/comparison/" class="topic">比較</a>
+          <a href="../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../ja/validation/" >Validation</a>
+          <a href="../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../ja/ui/" >UI の選び方</a>
+          <a href="../../ja/blazor/" >Blazor</a>
+          <a href="../../ja/wpf/" >WPF</a>
+          <a href="../../ja/winforms/" aria-current="page">WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../ja/examples/" >目的別の実行例</a>
+          <a href="../../ja/performance/" >性能とメモリ</a>
+          <a href="../../ja/adoption/" >採用の判断</a>
+          <a href="../../ja/migration/" >移行</a>
+      <a href="../../ja/api/" >API リファレンス</a>
+      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>WinForms でフォームと表を作る</h1>
+      <p>Windows Forms アプリに <code>Immutive.StructuralView.WinForms</code> を追加すると、下書き全体を扱う <code>UserControl</code> と、一覧を扱う <code>DataGridView</code> を生成できます。どちらも <a href="../editing/">Editing</a> のセッションを使います。入力するとセッションが各画面に通知するため、フォームと表を同期するための行のコピーやイベント処理を省けます。</p>
+<h2 id="screen">DataGridView で変更結果を確かめる</h2>
+<p>フォームの二つの Quantity を <strong>3 から 9</strong> と <strong>5 から 0</strong> に変更します。表では Pen に変更の印、Paper にエラーアイコンが付きます。フォームには元の数量と、範囲外の入力の横に <code>Enter 1 to 99.</code> と表示されます。</p>
+<p><img alt="Windows Forms のフォームと DataGridView。Pen は 9、Paper は 0 で赤いエラーアイコンが付き、両方に保存値へ戻すボタンがある。" src="../../assets/winforms.png"/></p>
+<p>Paper の横の <strong>Restore（保存値に戻す）</strong> を押すと、フォームと表の両方で 5 に戻り、Pen は 9 のままです。この操作の間、元のカートの数量は 3 と 5 から変わりません。</p>
+<p>Windows で<a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop">デスクトップの実行例</a>を試すには、<a href="https://github.com/Immutive/StructuralView/archive/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa.zip">この版のソース</a>を展開します。<code>global.json</code> 指定の SDK と .NET 10 デスクトップ ランタイムを用意し、リポジトリのルートで次のコマンドを実行します。</p>
+<pre><code class="language-sh">dotnet run --project website/ui/Desktop -- --winforms
+</code></pre>
+<p><code>session.Problems</code> の現在の範囲エラーを <a href="../api/winforms-structuregrid/#member-tryreveal"><code>grid.TryReveal(issue)</code></a> に渡すと、該当セルを選び、必要なら詳細を開きます。表の抽出対象外なら全項目のフォームで <a href="../api/winforms-structureeditor/#member-tryreveal"><code>editor.TryReveal(issue)</code></a> を試します。修正済み、非表示、無効の項目などでは <code>false</code> が返ります。全体のエラーや移動先のない診断には、閲覧権限を確認した上で要約を用意します。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/winforms-structureeditor/#use-winforms-reveal">WinForms の問題箇所を開く · StructureEditor</a></details><h2 id="start">Form に生成したコントロールを追加する</h2>
+<p><code>net10.0-windows</code> のプロジェクトで <code>UseWindowsForms</code> を有効にし、<code>Immutive.StructuralView.WinForms</code> を参照します。モデルを別のライブラリに置く場合は、そこで Editing を参照し、Core の生成器を使います。上の実行例には比較用に WPF も含めています。WinForms アプリには<a href="../guide/#packages">使用する UI だけを追加</a>できます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">System.Collections.Immutable</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">System.ComponentModel.DataAnnotations</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Immutive.StructuralView</span><span class="p">;</span>
+
+<span class="na">[GenerateStructureSchema("cart"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Cart</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">Express</span><span class="p">,</span><span class="w"> </span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Items</span><span class="p">);</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span>
+<span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
+<span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span>
+<span class="w">    </span><span class="na">[property: Range(1, 99, ErrorMessage = "Enter 1 to 99.")]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Quantity</span><span class="p">);</span></code></pre>
+<p><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/WinFormsDemo.cs">WinFormsDemo.cs</a> では <code>Immutive.StructuralView.WinForms</code> をインポートします。<a href="../api/winforms-structureeditor/#member-create"><code>StructureEditor.Create</code></a> にセッションを、<a href="../api/winforms-structuregrid/#member-create"><code>StructureGrid.Create</code></a> にはさらに表示対象の繰り返しを渡すと、入力欄や列が生成されます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">cart</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Cart</span><span class="p">(</span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Pen"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Paper"</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cart</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">cart</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cart</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="n">Source</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">editor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureEditor</span><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">session</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">);</span>
+
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Form</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Cart"</span><span class="p">,</span><span class="w"> </span><span class="n">ClientSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Size</span><span class="p">(</span><span class="mi">640</span><span class="p">,</span><span class="w"> </span><span class="mi">440</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="n">editor</span><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><span class="p">.</span><span class="n">Fill</span><span class="p">;</span>
+<span class="n">grid</span><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><span class="p">.</span><span class="n">Bottom</span><span class="p">;</span>
+<span class="n">grid</span><span class="p">.</span><span class="n">Height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="n">window</span><span class="p">.</span><span class="n">Controls</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">editor</span><span class="p">);</span>
+<span class="n">window</span><span class="p">.</span><span class="n">Controls</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">grid</span><span class="p">);</span></code></pre>
+<p>アプリの起動時に、同じ <code>using</code> の有効範囲内で <code>Application.Run(window)</code> を呼びます。既存フォームに組み込むには、パネルの <code>Controls</code> に例と同じ順で追加します。表の下端への固定が先に適用され、残りをエディターが使います。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/winforms-structureeditor/#use-winforms-form">WinForms フォームの接続 · StructureEditor</a></details><h2 id="layout">入力欄を調整してエラーの場所を特定する</h2>
+<p>エディターはスクロール可能な <code>FlowLayoutPanel</code> にグループとキー付きの行を縦に並べます。Express のように null を許さない <code>bool</code> はチェックボックス、Quantity はテキスト欄になります。キー、計算項目、入力変換に対応しない型は読み取り専用です。表では単一値をテキストセルに表示します。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>調整したいこと</th>
+<th>方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>入力部品</td>
+<td><code>NumericUpDown</code> を使うなら <code>access</code> で生成欄を隠し、<a href="../editing/#permissions">自分の部品を下書きにつなぎます</a>。例えば <code>session.Fields.Items.ByKey(1).Quantity.Set(6)</code> で値を反映し、<code>session.Changed</code> で部品を更新します。生成時に項目ごとの入力部品を選ぶ機能はありません。</td>
+</tr>
+<tr>
+<td>操作権限</td>
+<td><a href="../api/editing-editaccess/"><code>EditAccess</code></a> を返す関数を各画面に渡します。<code>ReadOnly</code> で参照だけを許可し、<code>Disabled</code> で操作を禁止し、<code>Hidden</code> で項目を隠します。親の制限も適用されます。条件を変えたら <code>session.Refresh()</code> を呼びます。</td>
+</tr>
+<tr>
+<td>書式と文言</td>
+<td>変換に <code>culture</code>、表示言語に <code>language</code>、<code>EditorLabels.Paste</code> などの文言変更に <code>labels</code> を使います。この例の範囲エラーは英語で固定しています。翻訳には<a href="../validation/#messages">検証のリソース</a>を使います。</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>x</code> と入力すると、訂正できるように文字列が保持されて <code>session.HasInvalidInput</code> が true になります。<code>0</code> は整数に変換できますが、範囲の規則に違反します。この診断は <code>session.Problems</code> に入ります。フォームは入力欄の <code>AccessibleDescription</code> に、表はセルの <code>ErrorText</code> と <code>ToolTipText</code> にも診断を反映します。</p>
+<h2 id="clipboard">数量を 2 件まとめて貼り付ける</h2>
+<p>セルの入力を終えて Pen の Quantity を選び、Ctrl+C を押します。コードでは <a href="../api/winforms-structuregrid/#member-copyselection"><code>grid.CopySelection()</code></a> で文字列 <code>"9"</code> を取得できます。選択が飛び飛びだったり、コピー禁止のセルが含まれたりすると <code>null</code> が返ります。</p>
+<p>クリップボードに 6 と 4 を 2 行で用意して Ctrl+V を押します。クリップボードを使わずに <a href="../api/winforms-structuregrid/#member-pasteselection"><code>grid.PasteSelection("6\r\n4")</code></a> で同じ変更を試せます。選択範囲の左上から元の大きさで一度だけ貼り付けます。フォームにも 6 と 4 が表示され、エラーが消えます。</p>
+<p><a href="../api/editing-pasteresult/"><code>PasteResult</code></a> が <code>Applied</code> か確認してください。表をはみ出す場合、キーや要約列にかかる場合、変換や検証に失敗した場合は下書き全体が貼り付け前のままです。行の移動や列の変更後は範囲を選び直します。</p>
+<p>選択の外を右クリックすると、そのセルが新たな起点になります。標準の Copy、Paste、SelectAll を残したまま、<code>ContextMenuStrip</code> に下書きを取り消す項目を追加できます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="n">grid</span><span class="p">.</span><span class="n">ContextMenuStrip</span><span class="o">!</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="s">"Reset cart"</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">Revert</span><span class="p">());</span></code></pre>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/winforms-structuregrid/#use-winforms-paste">WinForms の範囲を転記 · StructureGrid</a></details><h2 id="views">表の生成方法を選ぶ</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>生成メソッド</th>
+<th>使う場面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../api/winforms-structuregrid/#member-create"><code>Create</code></a></td>
+<td>行直下にグループがない一覧を、下書きの格納順に表示する</td>
+</tr>
+<tr>
+<td><a href="../api/winforms-structuregrid/#member-createview"><code>CreateView</code></a></td>
+<td>一部の行を抽出する、並べ替える、行をグループ分けする。要約列がなければ <code>[]</code> を渡す</td>
+</tr>
+<tr>
+<td><a href="../api/winforms-structuregrid/#member-createwithgroups"><code>CreateWithGroups</code></a></td>
+<td>格納順のまま行直下の各グループをボタン列にする。抽出と併用する場合は同じ列定義を <code>CreateView</code> に渡す</td>
+</tr>
+</tbody>
+</table></div>
+<p>二つ目の表として <code>filtered</code> を別のパネルに追加します。正の数量を降順に並べ、見出しが最初に現れた順に行をまとめます。格納順は変わりません。生成した列では標準の見出しによるソートは無効です。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">Items</span><span class="p">,</span>
+<span class="w">    </span><span class="n">orderBy</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">    </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="k">group</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"Bulk"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Standard"</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">filtered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">CreateView</span><span class="p">(</span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="n">rows</span><span class="p">);</span></code></pre>
+<p>数量が 9 と 0 なら Bulk の Pen だけが表示されます。表示されない行のエラーもセッションに残ります。6 と 4 なら両方の行が表示されます。変更のたびに行を再評価し、ページ分割機能はありません。実際に使う行数で応答を確認してください。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/winforms-structuregrid/#use-winforms-grid">WinForms の表の作成方法 · StructureGrid</a></details><h3 id="groups">グループや子表を開く</h3>
+<p>別の<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/Addresses.cs">住所の例</a>では、拠点の参照を許可し、コピーを禁止します。権限の指定には <code>Immutive.StructuralView.Editing</code> をインポートします。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("orders"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Orders</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Rows</span><span class="p">);</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Order</span><span class="p">([</span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="n">StructureSchemaKey</span><span class="p">]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="n">Address</span><span class="w"> </span><span class="n">ShipTo</span><span class="p">);</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Address</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">City</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Site</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Orders</span><span class="p">([</span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="s">"Tokyo"</span><span class="p">,</span><span class="w"> </span><span class="s">"HQ"</span><span class="p">))]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Orders</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">orders</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Orders</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Rows</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">ShipTo</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">column</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">GroupColumn</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Source</span><span class="p">,</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">City</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="nf">text</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Site</span><span class="p">)</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" · "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">""</span><span class="p">));</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">siteId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">FieldId</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Site</span><span class="p">);</span>
+<span class="n">EditAccess</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">EditMember</span><span class="w"> </span><span class="n">member</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">member</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">siteId</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><span class="p">.</span><span class="n">ReadOnly</span><span class="p">,</span><span class="w"> </span><span class="n">AllowCopy</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">)</span>
+<span class="w">    </span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><span class="p">.</span><span class="n">Editable</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">forms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Immutive</span><span class="p">.</span><span class="n">StructuralView</span><span class="p">.</span><span class="n">WinForms</span><span class="p">.</span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">CreateWithGroups</span><span class="p">(</span>
+<span class="w">    </span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="n">Source</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">column</span><span class="p">],</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span></code></pre>
+<p>ボタンには <strong>Tokyo</strong> と表示されます。HQ はコピー禁止なので、渡された <code>text</code> 関数は <code>null</code> を返します。行直下のグループごとに列を指定してください。指定がなければ生成時に <code>NotSupportedException</code> が発生することがあります。</p>
+<p>ボタンをクリックするか、グループセルを選んで Enter を押すか、<a href="../api/winforms-structuregrid/#member-opencurrentgroup"><code>forms.OpenCurrentGroup()</code></a> を呼びます。別フォームのエディターは表が管理します。タイトルには開いてからの変更件数が出ます。閉じても共有中の下書きは残ります。通常のセルではこのメソッドは <code>null</code> を返します。</p>
+<p>入れ子の一覧は親セルの中で子表として開けます。親の行を特定できるように、生成時には外側の繰り返しを指定します。セルをクリックするか Enter で開き、入力を終えた後に Esc で戻ります。子表には独立した選択範囲があり、親の権限を引き継ぎます。</p>
+<h2 id="lifetime">コントロールを破棄する</h2>
+<p>セッションは UI スレッド上で変更します。別スレッドでの処理結果を反映するには <code>Control.InvokeAsync</code> を使います。WinForms のフォームを破棄すると、子コントロールも破棄され、購読が解除されます。部品を個別に取り外して交換する場合は、古い部品の <code>Dispose()</code> を呼びます。アプリが追加したイベント購読も解除してください。</p>
+<p>この例はメモリ上で編集します。入力中のセルを確定し、権限を確認して<a href="../editing/#commit">候補を保存する</a>処理はアプリ側で用意します。<a href="../ui/">UI パッケージの比較</a>や<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/DesktopPlayground/Program.cs">両方の Windows UI を一つのアプリで使う例</a>も参照してください。</p>
+      <nav class="article-end" aria-label="前後の章">
+        <a rel="prev" href="../../ja/wpf/">← WPF</a>
+        <a rel="next" href="../../ja/examples/">目的別の実行例 →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/winforms.ja.md">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#screen">DataGridView で変更結果を確かめる</a><a href="#start">Form に生成したコントロールを追加する</a><a href="#layout">入力欄を調整してエラーの場所を特定する</a><a href="#clipboard">数量を 2 件まとめて貼り付ける</a><a href="#views">表の生成方法を選ぶ</a><a href="#lifetime">コントロールを破棄する</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

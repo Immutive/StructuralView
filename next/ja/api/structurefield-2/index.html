@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="c5e0a2b90c72cae9">
+<html lang="ja" data-version="next" data-base="../../../" data-search="3b7beebfffc41cd2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="StructureField&lt;T, TValue&gt; · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
 <link rel="icon" href="../../../assets/mark.svg">
 <link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../../../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../../../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="メイン">
       <a href="../../../ja/#demo" >チュートリアル</a>
-      <a href="../../../ja/concepts/" >ガイド</a>
+      <a href="../../../ja/overview/" >ガイド</a>
       <a href="../../../ja/api/" aria-current="page">API</a>
     </nav>
     <div class="tools">
@@ -44,24 +44,37 @@
     <nav class="sidebar" aria-label="ドキュメント">
       <details open><summary>ガイド</summary>
       <a href="../../../ja/#demo">チュートリアル</a>
-        <a href="../../../ja/concepts/" >スキーマとデータ</a>
-        <a href="../../../ja/selection/" >選択と読み取り</a>
-        <a href="../../../ja/comparison/" >比較</a>
-        <a href="../../../ja/display/" >表示と出力</a>
-        <a href="../../../ja/editing/" >検証と編集</a>
-        <a href="../../../ja/guide/" >導入と実行</a>
-        <a href="../../../ja/adoption/" >採用の判断</a>
-        <a href="../../../ja/migration/" >移行</a>
+        <strong>はじめに</strong>
+          <a href="../../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../../ja/core/" >Core</a>
+          <a href="../../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../../ja/comparison/" class="topic">比較</a>
+          <a href="../../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../../ja/validation/" >Validation</a>
+          <a href="../../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../../ja/ui/" >UI の選び方</a>
+          <a href="../../../ja/blazor/" >Blazor</a>
+          <a href="../../../ja/wpf/" >WPF</a>
+          <a href="../../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../../ja/examples/" >目的別の実行例</a>
+          <a href="../../../ja/performance/" >性能とメモリ</a>
+          <a href="../../../ja/adoption/" >採用の判断</a>
+          <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureField&lt;T, TValue&gt;</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src/StructuralView">ソース</a></p><p>定義した単一値の型付きハンドルです。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureField&lt;T, TValue&gt;</code></pre><p>基底型とインターフェイス · <code>StructureSelection&lt;T&gt;</code></p><h2 id="member-getdisplayname">GetDisplayName</h2><section class="api-entry" id="member-getdisplayname-d3c9eaafbf"><pre class="api-signature"><code>string GetDisplayName(CultureInfo culture)</code></pre><p>指定した UI カルチャの表示名を返します。</p></section><h2 id="member-id">Id</h2><section class="api-entry" id="member-id-43605a1b5b"><pre class="api-signature"><code>string Id { get; }</code></pre><p>この配置における安定した項目 ID です。</p></section><h2 id="member-info">Info</h2><section class="api-entry" id="member-info-c1f1a560ff"><pre class="api-signature"><code><a href="../structurefieldinfo/">StructureFieldInfo</a> Info { get; }</code></pre><p>入力を読まずに項目の型、基本型、表示名、意味の識別子を取得します。</p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/src">原稿・ソース ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView">ソース</a></p><p>定義した単一値の型付きハンドルです。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureField&lt;T, TValue&gt;</code></pre><div class="api-use" id="use-handles"><p><strong>型付きで選択を組み立てる</strong></p><p>項目は入力を読む前から宣言型を保持します。手書き定義ではメンバー ID、Reflection の直下の単一値では式も使えます。一覧の照合規則を変えたら取得し直します。</p><p><strong>操作例</strong> · グループの Definition や一覧の Element から子項目を取得し、address.Get(city) や lines.All().Get(price) を Select に渡します。さらに深い場合は先に子グループや一覧へ進みます。追加項目にも Get を使えます。</p><p><a href="../../selection/#read">ガイド · 型付きで選択を組み立てる</a> · <a href="../../api/structureelementselection-2/">StructureElementSelection&lt;T, TElement&gt;</a> · <a href="../../api/structuregroup-2/">StructureGroup&lt;T, TGroup&gt;</a> · <a href="../../api/structureschema-1/#member-getfield">StructureSchema&lt;T&gt;</a></p><p><a href="#member-getdisplayname">GetDisplayName</a> · <a href="#member-id">Id</a> · <a href="#member-info">Info</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Metadata.cs#L122">定義 · Definitions.Metadata.cs · L122</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/EditingRender.cs#L231">実行した例の行 · EditingRender.cs · L231</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes/Client/Editor.razor#L73">使用例 · Editor.razor · L73</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ChangeReuse/CollectionSemantics.cs#L24">関連テスト · CollectionSemantics.cs · L24</a></p><p>基底型とインターフェイス · <code>StructureSelection&lt;T&gt;</code></p><h2 id="member-getdisplayname">GetDisplayName</h2><section class="api-entry" id="member-getdisplayname-d3c9eaafbf"><pre class="api-signature"><code>string GetDisplayName(CultureInfo culture)</code></pre><p>指定した UI カルチャの表示名を返します。</p><p><a href="#use-handles">使い分けと操作例 · 型付きで選択を組み立てる</a> · <a href="../../selection/#read">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Selection.cs#L40">定義 · Definitions.Selection.cs · L40</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Explore.cs#L88">実行した例の行 · Explore.cs · L88</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/Program.cs#L19">関連テスト · Program.cs · L19</a></p></section><h2 id="member-id">Id</h2><section class="api-entry" id="member-id-43605a1b5b"><pre class="api-signature"><code>string Id { get; }</code></pre><p>この配置における安定した項目 ID です。</p><p><a href="#use-handles">使い分けと操作例 · 型付きで選択を組み立てる</a> · <a href="../../selection/#read">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Selection.cs#L37">定義 · Definitions.Selection.cs · L37</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/EditingRender.cs#L231">実行した例の行 · EditingRender.cs · L231</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/Program.cs#L71">関連テスト · Program.cs · L71</a></p></section><h2 id="member-info">Info</h2><section class="api-entry" id="member-info-c1f1a560ff"><pre class="api-signature"><code><a href="../structurefieldinfo/">StructureFieldInfo</a> Info { get; }</code></pre><p>入力を読まずに項目の型、基本型、表示名、意味の識別子を取得します。</p><p><a href="#use-handles">使い分けと操作例 · 型付きで選択を組み立てる</a> · <a href="../../selection/#read">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src/StructuralView/Definitions.Metadata.cs#L125">定義 · Definitions.Metadata.cs · L125</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/Workflows/Restock.cs#L24">実行した例の行 · Restock.cs · L24</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/OrderReview/Program.cs#L105">使用例 · Program.cs · L105</a>　<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayDefaults.cs#L151">関連テスト · DisplayDefaults.cs · L151</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -69,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">ビルド 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

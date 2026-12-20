@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17fcbf642ced6a24">
+<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Display and export · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=a5f39bf4daac0cc3">
+<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
 <script defer src="../site.js?rev=436aceead0e6960e"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -18,7 +18,7 @@
     <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
     <nav id="primary" aria-label="Main">
       <a href="../#demo" >Tutorial</a>
-      <a href="../concepts/" aria-current="page">Guide</a>
+      <a href="../overview/" aria-current="page">Guide</a>
       <a href="../api/" >API</a>
     </nav>
     <div class="tools">
@@ -44,16 +44,29 @@
     <nav class="sidebar" aria-label="Documentation">
       <details open><summary>Guide</summary>
       <a href="../#demo">Tutorial</a>
-        <a href="../concepts/" >Schema and data</a>
-        <a href="../selection/" >Select and read</a>
-        <a href="../comparison/" >Compare</a>
-        <a href="../display/" aria-current="page">Display and export</a>
-        <a href="../editing/" >Validate and edit</a>
-        <a href="../guide/" >Install and run</a>
-        <a href="../adoption/" >Evaluate the fit</a>
-        <a href="../migration/" >Upgrade safely</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" aria-current="page"class="topic">Display and export</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=39b4f91665b47e0d" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -93,10 +106,83 @@
 </table></div>
 <p>The values in <code>diff</code> are still integers. To see the difference, add the snippet after the comparison in <a href="../guide/#run">the starter program</a> and print <code>markdown</code> with <code>Console.WriteLine(markdown)</code>. Change <code>"D3"</code> to <code>"D4"</code> and run again. The new X coordinate of A appears as <code>0015</code>.</p>
 <p>Use <code>RenderHtml</code>, <code>RenderJson</code> or <code>RenderXml</code> for other formats. To reopen the user's selection later, <a href="../migration/">save the selection separately</a>.</p>
-<h2 id="visibility">Choose what to show</h2>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structurecomparison/#use-export">Return a report or write to a destination · StructureComparison</a></details><h2 id="visibility">Choose what to show</h2>
 <p><a href="../comparison/#select">Selecting only A</a> leaves B out of the comparison. If one screen needs a shorter list and another needs the full result, compare both points and hide fields when you create each view.</p>
 <p><strong>Hiding is a display option.</strong> A result can still contain hidden values and raw keys. Check permissions on the server and send only the data the user may access.</p>
-<h2 id="service">Optional exercise with service settings</h2>
+<p>To hide only A's X coordinate in the full comparison, obtain its <a href="../selection/#identity">logical path</a>. The narrow read finds the location. <code>diff</code> is still the original comparison of <strong>both</strong> points.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">xA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">xA</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">().</span><span class="n">Path</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">compact</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">StructureStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">HiddenPaths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">location</span><span class="p">]</span><span class="w"> </span><span class="p">});</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">compact</span><span class="p">.</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">c</span><span class="p">.</span><span class="n">Visibility</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">StructureChangeVisibility</span><span class="p">.</span><span class="n">Visible</span><span class="p">).</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
+<p>In <a href="../core/#start">the Core example</a>, <code>compact.ChangeCount</code> remains <strong>2</strong>, <code>HiddenChangeCount</code> is <strong>1</strong> and the only fully visible change is B's X from 20 to 25. <code>compact.Changes</code> also contains the hidden change. Inspect <a href="../api/structurechangevisibility/"><code>Visibility</code></a> on each entry. A group with a hidden child can be <code>PartiallyVisible</code>. <code>UnrepresentedChangeCount</code> counts visible changes with no display node representing them directly.</p>
+<p>Use <code>WithType</code> for a declared type, <code>WithMember</code> for all occurrences of a member, <code>WithElement</code> for a collection's elements or <code>WithPath</code> for one location. Set <code>Hidden</code> or <code>Order</code> on the <a href="../api/structureitemstyle/">item style</a>. More specific rules take precedence. Setting the same target again replaces its settings. To include unchanged rows in a comparison, set <code>DifferencesOnly = false</code>.</p>
+<details class="related"><summary>Related APIs and decisions (3)</summary><a href="../api/structurebuilder-1/#use-placement">Set default placement · StructureBuilder&lt;T&gt;</a><a href="../api/structurechangevisibility/#use-visibility">Count changes hidden from a view · StructureChangeVisibility</a><a href="../api/structureitemstyle/#use-override">Override one item or every occurrence · StructureItemStyle</a></details><h2 id="formats">Format numbers without changing equality</h2>
+<p><a href="../api/structurestyle/"><code>StructureStyle</code></a> uses <code>Culture</code> for numbers and dates and <code>UICulture</code> for names and captions. Choose a format that works for the number type. <code>D3</code> fits these integers. Use <code>N2</code> for decimals with grouping and two decimal places.</p>
+<p>A path formatter takes priority over an element or member formatter, then a type formatter, the schema's <code>WithFormat</code> and finally <code>NumberFormat</code>. You can use <code>WithTypeFormat&lt;T&gt;</code> for one side or pass two styles to <code>ForDisplay</code>. <code>UseDefaultPlacement = false</code> skips default placement while preserving default labels and formats. <code>UseDefaults = false</code> also skips these defaults.</p>
+<p>If two different amounts round to the same text, <a href="../api/structuredisplaynode/#member-hasdisplaycollision"><code>HasDisplayCollision</code></a> marks the collision. Use the original <code>change.Before</code> and <code>change.After</code> to explain the difference. To change whether the amounts count as equal, <a href="../comparison/#equality">change the comparison rule</a>.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structureitemstyle/#use-style">Format one view · StructureItemStyle</a></details><h2 id="tables">Export a tree and a wide table</h2>
+<p>Use the full <code>diff</code> and import <code>System.Globalization</code> and <code>System.IO</code>. This example replaces the first formatting block. <a href="../core/#start">Run it locally</a> to see one row per point in the Markdown table.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">StructureStyle</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Culture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CultureInfo</span><span class="p">.</span><span class="n">InvariantCulture</span><span class="p">,</span>
+<span class="w">    </span><span class="n">UICulture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CultureInfo</span><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="s">"en"</span><span class="p">),</span>
+<span class="w">    </span><span class="n">NumberFormat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"D3"</span>
+<span class="p">});</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">wide</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureLayout</span><span class="p">.</span><span class="nf">Flat</span><span class="p">(</span><span class="n">StructureTableShape</span><span class="p">.</span><span class="n">Wide</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">RenderMarkdown</span><span class="p">(</span><span class="n">wide</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">tree</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="n">After</span><span class="p">.</span><span class="nf">RenderJson</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">StructureLayout</span><span class="p">.</span><span class="nf">Tree</span><span class="p">());</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">StringWriter</span><span class="p">();</span>
+<span class="n">view</span><span class="p">.</span><span class="nf">WriteHtml</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span><span class="w"> </span><span class="n">wide</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">InlineValues</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="w"> </span><span class="p">});</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Items</th>
+<th>Position / X</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>010 → 015 (Modified)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>020 → 025 (Modified)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>view.After</code> includes the displayed after-side values <strong>015</strong> and <strong>025</strong>. The HTML uses separate before and after cells. Rendering the same display with another <a href="../api/structurelayout/">layout</a> reuses the formatted text.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Output goal</th>
+<th>Choose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Show hierarchy</td>
+<td><code>Tree</code> on a single input. For the full snapshot, call <code>Read</code> on the complete schema.</td>
+</tr>
+<tr>
+<td>List changes</td>
+<td><code>Flat</code> with <code>Path</code> for a path per row or <code>Long</code> for a field per row within each collection</td>
+</tr>
+<tr>
+<td>Compare items across columns</td>
+<td><code>Wide</code>. Set <code>InlineValues = false</code> to split each field into before, after and status.</td>
+</tr>
+<tr>
+<td>Split sections by parent</td>
+<td><code>Grouped</code> and a grouping <code>Depth</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ComparisonOrder</code> defaults to <code>After</code>. Choose <code>Before</code> to preserve original display order. <code>ChangedSubtreeDepth</code> defaults to 0, showing the changed branch at its root. Use 1 for direct children or null to expand it fully.</p>
+<p><code>RenderHtml</code> returns a string. <code>WriteHtml</code> takes a <code>TextWriter</code> which you close. Discard partial output if writing fails. JSON and XML contain formatted report blocks, including text cells. Persist <a href="../selection/#restore">typed selections</a> separately. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/RenderContracts/StructuredReports.cs">Check all report formats</a>.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structurecomparisonorder/#use-table">Pick the shape at output time · StructureComparisonOrder</a></details><h2 id="service">Optional exercise with service settings</h2>
 <p>In the <a href="../examples/#service">payment service</a>, a request has a timeout and a limit on the number of attempts. The <a href="../examples/#compare">proposed settings</a> change both. Try these views of the same inputs.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -142,7 +228,7 @@
 <p><code>WithMember</code> hides every occurrence of <code>Retry.MaxAttempts</code> in this view. Use <code>WithPath</code> to target one location. To show both fields again, replace the last block with this line.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="nf">ForDisplay</span><span class="p">(</span><span class="n">style</span><span class="p">);</span></code></pre>
 <p>In the view with the retry limit hidden, set the timeout back to <strong>1000</strong>. The visible list is empty, but <code>ChangeCount</code> and <a href="../api/structuredisplaycomparison/#member-hiddenchangecount"><code>HiddenChangeCount</code></a> are both 1. The app can show “1 change hidden.”</p>
-<h3 id="mapping">Connect a table to the tree</h3>
+<h2 id="mapping">Connect a table to the tree</h2>
 <p>For each <code>StructureDisplayChange</code> named <code>item</code> in <code>view.Changes</code>, the app reads the underlying values. In this example, the modified fields are integers.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">Change</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int?</span><span class="p">)</span><span class="n">change</span><span class="p">.</span><span class="n">Before</span><span class="o">?.</span><span class="n">Value</span><span class="p">;</span>
@@ -150,8 +236,10 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="p">.</span><span class="n">Visibility</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">StructureChangeVisibility</span><span class="p">.</span><span class="n">Hidden</span><span class="p">;</span></code></pre>
 <p>Use <code>change.Path</code> and the route key to select the same field in both views. Display nodes provide formatted text. <code>GetCounterpart</code> finds the corresponding node on the other side when one exists.</p>
 <p>For a tree that includes unchanged branches, start from <code>diff.After</code>. If the comparison was restricted, read the full schema. A change can be partly visible when a new group contains a hidden child. Use the comparison’s count even when the number of visible rows differs.</p>
-<h3 id="language">Switch the report language</h3>
-<p>The <a href="../sample.zip?rev=39b4f91665b47e0d">sample project</a> registers labels with <code>[assembly: StructureDisplayResource(typeof(Labels))]</code>. Switch the UI culture, call <code>ForDisplay</code> again and export the new view.</p>
+<p>A <a href="../api/structuredisplaynode/">display node</a> can use a friendly heading such as a product name. <code>StructureDisplayKey.FromMember</code> uses a direct child for that heading. Use <code>Identity</code> for the original key, <code>SourceIndex</code> for the original position or <code>DisplayIndex</code> for the position after hiding and sorting. These can all differ. Hiding the child leaves its text in the heading.</p>
+<p>Follow <code>GetSourcePath()</code> back to the logical location. <code>DirectChange</code> identifies a change on this node. <code>RelatedChange</code> can point to the addition of an ancestor. Use <code>EnumeratePairs()</code> to align different layouts and handle a missing side. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/CollectionDisplay.cs">See the collection example</a>.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structurecollectiondisplay/#use-display-key">Label a list without rekeying · StructureCollectionDisplay</a><a href="../api/structuredisplaycomparison/#use-mapping">Trace displayed rows to source · StructureDisplayComparison</a></details><h2 id="language">Switch the report language</h2>
+<p>The <a href="../sample.zip?rev=e409f6774141d430">sample project</a> registers labels with <code>[assembly: StructureDisplayResource(typeof(Labels))]</code>. Switch the UI culture, call <code>ForDisplay</code> again and export the new view.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">report</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><span class="p">.</span><span class="nf">RenderMarkdown</span><span class="p">();</span></code></pre>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -175,23 +263,24 @@
 </tbody>
 </table></div>
 <p>The path, values and change count stay the same. Use <code>GetMissingTranslations</code> on the full schema to check labels. Supply additional resource keys for text the app chooses at runtime.</p>
-<p><a href="../api/structuredisplaycomparison/">API reference</a> · <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/tests/DisplayContracts/DisplayChanges.cs">Tests for visibility and change counts</a></p>
+<p>Use <a href="../api/structurelabels/"><code>StructureLabels</code></a> for report headings and notes. A directly supplied label wins. For other labels, <code>ResourceResolver</code> receives keys such as <code>RenderLabels.Added</code> and the UI culture. Returning null uses Japanese for ja and its variants, English otherwise. Include the <code>{0}</code> placeholder in count formats. A missing required placeholder throws <code>FormatException</code>.</p>
+<p><a href="../api/structuredisplaycomparison/">API reference</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/DisplayContracts/DisplayChanges.cs">Tests for visibility and change counts</a></p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structuredisplaynameattribute/#use-resource">Audit translated labels · StructureDisplayNameAttribute</a><a href="../api/structurelabels/#use-labels">Localize report captions · StructureLabels</a></details>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../comparison/">← Compare</a>
-        <a rel="next" href="../editing/">Validate and edit →</a>
+        <a rel="next" href="../validation/">Validation →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/website/content/display.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/display.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#export">Format the coordinates as three digits</a><a href="#visibility">Choose what to show</a><a href="#service">Optional exercise with service settings</a>    </nav>  </div>
+<a href="#export">Format the coordinates as three digits</a><a href="#visibility">Choose what to show</a><a href="#formats">Format numbers without changing equality</a><a href="#tables">Export a tree and a wide table</a><a href="#service">Optional exercise with service settings</a><a href="#mapping">Connect a table to the tree</a><a href="#language">Switch the report language</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8">Build 9ffff186</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/9ffff186b79d90bb168130e4a5b4fd7408bad866f185c5c68b6514ceedeb99d8/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
