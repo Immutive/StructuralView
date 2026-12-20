@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../../" data-search="837e768234e49cee">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenerateInvariantFactoryAttribute · StructuralView</title>
+<meta name="description" content="GenerateInvariantFactoryAttribute · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../../site.js?rev=ef774243cb6d5c39"></script>
+<script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../../ja/#demo" >チュートリアル</a>
+      <a href="../../../ja/overview/" >ガイド</a>
+      <a href="../../../ja/api/" aria-current="page">API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../../api/invariants-generateinvariantfactoryattribute/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../../ja/#demo">チュートリアル</a>
+        <strong>はじめに</strong>
+          <a href="../../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../../ja/core/" >Core</a>
+          <a href="../../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../../ja/comparison/" class="topic">比較</a>
+          <a href="../../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../../ja/invariants/" >Invariants</a>
+          <a href="../../../ja/validation/" >Validation</a>
+          <a href="../../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../../ja/ui/" >UI の選び方</a>
+          <a href="../../../ja/blazor/" >Blazor</a>
+          <a href="../../../ja/wpf/" >WPF</a>
+          <a href="../../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../../ja/examples/" >目的別の実行例</a>
+          <a href="../../../ja/performance/" >性能とメモリ</a>
+          <a href="../../../ja/adoption/" >採用の判断</a>
+          <a href="../../../ja/migration/" >移行</a>
+      <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
+      <a class="download" href="../../../sample.zip?rev=c7fc72d129808123" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+<a href="../../../ja/api/">← API リファレンス</a>      <h1>GenerateInvariantFactoryAttribute</h1>
+      <p><a href="../#Invariants">API</a> · <a href="../../invariants/">生成前に不変条件を検証する</a> · <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/Immutive.Invariants">ソース</a></p><p>検証付きの Create と TryCreate、および非公開のコンストラクターを生成します。</p><p>NuGet · <code>Immutive.Invariants</code><br/>namespace · <code>Immutive.Invariants</code></p><pre class="api-signature"><code>class GenerateInvariantFactoryAttribute</code></pre><div class="api-use" id="use-invariant-model"><p><strong>生成前の検証を必須にする</strong></p><p>条件を満たしたインスタンスだけを利用側に渡す場合に使います。</p><p><strong>操作例</strong> · DeliveryWindow に GenerateInvariantFactory を付けると、Create(10, 20) で開始が 10、終了が 20 の区間を作れます。</p><p><a href="../../invariants/#model">ガイド · 生成前の検証を必須にする</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/Immutive.Invariants/Invariants.cs#L5">定義 · Invariants.cs · L5</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/website/invariants/Program.cs#L4">使用例 · Program.cs · L4</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/tests/InvariantsContracts/Program.cs#L96">関連テスト · Program.cs · L96</a></p><p>基底型とインターフェイス · <code>Attribute</code></p><h2 id="member-generateinvariantfactoryattribute">GenerateInvariantFactoryAttribute</h2><section class="api-entry" id="member-generateinvariantfactoryattribute-bf51d4e1da"><pre class="api-signature"><code>GenerateInvariantFactoryAttribute()</code></pre><p>GenerateInvariantFactoryAttribute のインスタンスを作成します。</p><p><a href="#use-invariant-model">使い分けと操作例 · 生成前の検証を必須にする</a> · <a href="../../invariants/#model">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/Immutive.Invariants/Invariants.cs#L5">定義 · Invariants.cs · L5</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/website/invariants/Program.cs#L4">使用例 · Program.cs · L4</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/tests/InvariantsContracts/Program.cs#L96">関連テスト · Program.cs · L96</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#member-generateinvariantfactoryattribute">GenerateInvariantFactoryAttribute</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c">ビルド 0fa411e2</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

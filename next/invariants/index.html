@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-version="next" data-base="../" data-search="20d2abcfee2c690f">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invariants · Check values before creating a model · StructuralView</title>
+<meta name="description" content="Invariants · Check values before creating a model · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
+<script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../"><img width="31" height="31" src="../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="Main">
+      <a href="../#demo" >Tutorial</a>
+      <a href="../overview/" aria-current="page">Guide</a>
+      <a href="../api/" >API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>Search</span><kbd>/</kbd></button>
+      <select id="version" aria-label="Version" disabled><option>Development</option></select>
+      <a id="locale-switch" href="../ja/invariants/" hreflang="ja" lang="ja"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>日本語</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="Documentation">
+      <details open><summary>Guide</summary>
+      <a href="../#demo">Tutorial</a>
+        <strong>Start here</strong>
+          <a href="../overview/" >Choose packages</a>
+          <a href="../guide/" >Install and run</a>
+        <strong>Packages</strong>
+          <a href="../core/" >Core</a>
+          <a href="../concepts/" class="topic">Schema and data</a>
+          <a href="../selection/" class="topic">Select and read</a>
+          <a href="../comparison/" class="topic">Compare</a>
+          <a href="../display/" class="topic">Display and export</a>
+          <a href="../invariants/" aria-current="page">Invariants</a>
+          <a href="../validation/" >Validation</a>
+          <a href="../editing/" >Editing</a>
+        <strong>User interfaces</strong>
+          <a href="../ui/" >Compare UI options</a>
+          <a href="../blazor/" >Blazor</a>
+          <a href="../wpf/" >WPF</a>
+          <a href="../winforms/" >WinForms</a>
+        <strong>Resources</strong>
+          <a href="../examples/" >Examples</a>
+          <a href="../performance/" >Performance</a>
+          <a href="../adoption/" >Evaluate the fit</a>
+          <a href="../migration/" >Upgrade safely</a>
+      <a href="../api/" >API reference</a>
+      <a class="download" href="../sample.zip?rev=c7fc72d129808123" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> Sample project</a>
+      </details>
+    </nav>
+    <article class="prose">
+      <h1>Invariants · Check values before creating a model</h1>
+      <p>A delivery window can start and end at the same time. <strong>The end must never precede the start.</strong> Use <code>Immutive.Invariants</code> in the model project to enforce this rule at construction. The package works on .NET 10 without a StructuralView schema.</p>
+<h2 id="model">Define the model and the rule</h2>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">Immutive.Invariants</span><span class="p">;</span>
+
+<span class="na">[GenerateInvariantFactory]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">partial</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">DeliveryWindow</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Start</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">End</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="na">[Invariant(nameof(Start), nameof(End), Code = "Order")]</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">InOrder</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">end</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<p>Declare the model in one place. The generator adds a private constructor and two public factories. Keep the state in get-only auto-properties. A public constructor, <code>set</code> or <code>init</code> would allow callers to bypass the rule.</p>
+<p>The static method receives values in the order specified by <a href="../api/invariants-invariantattribute/"><code>Invariant</code></a>. Keep it free of side effects. Both properties are reported together if the check fails.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/invariants-generateinvariantfactoryattribute/#use-invariant-model">Require checked construction · GenerateInvariantFactoryAttribute</a><a href="../api/invariants-invariantattribute/#use-invariant-rule">Check related values · InvariantAttribute</a></details><h2 id="create">Choose a factory</h2>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DeliveryWindow</span><wbr/><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
+<span class="n">Console</span><wbr/><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="s">$"{window.Start}–{window.End}"</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">DeliveryWindow</span><wbr/><span class="p">.</span><span class="nf">TryCreate</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">candidate</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">failures</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">failure</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">failures</span><span class="p">)</span>
+<span class="w">        </span><span class="n">Console</span><wbr/><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="s">$"{failure.Code}: {string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", failure.Members)}"</span><span class="p">);</span>
+<span class="p">}</span></code></pre>
+<p>Use <a href="../api/generator/#Create"><code>Create</code></a> when a violation is exceptional. It throws <a href="../api/invariants-invariantexception/"><code>InvariantException</code></a> on failure. For user input, <a href="../api/generator/#TryCreate"><code>TryCreate</code></a> gives you the result and the <a href="../api/invariants-violation/">violations</a> in one call.</p>
+<ul>
+<li><strong>10, 20</strong> creates a window. <strong>20, 20</strong> also succeeds. On success <code>TryCreate</code> supplies a non-null model and an empty list.</li>
+<li><strong>30, 20</strong> returns <code>false</code>. The model is <code>null</code>. The list contains one violation with code <code>Order</code> and members <code>Start</code> and <code>End</code>. Show that message next to both controls.</li>
+</ul>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/invariants-invariantexception/#use-invariant-exception">Inspect a failed Create call · InvariantException</a><a href="../api/invariants-violation/#use-invariant-failure">Explain a rejected input · Violation</a></details><h2 id="run">Run the example</h2>
+<p>Unzip the <a href="../sample.zip?rev=c7fc72d129808123">sample</a> and run it from the extracted folder.</p>
+<pre><code class="language-sh">dotnet run --project website/invariants
+</code></pre>
+<p>This example uses the development source. See <code>website/invariants/Factories.csproj</code> for the library and analyzer references. The released Core package alone does not supply these factories.</p>
+<p>The <a href="../api/generator/#INV001">build diagnostics</a> flag unsupported model shapes, invalid rules and direct calls to the private constructor from model code. Reflection, unsafe code and suppressed diagnostics are outside this safeguard.</p>
+<p>Use <a href="../validation/">Validation</a> to locate issues in a model that already exists. Its <code>schema.Validate(model)</code> operates on the complete schema. The factory generator adds no public <code>Validate</code> method.</p>
+      <nav class="article-end" aria-label="Guide chapters">
+        <a rel="prev" href="../display/">← Display and export</a>
+        <a rel="next" href="../validation/">Validation →</a>
+      </nav>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/website/content/invariants.md">View source ↗</a></div>
+    </article>
+<nav class="toc" aria-label="On this page">
+      <strong>On this page</strong>
+<a href="#model">Define the model and the rule</a><a href="#create">Choose a factory</a><a href="#run">Run the example</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c">Build 0fa411e2</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="Search this version">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="Search guide and API" aria-label="Search terms">
+  <button aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

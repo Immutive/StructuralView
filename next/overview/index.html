@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
+<html lang="en" data-version="next" data-base="../" data-search="20d2abcfee2c690f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,6 +53,7 @@
           <a href="../selection/" class="topic">Select and read</a>
           <a href="../comparison/" class="topic">Compare</a>
           <a href="../display/" class="topic">Display and export</a>
+          <a href="../invariants/" >Invariants</a>
           <a href="../validation/" >Validation</a>
           <a href="../editing/" >Editing</a>
         <strong>User interfaces</strong>
@@ -66,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=1567f110aa0674a4" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=c7fc72d129808123" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -77,17 +78,18 @@
 <h2 id="choose">Start from a task</h2>
 <ul>
 <li><strong>Read, compare or export</strong> → <a href="../core/">Core</a>. Generate a schema, compute fields, make typed selections, inspect changes and produce trees, tables and multilingual reports.</li>
+<li><strong>Prevent invalid instances</strong> → <a href="../invariants/">Invariants</a>. Generate checked factories in the model project without defining a schema.</li>
 <li><strong>Check imported data</strong> → <a href="../validation/">Validation</a>. Apply rules to individual fields or across fields and locate the affected values. No editing session is required.</li>
 <li><strong>Correct data while keeping the original</strong> → <a href="../editing/">Editing</a>. Retain even unparsed input in a draft, validate, undo and confirm a save. You can use your own UI or a command line.</li>
 <li><strong>Build an editor</strong> → <a href="../ui/">Compare UI options and screens</a>. Pick one package for your framework.</li>
 </ul>
 <h2 id="dependencies">Package dependencies</h2>
 <p>Each arrow points from a package to a <strong>direct dependency</strong>. Select a name to see code and results.</p>
-<div class="package-map" style="height:19.25rem"><svg aria-hidden="true" preserveaspectratio="none" viewbox="0 0 600 308"><defs><marker id="arrow" markerheight="6" markerwidth="6" orient="auto" refx="5" refy="3"><path d="M0 0L6 3L0 6Z" fill="#4265ab"></path></marker></defs><g fill="none" marker-end="url(#arrow)" stroke="#4265ab" stroke-width="2"><path d="M300 220 L300 259" data-from="Validation" data-to="Core"></path><path d="M385 132 v22 H530 V242 H385 v17" data-from="Editing" data-to="Core"></path><path d="M300 132 L300 171" data-from="Editing" data-to="Validation"></path><path d="M100 44 L233 83" data-from="Blazor" data-to="Editing"></path><path d="M300 44 L300 83" data-from="WinForms" data-to="Editing"></path><path d="M500 44 L366 83" data-from="WPF" data-to="Editing"></path></g></svg><a href="../core/" style="left:50%;width:94%;top:16.5rem">Core</a><a href="../validation/" style="left:50%;width:94%;top:11.0rem">Validation</a><a href="../editing/" style="left:50%;width:94%;top:5.5rem">Editing</a><a href="../blazor/" style="left:16.6667%;width:31.3333%;top:0.0rem">Blazor</a><a href="../winforms/" style="left:50%;width:31.3333%;top:0.0rem">WinForms</a><a href="../wpf/" style="left:83.3333%;width:31.3333%;top:0.0rem">WPF</a></div>
-<p>When you reference a package directly, NuGet restores its dependencies and follows their dependencies in turn. These indirect references are <strong>transitive</strong>. The diagram shows the StructuralView packages. The list below also includes external dependencies.</p>
-<dl class="package-list"><dt><a href="../core/">Core</a><br/><code>Immutive.StructuralView</code></dt><dd><span>Direct dependencies</span> —<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../validation/">Validation</a><br/><code>Immutive.StructuralView.Validation</code></dt><dd><span>Direct dependencies</span> Core<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../editing/">Editing</a><br/><code>Immutive.StructuralView.Editing</code></dt><dd><span>Direct dependencies</span> Core, Validation<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../blazor/">Blazor</a><br/><code>Immutive.StructuralView.Blazor</code></dt><dd><span>Direct dependencies</span> Editing, Microsoft.AspNetCore.Components.Web<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../winforms/">WinForms</a><br/><code>Immutive.StructuralView.WinForms</code></dt><dd><span>Direct dependencies</span> Editing<br/><span>Target</span> <code>net10.0-windows</code></dd><dt><a href="../wpf/">WPF</a><br/><code>Immutive.StructuralView.Wpf</code></dt><dd><span>Direct dependencies</span> Editing<br/><span>Target</span> <code>net10.0-windows</code></dd></dl>
-<p>Editing depends directly on <strong>both</strong> Core and Validation. Adding Editing brings in all three.
-For Blazor, Editing is a direct dependency. Validation and Core are transitive. The desktop packages are independent of Blazor.</p>
+<div class="package-map" style="height:19.25rem"><svg aria-hidden="true" preserveaspectratio="none" viewbox="0 0 600 308"><defs><marker id="arrow" markerheight="6" markerwidth="6" orient="auto" refx="5" refy="3"><path d="M0 0L6 3L0 6Z" fill="#4265ab"></path></marker></defs><g fill="none" marker-end="url(#arrow)" stroke="#4265ab" stroke-width="2"><path d="M300 220 L200 259" data-from="Validation" data-to="Core"></path><path d="M300 220 L400 259" data-from="Validation" data-to="Invariants"></path><path d="M215 132 v22 H55 V242 H85 v17" data-from="Editing" data-to="Core"></path><path d="M300 132 L300 171" data-from="Editing" data-to="Validation"></path><path d="M100 44 L233 83" data-from="Blazor" data-to="Editing"></path><path d="M300 44 L300 83" data-from="WinForms" data-to="Editing"></path><path d="M500 44 L366 83" data-from="WPF" data-to="Editing"></path></g></svg><a href="../core/" style="left:25%;width:47%;top:16.5rem">Core</a><a href="../invariants/" style="left:75%;width:47%;top:16.5rem">Invariants</a><a href="../validation/" style="left:50%;width:94%;top:11.0rem">Validation</a><a href="../editing/" style="left:50%;width:94%;top:5.5rem">Editing</a><a href="../blazor/" style="left:16.6667%;width:31.3333%;top:0.0rem">Blazor</a><a href="../winforms/" style="left:50%;width:31.3333%;top:0.0rem">WinForms</a><a href="../wpf/" style="left:83.3333%;width:31.3333%;top:0.0rem">WPF</a></div>
+<p>When you reference a package directly, NuGet restores its dependencies and follows their dependencies in turn. These indirect references are <strong>transitive</strong>. The diagram shows the packages in this build. The list below also includes external dependencies.</p>
+<dl class="package-list"><dt><a href="../core/">Core</a><br/><code>Immutive.StructuralView</code></dt><dd><span>Direct dependencies</span> —<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../invariants/">Invariants</a><br/><code>Immutive.Invariants</code></dt><dd><span>Direct dependencies</span> —<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../validation/">Validation</a><br/><code>Immutive.StructuralView.Validation</code></dt><dd><span>Direct dependencies</span> Core, Invariants<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../editing/">Editing</a><br/><code>Immutive.StructuralView.Editing</code></dt><dd><span>Direct dependencies</span> Core, Validation<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../blazor/">Blazor</a><br/><code>Immutive.StructuralView.Blazor</code></dt><dd><span>Direct dependencies</span> Editing, Microsoft.AspNetCore.Components.Web<br/><span>Target</span> <code>net10.0</code></dd><dt><a href="../winforms/">WinForms</a><br/><code>Immutive.StructuralView.WinForms</code></dt><dd><span>Direct dependencies</span> Editing<br/><span>Target</span> <code>net10.0-windows</code></dd><dt><a href="../wpf/">WPF</a><br/><code>Immutive.StructuralView.Wpf</code></dt><dd><span>Direct dependencies</span> Editing<br/><span>Target</span> <code>net10.0-windows</code></dd></dl>
+<p>Editing depends directly on <strong>both</strong> Core and Validation. Validation in turn brings in Invariants. One reference to Editing is enough.
+For Blazor, Editing is a direct dependency. Validation, Core and Invariants are transitive. The desktop packages are independent of Blazor.</p>
 <h2 id="projects">Where to add references</h2>
 <p><strong>Run the generator in the project that declares the model.</strong> Rebuild that project and its consumers with the same product version.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -101,6 +103,10 @@ For Blazor, Editing is a direct dependency. Validation and Core are transitive. 
 <tr>
 <td>Model library</td>
 <td>Core for the schema. Its NuGet package includes the generator for <code>StructureSchema</code> and <code>StructureFields</code></td>
+</tr>
+<tr>
+<td>Checked construction</td>
+<td>Invariants where you declare <code>[GenerateInvariantFactory]</code>. Core is optional</td>
 </tr>
 <tr>
 <td>Cross-field rules</td>
@@ -124,7 +130,7 @@ For Blazor, Editing is a direct dependency. Validation and Core are transitive. 
         <a rel="prev" href="../#demo">← Tutorial</a>
         <a rel="next" href="../guide/">Install and run →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/website/content/overview.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/website/content/overview.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -132,10 +138,10 @@ For Blazor, Editing is a direct dependency. Validation and Core are transitive. 
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f">Build 00448de9</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c">Build 0fa411e2</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

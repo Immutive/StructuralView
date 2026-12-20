@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="aa92827ad3bb6932">
+<html lang="en" data-version="next" data-base="../../" data-search="20d2abcfee2c690f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,6 +53,7 @@
           <a href="../../selection/" class="topic">Select and read</a>
           <a href="../../comparison/" class="topic">Compare</a>
           <a href="../../display/" class="topic">Display and export</a>
+          <a href="../../invariants/" >Invariants</a>
           <a href="../../validation/" >Validation</a>
           <a href="../../editing/" >Editing</a>
         <strong>User interfaces</strong>
@@ -66,24 +67,24 @@
           <a href="../../adoption/" >Evaluate the fit</a>
           <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=1567f110aa0674a4" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=c7fc72d129808123" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>StructureSelection&lt;T&gt;</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/src/StructuralView">Source</a></p><p>A scalar in a schema and element selectors for repeats along its path.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureSelection&lt;T&gt;</code></pre><div class="api-use" id="use-scope"><p><strong>Choose the comparison scope</strong></p><p>Select limits what is read and compared. To keep a full audit trail and hide fields only on screen, compare the complete schema and apply ForDisplay afterward.</p><p><strong>Example</strong> · Call schema.Select(xA).Compare(before, after). A change only to B produces no change here. Keep the original schema for full comparisons. All() on an empty repeat produces zero values.</p><p><a href="../../comparison/#select">Guide · Choose the comparison scope</a> · <a href="../../api/structureschema-1/#member-select">StructureSchema&lt;T&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/src/StructuralView/Definitions.Selection.cs#L9">Source · Definitions.Selection.cs · L9</a>　<a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/eng/BlazorModes/Client/Editor.razor#L72">Sample reference · Editor.razor · L72</a>　<a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/tests/ChangeReuse/CollectionSemantics.cs#L25">Related test · CollectionSemantics.cs · L25</a></p>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/src">View source ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">Select and restore fields</a> · <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/StructuralView">Source</a></p><p>A scalar in a schema and element selectors for repeats along its path.</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureSelection&lt;T&gt;</code></pre><div class="api-use" id="use-scope"><p><strong>Choose the comparison scope</strong></p><p>Select limits what is read and compared. To keep a full audit trail and hide fields only on screen, compare the complete schema and apply ForDisplay afterward.</p><p><strong>Example</strong> · Call schema.Select(xA).Compare(before, after). A change only to B produces no change here. Keep the original schema for full comparisons. All() on an empty repeat produces zero values.</p><p><a href="../../comparison/#select">Guide · Choose the comparison scope</a> · <a href="../../api/structureschema-1/#member-select">StructureSchema&lt;T&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/StructuralView/Definitions.Selection.cs#L9">Source · Definitions.Selection.cs · L9</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/eng/BlazorModes/Client/Editor.razor#L72">Sample reference · Editor.razor · L72</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/tests/ChangeReuse/CollectionSemantics.cs#L25">Related test · CollectionSemantics.cs · L25</a></p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src">View source ↗</a></div>
     </article>
   </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f">Build 00448de9</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c">Build 0fa411e2</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="cfb5e23f5e8ab01f">
+<html lang="ja" data-version="next" data-base="../../../" data-search="837e768234e49cee">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,6 +53,7 @@
           <a href="../../../ja/selection/" class="topic">選択と読み取り</a>
           <a href="../../../ja/comparison/" class="topic">比較</a>
           <a href="../../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../../ja/invariants/" >Invariants</a>
           <a href="../../../ja/validation/" >Validation</a>
           <a href="../../../ja/editing/" >Editing</a>
         <strong>画面を作る</strong>
@@ -66,24 +67,24 @@
           <a href="../../../ja/adoption/" >採用の判断</a>
           <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=1567f110aa0674a4" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=c7fc72d129808123" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>StructureSelection&lt;T&gt;</h1>
-      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/src/StructuralView">ソース</a></p><p>スキーマ内の単一値と、経路上の繰り返しで要素を選ぶ条件です。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureSelection&lt;T&gt;</code></pre><div class="api-use" id="use-scope"><p><strong>比較の範囲を決める</strong></p><p>Select で読み取りと比較の対象を限定します。監査に全差分が必要で画面だけ絞るなら、完全なスキーマで比較してから ForDisplay を適用します。</p><p><strong>操作例</strong> · schema.Select(xA).Compare(before, after) では B だけが変わっても差分はありません。全体の比較用に元のスキーマを残します。空の一覧への All() は結果が 0 件です。</p><p><a href="../../comparison/#select">ガイド · 比較の範囲を決める</a> · <a href="../../api/structureschema-1/#member-select">StructureSchema&lt;T&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/src/StructuralView/Definitions.Selection.cs#L9">定義 · Definitions.Selection.cs · L9</a>　<a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/eng/BlazorModes/Client/Editor.razor#L72">使用例 · Editor.razor · L72</a>　<a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/tests/ChangeReuse/CollectionSemantics.cs#L25">関連テスト · CollectionSemantics.cs · L25</a></p>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/src">原稿・ソース ↗</a></div>
+      <p><a href="../#select">API</a> · <a href="../../selection/">項目を選択・復元する</a> · <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/StructuralView">ソース</a></p><p>スキーマ内の単一値と、経路上の繰り返しで要素を選ぶ条件です。</p><p>NuGet · <code>Immutive.StructuralView</code><br/>namespace · <code>Immutive.StructuralView</code></p><pre class="api-signature"><code>class StructureSelection&lt;T&gt;</code></pre><div class="api-use" id="use-scope"><p><strong>比較の範囲を決める</strong></p><p>Select で読み取りと比較の対象を限定します。監査に全差分が必要で画面だけ絞るなら、完全なスキーマで比較してから ForDisplay を適用します。</p><p><strong>操作例</strong> · schema.Select(xA).Compare(before, after) では B だけが変わっても差分はありません。全体の比較用に元のスキーマを残します。空の一覧への All() は結果が 0 件です。</p><p><a href="../../comparison/#select">ガイド · 比較の範囲を決める</a> · <a href="../../api/structureschema-1/#member-select">StructureSchema&lt;T&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src/StructuralView/Definitions.Selection.cs#L9">定義 · Definitions.Selection.cs · L9</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/eng/BlazorModes/Client/Editor.razor#L72">使用例 · Editor.razor · L72</a>　<a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/tests/ChangeReuse/CollectionSemantics.cs#L25">関連テスト · CollectionSemantics.cs · L25</a></p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/src">原稿・ソース ↗</a></div>
     </article>
   </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f">ビルド 00448de9</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c">ビルド 0fa411e2</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/00448de9b729d0b29db1ffb2d2fd3fdb1f9680aa2dbfd1e5b891bbf0d648a11f/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/0fa411e202af9accf00bf65d97741578e4fef8533c54bc6c0ffd3ea9a681294c/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
