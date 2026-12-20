@@ -16,6 +16,7 @@ def resume():
     print("\n\n".join(design.split("\n\n")[2:4]), flush=True)
     for args in (("status", "-sb"), ("log", "-1", "--oneline"), ("diff", "--stat", "HEAD")):
         subprocess.run(["git", *args], cwd=ROOT, check=True)
+    print("要求 → 既存の提供価値・概念と照合 → 再利用・統合・置換を比較。context --change で影響層を確認")
     print("docs/design.ja.md ・ docs/use-cases.ja.md ・ docs/compatibility.ja.md")
     print("Pages の目的・構成・目次の方針は site/EDITORIAL.ja.md")
     print("配布版・未統合の変更・保留事項は関連する Issue と PR を照合してください。")

@@ -51,6 +51,18 @@ def evidence(root, guide, cases):
 
 
 def check_design(root, cases):
+    from product_review import values
+    ids = []
+    for english, name in enumerate(("design.ja.md", "design.md")):
+        lines = (root / "docs" / name).read_text(encoding="utf-8-sig").splitlines()
+        entries = list(values(lines, english))
+        ids.append({code for _, code, *_ in entries})
+        for i, code, _, _, _, names in entries:
+            for goal in names:
+                if f"| **{goal}** |" not in "\n".join(lines):
+                    raise ValueError(f"{name}:{i} {code} 採用目的を確認してください: {goal}")
+    if ids[0] != ids[1]:
+        raise ValueError("提供価値の ID を日英で確認してください")
     en = evidence(root, "docs/design.md", cases)
     ja = evidence(root, "docs/design.ja.md", cases)
     if not en and not ja:
@@ -131,6 +143,12 @@ def context(root, change, paths, roslyn=False, budget=None):
                 score *= 2
             ranked.append((-score, path, number, line))
     result = ""
+    guide = root / "docs/design.ja.md"
+    if guide.exists():
+        from product_review import review
+        hint = review(change, paths, guide.read_text(encoding="utf-8-sig").splitlines())
+        if budget is None or len(encoding.encode(hint, disallowed_special=())) <= budget // 3:
+            result = hint
     seen = set()
     for _, path, number, line in sorted(ranked):
         key = (path, number, line) if line.startswith("Roslyn ") else line

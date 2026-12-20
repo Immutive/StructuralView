@@ -51,6 +51,20 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(2, sum(e["source"] == "api:Read" and e["evidence"] == "name"
                                 for e in result["edges"]))
 
+    def test_product_scope_and_retired_concept(self):
+        from product_review import HEADER, values
+        intro = HEADER + "\n|---|---|---|---|\n| V01 Protect | Draft | Original | Review |\n\n"
+        self.write(DESIGN, intro + self.design)
+        edges = self.graph()["edges"]
+        self.assertIn(("value:V01", "concept:Draft"), [(e["source"], e["target"]) for e in edges])
+        self.assertTrue(any(e["source"] == "concept:Draft" and e["target"].startswith("goal:") for e in edges))
+        self.assertIn(("基本概念", "Draft", "Review"), references(intro.splitlines(), []))
+        with self.assertRaisesRegex(ValueError, "未登録"):
+            self.write(DESIGN, intro.replace("Review", "Unknown") + self.design)
+            self.graph()
+        with self.assertRaisesRegex(ValueError, "ID"):
+            list(values((intro.rstrip() + "\n| V01 Another | Other | Rule | Review |").splitlines()))
+
     def test_many_to_many_and_reverse_lookup(self):
         result = self.graph()
         self.assertEqual([], result["issues"])

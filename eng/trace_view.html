@@ -58,7 +58,7 @@ footer{margin-top:18px}section{scroll-margin-top:10px}
 <script>
 'use strict';
 const G=JSON.parse(document.getElementById('data').textContent), N=G.nodes;
-const kinds={goal:'採用目的',case:'利用例',requirement:'期待結果',design:'設計判断',api:'API 名',example:'実行例',test:'検証先',symbol:'実装参照',decl:'公開宣言候補'};
+const kinds={value:'提供価値',concept:'基本概念',goal:'採用目的',case:'利用例',requirement:'期待結果',design:'設計判断',api:'API 名',example:'実行例',test:'検証先',symbol:'実装参照',decl:'公開宣言候補'};
 if(Object.values(N).some(n=>n.kind==='proposal'))kinds.proposal='要件案';
 if(G.roslyn)Object.assign(kinds,{member:'公開 API（Roslyn）',model:'モデル側のメソッド',consumer:'その他の利用元',internal:'本体参照なし'});
 const $=id=>document.getElementById(id), view=$('view');
@@ -87,7 +87,8 @@ function btn(id,subtitle='',mode='graph'){
 function list(keys,mode='graph'){return keys.map(k=>btn(k,'',mode)).join('')}
 function home(){
  const proposals=ids('proposal');
- return (proposals.length?'<h2>採用前の要件案　'+proposals.length+'</h2><p>関連例と検証先は提案者の指定です。実装済みの利用例やテストの合格には数えません。</p><div class="grid">'+list(proposals)+'</div>':'')+'<h2>どの判断を支えたいですか？</h2><div class="cards">'+goals.map(id=>
+ const values=ids('value');
+ return (values.length?'<details><summary>提供価値から基本概念をたどる</summary>'+list(values)+'</details>':'')+(proposals.length?'<h2>採用前の要件案　'+proposals.length+'</h2><p>関連例と検証先は提案者の指定です。実装済みの利用例やテストの合格には数えません。</p><div class="grid">'+list(proposals)+'</div>':'')+'<h2>どの判断を支えたいですか？</h2><div class="cards">'+goals.map(id=>
  '<button data-key="'+id+'" data-mode="detail"><span class="pill">'+next(id).length+' 例</span><b>'+esc(N[id].title)+'</b>'+esc(N[id].issue)+'</button>').join('')+
  '</div><details><summary>ライブラリとアプリの責務</summary>'+G.scope.map(([area,lib,app])=>
  '<h2>'+esc(area)+'</h2><div class="grid"><div><b>StructuralView</b><p>'+esc(lib)+'</p></div><div><b>アプリ</b><p>'+esc(app)+'</p></div></div>').join('')+'</details>'+
@@ -110,7 +111,7 @@ function evidence(e){
 function detail(id){
  const n=N[id], inspect='<button class="primary" data-key="'+id+'" data-mode="graph">前後の関係を見る</button> <button data-key="'+id+'" data-mode="impact">外した場合を試す</button>';
  let s='<article><span class="pill">'+kinds[n.kind]+'</span><h2>'+esc(n.title)+'</h2>'+body(id)+source(n)+'<p>'+inspect+'</p></article>';
- if(n.kind==='goal')return s+'<h2>関連する利用例</h2><div class="grid">'+list(next(id),'detail')+'</div>';
+ if(n.kind==='goal')return s+list(prev(id,'concept'))+'<h2>関連する利用例</h2><div class="grid">'+list(next(id),'detail')+'</div>';
  const req=next(id,'requirement')[0], api=next(req,'api')[0], test=next(req,'test')[0], example=next(id,'example')[0];
  return s+'<div class="grid">'+list(prev(id,'goal'),'detail')+'</div><article><span class="pill">01　期待結果</span>'+btn(req)+
  '<span class="pill">02　設計と採用理由</span>'+next(id,'design').map(d=>'<p>'+esc(N[d].text)+'</p>'+btn(d)+list(next(d,'symbol'))).join('')+
@@ -151,7 +152,7 @@ function review(){
  '<h2>要確認の関係</h2><p class="note warn">参照がないことは不要の証明になりません。代替経路、過去の保存形式、外部利用者、回帰テストを確認してください。</p>'+
  (G.issues.map(([id,why])=>id?btn(id,why):'<p>'+esc(why)+'</p>').join('')||'検出なし')+
  '<h2>基準版から消えた関係</h2>'+(G.base?'<small>'+esc(G.base.slice(0,10))+' と比較。改名や移動も含みます。</small>'+
- (G.removed.map(([type,label,num])=>'<div class="box">'+esc(type+'　'+label+' → 例 '+num)+(N['case:'+num]?btn('case:'+num):'　現在の一覧にありません')+'</div>').join('')||'<p>検出なし</p>'):
+ (G.removed.map(([type,label,num])=>'<div class="box">'+esc(type+'　'+label+' → '+num)+(!/^\d+$/.test(num)?'':N['case:'+num]?btn('case:'+num):'　現在の一覧にありません')+'</div>').join('')||'<p>検出なし</p>'):
  '<p>未比較。変更前のローカル Git 参照を指定して再生成できます。</p><pre>python eng/dev.py trace --base origin/main</pre>')+
  '<h2>目的を外した場合を試す</h2><div class="grid">'+list(goals,'impact')+'</div>';
 }

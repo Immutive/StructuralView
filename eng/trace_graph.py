@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 
+from product_review import values
 from design_context import SOURCE, TEST
 from verify_cases import PACKAGE_CASE
 from verify_pr import REPO
@@ -61,6 +62,9 @@ def cases(lines):
 def references(design, use_cases):
     # Compare by goal name, example number, API name and path. Line numbers drift.
     links = set()
+    for _, code, _, concept, _, names in values(design):
+        links.add(("提供価値", code, concept))
+        links.update(("基本概念", concept, name) for name in names)
     if GOALS in design:
         for _, name, _, _, ids in goals(design):
             links.update(("目的", name, n) for n in ids)
@@ -113,6 +117,16 @@ def build(root, revision, dirty=False):
             issues.append([key, "利用例のない目的。具体例の不足か目的の廃止かを確認"])
     if not nodes:
         raise ValueError(f"{DESIGN} の採用目的がありません")
+
+    by_name = {n["title"]: k for k, n in nodes.items()}
+    for i, code, title, concept, rule, names in values(design):
+        value = node("value:" + code, "value", title, DESIGN, i)
+        topic = node("concept:" + concept, "concept", concept, DESIGN, i, text=rule)
+        edge(value, topic, "基本概念")
+        for name in names:
+            if name not in by_name:
+                raise ValueError(f"{DESIGN}:{i} 未登録の採用目的 {name}")
+            edge(topic, by_name[name], "採用目的")
 
     def test_node(path):
         key = "test:" + path

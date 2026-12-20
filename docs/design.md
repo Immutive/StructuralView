@@ -12,9 +12,25 @@ This guide explains the design and the reasons for it. The [order example](../ex
 |---|---|---|
 | Define → optionally select | Field IDs, rules and keys | Reuse this schema while the rules apply. |
 | Capture → read or compare | Both snapshots, including collections and any price-list version | Keep them unchanged while any result is in use. A getter may run when details open. |
+| Draft → validate and commit | Original snapshot, edits and rules | Keep until [editing](editing.md) is cancelled or a new value is accepted. |
 | Result → screen or report | One result for the views you want to share | Release results when the screen closes. With `Where`, keeping one side can retain both inputs. |
 
 For concurrent views, keep each caller's state independent. [Reusing a read result](#evaluation-and-reuse) can share values across comparisons. Your getters, predicates and comparers must also be safe to run concurrently. Comparing the same reference can skip reads entirely. To check editable inputs, [take independent snapshots](overview.md#take-snapshots-of-editable-data).
+
+## Product value and concepts
+
+Developers working with immutable business data can define a structure once for reading, transformation, comparison, editing and validation. Adding a screen should not require copying identity or decision rules. The last column refers to the goals below.
+
+| Value | Concept | Constraint | Goal |
+|---|---|---|---|
+| V01 Share definitions | Schema and view | Add task-specific fields without tying the logical structure to screen columns. | Reuse calculations and decisions |
+| V02 Protect originals | Editing and validation | Validate the draft and preserve the original if commit fails. | Validate input before saving |
+| V03 Navigate safely with types | Identity and selection | Distinguish keys from positions and never restore selections by translated labels. | Track the same item, Carry settings forward |
+| V04 Explain changes | Comparison | Distinguish selection before comparison from hiding results. | Account for changes |
+| V05 Switch languages | Presentation | Share StructureDisplayResource for labels and validation messages. Preserve identity and decisions across translations. | Present one result to different audiences, Validate input before saving |
+| V06 Choose output | Projection | Preserve value state and origin in tables and trees. | Present one result to different audiences, Find records to review |
+| V07 Start with little code | Source generation | Keep internal generated names out of routine operations. | Reuse calculations and decisions, Validate input before saving |
+| V08 Handle large inputs | Evaluation and reuse | Avoid unnecessary reads. Measure time and allocations under matching conditions. | Reuse calculations and decisions |
 
 ## Business problems and adoption goals
 
@@ -38,7 +54,7 @@ Numbers refer to [use cases and regression tests](use-cases.md). An example can 
 
 | Area | StructuralView provides | The application handles |
 |---|---|---|
-| Input and editing | Read snapshots through a schema and evaluate values on demand. | Load data, provide editing controls, validate business rules, commit or cancel edits and supply immutable, acyclic snapshots. |
+| Input and editing | Read on demand, manage drafts, check declared rules, provide editors and build new values. | Supply immutable, acyclic inputs and decide business rules, permissions, commit and cancellation timing, and persistence. |
 | Matching and calculation | Apply configured keys, positions, comparers and calculations to produce values and changes. | Decide product identity, pricing, tax and approval rules. Adapt different models to a common definition for comparison. |
 | Display and audit | Preserve the connection to each change while formatting and arranging output. | Enforce permissions and restrict the data sent. Record who approved what and when, and retain audit evidence. Hidden values can remain accessible. |
 | Persistence and migration | Save and restore selections, compare definitions and report mismatches. | Manage storage and register rules again. Verify successor products and unit changes before deciding whether to migrate. |

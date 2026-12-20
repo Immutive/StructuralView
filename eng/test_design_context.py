@@ -28,6 +28,23 @@ class DesignTests(unittest.TestCase):
         self.en.write_text(self.link, encoding="utf-8")
         self.ja.write_text("欠損した注文 " + self.link, encoding="utf-8")
 
+    def test_suggestions_keep_performance_local_and_include_cross_cutting_concepts(self):
+        from product_review import review
+        lines = (Path(__file__).resolve().parents[1] / "docs/design.ja.md").read_text(encoding="utf-8").splitlines()
+        for query, expected in [
+            ("検証メッセージを多言語対応する属性", ["L1", "L3", "V02", "V05", "StructureDisplayResource"]),
+            ("提供価値を再定義", ["L0", "README"]),
+            ("編集 API の簡素化", ["V02", "L3", "Playground"]),
+        ]:
+            hint = review(query, [], lines)
+            for item in expected:
+                self.assertIn(item, hint)
+        hint = review("比較処理の高速化", [], lines)
+        self.assertIn("L4 L5", hint)
+        self.assertNotIn("L0", hint)
+        self.assertEqual("", review("xyzzy", [], lines))
+        self.assertIn("L5", review("", ["tests/Review.cs"], lines))
+
     def test_check_existing_file_after_rename(self):
         check_design(self.root, {})
         (self.root / "src/X.cs").write_text("class SelectionIndex2 {}", encoding="utf-8")
