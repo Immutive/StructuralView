@@ -114,6 +114,12 @@ Net 1200、Shipping 200、Tax 140
 
 `GetMissingTranslations(language)` は選択前の定義全体を調べ、足りない文言を `ResourceType` と `Key` の組ごとに 1 件返します。入れ子のグループ、繰り返し、非表示の項目、列挙値、辞書の列挙キー、名前の区切りも含みます。再帰する宣言は深さを指定せずに検査できます。入力や表示関数を実行しないため、明細がまだ届いていない時点でも検査できます。
 
+**開発版で検証メッセージも調べる場合** は、`Immutive.StructuralView.Validation` を参照して `schema.GetMissingTranslations(ja, includeValidation: true)` を呼びます。[例 33](../site/Scenarios/Case33.cs) では送料の項目名に加え、`[Range]` のメッセージ `Delivery_Cost_Range` も不足しています。入力の取得や検証規則の実行は不要です。
+
+DataAnnotations と `StructureRule` のエラー・警告は、検証時と同じく型またはアセンブリの `StructureDisplayResource` を参照します。検証属性に `ErrorMessageResourceType` と `ErrorMessageResourceName` があれば、その指定を優先します。実行時に選ぶ文言のキーは第 3 引数以降に渡してください。トリミング時にはモデルのメンバー、検証属性、規則のメソッドを保持します。[検証メッセージの検査例](../tests/ValidationContracts/TranslationAudit.cs)
+
+項目の一覧で出力と同じ見出しを使うには、開発版の `field.GetDisplayName(ja, labels)` に `StructureLabels` を渡します。モデルのメンバーに対応しないルート、辞書キー、要素に対して、`Root`、`Key`、`Item` の個別指定、`ResourceResolver` の `RenderLabels.*`、既定値の順に参照します。[例 41](../site/Scenarios/Case41.cs) は要素を `[]` と表示します。
+
 一覧で照合に使う列挙値を `[StructureSchemaKey, StructureSchemaIgnore]` と宣言すると、
 項目から除いたキーも見出しに使うため、翻訳の検査対象になります。
 [料金表の例](../tests/DisplayContracts/DisplayDefaults.cs) の `VerifyEnumLabels` では、

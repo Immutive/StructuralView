@@ -10,6 +10,7 @@ public sealed class EditGroupColumn<T> where T : class
         Func<Func<StructureSelection<T>, string?>, string> summarize) =>
         (Id, this.identify, this.summarize) = (id, identify, summarize);
 
+    /// <summary>Schema identifier of the group represented by this column.</summary>
     public string Id { get; }
 
     /// <summary>Resolve editable field bindings for one group instance, including read-only inputs.</summary>

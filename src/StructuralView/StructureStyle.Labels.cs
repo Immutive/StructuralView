@@ -66,6 +66,6 @@ public sealed record StructureLabels
     public string? PathTransitionFormat { get; init; }
     /// <summary>優先する側に対応する項目がない場合の書式です。{0} は反対側の見出し、{1} はその表示パスです。</summary>
     public string? OtherPathFormat { get; init; }
-    /// <summary>個別に指定されていない文言を「RenderLabels.プロパティ名」と UI カルチャから取得します。null を返すと既定の文言を使います。</summary>
+    /// <summary>個別に指定されていない文言を「RenderLabels.プロパティ名」または編集 UI の「EditorLabels.項目名」と UI カルチャから取得します。null を返すと既定の文言を使います。</summary>
     public Func<string, CultureInfo, string?>? ResourceResolver { get; init; }
 }

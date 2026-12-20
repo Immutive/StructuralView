@@ -3,8 +3,33 @@ using E = Immutive.StructuralView.Engine;
 
 namespace Immutive.StructuralView;
 
+/// <summary>配置を特定するスキーマ ID と項目 ID の組。行の選択条件やスキーマ本体は保持しません。</summary>
+public readonly record struct StructureFieldReference
+{
+    /// <summary>スキーマ ID と項目 ID は空白だけの文字列を指定できません。</summary>
+    public StructureFieldReference(string schemaId, string fieldId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(schemaId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fieldId);
+        SchemaId = schemaId;
+        FieldId = fieldId;
+    }
+
+    /// <summary>項目を宣言したスキーマの ID です。</summary>
+    public string SchemaId { get; }
+    /// <summary>そのスキーマ内で一意な項目 ID です。</summary>
+    public string FieldId { get; }
+}
+
 public sealed partial class StructureSchema<T>
 {
+    /// <summary>保存した項目参照の現在の定義を探します。未初期化の参照には false を返します。</summary>
+    public bool TryGetField(StructureFieldReference reference, [NotNullWhen(true)] out StructureFieldInfo? field)
+    {
+        field = null;
+        return reference.SchemaId is not null && TryGetField(reference.SchemaId, reference.FieldId, out field);
+    }
+
     /// <summary>スキーマ ID と項目 ID の組で定義を探します。入力値は読みません。</summary>
     /// <remarks>追加した項目には、その項目の StructureFieldInfo.SchemaId を指定してください。</remarks>
     public bool TryGetField(string schemaId, string fieldId, [NotNullWhen(true)] out StructureFieldInfo? field)

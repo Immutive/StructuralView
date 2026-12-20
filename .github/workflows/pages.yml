@@ -69,27 +69,37 @@ jobs:
           guide=$(gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/docs/quick-start.md?ref=$GITHUB_SHA")
           version=$(sed -nE 's/^dotnet package add Immutive\.StructuralView .*--version ([0-9]+\.[0-9]+\.[0-9]+) --source .*/\1/p' <<< "$guide")
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          package="https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/Immutive.StructuralView.$version.nupkg"
-          grep -Fq "]($package)" <<< "$guide"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$version"
+          grep -Fq "]($base/Immutive.StructuralView.$version.nupkg)" <<< "$guide"
           assets=$(gh api "$repo/releases?per_page=100" --paginate --jq \
             '.[] | select(.draft == false and .prerelease == false) | .assets[] | select(.state == "uploaded") | .browser_download_url')
-          if ! grep -Fxq "$package" <<< "$assets"; then
-            echo "::notice::Run Publish Pages on main after publishing the v$version package."
-            exit 0
+          # The guide can still target a historical Core-only release.
+          names=(Immutive.StructuralView)
+          if grep -Fxq "$base/Immutive.StructuralView.$version.nupkg" <<< "$assets"; then
+            set_release=$(gh api "$repo/contents/eng?ref=v$version" --jq 'any(.[]; .name == "package_set.py")')
+            if [[ "$set_release" == true ]]; then
+              names+=(Immutive.StructuralView.{Validation,Editing,Blazor,WinForms,Wpf})
+            fi
           fi
-          # The quick start installs from NuGet.org. GitHub Releases can be ahead of its index.
+          # GitHub Releases can be ahead of the NuGet.org index.
           index="$RUNNER_TEMP/structuralview-versions.json"
-          status=$(curl -sS --retry 2 --max-time 30 --output "$index" --write-out '%{http_code}' \
-            https://api.nuget.org/v3-flatcontainer/immutive.structuralview/index.json)
-          case "$status" in
-            200) jq -e '.versions | type == "array"' "$index" > /dev/null ;;
-            404) ;;
-            *) echo "::error::Cannot read the NuGet.org index (HTTP $status)"; exit 1 ;;
-          esac
-          if [[ "$status" == 404 ]] || ! jq -e --arg v "$version" '.versions | index($v) != null' "$index" > /dev/null; then
-            echo "::notice::Run Publish Pages on main once NuGet.org serves v$version."
-            exit 0
-          fi
+          for name in "${names[@]}"; do
+            if ! grep -Fxq "$base/$name.$version.nupkg" <<< "$assets"; then
+              echo "::notice::Run Publish Pages once GitHub serves $name v$version."
+              exit 0
+            fi
+            status=$(curl -sS --retry 2 --max-time 30 --output "$index" --write-out '%{http_code}' \
+              "https://api.nuget.org/v3-flatcontainer/${name,,}/index.json")
+            case "$status" in
+              200) jq -e '.versions | type == "array"' "$index" > /dev/null ;;
+              404) ;;
+              *) echo "::error::Cannot read the NuGet.org index (HTTP $status)"; exit 1 ;;
+            esac
+            if [[ "$status" == 404 ]] || ! jq -e --arg v "$version" '.versions | index($v) != null' "$index" > /dev/null; then
+              echo "::notice::Run Publish Pages once NuGet.org serves $name v$version."
+              exit 0
+            fi
+          done
           echo "run_id=$id" >> "$GITHUB_OUTPUT"
           echo "attempt=$attempt" >> "$GITHUB_OUTPUT"
       - name: Download only the tested site from the verified run

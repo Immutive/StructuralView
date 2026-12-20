@@ -7,8 +7,9 @@ namespace EditingDomain;
 public sealed record Shipment(DeliveryWindow Window, ImmutableArray<Parcel> Parcels, decimal Fee, string? Note);
 
 [StructureDisplayResource(typeof(ShipmentText))]
-public sealed record Parcel([property: StructureSchemaKey] int Id, decimal Price, [property: System.ComponentModel.DataAnnotations.Range(1, 999)] int Quantity)
+public sealed record Parcel([property: StructureSchemaKey] int Id, decimal Price, [property: System.ComponentModel.DataAnnotations.Range(1, Parcel.MaximumQuantity)] int Quantity)
 {
+    public const int MaximumQuantity = 999;
     public decimal Total => Price * Quantity;
 }
 

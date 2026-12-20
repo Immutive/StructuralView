@@ -2,13 +2,25 @@
 
 [日本語](distribution.ja.md) · [All guides](README.md)
 
-The package includes the .NET 10 runtime DLL and XML documentation, the source generator DLL, README, LICENSE and NuGet metadata. The generator uses Microsoft.CodeAnalysis.CSharp 4.14.0 at build time with `PrivateAssets="all"`. The package omits Roslyn DLLs and sources and needs no additional runtime packages. When build dependencies or package contents change, review redistribution terms and required notices again.
+The Core package `Immutive.StructuralView` includes the .NET 10 runtime DLL and XML documentation, the source generator DLL, README, LICENSE and NuGet metadata. The generator uses Microsoft.CodeAnalysis.CSharp 4.14.0 at build time with `PrivateAssets="all"`. The package omits Roslyn DLLs and sources and needs no additional runtime packages. When build dependencies or package contents change, review redistribution terms and required notices again.
 
 Run the [verification steps](verification.md) from a Git checkout. The [package checker](../eng/verify_distribution.py) opens the actual nupkg.
 
 - It checks the list of files, duplicate entries, package ID and version, author, repository, commit and dependencies. It compares both DLLs and the XML documentation byte for byte with the build output.
 - Both DLLs contain a portable PDB. The [symbol reader](../eng/SourceLink/Program.cs) checks its identifier against CodeView and verifies the checksums of the embedded generated sources.
 - The checker compares the packaged README with its [source template](../src/StructuralView/README.md).
+
+## Try a local development build
+
+The v0.4.0 release contains Core alone. To try validation, editing and UI support in development, run this command at the repository root. Choose a directory that does not exist yet.
+
+```sh
+python eng/dev.py check packages --output artifacts/packages
+```
+
+The [package checks](../eng/package_set.py) build six files with one prerelease version in dependency order. Core comes first, followed by `Validation`, `Editing`, `Blazor`, `WinForms` and `Wpf`. They check dependencies, XML documentation and source commit and compile generated code with each package as the only direct reference. Running the desktop UI checks requires Windows.
+
+Reference `Immutive.StructuralView.Validation` to validate a model or `Immutive.StructuralView.Editing` to edit it. In the UI project, reference the corresponding adapter. Add the output directory as a NuGet source and use the version printed at the end of the command throughout the application. Core and the generator arrive through dependencies. Microsoft packages for Blazor or Windows are available from NuGet.org.
 
 ## Debug the version you installed
 
@@ -62,12 +74,14 @@ Once the candidate is ready, compare it with the [latest benchmark record](../be
 
 The [distribution workflow](../.github/workflows/release-package.yml) requires release approval, an existing tag pointing at a verified commit and an empty draft release with the same tag. Tags follow the form `v` plus three dot-separated integers, such as `v0.4.0`. The workflow rejects development suffixes such as `-alpha.1`.
 
-1. The [packaging script](../eng/pack.py) checks the clean working tree, tagged commit, package version and metadata. It builds the package once.
-2. Separate applications consume that exact file on .NET 10, .NET 11 and Linux x64 Native AOT. The script checks their results and verifies that the package SHA-256 stays the same throughout testing.
-3. The workflow rechecks the remote tag and draft, then attaches the verified file. It never overwrites an asset. Find the SHA-256 in the workflow summary.
+1. The [packaging script](../eng/pack.py) checks the clean working tree, tagged commit, package version and metadata. It builds each package once.
+2. Separate applications consume the Core file on .NET 10, .NET 11 and Linux x64 Native AOT. The script checks their results and verifies that the package SHA-256 stays the same throughout testing.
+3. The workflow rechecks the remote tag and draft, then attaches all checked files and compares them with a fresh download. It never overwrites an asset. Find the SHA-256 in the workflow summary.
 4. Publication is a separate decision. After publication, download the file and compare its SHA-256 with the recorded digest.
 
-Check out the tag with its Git history and build in Release mode. Run the second command once for the draft and again for a fresh download after publication. Set `PACKAGE` to the downloaded file path and `SHA256` to the digest from the packaging workflow. The check runs offline against the tag, build output, embedded Source Link data and README links.
+Tags with six packages also run the local installation checks. Copy the `**SHA-256**` line from the workflow summary to the release notes. It hashes the checksum list in the dependency order above. Each line has a lowercase SHA-256, two spaces, the filename and an LF. For historical tags such as v0.4.0 use the Core file digest. If an upload is interrupted, inspect the draft and retry from an empty draft.
+
+Use the following steps with the Core file and its individual SHA-256. Check out the tag with its Git history and build in Release mode. Run the second command once for the draft and again for a fresh download after publication. Set `PACKAGE` to the downloaded file path and `SHA256` to the digest from the packaging workflow. The check runs offline against the tag, build output, embedded Source Link data and README links.
 
 ```sh
 dotnet build src/StructuralView -c Release

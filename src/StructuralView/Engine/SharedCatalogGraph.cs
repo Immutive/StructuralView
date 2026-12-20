@@ -6,11 +6,11 @@ namespace Immutive.StructuralView.Engine;
 // edges carry member identity; each occurrence gets its own path and parent.
 internal sealed partial class SharedCatalogGraph
 {
-    private sealed record Edge(string Segment, CatalogMember? Member, Node Child)
+    internal sealed record Edge(string Segment, CatalogMember? Member, Node Child)
     {
         internal StructureFieldContract? DeclaredContract => Member?.Identity.DeclaredContract ?? Child.Shape.ScalarContract;
     }
-    private sealed class Node(CatalogShape shape)
+    internal sealed class Node(CatalogShape shape)
     {
         internal CatalogShape Shape => shape;
         internal Edge[] Children { get; private set; } = [];
@@ -39,6 +39,7 @@ internal sealed partial class SharedCatalogGraph
     }
 
     private readonly Node root;
+    internal Node Root => root;
     private readonly CatalogId id;
     private readonly Dictionary<string, string> pinned = new(StringComparer.Ordinal);
     internal bool HasObjectRoot => root.Shape.Kind == CatalogKind.Object;

@@ -2,7 +2,7 @@
 
 [English](editing.md) ・ [ガイド一覧](README.ja.md)
 
-**開発版**　[2 つの値を比較する](quick-start.ja.md)には、変更前と変更後が必要です。では、利用者がまだ入力している途中ならどうでしょう。入力欄を空にしたり、範囲外の数を入力したりしても、保存済みのオブジェクトは有効なままにしておきたいところです。
+**開発版**　[比較](quick-start.ja.md)は公開版 v0.4.0 で試せます。このページでは開発版を使い、同じモデルで[構築済みの値を検証](#構築済みのモデルを検証する)したり、入力途中の下書きを検証して保存前に差分を確認したりします。
 
 ## 最初の変更を確かめる
 
@@ -16,26 +16,46 @@
 
 再読み込みすると最初の例に戻ります。上部の左矢印は直前の操作を取り消し、右矢印はその操作をやり直します。最初の一括変更は 1 操作です。生成フォームで項目の横にある丸い矢印は、その項目だけを保存値に戻します。
 
-## 同じキーを編集と比較に使う
+## パッケージを選ぶ
 
-[モデル](../examples/EditingDomain/Shipment.cs)に `GenerateStructureSchema` と `GenerateStructureEdits` を付けます。次は [Blazor 画面](../site/Playground/EditingDemo.razor)の操作を C# で再現する抜粋です。配布版 v0.4.0 には編集機能がないため、手元で同じモデルの動作を検査するには main のリポジトリで次のコマンドを実行します。画面の起動方法は[サイトのビルド手順](../site/README.ja.md)を参照してください。
+以下は開発版の機能です。モデルのプロジェクトでは用途に合わせて 1 つ選び、UI は必要な場合だけ画面のプロジェクトに追加します。
 
-```shell
-dotnet run --project tests/EditingContracts -c Release -f net10.0
-```
+| 目的 | パッケージ | 主な API |
+|---|---|---|
+| [構築済みの値を検証](#構築済みのモデルを検証する) | `Immutive.StructuralView.Validation` | `[GenerateStructureSchema("shipment")]`、`Validate`、`StructureValidationResult`、`StructureViolation` |
+| [編集と検証](#同じキーを編集と比較に使う) | `Immutive.StructuralView.Editing` | `[GenerateStructureEdits]`、`BeginEdit`、`EditProblem`、`CommitAsync` |
+| [Web フォーム](#入力や表示を変える)・[表](#複数の行を扱う) | `Immutive.StructuralView.Blazor` | `StructureEditor`、`EditorLayout<T>` |
+| [Windows のフォームと表](#windows-で同じデータを共有する) | `Immutive.StructuralView.Wpf` または `Immutive.StructuralView.WinForms` | 各 UI の `StructureEditor`、`StructureGrid` |
+
+モデルには `[GenerateStructureSchema("shipment")]` を付けます。編集する場合だけ `[GenerateStructureEdits]` を追加します。同じプロジェクトの [`DeliveryWindow`](../examples/EditingDomain/Shipment.cs) では、`[StructureRule]` を検出して検証コードを生成します。行の型を別のプロジェクトで定義している場合は、その型に [`[GenerateStructureValidation]`](design.ja.md#時間範囲を検証する) を付けて生成を指定できます。
+
+## 構築済みのモデルを検証する
+
+読み込んだデータに数量 0 の明細が含まれていたとします。[モデル](../examples/EditingDomain/Shipment.cs)の `Parcel.Quantity` には `Range` で 1～999 と指定しています。`Validate` を 1 回呼べば、編集セッションを開始せずに日英のメッセージを表示できます。
+
+手元で試すには、リポジトリの main で .NET 10 のコンソールアプリを作り、[EditingDomain](../examples/EditingDomain/EditingDomain.csproj) をプロジェクト参照に追加します。このモデルは次の編集例と共用です。次の C# を `Program.cs` に貼り付け、`dotnet run` を実行します。
 
 ```csharp
-ShipmentEditSession edit = Shipment.StructureSchema.BeginEdit(shipment);
-edit.EnableHistory(20);
-edit.Batch(fields =>
+using System.Globalization;
+using EditingDomain;
+using Immutive.StructuralView;
+
+var ja = CultureInfo.GetCultureInfo("ja-JP");
+var en = CultureInfo.GetCultureInfo("en-US");
+var shipment = new Shipment(new(10, 20), [new(7, 5m, 1)], 5m, null);
+var incoming = shipment with { Parcels = [shipment.Parcels[0] with { Quantity = 0 }] };
+var result = Shipment.StructureSchema.Validate(incoming);
+foreach (var issue in result.Issues)
 {
-    var row = fields.Parcels.ByKey(7);
-    row.Quantity.Set(2);
-    row.Price.Set(6m);
-});
+    Console.WriteLine(issue.GetMessage(ja));
+    Console.WriteLine(issue.GetMessage(en));
+}
 ```
 
-`ShipmentEditSession` は自動生成される型です。ローカル変数なら `var` も使えます。Blazor で画面に編集状態を管理させる場合は `<StructureEditor Schema="@Shipment.StructureSchema.Editor()" Value="@shipment" OnCommit="@Save" />` と書けます。どちらも宣言した規則を既定で検証します。従来、属性を付けたまま検証を行わなかったコードは `BeginEdit(shipment, validation: false)` を明示してください。
+```text
+数量は1～999の範囲で指定してください。
+Quantity must be between 1 and 999.
+```
 
 **同じ違反を日英で表示する**　[配送モデル](../examples/EditingDomain/Shipment.cs)の型に `[StructureDisplayResource(typeof(ShipmentText))]` を指定します。全モデルの既定値には `[assembly: StructureDisplayResource(typeof(ShipmentText))]` を使い、例外だけ型に指定します。[既定言語](../examples/EditingDomain/ShipmentText.resx)と[日本語](../examples/EditingDomain/ShipmentText.ja.resx)のキーをそろえます。
 
@@ -47,18 +67,29 @@ edit.Batch(fields =>
 
 `Range` の引数は項目名、下限、上限の順です。規則には `Code`（省略時はメソッド名）を使います。表示名のキーは `KeyPattern` や `StructureDisplayResourceKey` で変更できます。検証文言は型名・メンバー名・属性名（Attribute を除く）または型名・コードで検索します。DataAnnotations の明示的なリソース指定を優先します。該当する翻訳がなければ `Message` を表示します。
 
+`GetMessage` は検証を再実行しません。項目別の `EditProblem` でも同じ操作ができます。[フォーム](https://immutive.github.io/StructuralView/ja/playground/?edit=form)で終了を 10 にして言語を切り替えてください。保存ボタンなど標準 UI の翻訳には `StructureLabels.ResourceResolver` を指定します。保存のキーは `EditorLabels.Save` です。Blazor には `Labels` と `Language`、Windows のファクトリには `labels` と `language` を渡します。 [フォームの設定例](../site/Playground/GeneratedEditorDemo.razor)では、[共通のキー](../src/Inputs/EditorText.cs)を使い、数値の書式と UI 言語を別々に選べます。[検証メッセージの翻訳漏れ](display-defaults.ja.md)は `schema.GetMissingTranslations(ja, includeValidation: true)` で調べます。
+
+## 同じキーを編集と比較に使う
+
+先ほどの `Program.cs` に以降の C# を順に追記して、[Blazor 画面](../site/Playground/EditingDemo.razor)の操作を再現します。保存済みの `shipment` を起点に、荷物 7 の単価と数量を一括変更し、数量を 0 にしてから 2 に直します。`BeginEdit` は既定でモデルの規則を検証します。
+
 ```csharp
-edit.Fields.Window.Start.Set(30); // End = 20
-var issue = edit.Validation!.Issues.Single();
-var ja = CultureInfo.GetCultureInfo("ja-JP");
-var en = CultureInfo.GetCultureInfo("en-US");
-Console.WriteLine(issue.GetMessage(ja));
-Console.WriteLine(issue.GetMessage(en));
+var edit = Shipment.StructureSchema.BeginEdit(shipment);
+edit.EnableHistory(20);
+edit.Batch(fields =>
+{
+    var row = fields.Parcels.ByKey(7);
+    row.Quantity.Set(2);
+    row.Price.Set(6m);
+});
+
+var quantity = edit.Fields.Parcels.ByKey(7).Quantity;
+quantity.Set(0);
+Console.WriteLine(edit.Validation!.Issues.Single().GetMessage(ja));
+quantity.Set(2);
 ```
 
-`GetMessage` は検証を再実行しません。項目別の `EditProblem` でも同じ操作ができます。[フォーム](https://immutive.github.io/StructuralView/ja/playground/?edit=form)で終了を 10 にして言語を切り替えてください。Blazor は `Language`、WPF と WinForms は各ビューに渡したカルチャを使います。
-
-`ByKey(7)` は位置が変わっても同じ荷物を選びます。変更をまとめた単位と、比較する項目の数は別です。次の例では履歴が 1 操作、差分が 2 件です。小計は計算結果なので比較対象から外します。
+`ByKey(7)` は並べ替えても同じ荷物を指します。単価と数量だけを選んで比較すると、計算した小計を除いた差分は 2 件です。ここでは保存先の代わりに、渡された値をそのまま返す関数を使います。保存後も元の `shipment` の小計は 5 のままです。編集セッションの新しい基準値では 12 になります。
 
 ```csharp
 if (!edit.HasInvalidInput && edit.Problems.Count == 0 &&
@@ -66,10 +97,20 @@ if (!edit.HasInvalidInput && edit.Problems.Count == 0 &&
 {
     var row = Shipment.StructureFields.Parcels.ByKey(7);
     var view = Shipment.StructureSchema.Select(row.Quantity, row.Price);
-    var changes = view.Compare(edit.Original, candidate).Changes;
-    Console.WriteLine(changes.Count());
+    Console.WriteLine(view.Compare(edit.Original, candidate).Changes.Count());
+
+    if (await edit.CommitAsync((updated, _) => Task.FromResult<Shipment?>(updated)))
+        Console.WriteLine($"{shipment.Parcels[0].Total} → {edit.Original.Parcels[0].Total}");
 }
 ```
+
+```text
+数量は1～999の範囲で指定してください。
+2
+5 → 12
+```
+
+入力途中の検証を意図的に保留する場合だけ `BeginEdit(shipment, validation: false)` を指定し、検証を始める時点で `edit.EnableValidation()` を呼びます。画面の起動方法は[サイトのビルド手順](../site/README.ja.md)を参照してください。
 
 ## 保存を止める条件を決める
 

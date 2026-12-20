@@ -52,13 +52,17 @@ def parser():
     tests.add_parser("identity", help="Git の実効名義をローカルの設定と照合")
     pr = tests.add_parser("pr", help="現在の HEAD と PR、main、最新の Verify の状態を照合")
     pr.add_argument("number", type=int)
+    packages = tests.add_parser("packages", help="開発版の全パッケージを作成し、導入を検査")
+    packages.add_argument("--output", type=Path, required=True, help="新規作成する配布先")
     release = tests.add_parser("release", help="ダウンロードした配布物の SHA-256、タグ、Release ビルドと文書を照合")
     release.add_argument("package", type=Path, help="GitHub Releases から取得した nupkg")
     release.add_argument("--sha256", required=True, help="配布ワークフローが記録した SHA-256")
     nuget = tests.add_parser("nuget", help="GitHub の公開パッケージを取得して照合。投稿は行わない")
     nuget.add_argument("version", help="先頭の v を除いた正式版の版番号")
     nuget.add_argument("--sha256", required=True, help="配布ワークフローが記録した SHA-256")
-    nuget.add_argument("--published", action="store_true", help="NuGet.org の署名、内容と両 SDK での導入も確認")
+    operation = nuget.add_mutually_exclusive_group()
+    operation.add_argument("--pending", type=Path, help="NuGet.org の既存分を照合し、未公開の ID と SHA-256 を保存")
+    operation.add_argument("--published", action="store_true", help="NuGet.org の署名、内容と両 SDK での導入も確認")
     bookmarks = tests.add_parser("bookmarks", help="以前のガイド URL と見出しを照合")
     site = tests.add_parser("site", help="旧リンクの検査、公開用ビルド、ブラウザー検査を順に実行")
     browser = tests.add_parser("browser", help="ビルド済みのサイトを Chromium で再検査")
@@ -96,12 +100,15 @@ def execute(args):
     elif target == "pr":
         from verify_pr import check_pr
         check_pr(ROOT, args.number)
+    elif target == "packages":
+        from package_set import check_packages
+        check_packages(ROOT, args.output.resolve())
     elif target == "release":
         from verify_distribution import verify_release
         verify_release(args.package.resolve(), ROOT, args.sha256)
     elif target == "nuget":
         from verify_nuget import check_nuget
-        check_nuget(ROOT, args.version, args.sha256, args.published)
+        check_nuget(ROOT, args.version, args.sha256, args.published, args.pending)
     elif target == "quick":
         from verify import preflight
         preflight()

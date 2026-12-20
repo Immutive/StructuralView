@@ -23,13 +23,11 @@ internal static class Pricing
         var price = Service.StructureFields.Price;
         var service = Service.StructureSchema.WithContract(price, new(unitId: "EUR"))
             .WithFormat(price, (amount, culture) => amount.ToString("F2", culture) + " EUR");
-        StructureGroup<Plan, Service> core = null!;
-        StructureRepeat<Plan, Service> extras = null!;
-        var plans = StructureSchema.Define<Plan>("subscriptions", b =>
-        {
-            core = b.Group(nameof(Plan.Base), p => p.Base, service);
-            extras = b.Repeat(nameof(Plan.Extras), p => p.Extras, x => x.Id, service);
-        }).WithFieldId(core, "base-service").WithFieldId(extras, "extra-services");
+        var definition = StructureSchema.Define("subscriptions", (StructureBuilder<Plan> b) =>
+            (b.Group(nameof(Plan.Base), p => p.Base, service),
+             b.Repeat(nameof(Plan.Extras), p => p.Extras, x => x.Id, service)), out var fields);
+        var (core, extras) = fields;
+        var plans = definition.WithFieldId(core, "base-service").WithFieldId(extras, "extra-services");
         var data = new Plan(new(1, 1, 40), [new(2, input, 5)]);
         var label = service.Read(data.Base).ForDisplay(new() { Culture = CultureInfo.InvariantCulture })
             .Values.Single(v => v.Name == "Price").Text;
@@ -57,6 +55,15 @@ internal static class Pricing
         var extraTax = options.Select(extras.ByKey(2).Get(extraPrice.Get(tax))).Read(data).Values.Single().Value;
         if (!Equals(fixedTax, 8m) || !Equals(extraTax, (decimal)input))
             throw new InvalidOperationException("Tax must be calculated per branch.");
+
+        // Compare the extra charges with the plan summary without selecting individual columns.
+        // 全項目を読むときは個別の項目を受け取らず、オプションの明細金額を合計と突き合わせる。
+        var statement = plans.Extend(b => b.Scalar("ExtraTotal", p => p.Extras.Sum(s => s.Quantity * s.Price)))
+            .Extend(extras, "charges", b => b.Scalar("ExtraCost", s => s.Quantity * s.Price));
+        var charges = statement.Read(data).Values.ToArray();
+        if (charges.Single(v => v.Path.LastSegment?.MemberId == "ExtraTotal").Value is not decimal billed ||
+            billed != charges.Where(v => v.Path.LastSegment?.MemberId == "ExtraCost").Sum(v => (decimal)v.Value!))
+            throw new InvalidOperationException("The extra charges must add up.");
 
         CheckPlacement(plans, service, core, data);
         CompareRates(input);
@@ -103,8 +110,8 @@ internal static class Pricing
     {
         // Equality in cents applies only to prices. A pending quote is a separate state.
         // 金額だけをセント単位で比較する。見積もり待ちは別の状態として扱う。
-        StructureField<Offer, Rate> rate = null!;
-        var offers = StructureSchema.Define<Offer>("offers", b => rate = b.Scalar("Rate", x => x.Rate));
+        var offers = StructureSchema.Define("offers", (StructureBuilder<Offer> b) =>
+            b.Scalar("Rate", x => x.Rate), out var rate);
         static decimal Cents(decimal value) => decimal.Round(value, 2, MidpointRounding.AwayFromZero);
         var cents = EqualityComparer<decimal>.Create((x, y) => Cents(x) == Cents(y), v => Cents(v).GetHashCode());
         var schema = offers.WithVariant(rate, r => (r.Number.HasValue, r.Number.GetValueOrDefault()))

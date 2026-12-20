@@ -7,6 +7,7 @@ public sealed class EditRange
 {
     private readonly EditCell[][] rows;
 
+    /// <summary>Capture a nonempty rectangle of cells in display order.</summary>
     public EditRange(IEnumerable<IEnumerable<EditCell>> selection)
     {
         rows = selection.Select(row => row.ToArray()).ToArray();
@@ -14,6 +15,7 @@ public sealed class EditRange
             throw new ArgumentException("Expected a nonempty rectangle.", nameof(selection));
     }
 
+    /// <summary>Encode tab-separated cells, or return null if any cell forbids copying or is stale.</summary>
     public string? Copy()
     {
         try

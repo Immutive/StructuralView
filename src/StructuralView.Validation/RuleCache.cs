@@ -6,11 +6,11 @@ namespace Immutive.StructuralView;
 // 編集中の各配置と規則につき直近の入力と真偽だけを保持する。
 internal sealed class RuleCache
 {
-    private readonly Dictionary<(string, MethodInfo), (object?[] Args, bool Valid)> entries = [];
+    private readonly Dictionary<(Engine.StructurePath, MethodInfo), (object?[] Args, bool Valid)> entries = [];
 
     internal void Clear() => entries.Clear();
 
-    internal bool TryRead(string path, MethodInfo rule, object?[] args, out bool valid)
+    internal bool TryRead(Engine.StructurePath path, MethodInfo rule, object?[] args, out bool valid)
     {
         valid = false;
         if (!entries.TryGetValue((path, rule), out var previous)) return false;
@@ -20,7 +20,7 @@ internal sealed class RuleCache
         return true;
     }
 
-    internal void Store(string path, MethodInfo rule, object?[] args, bool valid)
+    internal void Store(Engine.StructurePath path, MethodInfo rule, object?[] args, bool valid)
     {
         // Keys of deleted rows must not grow the cache indefinitely in a long-lived session.
         if (entries.Count >= 1024) entries.Clear();

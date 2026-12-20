@@ -48,5 +48,7 @@ Check for a public instance field or an instance property with a public getter. 
 | `SVGEN002` | Error | Check the [supported shapes](../../docs/generated-shapes.md). Place a list inside a root record. For an `object` member, declare a concrete type or apply `[StructureSchemaScalar]` to compare the whole value. |
 | `SVGEN003` | Error | Make member IDs unique within each parent. Look for multiple keys, nullable key types, conflicting attributes or invalid [format and resource settings](../../docs/display-defaults.md). |
 | `SVGEN004` | Information | On a record, `[field: StructureSchemaKey]` targets the private backing field. Use `[property: StructureSchemaKey]` to target the public property. |
+| `SVGEN005` | Error | Check the signature of the validation rule and the names and types of its dependencies. |
+| `SVGEN006` | Warning | A call directly after `Select`, `RestoreSelection` or `RestoreSelectionParts` requires a full schema. [Use the schema before selection](../../docs/selection.md#let-users-choose-fields-at-runtime). |
 
 The generator never falls back to reflection automatically. You can explicitly [configure rules for an external model](../../docs/type-rules.md) or [build a schema by hand](../../docs/views.md). The [generator tests](../../tests/StructuralView.GeneratorTests/Program.cs) demonstrate supported declarations and common mistakes.

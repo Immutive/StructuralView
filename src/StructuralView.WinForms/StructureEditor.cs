@@ -10,12 +10,25 @@ public sealed partial class StructureEditor : UserControl
         Dock = DockStyle.Fill, AutoScroll = true, WrapContents = false, FlowDirection = FlowDirection.TopDown
     };
 
-    private StructureEditor() => Controls.Add(content);
+    private readonly Label summary = new() { AutoSize = true, Visible = false, UseMnemonic = false };
 
+    private StructureEditor()
+    {
+        Controls.Add(content);
+        content.Controls.Add(summary);
+    }
+
+    /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
         if (disposing) Detach();
         base.Dispose(disposing);
+    }
+
+    private void ShowSummary(string? message)
+    {
+        summary.Text = message ?? "";
+        summary.Visible = message != null;
     }
 
     private void ReplaceLines()
@@ -23,7 +36,7 @@ public sealed partial class StructureEditor : UserControl
         content.SuspendLayout();
         try
         {
-            while (content.Controls.Count > 0) content.Controls[0].Dispose();
+            while (content.Controls.Count > 1) content.Controls[1].Dispose();
             string group = "";
             foreach (var line in lines)
             {

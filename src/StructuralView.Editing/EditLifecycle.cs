@@ -1,6 +1,19 @@
 namespace Immutive.StructuralView.Editing;
 
-public enum EditCheckState { Disabled, Required, Pending, Completed, Failed }
+/// <summary>State of the asynchronous check for the current draft.</summary>
+public enum EditCheckState
+{
+    /// <summary>No check is required.</summary>
+    Disabled,
+    /// <summary>The current draft has not been checked.</summary>
+    Required,
+    /// <summary>A check is running.</summary>
+    Pending,
+    /// <summary>The check finished. Consult Problems for its result.</summary>
+    Completed,
+    /// <summary>The check failed to complete.</summary>
+    Failed,
+}
 
 public partial class EditSession<T, TFields> where T : class
 {
@@ -45,9 +58,13 @@ public partial class EditSession<T, TFields> where T : class
         Notify();
     }
 
+    /// <summary>Whether an earlier draft is available for undo.</summary>
     public bool CanUndo => !IsSaving && !draft.Batching && position?.Previous != null;
+    /// <summary>Whether an undone draft can be restored.</summary>
     public bool CanRedo => !IsSaving && !draft.Batching && position?.Next != null;
+    /// <summary>Restore the previous history entry if available.</summary>
     public bool Undo() => Restore(position?.Previous);
+    /// <summary>Reapply the most recently undone entry if available.</summary>
     public bool Redo() => Restore(position?.Next);
 
     private bool Restore(LinkedListNode<Node?>? target)
@@ -66,6 +83,7 @@ public partial class EditSession<T, TFields> where T : class
         return true;
     }
 
+    /// <summary>Snapshot awaiting a decision on an external update.</summary>
     public T? ExternalUpdate { get; private set; }
 
     /// <summary>Supply the latest immutable instance. The host decides when to discard local edits.</summary>
@@ -80,6 +98,7 @@ public partial class EditSession<T, TFields> where T : class
         Notify();
     }
 
+    /// <summary>Discard the draft and accept the pending external value, if any.</summary>
     public bool ReloadExternal()
     {
         RequireIdle();
@@ -102,6 +121,7 @@ public partial class EditSession<T, TFields> where T : class
         InvalidateCheck();
     }
 
+    /// <summary>Current asynchronous validation status.</summary>
     public EditCheckState AsyncState { get; private set; }
 
     private void InvalidateCheck()

@@ -107,7 +107,8 @@ internal sealed partial class ReflectionPlanBuilder
                     return optimized;
                 return InspectionRuntime.InspectSequence(BclCollectionPolicies.Instance,v,segment,type,
                     (x,p)=>item.InspectNode(x,s,p),scalarPlan.Value?.Scalar,s.Deferred);
-            },()=>new(type,CatalogKind.Sequence,Element:item.DescribeCatalog), item);
+            },()=>new(type,CatalogKind.Sequence,Element:item.DescribeCatalog,
+                Rows: source => CatalogRows.Sequence((IReadOnlyCollection<T>)source)), item);
     }
 
     private sealed class ReflectionKeyAccessors<T> : IKeyAccessorSource<T>
@@ -141,7 +142,8 @@ internal sealed partial class ReflectionPlanBuilder
                         standard,null,item.ExplicitScalarPolicy,directMember) is {} optimized) return optimized;
                     return InspectionRuntime.InspectConfiguredKeyedSequence(BclCollectionPolicies.Instance,v,segment,type,key,comparer,policyId,
                         (x,q)=>item.InspectNode(x,s,q),standard,null,item.ExplicitScalarPolicy,s.Deferred);
-                },()=>new(type,CatalogKind.KeyedSequence,KeyType:typeof(K),Element:item.DescribeCatalog,KeyPolicyId:policyId),
+                },()=>new(type,CatalogKind.KeyedSequence,KeyType:typeof(K),Element:item.DescribeCatalog,KeyPolicyId:policyId,
+                    Rows: source => CatalogRows.Keyed((IEnumerable<T>)source, key, comparer, policyId)),
                 item, standard is null ? null : typeof(K));
             }
     }
@@ -163,7 +165,8 @@ internal sealed partial class ReflectionPlanBuilder
         return new ReflectionCollectionPlan<IReadOnlyDictionary<K,V>>(type,nullNode,
             (v,s,segment)=>InspectionRuntime.InspectMap(BclCollectionPolicies.Instance,v,segment,type,(x,q)=>item.InspectNode(x,s,q),
                 item.UsesNativeScalarEquality,item.ExplicitScalarPolicy,standard,null,s.Deferred),
-            ()=>new(type,CatalogKind.Map,KeyType:typeof(K),Element:item.DescribeCatalog), item, typeof(K));
+            ()=>new(type,CatalogKind.Map,KeyType:typeof(K),Element:item.DescribeCatalog,
+                Rows: source => CatalogRows.Map((IReadOnlyDictionary<K,V>)source)), item, typeof(K));
     }
 
     private static ReflectionPlan SetPlan<T>(Type type,Func<PathSegment,StructureNode> nullNode,ReflectionPlan item)
@@ -172,7 +175,8 @@ internal sealed partial class ReflectionPlanBuilder
         return new ReflectionCollectionPlan<IReadOnlySet<T>>(type,nullNode,
             (v,s,segment)=>InspectionRuntime.InspectSet(BclCollectionPolicies.Instance,v,segment,type,(x,q)=>item.InspectNode(x,s,q),
                 item.ExplicitScalarPolicy,standard,null,s.Deferred),
-            ()=>new(type,CatalogKind.Set,KeyType:typeof(T),Element:item.DescribeCatalog), item, typeof(T));
+            ()=>new(type,CatalogKind.Set,KeyType:typeof(T),Element:item.DescribeCatalog,
+                Rows: source => CatalogRows.Set((IReadOnlySet<T>)source)), item, typeof(T));
     }
 
 }

@@ -32,6 +32,7 @@
 + [System.FlagsAttribute] public enum Immutive.StructuralView.StructureCollectionPolicyChange : int
 + [field: System.Diagnostics.CodeAnalysis.NotNullWhenAttribute(true)] public bool Immutive.StructuralView.StructureSchema<T>.TryGetField(Immutive.StructuralView.StructureChange change, out Immutive.StructuralView.StructureFieldInfo? field)
 + [field: System.Diagnostics.CodeAnalysis.NotNullWhenAttribute(true)] public bool Immutive.StructuralView.StructureSchema<T>.TryGetField(Immutive.StructuralView.StructureDisplayNode node, out Immutive.StructuralView.StructureFieldInfo? field)
++ [field: System.Diagnostics.CodeAnalysis.NotNullWhenAttribute(true)] public bool Immutive.StructuralView.StructureSchema<T>.TryGetField(Immutive.StructuralView.StructureFieldReference reference, out Immutive.StructuralView.StructureFieldInfo? field)
 + [field: System.Diagnostics.CodeAnalysis.NotNullWhenAttribute(true)] public bool Immutive.StructuralView.StructureSchema<T>.TryGetField(string schemaId, string fieldId, out Immutive.StructuralView.StructureFieldInfo? field)
 + [node: System.Diagnostics.CodeAnalysis.NotNullWhenAttribute(true)] public bool Immutive.StructuralView.StructureNode.TryGetNode(Immutive.StructuralView.StructurePath relativePath, out Immutive.StructuralView.StructureNode? node)
 + [node: System.Diagnostics.CodeAnalysis.NotNullWhenAttribute(true)] public bool Immutive.StructuralView.StructureTree.TryGetNode(Immutive.StructuralView.StructurePath path, out Immutive.StructuralView.StructureNode? node)
@@ -70,6 +71,9 @@
 + public Immutive.StructuralView.StructureElementRules<T, TElement> Immutive.StructuralView.StructureElementRules<T, TElement>.KeyMember<TKey>(System.Linq.Expressions.Expression<System.Func<TElement, TKey>> selector, [System.Collections.Generic.IEqualityComparer<TKey>? comparer = null], [string? policyId = null]) where TKey : notnull
 + public Immutive.StructuralView.StructureElementRules<T, TElement> Immutive.StructuralView.StructureElementRules<T, TElement>.Positional()
 + public Immutive.StructuralView.StructureElementSelection<T, TElement> Immutive.StructuralView.StructureRepeat<T, TElement>.ByCoordinate(params int[] indices)
++ public Immutive.StructuralView.StructureFieldReference Immutive.StructuralView.StructureFieldInfo.Reference { get; }
++ public Immutive.StructuralView.StructureFieldReference.StructureFieldReference()
++ public Immutive.StructuralView.StructureFieldReference.StructureFieldReference(string schemaId, string fieldId)
 + public Immutive.StructuralView.StructureGrid<T, TCell> Immutive.StructuralView.StructureBuilder<T>.Grid<TArray, TCell>(string id, System.Func<T, TArray> read, Immutive.StructuralView.StructureSchema<TCell> cell, [System.Func<System.Globalization.CultureInfo, string?>? label = null], [int? order = null])
 + public Immutive.StructuralView.StructureGrid<T, TCell> Immutive.StructuralView.StructureBuilder<T>.GridReference<TArray, TCell>(string id, System.Func<T, TArray> read, Immutive.StructuralView.StructureDeclaration<TCell> cell, [System.Func<System.Globalization.CultureInfo, string?>? label = null], [int? order = null])
 + public Immutive.StructuralView.StructureGrid<T, TCell> Immutive.StructuralView.StructureBuilder<T>.GridValues<TArray, TCell>(string id, System.Func<T, TArray> read, [System.Func<System.Globalization.CultureInfo, string?>? label = null], [int? order = null], [System.Func<TCell, System.Globalization.CultureInfo, string?>? valueLabel = null])
@@ -116,7 +120,9 @@
 + public Immutive.StructuralView.StructureResourceKey Immutive.StructuralView.StructureResourceKey.<Clone>$()
 + public Immutive.StructuralView.StructureResourceKey.StructureResourceKey(System.Type resourceType, string key)
 + public Immutive.StructuralView.StructureSchema<T> Immutive.StructuralView.StructureDeclaration<T>.Schema { get; }
++ public Immutive.StructuralView.StructureSchema<T> Immutive.StructuralView.StructureSchema<T>.Extend<TElement, TFields>(Immutive.StructuralView.StructureRepeat<T, TElement> repeat, string additionId, System.Func<Immutive.StructuralView.StructureBuilder<TElement>, TFields> define, out TFields fields)
 + public Immutive.StructuralView.StructureSchema<T> Immutive.StructuralView.StructureSchema<T>.Extend<TElement, TView>(Immutive.StructuralView.StructureRepeat<T, TElement> repeat, Immutive.StructuralView.StructureSchema<TView> view, System.Func<TElement, TView> map, out Immutive.StructuralView.StructureViewFields<TElement, TView> fields)
++ public Immutive.StructuralView.StructureSchema<T> Immutive.StructuralView.StructureSchema<T>.Extend<TFields>(System.Func<Immutive.StructuralView.StructureBuilder<T>, TFields> define, out TFields fields)
 + public Immutive.StructuralView.StructureSchema<T> Immutive.StructuralView.StructureSchema<T>.Extend<TGroup, TView>(Immutive.StructuralView.StructureGroup<T, TGroup> group, Immutive.StructuralView.StructureSchema<TView> view, System.Func<T, TView> map, out Immutive.StructuralView.StructureViewFields<TGroup, TView> fields)
 + public Immutive.StructuralView.StructureSchema<T> Immutive.StructuralView.StructureSchema<T>.Extend<TView>(Immutive.StructuralView.StructureSchema<TView> view, System.Func<T, TView> map, out Immutive.StructuralView.StructureViewFields<T, TView> fields)
 + public Immutive.StructuralView.StructureSchema<T> Immutive.StructuralView.StructureSchema<T>.ExtendAll<TItem, TValue>(string additionId, string id, System.Func<TItem, TValue> read, out Immutive.StructuralView.StructureAddedField<TItem, TValue> field, [System.Func<System.Globalization.CultureInfo, string?>? label = null], [Immutive.StructuralView.StructureFieldContract? contract = null])
@@ -190,6 +196,7 @@
 + public bool Immutive.StructuralView.StructureDisplayNode.HasDisplayCollision { get; }
 + public bool Immutive.StructuralView.StructureDisplayNode.IsBoundary { get; }
 + public bool Immutive.StructuralView.StructureFieldInfo.IsMapKey { get; }
++ public bool Immutive.StructuralView.StructureFieldReference.Equals(Immutive.StructuralView.StructureFieldReference other)
 + public bool Immutive.StructuralView.StructureItemStyle.ClearOrder { get; init; }
 + public bool Immutive.StructuralView.StructureLayout.InlineValues { get; init; }
 + public bool Immutive.StructuralView.StructureResourceKey.Equals(Immutive.StructuralView.StructureResourceKey? other)
@@ -219,18 +226,22 @@
 + public int? Immutive.StructuralView.StructureSelectionElement.Index { get; init; }
 + public int? Immutive.StructuralView.StructureSelectionError.SelectionIndex { get; init; }
 + public int? Immutive.StructuralView.StructureValue.SelectionIndex { get; }
++ public override bool Immutive.StructuralView.StructureFieldReference.Equals(object obj)
 + public override bool Immutive.StructuralView.StructureResourceKey.Equals(object? obj)
 + public override bool Immutive.StructuralView.StructureSelectionElement.Equals(object? obj)
 + public override bool Immutive.StructuralView.StructureSelectionError.Equals(object? obj)
 + public override bool Immutive.StructuralView.StructureSelectionKey.Equals(object? obj)
++ public override int Immutive.StructuralView.StructureFieldReference.GetHashCode()
 + public override int Immutive.StructuralView.StructureResourceKey.GetHashCode()
 + public override int Immutive.StructuralView.StructureSelectionElement.GetHashCode()
 + public override int Immutive.StructuralView.StructureSelectionError.GetHashCode()
 + public override int Immutive.StructuralView.StructureSelectionKey.GetHashCode()
++ public override string Immutive.StructuralView.StructureFieldReference.ToString()
 + public override string Immutive.StructuralView.StructureResourceKey.ToString()
 + public override string Immutive.StructuralView.StructureSelectionElement.ToString()
 + public override string Immutive.StructuralView.StructureSelectionError.ToString()
 + public override string Immutive.StructuralView.StructureSelectionKey.ToString()
++ public readonly struct Immutive.StructuralView.StructureFieldReference : System.IEquatable<Immutive.StructuralView.StructureFieldReference>
 + public sealed class Immutive.StructuralView.StructureAddedField<T, TValue> : Immutive.StructuralView.StructureAddedField<T>
 + public sealed class Immutive.StructuralView.StructureDeclaration<T>
 + public sealed class Immutive.StructuralView.StructureDisplayChange
@@ -262,11 +273,14 @@
 + public static Immutive.StructuralView.StructureElementSelector Immutive.StructuralView.StructureElementSelector.Where<TValue>(Immutive.StructuralView.StructureFieldInfo repeat, Immutive.StructuralView.StructureFieldInfo field, System.Func<TValue, bool> predicate)
 + public static Immutive.StructuralView.StructureElementSelector Immutive.StructuralView.StructureElementSelector.WhereDisplayValue(Immutive.StructuralView.StructureFieldInfo repeat, Immutive.StructuralView.StructureFieldInfo field, Immutive.StructuralView.StructureStyle style, System.Func<string, bool> predicate)
 + public static Immutive.StructuralView.StructurePath Immutive.StructuralView.StructurePath.Create(System.Collections.Generic.IEnumerable<Immutive.StructuralView.StructurePathSegment> segments)
++ public static Immutive.StructuralView.StructureSchema<T> Immutive.StructuralView.StructureSchema.Define<T, TFields>(string id, System.Func<Immutive.StructuralView.StructureBuilder<T>, TFields> define, out TFields fields)
 + public static Immutive.StructuralView.StructureSchema<TCollection> Immutive.StructuralView.StructureSchema.Sequence<TCollection, TElement, TKey>(string id, System.Func<TElement, TKey> key, Immutive.StructuralView.StructureSchema<TElement> element, out Immutive.StructuralView.StructureRepeat<TCollection, TElement> items, [System.Collections.Generic.IEqualityComparer<TKey>? comparer = null], [string? policyId = null], [System.Func<TKey, System.Globalization.CultureInfo, string?>? keyLabel = null]) where TCollection : System.Collections.Generic.IReadOnlyCollection<TElement>? where TKey : notnull
 + public static Immutive.StructuralView.StructureSchema<TCollection> Immutive.StructuralView.StructureSchema.Sequence<TCollection, TElement>(string id, Immutive.StructuralView.StructureSchema<TElement> element, out Immutive.StructuralView.StructureRepeat<TCollection, TElement> items) where TCollection : System.Collections.Generic.IReadOnlyCollection<TElement>?
 + public static Immutive.StructuralView.StructureSchema<TCollection> Immutive.StructuralView.StructureSchema.SequenceValues<TCollection, TElement>(string id, out Immutive.StructuralView.StructureRepeat<TCollection, TElement> items, [System.Func<TElement, System.Globalization.CultureInfo, string?>? valueLabel = null]) where TCollection : System.Collections.Generic.IReadOnlyCollection<TElement>?
 + public static Immutive.StructuralView.StructureSchema<TEnum> Immutive.StructuralView.StructureFlags.Set<TEnum>(string id, out Immutive.StructuralView.StructureRepeat<TEnum, TEnum> bits, [System.Func<TEnum, System.Globalization.CultureInfo, string?>? valueLabel = null]) where TEnum : struct, System.Enum
 + public static Immutive.StructuralView.StructureSchema<TEnum?> Immutive.StructuralView.StructureFlags.NullableSet<TEnum>(string id, out Immutive.StructuralView.StructureRepeat<TEnum?, TEnum> bits, [System.Func<TEnum, System.Globalization.CultureInfo, string?>? valueLabel = null]) where TEnum : struct, System.Enum
++ public static bool Immutive.StructuralView.StructureFieldReference.operator !=(Immutive.StructuralView.StructureFieldReference left, Immutive.StructuralView.StructureFieldReference right)
++ public static bool Immutive.StructuralView.StructureFieldReference.operator ==(Immutive.StructuralView.StructureFieldReference left, Immutive.StructuralView.StructureFieldReference right)
 + public static bool Immutive.StructuralView.StructureResourceKey.operator !=(Immutive.StructuralView.StructureResourceKey? left, Immutive.StructuralView.StructureResourceKey? right)
 + public static bool Immutive.StructuralView.StructureResourceKey.operator ==(Immutive.StructuralView.StructureResourceKey? left, Immutive.StructuralView.StructureResourceKey? right)
 + public static bool Immutive.StructuralView.StructureSelectionElement.operator !=(Immutive.StructuralView.StructureSelectionElement? left, Immutive.StructuralView.StructureSelectionElement? right)
@@ -290,6 +304,9 @@
 + public string Immutive.StructuralView.StructureDisplayTree.RenderJson([Immutive.StructuralView.StructureLayout? layout = null])
 + public string Immutive.StructuralView.StructureDisplayTree.RenderMarkdown([Immutive.StructuralView.StructureLayout? layout = null])
 + public string Immutive.StructuralView.StructureDisplayTree.RenderXml([Immutive.StructuralView.StructureLayout? layout = null])
++ public string Immutive.StructuralView.StructureFieldInfo.GetDisplayName(System.Globalization.CultureInfo uiCulture, Immutive.StructuralView.StructureLabels labels)
++ public string Immutive.StructuralView.StructureFieldReference.FieldId { get; }
++ public string Immutive.StructuralView.StructureFieldReference.SchemaId { get; }
 + public string Immutive.StructuralView.StructureResourceKey.Key { get; }
 + public string Immutive.StructuralView.StructureSelectionElement.FieldId { get; init; }
 + public string Immutive.StructuralView.StructureSelectionElement.SchemaId { get; init; }

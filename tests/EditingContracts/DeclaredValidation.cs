@@ -14,6 +14,7 @@ internal static class DeclaredValidation
 
     private static async Task CleanRows()
     {
+        await KeyIdentity.Check();
         var session = BatchModel.StructureSchema.BeginEdit(new([new(7, 1), new(8, 2)]));
         session.EnableValidation();
         BatchRow.Checks = 0;
@@ -97,6 +98,14 @@ internal static class DeclaredValidation
             Console.WriteLine($"{label}: {times.Order().ElementAt(3):F4} ms, {bytes.Order().ElementAt(3)} B");
         }
 
+        if (annotations)
+        {
+            var data = PlainTable.Create(10000);
+            var marked = MarkedTable.Create(10000);
+            Sample("Annotations: default", _ => Require(PlainTable.StructureSchema.BeginEdit(data).Problems.Count == 0, "Default rows"));
+            Sample("Annotations: explicit", _ => Require(MarkedTable.StructureSchema.BeginEdit(marked).Problems.Count == 0, "Explicit rows"));
+        }
+
         foreach (bool full in new[] { false, true })
         {
             if (annotations)
@@ -174,6 +183,33 @@ internal static class DeclaredValidation
         Require(ranged.Validation!.Issues is [{ Code: "RangeAttribute" }], "Keep attribute validation");
     }
 
+    private static void DataOnlyRows()
+    {
+        var data = PlainTable.Create(512);
+        var marked = MarkedTable.Create(512);
+        // Compare fresh sessions on the same thread after warming metadata. No timing threshold.
+        // 同じスレッドでメタデータを準備した後、新規セッションの割り当てを相対比較する。
+        static long Scan(Func<int> count)
+        {
+            Require(count() == 0, "Warm-up");
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            Require(count() == 0, "Unexpected row error");
+            return GC.GetAllocatedBytesForCurrentThread() - start;
+        }
+        long a = Scan(() => PlainTable.StructureSchema.BeginEdit(data).Problems.Count);
+        long b = Scan(() => MarkedTable.StructureSchema.BeginEdit(marked).Problems.Count);
+        Require(a < 2 * b, $"Attribute-only rows took the slow path: {a} vs {b} bytes");
+        var invalid = new PlainTable([new(7, 0, ""), new(8, 100, "abcdef")]);
+        var draft = PlainTable.StructureSchema.BeginEdit(invalid);
+        static IEnumerable<string> Messages(StructureValidationResult result) =>
+            result.Issues.Select(i => $"{i.Targets.Single()}:{i.Code}:{i.Message}");
+        Require(draft.Problems.Count == 4 &&
+            Messages(draft.Validation!).SequenceEqual(Messages(PlainTable.StructureSchema.Validate(invalid))),
+            "Unmarked row failures differ from the snapshot");
+        draft.Fields.Rows.ByKey(7).Value.Set(1);
+        Require(draft.Problems.Count == 3, "Re-evaluate modified unmarked row");
+    }
+
     private static void AnnotationParity()
     {
         static string[] Summary(StructureValidationResult result) => result.Issues.Select(issue =>
@@ -241,6 +277,7 @@ internal static class DeclaredValidation
 
     public static async Task Run()
     {
+        DataOnlyRows();
         AnnotationParity();
         await OriginalRows();
         var ja = CultureInfo.GetCultureInfo("ja-JP");
@@ -497,3 +534,26 @@ internal sealed class OnceRequiredAttribute : RequiredAttribute
         return base.IsValid(value);
     }
 }
+
+[GenerateStructureSchema("plain-table"), GenerateStructureEdits]
+internal sealed record PlainTable(System.Collections.Immutable.ImmutableArray<PlainRow> Rows)
+{
+    public static PlainTable Create(int count) =>
+        new([.. Enumerable.Range(1, count).Select(i => new PlainRow(i, 1, "Box"))]);
+}
+
+internal sealed partial record PlainRow([property: StructureSchemaKey] int Id,
+    [property: Range(1, 99)] int Value,
+    [property: Required, StringLength(5)] string Name);
+
+[GenerateStructureSchema("marked-table"), GenerateStructureEdits]
+internal sealed record MarkedTable(System.Collections.Immutable.ImmutableArray<MarkedRow> Rows)
+{
+    public static MarkedTable Create(int count) =>
+        new([.. Enumerable.Range(1, count).Select(i => new MarkedRow(i, 1, "Box"))]);
+}
+
+[GenerateStructureValidation]
+internal sealed partial record MarkedRow([property: StructureSchemaKey] int Id,
+    [property: Range(1, 99)] int Value,
+    [property: Required, StringLength(5)] string Name);

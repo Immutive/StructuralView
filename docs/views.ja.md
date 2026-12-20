@@ -99,15 +99,16 @@ var reflectedSelection = WithTax(reflected, lines, lines.Element.GetField<decima
 
 両方とも `StructureSchema<Order>` です。`items.Source` は生成したプロパティから、共通の API で使える明細一覧の定義を取り出します。生成した項目は生成したスキーマに、Reflection から得た項目はそのスキーマに渡します。別々に作ったスキーマの間で選択を渡すには、同じ ID と互換性のある定義を用意し、[保存と復元](display.ja.md#選んだ項目を次回も使う)で検証します。
 
+**開発版では**コールバックから項目を返し、`out var tax` で受け取れます。複数の項目を受け取る場合はタプルを返します。ルートに追加するときや、[手書きでスキーマを定義するとき](../site/Scenarios/Case02.cs)も同じ方法を使えます。`Define` ではラムダの引数を `(StructureBuilder<Stock> b)` のように指定すると、`out var lots` の型を推論できます。スキーマだけ必要なら `out` を省きます。
+
 ```csharp
 static StructureSchema<Order> WithTax(StructureSchema<Order> source, StructureRepeat<Order, Line> lines,
     StructureField<Line, decimal> unitPrice)
 {
     var row = lines.ByKey(7);
     var price = row.Get(unitPrice);
-    StructureField<Line, decimal> tax = null!;
     var extended = source.Extend(lines, "tax", b =>
-        tax = b.Scalar("Tax", line => line.Subtotal * 0.10m));
+        b.Scalar("Tax", line => line.Subtotal * 0.10m), out var tax);
 
     if (source.GetDescendants().Any(field => field.MemberId == "Tax") ||
         !extended.GetDescendants().Any(field => field.MemberId == "Tax"))

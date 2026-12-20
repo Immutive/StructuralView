@@ -48,7 +48,18 @@ internal sealed record DisplayDefaults(ProjectionOverride? Projection, Immutable
 
 internal sealed partial class FieldCatalog<TSource>
 {
-    internal IEnumerable<DisplayDefaults> DisplayDefaults() => structure.DisplayDefaults();
+    internal IEnumerable<CatalogShape> ObjectShapes() => structure.Graphs().SelectMany(graph => graph.ObjectShapes());
+
+    internal IEnumerable<DisplayDefaults> DisplayDefaults()
+    {
+        foreach (var graph in structure.Graphs())
+        {
+            if (graph.RootDisplay is { } root) yield return root;
+            foreach (var member in graph.Members())
+                if (member.DisplayDefaults is { } defaults)
+                    yield return defaults;
+        }
+    }
 }
 
 internal sealed partial class SharedCatalogGraph
@@ -60,7 +71,7 @@ internal sealed partial class SharedCatalogGraph
 internal sealed partial class DefinitionSource
 {
     // 保存と同じ合成単位で調べる。再帰や複数箇所への配置を深さ制限なしで検査できる。
-    internal IEnumerable<DisplayDefaults> DisplayDefaults()
+    internal IEnumerable<SharedCatalogGraph> Graphs()
     {
         var stack = new Stack<DefinitionSource>();
         stack.Push(this);
@@ -72,10 +83,7 @@ internal sealed partial class DefinitionSource
                 stack.Push(item.original);
                 continue;
             }
-            if (item.graph!.RootDisplay is { } root) yield return root;
-            foreach (var member in item.graph.Members())
-                if (member.DisplayDefaults is { } defaults)
-                    yield return defaults;
+            yield return item.graph!;
         }
     }
 }

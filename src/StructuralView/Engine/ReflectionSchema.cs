@@ -180,7 +180,8 @@ internal sealed class ReflectionObjectPlan(Type type,Func<PathSegment,StructureN
     private readonly MemberLayout layout = new(members.Select(member => member.Name).ToImmutableArray());
 
     internal override CatalogShape DescribeCatalog()=>new(type,CatalogKind.Object,
-        boundMembers.Select(m=>new CatalogMember(m.Segment,m.Member.Plan.DescribeCatalog)).ToArray());
+        boundMembers.Select(m=>new CatalogMember(m.Segment,m.Member.Plan.DescribeCatalog,
+            Read: m.Member.Member is null ? null : m.Member.Read)).ToArray());
 
     internal override ElementPlan<TSource>? CreateElementPlan<TSource>()
     {

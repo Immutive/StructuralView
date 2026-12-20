@@ -130,6 +130,25 @@ internal static class DisplayDefaults
         VerifyEffectiveShapes();
         VerifyEnumLabels();
         UseCase.Verified(28);
+        var names = new StructureLabels
+        {
+            ResourceResolver = (key, culture) => culture.Name != "fr" ? null : key switch
+            {
+                "RenderLabels.Root" => "Racine",
+                "RenderLabels.Item" => "Élément",
+                "RenderLabels.Key" => "Clé",
+                _ => throw new InvalidOperationException("Only the requested label should be resolved.")
+            }
+        };
+        var map = StructureSchema.From<Dictionary<int, string>>("map");
+        var root = map.GetFields().Single();
+        var key = map.GetFields(root).Single(f => f.IsMapKey);
+        var value = map.GetFields(root).Single(f => !f.IsMapKey);
+        Check(root.GetDisplayName(Fr, names) == "Racine");
+        Check(key.GetDisplayName(Fr, names) == "Clé" && value.GetDisplayName(Fr, names) == "Élément");
+        Check(key.GetDisplayName(Fr, names with { Key = "Code" }) == "Code");
+        Check(key.GetDisplayName(Ja, names) == "キー");
+        Check(Estimate.StructureFields.Amount.Info.GetDisplayName(Fr, names) == "Montant");
         UseCase.Verified(33);
     }
 

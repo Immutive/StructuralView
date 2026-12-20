@@ -27,8 +27,6 @@ internal sealed class ProjectionSource
     public Change? RelatedChange { get; }
     /// <summary>左右を再帰的に照合しない構造境界かどうか。</summary>
     public bool IsBoundary => alignment?.IsBoundary ?? false;
-    // Internal filter for changes-only projection.
-    internal bool HasChanges => alignment?.HasChanges ?? RelatedChange is not null;
 
     // An unchanged survivor contributes its position, but no descendant differences.
     internal bool OrderOnly { get; }

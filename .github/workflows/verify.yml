@@ -67,6 +67,9 @@ jobs:
           site = json.loads((artifacts / "playground-api/members.json").read_bytes())
           if trace["members"] != site:
               raise SystemExit("Trace and site bindings differ")
+          for project in ("examples/EditingDomain", "tests/EditingContracts", "tests/ValidationContracts"):
+              if not any(item["Site"]["File"].startswith(project + "/") for item in trace["features"]):
+                  raise SystemExit(f"Missing Editing/Validation trace for {project}")
           PY
       - name: Keep the tested site for GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Immutive/StructuralView'

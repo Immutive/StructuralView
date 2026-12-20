@@ -49,6 +49,88 @@ class NuGetTests(TestCase):
                             draft=False, prerelease=False, html_url=f"{REPOSITORY}/releases/tag/{tag}",
                             body=f"**SHA-256** `{self.digest}`\r\n", assets=[self.asset])
 
+    def package_set(self, *, mixed=False):
+        assets = []
+        packages = {}
+        hashes = {}
+        for name, dependencies in nuget.DEPENDENCIES.items():
+            buf = BytesIO()
+            with ZipFile(buf, "w") as archive:
+                version = "1.2.0" if mixed else self.version
+                refs = "".join(f'<dependency id="{dep}" version="{version}" />' for dep in dependencies)
+                archive.writestr(name + ".nuspec", f"""<package><metadata>
+                    <id>{name}</id><version>{self.version}</version><authors>P-tan</authors>
+                    <license type="expression">MIT</license><copyright>{COPYRIGHT}</copyright>
+                    <repository url="{REPOSITORY}" commit="{self.commit}" />
+                    <dependencies>{refs}</dependencies></metadata></package>""")
+                target = "net10.0-windows7.0" if name.endswith((".WinForms", ".Wpf")) else "net10.0"
+                prefix = f"lib/{target}/{name}"
+                for file in ("LICENSE", "README.md", prefix + ".dll"):
+                    archive.writestr(file, b"data")
+                archive.writestr(prefix + ".xml", f"""<doc><assembly><name>{name}</name></assembly>
+                    <members><member><summary>Text</summary></member></members></doc>""")
+                if name == NAME:
+                    archive.writestr(f"analyzers/dotnet/cs/{NAME}.Generator.dll", b"generator")
+            filename = f"{name}.{self.version}.nupkg"
+            url = f"{REPOSITORY}/releases/download/v{self.version}/{filename}"
+            packages[url] = buf.getvalue()
+            hashes[filename] = sha256(buf.getvalue()).hexdigest()
+            assets.append(dict(browser_download_url=url, name=filename, state="uploaded",
+                               digest="sha256:" + hashes[filename]))
+        digest = sha256("".join(f"{h}  {f}\n" for f, h in hashes.items()).encode()).hexdigest()
+        release = dict(self.release, assets=assets[::-1], body=f"**SHA-256** `{digest}`")
+        return release, packages, digest
+
+    def test_set_requires_every_file_and_matching_dependency_versions(self):
+        release, _, digest = self.package_set()
+        for assets in (release["assets"][:-1], release["assets"][1:] * 2, [self.asset],
+                       [self.asset, *release["assets"][1:]]):
+            with self.assertRaises(ValueError):
+                nuget.check_metadata(dict(release, assets=assets), self.version, self.commit, digest, nuget.DEPENDENCIES)
+        release, packages, digest = self.package_set(mixed=True)
+        downloads = nuget.check_metadata(release, self.version, self.commit, digest, nuget.DEPENDENCIES)
+        name = NAME + ".Validation"
+        url, checksum = downloads[name]
+        with self.assertRaisesRegex(ValueError, "依存関係"):
+            nuget.check_package(packages[url], self.version, self.commit, checksum, name)
+
+    def test_retry_queues_only_missing_members_in_dependency_order(self):
+        release, packages, digest = self.package_set()
+
+        def download(url):
+            if url.startswith(nuget.GITHUB_API):
+                return json.dumps(release)
+            if url.startswith(nuget.NUGET):
+                if url.endswith(f"/{NAME.lower()}.{self.version}.nupkg"):
+                    data = BytesIO(packages[self.url])
+                    with ZipFile(data, "a") as archive:
+                        archive.writestr(nuget.SIGNATURE, b"test signature")
+                    return data.getvalue()
+                raise nuget.HTTPError(url, 404, "not found", None, None)
+            return packages[url]
+
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()), \
+                patch("verify_nuget.download", side_effect=download), patch("subprocess.run"), \
+                patch("subprocess.check_output", side_effect=[self.commit, "eng/package_set.py"] * 2), \
+                patch("verify_nuget.verify_signature") as signature:
+            root = Path(folder)
+            pending = root / "pending"
+            signature.side_effect = ValueError("wrong owner")
+            with self.assertRaisesRegex(ValueError, "wrong owner"):
+                nuget.check_nuget(root, self.version, digest, False, pending)
+            self.assertFalse(pending.exists())
+            signature.side_effect = None
+            nuget.check_nuget(root, self.version, digest, False, pending)
+            queued = pending.read_text().splitlines()
+            self.assertEqual([line.split()[0] for line in queued], list(nuget.DEPENDENCIES)[1:])
+            self.assertEqual([line.split()[1] for line in queued],
+                             [asset["digest"][7:] for asset in release["assets"][::-1][1:]])
+
+    def test_retry_stops_for_registry_errors(self):
+        with patch("verify_nuget.download", side_effect=nuget.HTTPError("url", 503, "unavailable", None, None)):
+            with self.assertRaises(nuget.HTTPError):
+                nuget.check_published(Path.cwd(), self.version, {}, preflight=True)
+
     def test_preflight_does_not_contact_nuget_or_publish(self):
         with patch("verify_nuget.download", side_effect=[json.dumps(self.release), self.data]) as get, \
                 patch("subprocess.check_output", return_value=self.commit), patch("subprocess.run") as run, \
@@ -182,7 +264,15 @@ RUNNER_TEMP=$1
 version=$2
 status_code=$3
 payload=$4
+names=(Immutive.StructuralView Immutive.StructuralView.Editing)
+base=release
+assets=$(printf 'release/%s.'"$version"'.nupkg\\n' "${names[@]}")
 curl() {
+  if [[ "$name" == Immutive.StructuralView ]]; then
+    printf '{"versions":["%s"]}' "$version" > "$index"
+    printf 200
+    return
+  fi
   printf '%s' "$payload" > "$index"
   printf '%s' "$status_code"
 }

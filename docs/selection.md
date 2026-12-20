@@ -103,6 +103,8 @@ Id
 
 `Price` is the C# name and `price` the member ID. `単価` is the fixed Japanese label shown here. Save the definition's `(SchemaId, Id)` and the element key `7`. The first request (`SelectionIndex` 0) finds 75 after the reorder. There is one change, from 50 to 75. `Path` locates a value in this input. Display text can change with the language.
 
+**Development build.** Keep the two IDs together in a `StructureFieldReference`. In the example, use `var saved = (choice.Reference, Key: 7);` and look up the column with `schema.TryGetField(saved.Reference, out var column)`. The reference identifies a column. Keep the row key separately, or use `SaveSelection()` for the entire selection.
+
 Try `"Id"` in place of `"price"`. The same item still has ID 7, so the change count becomes zero. Use `selected.Read(after)` for a single snapshot. For [persistent settings](selection-parts.md), keep the list's identity and matching rule too. Check the saved definition before restoring user choices.
 
 **Applying this to the order example.** Return to [the original order schema](#choose-fields-from-the-schema-tree) for the rest of this guide.
@@ -110,6 +112,8 @@ Try `"Id"` in place of `"price"`. The same item still has ID 7, so the change co
 Populate the picker with `schema.GetFields()` and `schema.GetFields(parent)`. Save `StructureFieldInfo.SchemaId` and `Id` together. A field added later can have its own schema ID. If `schema.TryGetField(schemaId, fieldId, out var field)` returns `false`, ask the user to choose again from the current definition.
 
 Keep the complete schema you had before calling `Select` so that the user can change the selection later. Calling `GetSelection` on a schema whose `IsSelected` is `true` throws `InvalidOperationException`.
+
+The development build warns about direct calls such as `schema.Select(field).Select(other)` (`SVGEN006`). Use `schema.Select(field, other)` to select both. Call `Read` or `Compare` on the selection. Start from the full schema for `Extend`, `BeginEdit` or `Validate`. The analyzer checks direct calls only. Runtime checks also apply to selections passed through variables.
 
 `GetSelection` takes a field whose `Kind` is `Scalar`. In the [example that retrieves a price by its saved IDs](../tests/SelectionContracts/StoredColumns.cs), consider the repeated field `lines` and its price field `price`. To select the unit price of line 7, use `schema.GetSelection(price, StructureElementSelector.ByKey(lines, 7))`. Pass the result to `schema.Select(...)` alongside typed selections. Supply a key of type `lines.KeyType`. For integer keys, the application must parse any string input.
 

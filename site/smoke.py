@@ -247,6 +247,9 @@ def check_first_visit(page, base):
         quick = home + "docs/quick-start/"
         assert at(".hero .primary").evaluate("a => a.href") == quick
         assert at(".hero .btn:not(.primary)").evaluate("a => a.href") == home + "playground/"
+        validation = "構築済みのモデルを検証する" if prefix else "validate-an-existing-model"
+        assert at(".promise a[href*='docs/editing/#']").evaluate("a => decodeURI(a.href)") == (
+            home + "docs/editing/#" + validation)
         assert at(".promise a[href$='?edit=draft']").evaluate("a => a.href") == home + "playground/?edit=draft"
         expect(at(".report-code .model")).to_contain_text("StructureDisplayResource(typeof(Labels))")
         expect(at(".report-code .compare")).to_contain_text("App.StructureSchema.Compare(before, after)")
@@ -676,6 +679,14 @@ def check_editor_touch(browser, base):
         expect(touch.locator("#draft-total")).to_have_text("5")
         touch.locator("#draft-redo").tap()
         expect(touch.locator("#draft-total")).to_have_text("12")
+        quantity = touch.locator("#draft-quantity")
+        quantity.fill("0")
+        quantity.blur()
+        expect(touch.locator("#draft-feedback")).to_have_text("数量は1～999の範囲で指定してください。")
+        expect(touch.locator("#draft-save")).to_be_disabled()
+        expect(touch.locator("#saved-total")).to_have_text("5")
+        quantity.fill("2")
+        quantity.blur()
         touch.locator("#draft-save").tap()
         expect(touch.locator("#saved-total")).to_have_text("12")
         expect(touch.locator("#draft-redo")).to_be_disabled()
@@ -1259,7 +1270,7 @@ def check_app(page, base):
     expect(at("#draft-diff")).to_contain_text("2 of 2")
     expect(at("#saved-total")).to_have_text("5")
     edit("#draft-quantity", "0")
-    expect(at("#draft-feedback")).to_contain_text("1–999")
+    expect(at("#draft-feedback")).to_have_text("Quantity must be between 1 and 999.")
     expect(at("#draft-save")).to_be_disabled()
     expect(at("#saved-total")).to_have_text("5")
     edit("#draft-quantity", "2")

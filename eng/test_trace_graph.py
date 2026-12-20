@@ -53,11 +53,13 @@ class TraceTests(unittest.TestCase):
 
     def test_product_scope_and_retired_concept(self):
         from product_review import HEADER, values
-        intro = HEADER + "\n|---|---|---|---|\n| V01 Protect | Draft | Original | Review |\n\n"
+        intro = HEADER + "\n|---|---|---|---|\n| V01 Protect | Draft | [Original](../tests/A/Test.cs) | Review |\n\n"
         self.write(DESIGN, intro + self.design)
         edges = self.graph()["edges"]
         self.assertIn(("value:V01", "concept:Draft"), [(e["source"], e["target"]) for e in edges])
         self.assertTrue(any(e["source"] == "concept:Draft" and e["target"].startswith("goal:") for e in edges))
+        self.assertTrue(any(e["source"] == "concept:Draft" and e["target"] == "test:tests/A/Test.cs" for e in edges))
+        self.assertIn(("価値の検証", "V01", "tests/A/Test.cs"), references(intro.splitlines(), []))
         self.assertIn(("基本概念", "Draft", "Review"), references(intro.splitlines(), []))
         with self.assertRaisesRegex(ValueError, "未登録"):
             self.write(DESIGN, intro.replace("Review", "Unknown") + self.design)
@@ -128,6 +130,17 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(2, sum(e["target"] == "member:M:A.Read(int)" for e in uses))
         self.assertEqual(["test:tests/A/Test.cs"], [e["source"] for e in uses if e["relation"] == "test"])
         self.assertTrue(all(e["source"] in graph["nodes"] and e["target"] in graph["nodes"] for e in uses))
+
+    def test_contract_hits_are_not_published_examples(self):
+        from trace_roslyn import integrate
+        graph = self.graph()
+        hit = dict(Id="Editing:P:Edit.Problems", Signature="Edit.Problems", Kind="property",
+                   Site={"File": "tests/A/Test.cs", "Line": 12})
+        integrate(graph, dict(sdk="unit", key="key", declarations={}, members={}, features=[hit],
+                              models=[], review={}))
+        self.assertEqual(["test:tests/A/Test.cs"], [e["source"] for e in graph["edges"]
+                         if e["target"] == "feature:Editing:P:Edit.Problems"])
+        self.assertIn("case:01", [key for key, _ in graph["issues"]])
 
     def test_analysis_cache_tracks_source_and_sdk_but_not_markdown(self):
         from trace_roslyn import fingerprint

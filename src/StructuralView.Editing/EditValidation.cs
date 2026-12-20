@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using System.Globalization;
+using E = Immutive.StructuralView.Engine;
 
 namespace Immutive.StructuralView.Editing;
 
@@ -10,20 +10,20 @@ namespace Immutive.StructuralView.Editing;
 internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<string, HashSet<int>>? cleanRows, RuleCache? rules)
 {
     private readonly RuleCache? cache = rules;
-    private readonly Dictionary<string, string> addresses = new();
-    private Dictionary<string, object?>? checkedValues = rules is null ? new() : null;
+    private readonly Dictionary<E.StructurePath, string> addresses = new();
+    private Dictionary<E.StructurePath, object?>? checkedValues = rules is null ? new() : null;
     private readonly List<StructureViolation> issues = [];
-    private Dictionary<string, (object Model, IEditFields Fields, Reader Reader)>? originals;
+    private Dictionary<E.StructurePath, (object Model, IEditFields Fields, Reader Reader)>? originals;
 
     [RequiresUnreferencedCode("Preserve validation metadata.")]
-    internal void Read(IEditFields fields) => new Reader(this, typeof(T), null, "$").Read(fields);
+    internal void Read(IEditFields fields) => new Reader(this, typeof(T), null, E.StructurePath.Root).Read(fields);
 
     [RequiresUnreferencedCode("Preserve validation metadata.")]
     internal void Complete(T candidate)
     {
         // A factory may replace a row. Recover its original inputs for the normal post-build comparison.
         // ファクトリが行を置換した場合は元の値を読み、通常の構築後検証で照合する。
-        bool Checked(string path, object row)
+        bool Checked(E.StructurePath path, object row)
         {
             if (originals == null || !originals.TryGetValue(path, out var original)) return false;
             if (ReferenceEquals(row, original.Model)) return true;
@@ -44,7 +44,7 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
     internal StructureValidationResult Result => new(issues);
 
     internal IEnumerable<EditProblem> Problems => issues.SelectMany(issue =>
-        issue.Targets.Select(path => new EditProblem(addresses.GetValueOrDefault(path, ""), issue.Message, issue.Warning) { Code = issue.Code, Text = issue.Text }));
+        issue.Paths.Select(path => new EditProblem(addresses.GetValueOrDefault(path.Inner, ""), issue.Message, issue.Warning) { Code = issue.Code, Text = issue.Text }));
 
     private HashSet<int>? CleanRows(string address)
     {
@@ -56,22 +56,22 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
     private IEnumerable<StructureFieldInfo> Children(StructureFieldInfo? parent) => schema.GetFields(parent);
 
     [RequiresUnreferencedCode("Preserve validation metadata.")]
-    private sealed class Reader(EditValidation<T> owner, Type type, StructureFieldInfo? parent, string initialPath) : IEditVisitor
+    private sealed class Reader(EditValidation<T> owner, Type type, StructureFieldInfo? parent, E.StructurePath initialPath) : IEditVisitor
     {
-        private string path = initialPath;
+        private E.StructurePath path = initialPath;
         private readonly Dictionary<string, StructureFieldInfo> fields = owner.Children(parent).ToDictionary(f => f.Id);
         private readonly Dictionary<string, MemberInfo> members = StructureValidation.Members(type);
-        private readonly Dictionary<string, (Type Type, object? Value, string Path)> values = new();
+        private readonly Dictionary<string, (Type Type, object? Value, E.StructurePath Path)> values = new();
 
         // Only completion can add new targets after the visit. Preview keeps failing rows only.
         // 構築後の検証がないプレビューでは、違反のある行だけアドレスを残す。
-        private readonly Dictionary<string, string> targets = owner.cache == null ? owner.addresses : new();
+        private readonly Dictionary<E.StructurePath, string> targets = owner.cache == null ? owner.addresses : new();
 
         // The row plan has already checked the attributes. Only recover addresses and original inputs.
         // 行の属性は検証済み。アドレスと照合対象の値だけを復元する。
         private bool capturing;
 
-        internal void Capture(IEditFields source, string row)
+        internal void Capture(IEditFields source, E.StructurePath row)
         {
             path = row;
             values.Clear();
@@ -99,12 +99,12 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
             targets.Clear();
         }
 
-        private (MemberInfo Member, string Path) Resolve(EditMember field)
+        private (MemberInfo Member, E.StructurePath Path) Resolve(EditMember field)
         {
-            var id = fields[field.Id].MemberId ?? throw new NotSupportedException(field.Id);
-            var target = path + "/" + StructureValidation.Escape(id);
+            var segment = fields[field.Id].Inner.Member ?? throw new NotSupportedException(field.Id);
+            var target = path.Append(segment);
             targets.Add(target, field.Address);
-            return (members[id], target);
+            return (members[segment.Id], target);
         }
 
         public void Field<V>(EditMember member, EditField<V> field, bool nullable)
@@ -151,11 +151,11 @@ internal sealed class EditValidation<T>(StructureSchema<T> schema, Dictionary<st
             var clean = owner.CleanRows(member.Address);
             Reader? reader = null;
             Func<F, V>? model = null;
-            Action<V, string, List<StructureViolation>>? validate = null;
+            Action<V, E.StructurePath, List<StructureViolation>>? validate = null;
             bool planned = false;
             foreach (var (id, key, fieldsForRow, original) in rows.ValidationRows(clean))
             {
-                var row = target + "/" + StructureValidation.Escape(Convert.ToString(key, CultureInfo.InvariantCulture)!);
+                var row = target.Append(E.PathSegment.Key.Create(key));
                 if (owner.cache == null) owner.addresses.Add(row, member.Address);
                 var count = owner.issues.Count;
                 // All rows in this table share the schema placement, but not their input values.

@@ -27,6 +27,27 @@ var amount = single.Select(standalone.Get(Pricing.StructureFields.Total));
 var diff = amount.Compare(before.Lines[0], after.Lines[1]).Changes.Single();
 if (!Equals(diff.After!.Value, 330m)) throw new Exception("Wrong root total");
 
+// タプルで返した項目を追加後も使う。選択した計算だけが入力を読む。
+// Keep both fields after extending the schema. Only the selected calculation can read the order.
+var definitions = 0;
+var reads = 0;
+var summary = StructureSchema.Define("summary", (StructureBuilder<Order> b) =>
+{
+    definitions++;
+    return (Count: b.Scalar("Count", o => o.Lines.Length),
+        Cost: b.Scalar("Cost", o => { reads++; return o.Lines.Sum(l => l.UnitPrice * l.Quantity); }));
+}, out var fields);
+var extended = summary.Extend(b =>
+{
+    definitions++;
+    return b.Scalar("Quantity", o => o.Lines.Sum(l => l.Quantity));
+}, out var quantity);
+if (definitions != 2 || summary.GetFields().Count() != 2 || reads != 0 ||
+    extended.Select(fields.Count, quantity).Read(before).Values.Select(v => v.Value).ToArray() is not [2, 3] ||
+    reads != 0 || extended.Select(fields.Cost).Read(before).Values.Single().Value is not 220m ||
+    reads != 1 || definitions != 2)
+    throw new InvalidOperationException("The builder or an unselected field ran unexpectedly.");
+
 TypedViews.Check();
 UseCase.Verified(15);
 ViewComparisons.Check();

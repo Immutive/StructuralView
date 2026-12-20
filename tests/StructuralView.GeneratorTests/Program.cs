@@ -217,6 +217,39 @@ public static class Probe
 }
 """, checkAllWarnings: true));
 
+Run("選択後の再選択と拡張を診断し、読み取りと比較は許可する", () =>
+{
+    var (compilation, _) = Generate("""
+using Immutive.StructuralView;
+[GenerateStructureSchema("part"), GenerateStructureEdits]
+public sealed record Part(int Quantity);
+public static class Report
+{
+    public static void Show(StructureSchema<Part> schema, StructureField<Part, int> field, Part a, Part b)
+    {
+        schema.Select(field).Select(field);
+        schema.RestoreSelection("{}").Extend(x => x.Scalar("Amount", p => p.Quantity * 10));
+        schema.Select(field).Without(field);
+        schema.RestoreSelectionParts(schema.Select(field).ExportSelection()).Validate(a);
+        schema.Select(field).BeginEdit(a);
+        schema.Select(field).Read(a);
+        schema.Select(field).Compare(a, b);
+        schema.BeginEdit(a);
+        schema.Validate(a);
+        schema.Select(field).SaveSelection();
+        new Other().Select().Select();
+    }
+}
+public class Other { public Other Select() => this; }
+""");
+    Assert(!compilation.GetDiagnostics().Any(d => d.Severity == DiagnosticSeverity.Error), "テストのコンパイル");
+    var diagnostics = compilation.WithAnalyzers([new StructureSelectionAnalyzer()])
+        .GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult().OrderBy(d => d.Location.SourceSpan.Start).ToArray();
+    Assert(diagnostics.Length == 5 && diagnostics.All(d => d.Id == "SVGEN006" && d.Severity == DiagnosticSeverity.Warning)
+        && diagnostics.Select(d => d.Location.SourceTree!.GetText().ToString(d.Location.SourceSpan))
+            .SequenceEqual(["Select", "Extend", "Without", "Validate", "BeginEdit"]), string.Join("\n", diagnostics.Select(d => d.ToString())));
+});
+
 Run("公開プロパティの格納先に指定した属性だけを情報として通知", () =>
 {
     var (compilation, _) = Generate("""

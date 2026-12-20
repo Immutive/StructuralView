@@ -23,14 +23,14 @@
 
 | 価値 | 基本概念 | 守る条件 | 採用目的 |
 |---|---|---|---|
-| V01 定義を共有できる | スキーマとビュー（Schema, View） | 共通の論理構造に用途別の項目を重ねる。画面の列配置を定義に持ち込まない。 | 計算と判定を再利用する |
-| V02 原本を守れる | 編集と検証（Editing, Validation） | 下書きで入力を検証し、確定に失敗しても元の値は変えない。 | 保存前に入力を検証する |
-| V03 階層を型安全にたどれる | 識別と選択（Identity, Selection） | キーと位置を区別し、保存した選択を表示名で復元しない。 | 同じ対象を追う、保存した設定を引き継ぐ |
-| V04 変更を説明できる | 比較（Comparison） | 比較対象の選択と比較後の非表示を区別する。 | 変更の根拠を残す |
-| V05 言語を切り替えられる | 表示と多言語化（Presentation） | 項目名と検証文言に StructureDisplayResource を共有し、翻訳で対象や判定を変えない。 | 用途別に同じ結果を届ける、保存前に入力を検証する |
-| V06 出力先を選べる | 構造変換と出力（Projection） | 表やツリーへの変換でも値の状態と出典を失わない。 | 用途別に同じ結果を届ける、再確認が必要なデータを選ぶ |
-| V07 少ない記述で始められる | 宣言と生成（Source Generator） | 生成型の内部名を覚えずに標準操作を使えるようにする。 | 計算と判定を再利用する、保存前に入力を検証する |
-| V08 大規模データを扱える | 評価と再利用（Evaluation） | 不要な読み取りを避け、性能は同一条件で時間と割り当てを測る。 | 計算と判定を再利用する |
+| V01 定義を共有できる | スキーマとビュー（Schema, View） | 共通の論理構造に用途別の項目を重ねる。画面の列配置を定義に持ち込まない。 [計算項目](../tests/StructuralView.ViewKeys/NamedPrices.cs) · [スキーマの取得規則](../tests/ValidationContracts/SchemaIdentity.cs) | 計算と判定を再利用する |
+| V02 原本を守れる | 編集と検証（Editing, Validation） | 下書きで入力を検証し、確定に失敗しても元の値は変えない。 [保存の拒否と再試行](../tests/EditingContracts/DeclaredValidation.cs) | 保存前に入力を検証する |
+| V03 階層を型安全にたどれる | 識別と選択（Identity, Selection） | キーと位置を区別し、保存した選択を表示名で復元しない。 [列の復元](../tests/SelectionContracts/StoredColumns.cs) · [日時キーの照合](../tests/EditingContracts/KeyIdentity.cs) | 同じ対象を追う、保存した設定を引き継ぐ |
+| V04 変更を説明できる | 比較（Comparison） | 比較対象の選択と比較後の非表示を区別する。 [非表示と変更件数](../tests/DisplayContracts/DisplayChanges.cs) | 変更の根拠を残す |
+| V05 言語を切り替えられる | 表示と多言語化（Presentation） | 項目名と検証文言に StructureDisplayResource を共有し、翻訳で対象や判定を変えない。 [検証文言](../tests/ValidationContracts/Program.cs) · [翻訳漏れ](../tests/ValidationContracts/TranslationAudit.cs) | 用途別に同じ結果を届ける、保存前に入力を検証する |
+| V06 出力先を選べる | 構造変換と出力（Projection） | 表やツリーへの変換でも値の状態と出典を失わない。 [出力の照合](../tests/RenderContracts/StructuredReports.cs) | 用途別に同じ結果を届ける、再確認が必要なデータを選ぶ |
+| V07 少ない記述で始められる | 宣言と生成（Source Generator） | 生成型の内部名を覚えずに標準操作を使えるようにする。 [生成コード](../tests/StructuralView.GeneratorTests/Program.cs) | 計算と判定を再利用する、保存前に入力を検証する |
+| V08 大規模データを扱える | 評価と再利用（Evaluation） | 不要な読み取りを避け、性能は同一条件で時間と割り当てを測る。 [表の検証コスト](../tests/EditingContracts/DeclaredValidation.cs) | 計算と判定を再利用する |
 
 ## 業務上の課題と採用目的
 
@@ -277,23 +277,27 @@ dotnet run --project tests/DisplayContracts -c Release -f net10.0
 
 `Immutive.StructuralView.Validation` を参照し、構築済みのモデルに対して `schema.Validate(model)` を呼びます。単項目には DataAnnotations を使います。項目間の条件は bool を返す static メソッドに `StructureRule` を付けて宣言します。引数は属性に指定した項目の順です。スキーマから到達できる同一プロジェクトのトップレベルの非ジェネリックな partial class または partial record では、`StructureRule` を検出すると自動でコンパイル時にシグネチャを検査し、呼び出しコードを生成します。メタデータの取得には Reflection を使うため、トリミング時はモデルの情報を保持してください。コンストラクタは不正な時間範囲を拒否します。編集時には構築前の候補値に同じ規則を適用します。開始を 33 にすると、`edit.Validation` では違反が 1 件、`edit.Problems` では開始と終了の 2 項目を確認できます。
 
+検証と編集には選択前のスキーマを使います。`Select` で読み取り範囲を限定しても、保存前に確認すべき項目間の依存関係は変わりません。選択後のスキーマを渡すと例外になるので、一覧表示や比較にだけ使ってください。[単体で検証する](editing.ja.md#構築済みのモデルを検証する)
+
+検証でもスキーマの取得方法、行キー、等価性の規則を使います。モデルの計算プロパティに付けた制約は検証します。表示のためだけに追加した仮想列にはモデルの制約がないため、検証時に評価しません。違反と読み取り結果の照合には、キーの型と比較規則を保持する `StructureViolation.Paths` を使います。
+
 生成版の `BeginEdit` では検証が既定で有効です。`ValidateWith` の手動ルールも引き続き有効です。変換できない入力に依存するルールは保留するので、`HasInvalidInput` も確認してください。カスタム検証属性や `IValidatableObject` などインスタンスを必要とする検証は構築後、保存前に実行します。そこで検出したエラーは入力を変更するか `Refresh()` を呼ぶまで残ります。`CommitConfirmedAsync` は警告だけを許可します。`TryBuild` は従来どおり構築できるかを調べます。[確定とロールバックの実行例](../tests/EditingContracts/DeclaredValidation.cs)
 
 編集中は、エラーも警告もない未変更の元行に限り、検証結果を再利用します。規則は引数だけで判定し、外部条件が変わる場合は `Refresh()` を呼びます。貼り付けと確定時には全行を検証します。初期描画後の Blazor の更新時間は `python eng/verify_editing.py --measure` と `python eng/verify_editing.py --measure --validation` で比較できます。
 
 ### エラー一覧から入力欄を開く
 
-[Blazor の編集例](../site/Playground/GeneratedEditorDemo.razor)で、開始が 10 のときに終了にも 10 を入力します。一覧で終了を選び、11 に直してください。開始と終了の 2 項目は同じ規則の対象なので、どちらのエラーも消えます。配送先の表では、階に 0 を入力して詳細を閉じ、エラーを選びます。該当行の詳細が再び開きます。宣言した規則を翻訳するときは、`ProblemText` で `EditProblem.Code` を参照します。
+[Blazor の編集例](../site/Playground/GeneratedEditorDemo.razor)で、開始が 10 のときに終了にも 10 を入力します。一覧で終了を選び、11 に直してください。開始と終了の 2 項目は同じ規則の対象なので、どちらのエラーも消えます。配送先の表では、階に 0 を入力して詳細を閉じ、エラーを選びます。該当行の詳細が再び開きます。宣言した規則の翻訳は表示時に `GetMessage` で解決します。画面独自の文言が必要な場合だけ `ProblemText` を指定します。
 
 [WinForms と WPF の例](../examples/DesktopPlayground/Program.cs)では、`session.Problems` にある現在の項目を `StructureGrid.TryReveal(problem)` または `StructureEditor.TryReveal(problem)` に渡します。表ではグループ列の詳細も開けます。項目が非表示または無効、行が抽出対象外、エラーが修正済みなどの場合は false が返ります。必要に応じ、権限のある別のビューで試してください。閲覧が制限された項目のメッセージはそのまま表示しないでください。
 
 編集中は、依存する入力が同じと判定できた static ルールの真偽を再利用します。変換に失敗した入力に依存する規則だけを保留します。外部条件を変更したら `Refresh()` を呼びます。[検証テスト](../tests/EditingContracts/DeclaredValidation.cs)で結果を全件評価と照合できます。`dotnet run -c Release --project tests/EditingContracts -f net10.0 -- --measure-validation` で 1 行の変更、全件評価、50 行の貼り付けを個別に計測できます。
 
-別プロジェクトの行型には `GenerateStructureValidation` を明示できます。生成されたエディターは未変更の行を型付きのまま検証できます。すべての列が単一値で、規則を生成できる行が対象です。キー以外の列に指定した `Required`、`StringLength`、数値の上下限を指定した `Range` は、同じ表を走査する間だけ属性を再利用します。独自属性、型と文字列で境界を指定する `Range`、`IValidatableObject` などがあれば通常の検証経路に戻ります。編集中の行は候補値で検証します。貼り付けと保存では全行を検証し、ファクトリが行を置き換えた場合は構築後の値も照合します。
+別プロジェクトの行型には `GenerateStructureValidation` を明示できます。生成されたエディターは未変更の行を型付きのまま検証できます。対象はすべての列が単一値で、生成したエディターが元の行を参照できる sealed 型です。標準属性だけの行に `GenerateStructureValidation` は不要です。項目間の規則がある場合は生成した呼び出しを使えるときだけこの経路を通ります。キー以外の列に指定した `Required`、`StringLength`、数値の上下限を指定した `Range` は、同じ表を走査する間だけ属性を再利用します。独自属性、型と文字列で境界を指定する `Range`、`IValidatableObject` などがあれば通常の検証経路に戻ります。編集中の行は候補値で検証します。貼り付けと保存では全行を検証し、ファクトリが行を置き換えた場合は構築後の値も照合します。
 
 ## 不変の出荷データを編集する
 
-モデルのプロジェクトで Immutive.StructuralView と Immutive.StructuralView.Editing を参照し、GenerateStructureSchema と併せて GenerateStructureEdits を指定します。指定した型だけに専用の編集コードを生成します。従来の読み取り API と依存関係は維持されます。[モデル](../examples/EditingDomain/Shipment.cs)、[利用側](../tests/EditingContracts/Program.cs)、[Blazor 画面](../site/Playground/EditingDemo.razor) を参照してください。
+モデルのプロジェクトで [編集パッケージ](editing.ja.md#パッケージを選ぶ) を参照し、GenerateStructureSchema と併せて GenerateStructureEdits を指定します。指定した型だけに専用の編集コードを生成します。従来の読み取り API と依存関係は維持されます。[モデル](../examples/EditingDomain/Shipment.cs)、[利用側](../tests/EditingContracts/Program.cs)、[Blazor 画面](../site/Playground/EditingDemo.razor) を参照してください。
 
 ```csharp
 var edit = Shipment.StructureSchema.BeginEdit(shipment);

@@ -2,7 +2,7 @@
 
 [日本語](editing.ja.md) · [All guides](README.md)
 
-**Development preview**　[Comparing two values](quick-start.md) assumes you have both versions. What if someone is still typing? A blank input or a number outside the permitted range should leave your saved object valid.
+**Development preview**　[Compare two values](quick-start.md) with release v0.4.0. In the development version you can also [validate an existing value](#validate-an-existing-model) or edit a draft of the same model and review changes before saving.
 
 ## Check the first change
 
@@ -16,26 +16,46 @@
 
 Reload to restart. The left arrow undoes the previous action. The right arrow redoes it. The first batch counts as one action. In generated forms, the circular arrow next to a field restores just that field to its saved value.
 
-## Use the same key to edit and compare
+## Choose a package
 
-Apply `GenerateStructureSchema` and `GenerateStructureEdits` to the [model](../examples/EditingDomain/Shipment.cs). The excerpts reproduce the [Blazor demo](../site/Playground/EditingDemo.razor). Release v0.4.0 does not include editing. Run the model checks below on main. To run the UI locally, follow the [site build instructions](../site/README.md).
+These features are in development. Choose one model package. Add a UI package to the application if it needs controls.
 
-```shell
-dotnet run --project tests/EditingContracts -c Release -f net10.0
-```
+| Task | Package | Main APIs |
+|---|---|---|
+| [Validate an existing value](#validate-an-existing-model) | `Immutive.StructuralView.Validation` | `[GenerateStructureSchema("shipment")]`, `Validate`, `StructureValidationResult`, `StructureViolation` |
+| [Edit and validate](#use-the-same-key-to-edit-and-compare) | `Immutive.StructuralView.Editing` | `[GenerateStructureEdits]`, `BeginEdit`, `EditProblem`, `CommitAsync` |
+| [Web forms](#change-the-inputs-or-presentation) and [tables](#work-across-rows) | `Immutive.StructuralView.Blazor` | `StructureEditor`, `EditorLayout<T>` |
+| [Windows forms and tables](#share-the-data-on-windows) | `Immutive.StructuralView.Wpf` or `Immutive.StructuralView.WinForms` | Each provides `StructureEditor` and `StructureGrid`. |
+
+Start with `[GenerateStructureSchema("shipment")]` on the model. Add `[GenerateStructureEdits]` only for editing. The generator detects `[StructureRule]` on [`DeliveryWindow`](../examples/EditingDomain/Shipment.cs) in the same project. For a row type defined in another project, you can request generation there with [`[GenerateStructureValidation]`](design.md#validate-a-time-window).
+
+## Validate an existing model
+
+Suppose an import contains a quantity of zero. In the [model](../examples/EditingDomain/Shipment.cs), `Range` on `Parcel.Quantity` allows 1–999. Call `Validate` once to display the issue in English and Japanese without starting an edit session.
+
+To run this on main, create a .NET 10 console app with a project reference to [EditingDomain](../examples/EditingDomain/EditingDomain.csproj). This sample model also supports the editing example below. Paste the C# into `Program.cs` and run `dotnet run`.
 
 ```csharp
-ShipmentEditSession edit = Shipment.StructureSchema.BeginEdit(shipment);
-edit.EnableHistory(20);
-edit.Batch(fields =>
+using System.Globalization;
+using EditingDomain;
+using Immutive.StructuralView;
+
+var ja = CultureInfo.GetCultureInfo("ja-JP");
+var en = CultureInfo.GetCultureInfo("en-US");
+var shipment = new Shipment(new(10, 20), [new(7, 5m, 1)], 5m, null);
+var incoming = shipment with { Parcels = [shipment.Parcels[0] with { Quantity = 0 }] };
+var result = Shipment.StructureSchema.Validate(incoming);
+foreach (var issue in result.Issues)
 {
-    var row = fields.Parcels.ByKey(7);
-    row.Quantity.Set(2);
-    row.Price.Set(6m);
-});
+    Console.WriteLine(issue.GetMessage(ja));
+    Console.WriteLine(issue.GetMessage(en));
+}
 ```
 
-`ShipmentEditSession` is generated. Use `var` for local variables. To let Blazor own the session, use `<StructureEditor Schema="@Shipment.StructureSchema.Editor()" Value="@shipment" OnCommit="@Save" />`. Both validate declared rules by default. If you previously kept annotations on an unvalidated draft, opt out explicitly with `BeginEdit(shipment, validation: false)`.
+```text
+数量は1～999の範囲で指定してください。
+Quantity must be between 1 and 999.
+```
 
 **Show one issue in two languages.** Apply `[StructureDisplayResource(typeof(ShipmentText))]` to a [model](../examples/EditingDomain/Shipment.cs). Set a default with `[assembly: StructureDisplayResource(typeof(ShipmentText))]` and override it on individual types. Use matching keys in the [neutral](../examples/EditingDomain/ShipmentText.resx) and [Japanese](../examples/EditingDomain/ShipmentText.ja.resx) files.
 
@@ -47,18 +67,29 @@ edit.Batch(fields =>
 
 `Range` receives the label, minimum and maximum. Rules use `Code` or the method name. Customize labels with `KeyPattern` or `StructureDisplayResourceKey`. Validation uses the type, member and attribute name without the Attribute suffix, or the type and rule code. Explicit DataAnnotations resource settings take precedence. Missing translations fall back to `Message`.
 
+`GetMessage` also works on individual `EditProblem` values without revalidating. Set End to 10 in the [form](https://immutive.github.io/StructuralView/playground/?edit=form) and switch languages. For built-in controls such as Save, configure `StructureLabels.ResourceResolver` (key `EditorLabels.Save`). Pass `Labels` and `Language` to Blazor or `labels` and `language` to the Windows factories. The [form example](../site/Playground/GeneratedEditorDemo.razor) uses [shared keys](../src/Inputs/EditorText.cs) and separates UI language from number formatting. Check for [missing translations](display-defaults.md) with `schema.GetMissingTranslations(ja, includeValidation: true)`.
+
+## Use the same key to edit and compare
+
+Append the next two C# blocks to `Program.cs` to reproduce the [Blazor demo](../site/Playground/EditingDemo.razor). Start from the saved `shipment`, change both fields in a batch, then enter 0 for quantity and correct it to 2. `BeginEdit` validates the declared rules by default.
+
 ```csharp
-edit.Fields.Window.Start.Set(30); // End = 20
-var issue = edit.Validation!.Issues.Single();
-var ja = CultureInfo.GetCultureInfo("ja-JP");
-var en = CultureInfo.GetCultureInfo("en-US");
-Console.WriteLine(issue.GetMessage(ja));
-Console.WriteLine(issue.GetMessage(en));
+var edit = Shipment.StructureSchema.BeginEdit(shipment);
+edit.EnableHistory(20);
+edit.Batch(fields =>
+{
+    var row = fields.Parcels.ByKey(7);
+    row.Quantity.Set(2);
+    row.Price.Set(6m);
+});
+
+var quantity = edit.Fields.Parcels.ByKey(7).Quantity;
+quantity.Set(0);
+Console.WriteLine(edit.Validation!.Issues.Single().GetMessage(ja));
+quantity.Set(2);
 ```
 
-`GetMessage` also works on individual `EditProblem` values without revalidating. Set End to 10 in the [form](https://immutive.github.io/StructuralView/playground/?edit=form) and switch languages. Blazor uses `Language`. WPF and WinForms use the culture supplied to the view.
-
-`ByKey(7)` identifies the parcel even if it moves. One batch creates one history entry but two differences. Select only the two inputs to exclude the calculated total.
+`ByKey(7)` identifies the same parcel after reordering. Select only price and quantity to see two changes, excluding the calculated total. The in-memory save callback accepts the candidate as supplied. After saving, the original `shipment` still has a total of 5. The new reference in the session has a total of 12.
 
 ```csharp
 if (!edit.HasInvalidInput && edit.Problems.Count == 0 &&
@@ -66,10 +97,20 @@ if (!edit.HasInvalidInput && edit.Problems.Count == 0 &&
 {
     var row = Shipment.StructureFields.Parcels.ByKey(7);
     var view = Shipment.StructureSchema.Select(row.Quantity, row.Price);
-    var changes = view.Compare(edit.Original, candidate).Changes;
-    Console.WriteLine(changes.Count());
+    Console.WriteLine(view.Compare(edit.Original, candidate).Changes.Count());
+
+    if (await edit.CommitAsync((updated, _) => Task.FromResult<Shipment?>(updated)))
+        Console.WriteLine($"{shipment.Parcels[0].Total} → {edit.Original.Parcels[0].Total}");
 }
 ```
+
+```text
+数量は1～999の範囲で指定してください。
+2
+5 → 12
+```
+
+To defer validation while entering a draft, use `BeginEdit(shipment, validation: false)` and call `edit.EnableValidation()` when ready. To run the UI locally, follow the [site build instructions](../site/README.md).
 
 ## Decide when to block a save
 

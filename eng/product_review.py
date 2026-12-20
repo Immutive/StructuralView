@@ -67,7 +67,8 @@ def review(change, paths, lines):
     for _, code, _, concept, rule, _ in values(lines):
         words = re.findall(r"[A-Za-z]{4,}|[一-龯ァ-ヺー]{2,}", concept)
         if any(w.lower() in text.lower() for w in words) or code in text:
-            matches.append(f"{code} {concept}　{rule}")
+            text_rule = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", rule)
+            matches.append(f"{code} {concept}　{text_rule}")
     if not (layers or docs or matches):
         return ""
     scope = " ".join(f"L{x}" for x in sorted(layers)) or "要調査"

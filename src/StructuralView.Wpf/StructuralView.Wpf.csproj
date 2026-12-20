@@ -7,13 +7,15 @@
     <AssemblyName>Immutive.StructuralView.Wpf</AssemblyName>
     <RootNamespace>Immutive.StructuralView.Wpf</RootNamespace>
     <Description>Native WPF editors for immutable StructuralView models.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../StructuralView.Editing/StructuralView.Editing.csproj" />
+    <ProjectReference Include="../StructuralView.Editing/StructuralView.Editing.csproj" PrivateAssets="contentfiles;build" />
     <Compile Include="../Desktop/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="../Inputs/EditorText.cs" Link="Shared/EditorText.cs" />
     <Compile Include="../Inputs/Scalar.cs" Link="Shared/Scalar.cs" />
     <Compile Include="../Inputs/DetailBaseline.cs" Link="Shared/DetailBaseline.cs" />
     <Compile Include="../Inputs/ClipboardText.cs" Link="Shared/ClipboardText.cs" />

@@ -4,13 +4,14 @@
     <AssemblyName>Immutive.StructuralView.Editing</AssemblyName>
     <RootNamespace>Immutive.StructuralView.Editing</RootNamespace>
     <Description>Typed, observable editing sessions for immutable StructuralView models.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../StructuralView/StructuralView.csproj" />
-    <ProjectReference Include="../StructuralView.Validation/StructuralView.Validation.csproj" />
+    <ProjectReference Include="../StructuralView/StructuralView.csproj" PrivateAssets="contentfiles;build" />
+    <ProjectReference Include="../StructuralView.Validation/StructuralView.Validation.csproj" PrivateAssets="contentfiles;build" />
     <Compile Include="../Inputs/ClipboardText.cs" Link="Shared/ClipboardText.cs" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Update="README.md" Pack="true" PackagePath="/" />

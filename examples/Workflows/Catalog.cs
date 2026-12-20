@@ -76,17 +76,14 @@ internal static class Catalog
 
     private static StructureSchema<Product> Define(bool byCode, out StructureRepeat<Product, Product> children)
     {
-        StructureRepeat<Product, Product> repeat = null!;
-        var schema = StructureSchema.Define<Product>("catalog", b =>
+        return StructureSchema.Define("catalog", (StructureBuilder<Product> b) =>
         {
             b.Scalar("Code", p => p.Code);
             b.Scalar("Price", p => p.Price);
-            repeat = byCode
+            return byCode
                 ? b.RepeatSelf("Children", p => p.Children, p => p.Code, StringComparer.Ordinal, CodePolicy)
                 : b.RepeatSelf("Children", p => p.Children);
-        });
-        children = repeat;
-        return schema;
+        }, out children);
     }
 
     private static StructureSelectionError Explain(StructureSchema<Product> current, StructureSelectionParts saved)

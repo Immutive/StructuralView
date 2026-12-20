@@ -53,6 +53,7 @@ internal sealed partial class FieldCatalog<TSource>
     private FieldCatalog<TInput> Then<TInput>(FieldCatalog<TInput> result,
         Func<FieldCatalog<TSource>, FieldCatalog<TInput>> operation)
     {
+        result.mapToSource = mapToSource;
         if (recipe is { } current)
             result.recipe = current with { Steps = current.Steps.Enqueue(o => operation((FieldCatalog<TSource>)o)) };
         return result;

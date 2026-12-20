@@ -13,7 +13,7 @@ public sealed record Article([property: StructureSchemaKey] int Id, string Sku, 
 // 行は不変の ID で照合する。業務コードの変更はアプリが明示的に許可する。
 public sealed class CatalogEditor
 {
-    private readonly EditSession<Catalog, CatalogStructureEditing.Fields0> session;
+    private readonly CatalogEditSession session;
     private readonly Dictionary<string, HashSet<int>> owners = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<int> duplicates = [];
     private readonly Dictionary<int, (EditField<string> Sku, EditField<int> Units)> bindings = [];

@@ -17,20 +17,12 @@ internal static class Inventory
     private static string PutAway(int units)
     {
         var bin = StructureSchema.Define<Bin>("bin", b => b.Scalar("Units", x => x.Units));
-        StructureGrid<Rack, Bin> bins = null!;
-        StructureGrid<Rack, int> limits = null!;
-        var rack = StructureSchema.Define<Rack>("rack", b =>
-        {
-            bins = b.Grid("Bins", x => x.Bins, bin);
-            limits = b.GridValues<int[,], int>("Limits", x => x.Limits);
-        });
-        StructureGroup<Depot, Rack> dock = null!;
-        StructureRepeat<Depot, Rack> racks = null!;
-        var depot = StructureSchema.Define<Depot>("depot", b =>
-        {
-            dock = b.Group("Dock", x => x.Dock, rack);
-            racks = b.Repeat("Racks", x => x.Racks, x => x.Code, rack);
-        });
+        var rack = StructureSchema.Define("rack", (StructureBuilder<Rack> b) =>
+            (b.Grid("Bins", x => x.Bins, bin), b.GridValues<int[,], int>("Limits", x => x.Limits)), out var grids);
+        var (bins, limits) = grids;
+        var depot = StructureSchema.Define("depot", (StructureBuilder<Depot> b) =>
+            (b.Group("Dock", x => x.Dock, rack), b.Repeat("Racks", x => x.Racks, x => x.Code, rack)), out var fields);
+        var (dock, racks) = fields;
 
         // Read the dock and rack A through the same coordinate system.
         // 入荷場と棚 A の同じ座標を調べる。
@@ -52,9 +44,8 @@ internal static class Inventory
 
         // Build each route from the network down to the rack. Reuse the original grid on both routes.
         // 拠点網から棚までの経路を先に組み立てる。どちらの経路でも元の配列の宣言を使う。
-        StructureGroup<Network, Depot> local = null!;
-        var network = StructureSchema.Define<Network>("network", b =>
-            local = b.Group("Local", n => n.Local, depot));
+        var network = StructureSchema.Define("network", (StructureBuilder<Network> b) =>
+            b.Group("Local", n => n.Local, depot), out var local);
         var receiving = bins.In(local.GroupOf(dock));
         var storage = bins.In(local.Repeat(racks).ByKey("A"));
         var report = network.Select(Quantity(receiving), Quantity(storage)).Read(new Network(snapshot));
@@ -155,16 +146,15 @@ internal static class Inventory
         // スキャン記録なしと取扱指定なしを区別する。
         var scan = StructureFlags.NullableSet<Care>("scan", out var scanBits);
         var service = StructureFlags.Set<Care>("service", out var serviceBits);
-        StructureRepeat<Shipment, Care> instructions = null!;
-        StructureRepeat<Shipment, Care?> scans = null!;
-        StructureRepeat<Shipment, Care> services = null!;
-        var shipping = StructureSchema.Define<Shipment>("shipment", b =>
+        var shipping = StructureSchema.Define("shipment", (StructureBuilder<Shipment> b) =>
         {
-            instructions = b.Flags("Required", x => x.Required);
+            var instructions = b.Flags("Required", x => x.Required);
             b.Flags("Confirmed", x => x.Confirmed);
-            scans = b.Repeat("Scans", x => x.Scans, scan);
-            services = b.Set("Services", x => x.Services, service);
-        });
+            var scans = b.Repeat("Scans", x => x.Scans, scan);
+            var services = b.Set("Services", x => x.Services, service);
+            return (instructions, scans, services);
+        }, out var fields);
+        var (instructions, scans, services) = fields;
         var required = units > 5 ? Care.Upright | Care.Fragile : Care.Upright;
         var outgoing = new Shipment(required, required, [null, required], [Care.Upright, Care.Upright | Care.Fragile]);
         var pending = outgoing with { Confirmed = null };

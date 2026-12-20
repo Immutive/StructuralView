@@ -8,7 +8,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 PROJECTS = ("src/StructuralView", "src/StructuralView.Editing", "src/StructuralView.Validation",
-            "site/Scenarios", "examples/Workflows",
+            "site/Scenarios", "examples/Workflows", "examples/EditingDomain",
+            "tests/ValidationContracts", "tests/EditingContracts",
             "tests/StructuralView.EngineRegression", "tests/StructuralView.GraphRegression")
 
 
@@ -75,6 +76,10 @@ def integrate(graph, data):
         case = re.fullmatch(r"site/Scenarios/Case(\d+)\.cs", path)
         if case and "example:" + case[1] in nodes:
             origin = "example:" + case[1]
+        elif path.startswith("tests/"):
+            origin = "test:" + path
+            if origin not in nodes:
+                add(origin, "test", path, site | {"Line": 0})
         else:
             origin = add("consumer:" + path, "consumer", path, site | {"Line": 0})
         bindings[origin, target, kind].add(site["Line"])
@@ -90,7 +95,7 @@ def integrate(graph, data):
             graph["issues"].append([key, "掲載例の参照なし。公開契約と外部利用を確認"])
     for item in data.get("features", []):
         key = add("feature:" + item["Id"], "member", item["Signature"], {})
-        bind(key, item["Site"], "call")
+        bind(key, item["Site"], item.get("Kind", "call"))
     for item in data["models"]:
         key = add("model:" + item["Id"], "model", item["Signature"], {})
         bind(key, item["Site"], "model")

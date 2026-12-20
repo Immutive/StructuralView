@@ -40,7 +40,7 @@ dotnet run --project tests/SelectionContracts -c Release -f net10.0
 | 番号 | 達成したいこと | 確認する結果と API の解説 | 回帰テスト |
 |---|---|---|---|
 | 01 | 在庫と配送条件を同じモデルから読み取る | 矩形配列、Flags、相互再帰を生成と Reflection で確認する · [`ByCoordinate`](generated-shapes.ja.md#矩形配列の場合) | [Program](../tests/StructuralView.GeneratorTests/Program.cs) |
-| 02 | 仕入先の型を変えずにロット別の在庫を追う | 型を変更せずに対象メンバーや要素の扱いを宣言する · [`Define`](schema-sources.ja.md#手元の型に合う方法を選ぶ) | [TypeRules](../tests/TypedPricing/TypeRules.cs) |
+| 02 | 仕入先の型を変えずにロット別の在庫を追う | 対象の項目を宣言し、ロットコードで選ぶための一覧を受け取る · [`Define`](schema-sources.ja.md#手元の型に合う方法を選ぶ) | [TypeRules](../tests/TypedPricing/TypeRules.cs) |
 | 03 | 数量に変更がないときは保存を省く | `HasChanges` は差分の有無と一致する · [`HasChanges`](selection.ja.md#結果を取り出す) | [CheckCaching](../tests/SelectionContracts/Program.cs) |
 | 04 | 箱の集計を必要な件数で打ち切る | `VisitValues` と `VisitChanges` は途中で停止できる · [`VisitChanges`](selection.ja.md#変更を一度だけ処理する) | [ArrayVisits](../tests/SelectionContracts/ArrayVisits.cs) |
 | 05 | 同じ基準価格で複数の値引きを監査する | 同じ定義の `Read` 同士で値と失敗を再利用し、別の定義で読んだツリーや比較結果の片側を拒否する · [`CompareTrees`](selection.ja.md#先に読み取った結果と比較する) | [TreeReuse](../tests/ChangeReuse/TreeReuse.cs) |
@@ -50,10 +50,10 @@ dotnet run --project tests/SelectionContracts -c Release -f net10.0
 | 09 | 絞り込み後も明細が元の何番目から移ったかを追う | 元の位置と並べ替え前後の順序を区別する · [`GetCounterpart`](display.ja.md#自作の画面に表示する) | [TreeNavigation](../tests/ChangeReuse/TreeNavigation.cs) |
 | 10 | キーの表記が違っても同じ棚に戻る | 相対パスを組み立てて部分ツリーを探す · [`RelativeTo`](tree.ja.md#一つの要素を起点に値を探す) | [TreeNavigation](../tests/ChangeReuse/TreeNavigation.cs) |
 | 11 | 翻訳した商品表示から元の明細を特定する | 表示用の識別子を変えても比較キーと元の位置をたどれる · [`GetSourcePath`](collection-display.ja.md) | [CollectionDisplay](../tests/DisplayContracts/CollectionDisplay.cs) |
-| 12 | 送料の移動後も以前の列設定を使う | 固定 ID の項目を再取得し、重複は拒否する · [`WithFieldId`](stable-ids.ja.md#保存から復元まで) | [StableIds](../tests/SelectionContracts/StableIds.cs) |
+| 12 | 送料の移動後も以前の列設定を使う | スキーマ ID と固定した項目 ID の組で移動後の列を取得し、重複を拒否する · [`WithFieldId`](stable-ids.ja.md#保存から復元まで) | [StableIds](../tests/SelectionContracts/StableIds.cs) |
 | 13 | 必要な住所にだけ料金を追加する | 宣言型、共有した定義、特定の配置を区別する · [`ExtendShared`](bulk-pricing.ja.md) | [Program](../tests/ExtensionScopes/Program.cs) |
 | 14 | 同じ番号の部品と作業の金額を混同しない | 同じキーでも配置別に変換し、同じ配置の計算項目で変換を共有する · [`ExtendAll`](extensions.ja.md#単一値を一括で追加する) | [BulkPricing](../tests/ExtensionScopes/BulkPricing.cs) |
-| 15 | 選んだ明細だけの金額を計算する | ルートと明細に計算を追加し、対象外の計算は実行しない · [`Extend`](extensions.ja.md#二つの-get-が決めること) | [Program](../tests/TypedPricing/Program.cs) |
+| 15 | 選んだ明細だけの金額を計算する | ルートと明細への追加時に受け取った項目を選び、対象外の計算を省く · [`Extend`](extensions.ja.md#二つの-get-が決めること) | [Program](../tests/TypedPricing/Program.cs) |
 | 16 | 画面で選んだ小計をコードと同じ条件で取得する | 合成後の項目を探索して選び、型付きの指定と結果を照合する · [`GetSelection`](selection.ja.md#項目を画面で選ぶ) | [TypedViews](../tests/TypedPricing/TypedViews.cs) |
 | 17 | 欠けた明細があっても単価を依頼順に並べる | `Select` で選んだ単価をキーで特定し、欠損を含めて指定順に取得する · [`ByKey`](keys.ja.md#取得件数が変わる指定を画面の行に戻す) | [CheckRequestedRows](../tests/SelectionContracts/Program.cs) |
 | 18 | 正確な価格と丸めた表示で検索を使い分ける | 値による絞り込みと表示後の文字列による絞り込みを使い分ける · [`WhereDisplayValue`](display.ja.md#表示文字列で要素を探す) | [PriceRecovery](../tests/TypedPricing/PriceRecovery.cs) |
@@ -71,7 +71,7 @@ dotnet run --project tests/SelectionContracts -c Release -f net10.0
 | 30 | 追加明細の各項目を別々の変更として数えない | 表示位置から元の値、直接の変更と関連する変更をたどる · [`GetSourceNode`](selection.ja.md#変更や表示行から項目の定義を調べる) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
 | 31 | 画面に一部しか出ない変更も集計する | 片側が隠れた場合を含めて左右の表示を照合する · [`GetCounterpart`](display.ja.md#変更を一件ずつ調べる) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
 | 32 | 言語や数値書式を変えても変更判定を保つ | 比較済みの値を複数の言語や数値書式で表示する · [`ForDisplay`](display.ja.md#表示言語と数値書式) | [Program](../tests/DisplayContracts/Program.cs) |
-| 33 | 画面を開く前に翻訳の不足を見つける | 入力を取得する前に不足している翻訳を見つける · [`GetMissingTranslations`](display-defaults.ja.md#不足の検査と表示時の補完) | [DisplayDefaults](../tests/DisplayContracts/DisplayDefaults.cs) |
+| 33 | 画面を開く前に翻訳の不足を見つける | 入力を取得する前に項目名と検証メッセージの翻訳漏れを調べる · [`GetMissingTranslations`](display-defaults.ja.md#不足の検査と表示時の補完) | [DisplayDefaults](../tests/DisplayContracts/DisplayDefaults.cs) |
 | 34 | 単価を取り直さず複数の精度で表示する | 同じ入力の再表示で値を取り直さない · [`ForDisplay`](rendering.ja.md#画面に表示した内容を再利用する) | [DisplayTree](../tests/DisplayContracts/DisplayTree.cs) |
 | 35 | 保存した帳票と画面用の文字列を一致させる | Markdown・HTML・JSON・XML の文字列と書き込み結果を照合する · [`WriteJson`](rendering.ja.md#表示したレポートを-jsonxml-に出力する) | [Program](../tests/RenderContracts/Program.cs) |
 | 36 | 同じ変更を要約版と詳細版で共有する | 出力順や展開の深さを変え、表示済みの内容を再利用する · [`RenderMarkdown`](rendering.ja.md#縦持ちと横持ちの表を見比べる) | [ComparisonLayout](../tests/RenderContracts/ComparisonLayout.cs) |

@@ -120,12 +120,18 @@ internal sealed class FieldDefinition
     public FieldRepetition? Repetition { get; }
 
     /// <summary>指定した UI カルチャで既定の表示名を取得します。</summary>
-    public string GetDisplayName(PresentationContext context)
+    public string GetDisplayName(PresentationContext context, StructureLabels? overrides = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         if (member is not null) return member.GetDisplayName(context);
         var labels = context.UICulture.TwoLetterISOLanguageName == "ja" ? Japanese.Value : English;
-        return Parent is null ? labels.Root : mapKey ? labels.Key : labels.Item;
+        var fallback = Parent is null ? labels.Root : mapKey ? labels.Key : labels.Item;
+        if (overrides is null) return fallback;
+        var name = Parent is null ? nameof(labels.Root) : mapKey ? nameof(labels.Key) : nameof(labels.Item);
+        var text = (Parent is null ? overrides.Root : mapKey ? overrides.Key : overrides.Item)
+            ?? overrides.ResourceResolver?.Invoke("RenderLabels." + name, context.UICulture) ?? fallback;
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        return text;
     }
 
     private static readonly RenderLabelSet English = RenderLabelSet.FromCulture(System.Globalization.CultureInfo.InvariantCulture);
@@ -168,6 +174,7 @@ internal sealed partial class FieldCatalog<TSource>
     {
         Id = template.Id;
         recipe = template.recipe;
+        mapToSource = template.mapToSource;
         structure = template.structure;
         Fields = template.Fields;
         index = template.index;
@@ -208,8 +215,12 @@ internal sealed partial class FieldCatalog<TSource>
     /// <summary>別の入力型からこのカタログの値を取得します。変換は入力の評価時に行います。</summary>
     /// <typeparam name="TInput">変換前の入力ルートの宣言型。</typeparam>
     public FieldCatalog<TInput> MapSource<TInput>(Func<TInput, TSource> map)
-        => Then<TInput>(declaration is null ? new(Id, Fields, Prefixes, Plan.MapSource(map), structure) : MapDeclaration(map),
+    {
+        var mapped = Then<TInput>(declaration is null ? new(Id, Fields, Prefixes, Plan.MapSource(map), structure) : MapDeclaration(map),
             c => c.MapSource(map));
+        mapped.mapToSource = input => ReadSource(map((TInput)input)!);
+        return mapped;
+    }
 
     /// <summary>オブジェクトのルートに別の名前空間の項目を追加したカタログを返します。</summary>
     /// <typeparam name="TView">追加する項目の入力型。</typeparam>

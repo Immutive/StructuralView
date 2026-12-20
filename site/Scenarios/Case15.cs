@@ -13,12 +13,10 @@ public static class Example
     public static string Run(int input)
     {
         var lines = Order.StructureFields.Lines.Source;
-        StructureField<Order, int> delivery = null!;
-        StructureField<Line, int> amount = null!;
         var quote = Order.StructureSchema
-            .Extend(b => delivery = b.Scalar("Delivery", order => order.Express ? 25 : 0))
+            .Extend(b => b.Scalar("Delivery", order => order.Express ? 25 : 0), out var delivery)
             .Extend(lines, "pricing", b =>
-                amount = b.Scalar("Amount", line => checked(line.Quantity * line.UnitPrice)));
+                b.Scalar("Amount", line => checked(line.Quantity * line.UnitPrice)), out var amount);
         var selected = quote.Select(delivery, lines.ByKey(7).Get(amount));
 
         // Evaluating line 8 would overflow. Matching its key is enough.

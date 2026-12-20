@@ -14,6 +14,7 @@ public sealed partial class StructureGrid : DataGridView
         AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
     }
 
+    /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -37,10 +38,10 @@ public sealed partial class StructureGrid : DataGridView
             menu.Items.Add(item);
             return item;
         }
-        var copy = Add("Copy", japanese ? "コピー" : "Copy", "Ctrl+C", () => Transfer(true));
-        var pasteItem = Add("Paste", japanese ? "貼り付け" : "Paste", "Ctrl+V", () => Transfer(false));
+        var copy = Add("Copy", ui.Copy, "Ctrl+C", () => Transfer(true));
+        var pasteItem = Add("Paste", ui.Paste, "Ctrl+V", () => Transfer(false));
         menu.Items.Add(new ToolStripSeparator());
-        Add("SelectAll", japanese ? "すべて選択" : "Select all", "Ctrl+A", SelectAll);
+        Add("SelectAll", ui.SelectAll, "Ctrl+A", SelectAll);
         menu.Opening += (_, _) =>
         {
             copy.Enabled = CopySelection() != null;
@@ -49,6 +50,7 @@ public sealed partial class StructureGrid : DataGridView
         ContextMenuStrip = menu;
     }
 
+    /// <inheritdoc/>
     protected override void OnCellMouseDown(DataGridViewCellMouseEventArgs e)
     {
         if (e.Button == MouseButtons.Right && e.RowIndex >= 0 && e.ColumnIndex >= 0 && !IsCurrentCellInEditMode)
@@ -87,6 +89,7 @@ public sealed partial class StructureGrid : DataGridView
         Focus();
     }
 
+    /// <inheritdoc/>
     protected override void OnCellClick(DataGridViewCellEventArgs e)
     {
         base.OnCellClick(e);
@@ -131,12 +134,14 @@ public sealed partial class StructureGrid : DataGridView
             }
     }
 
+    /// <inheritdoc/>
     protected override void OnCellBeginEdit(DataGridViewCellCancelEventArgs e)
     {
         base.OnCellBeginEdit(e);
         if (!e.Cancel) e.Cancel = !Start(e.RowIndex, e.ColumnIndex);
     }
 
+    /// <inheritdoc/>
     protected override void OnCellEndEdit(DataGridViewCellEventArgs e)
     {
         base.OnCellEndEdit(e);
@@ -146,6 +151,7 @@ public sealed partial class StructureGrid : DataGridView
         if (At(e.RowIndex, e.ColumnIndex) is { } entry) cell.Value = entry.Text;
     }
 
+    /// <inheritdoc/>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (!IsCurrentCellInEditMode && keyData == Keys.Enter && OpenCurrentGroup() != null) return true;
@@ -158,6 +164,7 @@ public sealed partial class StructureGrid : DataGridView
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
+    /// <inheritdoc/>
     protected override void OnEditingControlShowing(DataGridViewEditingControlShowingEventArgs e)
     {
         base.OnEditingControlShowing(e);

@@ -20,6 +20,8 @@
         opened.Children!.Select(i => (i.Member.Address, i.DetailState)));
     var pending = leaves.Where(i => i.Pending).ToArray();
     var problems = view.Problems;
+    bool restricted = view.Issues.Restricted ||
+        (edit.HasInvalidInput && !leaves.Any(i => i.Input?.Binding.Cell.IsInvalid == true));
     var errors = leaves.Where(i => i.Invalid).ToArray();
     var changes = leaves.Count(i => i.Changed) + view.Operations.Count;
     var tabs = view.Tabs;
@@ -32,7 +34,7 @@
 {
     <NavigationLock ConfirmExternalNavigation="true" OnBeforeInternalNavigation="Leave" />
 }
-<section @ref="gridRoot" class="sv-editor" aria-label="@L("Editor", "編集")" aria-busy="@(edit.IsSaving ? "true" : "false")">
+<section @ref="gridRoot" class="sv-editor" aria-label="@Text.Editor" aria-busy="@(edit.IsSaving ? "true" : "false")">
     <div class="sv-actions">
         @if (Options.Tabs)
         {
@@ -44,68 +46,71 @@
             }
         }
         <button type="button" class="sv-review" aria-pressed="@Pressed(review)" @onclick="() => review = !review">
-            @(review ? L("Back to editor", "編集に戻る") : L("Review", "変更確認")) (@changes)
+            @(review ? Text.Back : Text.Review) (@changes)
         </button>
         @if (!review)
         {
             @if (view.Orders.Count > 0)
             {
-                <label><input type="checkbox" class="sv-all-rows" @bind="allRows" @bind:after="ResetRange" /> @L("Include filtered-out rows", "絞り込み対象外も表示")</label>
+                <label><input type="checkbox" class="sv-all-rows" @bind="allRows" @bind:after="ResetRange" /> @Text.IncludeFiltered</label>
             }
-            <label><input type="checkbox" class="sv-only" @bind="onlyChanges" /> @L("Changes and errors only", "変更とエラーのみ")</label>
+            <label><input type="checkbox" class="sv-only" @bind="onlyChanges" /> @Text.ChangesOnly</label>
         }
     </div>
-    <div aria-live="polite" class="sv-summary">@Count(view.Items)</div>
+    <div aria-live="polite" class="sv-summary">@Count(view.Items, restricted || view.Issues.Global.Any(p => !p.Warning))</div>
     @foreach (var item in errors)
     {
-        <button type="button" class="sv-error" @onclick="() => Reveal(item, view)">@item.Path · @(item.Error ?? L("Invalid input", "入力エラー"))</button>
+        @if (item.Input?.Access.Focusable ?? item.Access.Focusable)
+        {
+            <button type="button" class="sv-error" @onclick="() => Reveal(item, view)">@item.Path · @Describe(item)</button>
+        }
+        else
+        {
+            <p role="alert">@item.Path · @Describe(item)</p>
+        }
+    }
+    @if (restricted)
+    {
+        <p role="alert">@Text.Restricted</p>
     }
     @foreach (var problem in problems)
     {
-        @if (problem.Target.Length == 0)
-        {
-            <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.GetMessage(Language))</p>
-        }
-        else if (!leaves.Any(i => i.Member.Address == problem.Target))
-        {
-            <p role="alert">@L("A restricted or unavailable field needs attention.", "現在表示できない項目に確認が必要です。")</p>
-        }
-        else if (problem.Warning)
+        @if (problem.Target.Length == 0 || (problem.Warning && view.Issues.CanShow(problem)))
         {
             <p role="alert">@(ProblemText?.Invoke(problem) ?? problem.GetMessage(Language))</p>
         }
     }
     @if (edit.ExternalUpdate != null)
     {
-        <p role="alert">@L("The source changed. Resolve the conflict before saving.", "元データが更新されました。保存前に競合を解決してください。")</p>
+        <p role="alert">@Text.Conflict</p>
     }
     @if (edit.AsyncState is EditCheckState.Required or EditCheckState.Pending or EditCheckState.Failed)
     {
         <p aria-live="polite">@(edit.AsyncState switch
         {
-            EditCheckState.Pending => L("Checking…", "検証中…"),
-            EditCheckState.Failed => L("Check failed. Retry before saving.", "検証できませんでした。保存前に再試行してください。"),
-            _ => L("Check before saving.", "保存前に検証してください。")
+            EditCheckState.Pending => Text.Checking,
+            EditCheckState.Failed => Text.CheckFailed,
+            _ => Text.CheckRequired
         })</p>
     }
     @if (view.Locked && !edit.IsSaving)
     {
-        <p role="alert">@L("Some edits are locked. Restore access or reset before saving.", "編集制限を解除するか変更を取り消してください。")</p>
+        <p role="alert">@Text.Locked</p>
     }
     @if (review)
     {
         bool exportable = CanReport(view, pending);
         <button type="button" class="sv-report" disabled="@(!exportable)" @onclick="DownloadReport">
-            @L("Download draft report (HTML)", "変更レポートをダウンロード（確定前・HTML）")
+            @Text.Download
         </button>
         <div class="sv-scroll" @oncopy:preventDefault="@(!exportable)">
             <table class="sv-diff">
-                <thead><tr><th>@L("Field", "項目")</th><th>@L("Before", "変更前")</th><th>@L("After", "変更後")</th></tr></thead>
+                <thead><tr><th>@Text.Field</th><th>@Text.Before</th><th>@Text.After</th></tr></thead>
                 <tbody>
                 @foreach (var item in pending)
                 {
                     <tr><th scope="row"><button type="button" @onclick="() => Reveal(item, view)">@item.Path</button></th>
-                        <td>@item.Before</td><td>@(item.Invalid ? L("Invalid input", "入力エラー") : item.After)</td></tr>
+                        <td>@item.Before</td><td>@(item.Invalid ? Describe(item) : item.After)</td></tr>
                 }
                 @foreach (var operation in view.Operations)
                 {
@@ -147,49 +152,49 @@
                     @if (page.Last > 0)
                     {
                         <div class="sv-actions sv-pages">
-                            <button type="button" class="sv-prev" disabled="@(page.Index == 0)" @onclick="() => Move(page, page.Index - 1)">@L("Previous", "前へ")</button>
-                            <label>@L("Page", "ページ")
+                            <button type="button" class="sv-prev" disabled="@(page.Index == 0)" @onclick="() => Move(page, page.Index - 1)">@Text.Previous</button>
+                            <label>@Text.Page
                                 <input type="number" min="1" max="@(page.Last + 1)" @bind:get="(page.Index + 1)" @bind:set="(int n) => Move(page, Math.Max(1, n) - 1)" />
                                 / @(page.Last + 1)
                             </label>
-                            <button type="button" class="sv-next" disabled="@(page.Index == page.Last)" @onclick="() => Move(page, page.Index + 1)">@L("Next", "次へ")</button>
+                            <button type="button" class="sv-next" disabled="@(page.Index == page.Last)" @onclick="() => Move(page, page.Index + 1)">@Text.Next</button>
                         </div>
                     }
                     var range = Selection(panel.Key.TableAddress, panel.Key.Panel);
                     @if (targets.Length > 0)
                     {
                         <details class="sv-range">
-                            <summary>@L("Copy or paste a range", "範囲のコピーと貼り付け")</summary>
+                            <summary>@Text.CopyRange</summary>
                             <div class="sv-actions">
-                                <label>@L("First row", "開始行") <input type="number" min="1" max="@lines.Length" @bind="range.FromRow" /></label>
-                                <label>@L("Last row", "終了行") <input type="number" min="1" max="@lines.Length" @bind="range.ToRow" /></label>
-                                <label>@L("From", "開始列")
+                                <label>@Text.FirstRow <input type="number" min="1" max="@lines.Length" @bind="range.FromRow" /></label>
+                                <label>@Text.LastRow <input type="number" min="1" max="@lines.Length" @bind="range.ToRow" /></label>
+                                <label>@Text.From
                                     <select @bind="range.FromColumn">
                                     @for (int n = 0; n < targets.Length; n++) { <option value="@(n+1)">@targets[n].Label</option> }
                                     </select>
                                 </label>
-                                <label>@L("To", "終了列")
+                                <label>@Text.To
                                     <select @bind="range.ToColumn">
                                     @for (int n = 0; n < targets.Length; n++) { <option value="@(n+1)">@targets[n].Label</option> }
                                     </select>
                                 </label>
-                                <button type="button" class="sv-copy" @onclick="() => Transfer(range, lines, targets, true)">@L("Copy", "コピー")</button>
-                                <button type="button" class="sv-paste" @onclick="() => Transfer(range, lines, targets, false)">@L("Paste", "貼り付け")</button>
+                                <button type="button" class="sv-copy" @onclick="() => Transfer(range, lines, targets, true)">@Text.Copy</button>
+                                <button type="button" class="sv-paste" @onclick="() => Transfer(range, lines, targets, false)">@Text.Paste</button>
                             </div>
                         </details>
                     }
                     var token = grid.Register(lines.Length, columns.Length,
                         (r, c) => lines[r].FirstOrDefault(i => i.Member.Id == columns[c].Member.Id)?.Input?.Binding.Cell,
                         (selected, text) => { PasteCells(selected, text); StateHasChanged(); });
-                    <div class="sv-sheet" data-sv-grid="@token" data-copied="@L("Copied", "コピーしました")"
-                         data-denied="@L("Check the range and permissions", "範囲と権限を確認してください")">
+                    <div class="sv-sheet" data-sv-grid="@token" data-copied="@Text.Copied"
+                         data-denied="@Text.RangeDenied">
                         <div class="sv-grid-help">
-                            @L("Drag cells or use Shift + arrows · Ctrl+C / Ctrl+V", "ドラッグまたは Shift＋矢印で範囲選択 · Ctrl+C / Ctrl+V")
+                            @Text.RangeHelp
                             <span aria-live="polite" class="sv-selection"></span>
                         </div>
                         <div class="sv-scroll">
                         <table class="sv-table">
-                            <thead><tr><th scope="col">@L("Row", "行")</th>
+                            <thead><tr><th scope="col">@Text.Row</th>
                             @foreach (var column in columns) { <th scope="col">@column.Label</th> }
                             </tr></thead>
                             <tbody>
@@ -233,8 +238,8 @@
     {
         <fieldset class="sv-group-detail" @key="opened.Member.Address">
             <legend>@opened.Path @Count(children)</legend>
-            <span class="sv-since-open">@L("Changed since opening", "詳細を開いてからの変更") @sinceOpen</span>
-            <button type="button" class="sv-close-group" @ref="closeButton" @onclick="() => Close(opened, view)">@L("Close", "閉じる")</button>
+            <span class="sv-since-open">@Text.ChangedSinceOpen @sinceOpen</span>
+            <button type="button" class="sv-close-group" @ref="closeButton" @onclick="() => Close(opened, view)">@Text.Close</button>
             @foreach (var sectionItems in children.GroupBy(i => i.Style.Group ?? ""))
             {
                 @if (sectionItems.Key.Length == 0) { @DetailFields(sectionItems) }
@@ -249,12 +254,12 @@
         </fieldset>
     }
     <div class="sv-actions">
-        <button type="button" class="sv-reset" disabled="@(!dirty || edit.IsSaving)" @onclick="Reset">@L("Reset all", "すべて元に戻す")</button>
+        <button type="button" class="sv-reset" disabled="@(!dirty || edit.IsSaving)" @onclick="Reset">@Text.Reset</button>
         <button type="button" class="sv-save" disabled="@(!edit.HasChanges || edit.HasInvalidInput || edit.IsSaving ||
                 ExternalUpdate || edit.ExternalUpdate != null ||
                 edit.AsyncState is not (EditCheckState.Disabled or EditCheckState.Completed) || view.Locked || errors.Length != 0 || problems.Any(p => !p.Warning) || OnCommit == null)"
                 @onclick="() => Save(warnings)">
-            @(warnings ? L("Accept warnings and save", "警告を確認して保存") : L("Save", "保存"))
+            @(warnings ? Text.ConfirmWarnings : Text.Save)
         </button>
         <span role="status">@notice</span>
     </div>
@@ -268,6 +273,10 @@
     [Parameter] public EditorLayout<T>? Layout { get; set; }
     [Parameter] public CultureInfo Language { get; set; } = CultureInfo.CurrentUICulture;
     [Parameter] public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
+
+    /// <summary>Editor captions and resource overrides. Resolve EditorLabels.* keys in Language.</summary>
+    [Parameter] public StructureLabels? Labels { get; set; }
+
     [Parameter] public Func<EditProblem, string>? ProblemText { get; set; }
     [Parameter] public Func<Exception, bool>? ExpectedError { get; set; }
     [Parameter] public bool WarnOnLeave { get; set; } = true;
@@ -290,7 +299,8 @@
         notice = null;
     }
     private readonly Dictionary<string, ElementReference> elements = new();
-    private string L(string en, string ja) => Language.TwoLetterISOLanguageName == "ja" ? ja : en;
+    private Immutive.StructuralView.Inputs.EditorText Text => new(Language, Labels);
+    private string FocusId(Item item) => item.Input?.Id ?? prefix + "output-" + item.Member.Address.Replace('/', '-');
     private static string Pressed(bool value) => value ? "true" : "false";
     private readonly Immutive.StructuralView.Inputs.DetailBaseline baseline = new();
     private string? openAddress;
@@ -319,12 +329,15 @@
     private RenderFragment DetailFields(IEnumerable<Item> children) => @<div class="sv-fields" style="--sv-columns:@Math.Clamp(Options.Columns, 1, 8)">
         @foreach (var child in children) { @Control(child) }
     </div>;
-    private string Count(IEnumerable<Item> items)
+    private string Describe(Item item) => item.Error == null ? Text.InvalidInput :
+        item.Input?.Binding.Cell.IsInvalid == true ? Text.InvalidInput + " · " + item.Error : item.Error;
+
+    private string Count(IEnumerable<Item> items, bool unlisted = false)
     {
         if (Options.GroupColumns.Count > 0) items = Leaves(items);
         int changed = items.Count(i => i.Changed), invalid = items.Count(i => i.Invalid);
-        return changed + invalid == 0 ? "" :
-            L($"{changed} changed · {invalid} {(invalid == 1 ? "error" : "errors")}", $"変更 {changed} 件・エラー {invalid} 件");
+        return changed + invalid == 0 || (unlisted && invalid == 0) ? "" :
+            string.Format(Language, invalid == 1 ? Text.CountOne : Text.CountMany, changed, invalid);
     }
     private TablePages pages = new();
     private TablePages.Page Page(Projection<T, TFields> view, string address, string panel, string? current, ref Item[][] lines)
@@ -334,8 +347,8 @@
             lines = lines.Where(line => window.Keys.Contains(line[0].RowKey!)).ToArray();
             return window.Page;
         }
-        int reveal = target == null ? -1 : Array.FindIndex(lines, line => line.Any(i => i.Input?.Id == target ||
-            (i.Children != null && (GroupId(i) == target || i.Children.Any(c => c.Input?.Id == target)))));
+        int reveal = target == null ? -1 : Array.FindIndex(lines, line => line.Any(i => FocusId(i) == target ||
+            (i.Children != null && (GroupId(i) == target || i.Children.Any(c => FocusId(c) == target)))));
         var page = pages.Get(address, panel, Options.Tabs ? current ?? "" : "", onlyChanges, Options.PageSize, lines.Length, reveal);
         if (page.Last > 0) lines = lines.Skip(page.Start).Take(page.Size).ToArray();
         return page;
@@ -350,7 +363,7 @@
     private Projection<T, TFields> Project()
     {
         Projection<T, TFields> Build(string? selected) =>
-            new(edit, Options, prefix, Language, Culture, elements, ProblemText, selected, pages, onlyChanges, allRows);
+            new(edit, Options, prefix, Text, Culture, elements, ProblemText, selected, pages, onlyChanges, allRows);
         var view = Build(tab);
         return tab != null && !view.Tabs.Contains(tab) ? Build(null) : view;
     }
@@ -365,7 +378,7 @@
             {
                 if (owned != null && (owned.HasChanges || owned.HasInvalidInput || owned.IsSaving))
                 {
-                    notice = L("External update. Reset to reload.", "外部更新があります。取消後に再読み込みします。");
+                    notice = Text.ExternalUpdate;
                 }
                 else
                 {
@@ -409,7 +422,7 @@
     }
     private async Task Leave(LocationChangingContext context)
     {
-        if (!await JS.InvokeAsync<bool>("confirm", L("Discard unsaved edits?", "未保存の変更を破棄しますか？")))
+        if (!await JS.InvokeAsync<bool>("confirm", Text.Discard))
             context.PreventNavigation();
     }
     private void Reveal(Item item, Projection<T, TFields> view)
@@ -422,7 +435,7 @@
         ranges.Clear();
         pages.Reveal = item;
         openAddress = item.ParentAddress;
-        target = item.Input?.Id;
+        target = FocusId(item);
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -453,7 +466,7 @@
         try
         {
             var ok = confirmed ? await edit.CommitConfirmedAsync(OnCommit.Invoke) : await edit.CommitAsync(OnCommit.Invoke);
-            notice = ok ? L("Saved", "保存しました") : L("Save rejected", "保存されませんでした");
+            notice = ok ? Text.Saved : Text.Rejected;
             if (ok)
             {
                 if (Session == null && ReferenceEquals(edit.Original, Value)) source = Value;
@@ -462,7 +475,7 @@
         }
         catch (Exception e) when (e is ArgumentException or OperationCanceledException || ExpectedError?.Invoke(e) == true)
         {
-            notice = L("Not saved. Check the values and retry.", "保存できませんでした。入力内容を確認してください。");
+            notice = Text.SaveFailed;
         }
     }
 
@@ -470,11 +483,11 @@
         class="sv-control @(item.Changed ? Options.ChangedClass : null)" data-field="@item.Member.Id"
         @oncopy:preventDefault="@(item.Input?.Access.CanCopy == false)"
         @oncut:preventDefault="@(item.Input?.Access.CanCopy == false)"
-        title="@(item.Changed && item.Input?.Access.CanCopy == true ? L("Before: ", "変更前 ") + item.Before : null)">
+        title="@(item.Changed && item.Input?.Access.CanCopy == true ? Text.BeforePrefix + item.Before : null)">
         @if (item.Input is { } input)
         {
             <label for="@input.Id">
-                @item.Label @if (item.Changed) { <strong>@Options.ChangedMark @L("Changed", "変更")</strong> }
+                @item.Label @if (item.Changed) { <strong>@Options.ChangedMark @Text.Changed</strong> }
             </label>
             @if (item.Style.Template != null && input.Access.CanEdit)
             {
@@ -506,7 +519,7 @@
                     }
                     @if ((bits & ~options.Aggregate(0UL, (b, o) => b | o.Bit)) != 0)
                     {
-                        <small>@L("Unknown bits retained", "未知のビットを保持")</small>
+                        <small>@Text.UnknownBits</small>
                     }
                 </div>
             }
@@ -534,15 +547,15 @@
             {
                 @if (item.Unset && item.Kind == typeof(string))
                 {
-                    <button type="button" class="sv-empty" @onclick="() => input.Input(string.Empty)">@L("Empty string", "空文字列")</button>
+                    <button type="button" class="sv-empty" @onclick="() => input.Input(string.Empty)">@Text.EmptyString</button>
                 }
                 <button type="button" class="sv-null" disabled="@item.Unset" @onclick="() => item.Clear!()">
-                    @(item.Unset ? L("Unset", "未設定") : L("Set null", "未設定にする"))
+                    @(item.Unset ? Text.Unset : Text.SetNull)
                 </button>
             }
             @if (item.Pending && input.Access.CanEdit)
             {
-                var restore = L($"Restore saved value for {item.Label}", $"{item.Label} を保存値に戻す");
+                var restore = string.Format(Language, Text.RestoreField, item.Label);
                 <button type="button" class="sv-undo" title="@restore" aria-label="@restore" @onclick="() => item.Undo!()">
                     <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 4v6h6M4 10a8 8 0 1 1 1 8"/>
@@ -551,8 +564,12 @@
             }
             @if (item.Changed)
             {
-                <details><summary>@L("Original", "変更前")</summary><span>@item.Before</span></details>
+                <details><summary>@Text.Original</summary><span>@item.Before</span></details>
             }
+        }
+        else if (item.Invalid && item.Access.Focusable)
+        {
+            <output aria-label="@item.Label" aria-invalid="true" tabindex="-1" id="@FocusId(item)" @ref="elements[FocusId(item)]">@item.Display</output>
         }
         else { <output aria-label="@item.Label">@item.Display</output> }
     </div>;

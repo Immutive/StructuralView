@@ -31,15 +31,14 @@ internal static class StockExample
             b.Scalar("Price", x => x.Price);
             b.Scalar("Quantity", x => x.Quantity);
         });
-        StructureRepeat<Stock, decimal> prices = null!;
-        StructureRepeat<Stock, Product> products = null!;
-        StructureRepeat<Stock, string> codes = null!;
-        var manual = StructureSchema.Define<Stock>("stock", b =>
+        var manual = StructureSchema.Define("stock", (StructureBuilder<Stock> b) =>
         {
-            prices = b.DictionaryValues<Dictionary<string, decimal>, string, decimal>("Prices", x => x.Prices);
-            products = b.Dictionary<Dictionary<string, Product>, string, Product>("Products", x => x.Products, product);
-            codes = b.SetValues<HashSet<string>, string>("Codes", x => x.Codes);
-        });
+            var prices = b.DictionaryValues<Dictionary<string, decimal>, string, decimal>("Prices", x => x.Prices);
+            var products = b.Dictionary<Dictionary<string, Product>, string, Product>("Products", x => x.Products, product);
+            var codes = b.SetValues<HashSet<string>, string>("Codes", x => x.Codes);
+            return (prices, products, codes);
+        }, out var fields);
+        var (prices, products, codes) = fields;
 
         // Matching IDs and key policies let either schema restore the other’s selection.
         // 生成した定義から手書きの定義へ、逆方向にも同じ選択を引き継げる。

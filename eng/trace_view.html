@@ -105,7 +105,7 @@ function body(id){
  return n.text?'<p>'+esc(n.text)+'</p>':'';
 }
 function evidence(e){
- const type={call:'メンバー',type:'型',constant:'定数',callback:'実装',attribute:'属性',model:'モデル',test:'テスト'};
+ const type={call:'メンバー',type:'型',property:'プロパティ',constant:'定数',callback:'実装',attribute:'属性',model:'モデル',test:'テスト'};
  return 'Roslyn · '+type[e.relation]+' · 利用元 L'+e.lines.join(', ');
 }
 function detail(id){

@@ -27,6 +27,7 @@
       <_DocsRevision Condition="'$(_DocsRevision)' == ''">$(SourceRevisionId)</_DocsRevision>
       <_DocsRevision Condition="'$(_DocsRevision)' == ''">main</_DocsRevision>
       <_Readme>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/README.md'))</_Readme>
+      <_Readme Condition="'$(PackageReadmeVersion)' != ''">$(_Readme.Replace('# Immutive.StructuralView $(PackageReadmeVersion)', '# Immutive.StructuralView $(Version)'))</_Readme>
       <_Readme>$(_Readme.Replace('/blob/main/', '/blob/$(_DocsRevision)/').Replace('/tree/main/', '/tree/$(_DocsRevision)/'))</_Readme>
     </PropertyGroup>
     <WriteLinesToFile File="$(IntermediateOutputPath)README.md" Lines="$([MSBuild]::Escape($(_Readme)))" Overwrite="true" />

@@ -62,7 +62,8 @@ def cases(lines):
 def references(design, use_cases):
     # Compare by goal name, example number, API name and path. Line numbers drift.
     links = set()
-    for _, code, _, concept, _, names in values(design):
+    for _, code, _, concept, rule, names in values(design):
+        links.update(("価値の検証", code, path) for path in TEST.findall(rule))
         links.add(("提供価値", code, concept))
         links.update(("基本概念", concept, name) for name in names)
     if GOALS in design:
@@ -119,14 +120,6 @@ def build(root, revision, dirty=False):
         raise ValueError(f"{DESIGN} の採用目的がありません")
 
     by_name = {n["title"]: k for k, n in nodes.items()}
-    for i, code, title, concept, rule, names in values(design):
-        value = node("value:" + code, "value", title, DESIGN, i)
-        topic = node("concept:" + concept, "concept", concept, DESIGN, i, text=rule)
-        edge(value, topic, "基本概念")
-        for name in names:
-            if name not in by_name:
-                raise ValueError(f"{DESIGN}:{i} 未登録の採用目的 {name}")
-            edge(topic, by_name[name], "採用目的")
 
     def test_node(path):
         key = "test:" + path
@@ -135,6 +128,17 @@ def build(root, revision, dirty=False):
             if not (root / path).is_file():
                 issues.append([key, "検証先がありません。移動先と代替テストを確認"])
         return key
+
+    for i, code, title, concept, rule, names in values(design):
+        value = node("value:" + code, "value", title, DESIGN, i)
+        topic = node("concept:" + concept, "concept", concept, DESIGN, i, text=plain(rule))
+        for path in TEST.findall(rule):
+            edge(topic, test_node(path), "価値の検証")
+        edge(value, topic, "基本概念")
+        for name in names:
+            if name not in by_name:
+                raise ValueError(f"{DESIGN}:{i} 未登録の採用目的 {name}")
+            edge(topic, by_name[name], "採用目的")
 
     heading = ""
     for i, line in enumerate(design, 1):

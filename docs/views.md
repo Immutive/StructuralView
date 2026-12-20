@@ -99,15 +99,16 @@ var reflectedSelection = WithTax(reflected, lines, lines.Element.GetField<decima
 
 Both schemas have type `StructureSchema<Order>`. `items.Source` exposes the definition behind the generated property through the common API. Pass generated fields to the generated schema and reflected fields to the schema that produced them. To transfer a selection between independently built schemas, use matching IDs and compatible definitions, then verify the transfer by [saving and restoring the selection](display.md#reuse-a-selection-later).
 
+**Development build.** Return the field from the callback and receive it in `out var tax`. Return a tuple for several fields. Use the same pattern for root fields and [manual definitions](../site/Scenarios/Case02.cs). With `Define`, type the lambda parameter as `(StructureBuilder<Stock> b)` so the compiler can infer the type of `out var lots`. Omit `out` if you only need the schema.
+
 ```csharp
 static StructureSchema<Order> WithTax(StructureSchema<Order> source, StructureRepeat<Order, Line> lines,
     StructureField<Line, decimal> unitPrice)
 {
     var row = lines.ByKey(7);
     var price = row.Get(unitPrice);
-    StructureField<Line, decimal> tax = null!;
     var extended = source.Extend(lines, "tax", b =>
-        tax = b.Scalar("Tax", line => line.Subtotal * 0.10m));
+        b.Scalar("Tax", line => line.Subtotal * 0.10m), out var tax);
 
     if (source.GetDescendants().Any(field => field.MemberId == "Tax") ||
         !extended.GetDescendants().Any(field => field.MemberId == "Tax"))

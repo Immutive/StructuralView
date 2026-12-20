@@ -15,9 +15,8 @@ public static class Example
         // 既存の型から数量だけを登録する。TypeRules.cs では Reflection も検査する。
         var lot = StructureSchema.Define<Lot>("lot", b =>
             b.Scalar(nameof(Lot.Units), x => x.Units));
-        StructureRepeat<Stock, Lot> lots = null!;
-        var stock = StructureSchema.Define<Stock>("stock", b =>
-            lots = b.Repeat(nameof(Stock.Lots), x => x.Lots, x => x.Code, lot));
+        var stock = StructureSchema.Define("stock", (StructureBuilder<Stock> b) =>
+            b.Repeat(nameof(Stock.Lots), x => x.Lots, x => x.Code, lot), out var lots);
         var units = lot.GetField<int>(nameof(Lot.Units));
         var selected = stock.Select(lots.ByKey("B").Get(units));
 

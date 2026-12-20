@@ -4,7 +4,7 @@
 
 [English](README.md) ・ [公式サイト](https://immutive.github.io/StructuralView/ja/) ・ [利用ガイド](https://immutive.github.io/StructuralView/ja/docs/) ・ [Playground](https://immutive.github.io/StructuralView/ja/playground/)
 
-StructuralView は、不変の C# モデルの構造を一度定義し、値の読み取り、表やツリーへの変換、比較、編集、検証に共通のスキーマを使うライブラリです。公開版では、同じ定義から差分と多言語レポートを作れます。[開発版で下書きを編集・検証する](https://immutive.github.io/StructuralView/ja/docs/editing/)ときも、同じキーで対象を選び、元の値を変えずに保存前の差分を確認できます。
+StructuralView は、不変の C# モデルの構造を一度定義し、値の読み取り、表やツリーへの変換、比較、編集、検証に共通のスキーマを使うライブラリです。公開版では、同じ定義から差分と多言語レポートを作れます。開発版では、[構築済みのモデルを検証](https://immutive.github.io/StructuralView/ja/docs/editing/#構築済みのモデルを検証する)したり、同じキーで対象を選んで[下書きを編集・比較](https://immutive.github.io/StructuralView/ja/docs/editing/)したりできます。元の値はそのまま残ります。
 
 [日英のレポートと差分を作る](https://immutive.github.io/StructuralView/ja/docs/quick-start/) ・ [図で見方を変える](https://immutive.github.io/StructuralView/ja/docs/concepts/) ・ [C# でスキーマを定義する](https://immutive.github.io/StructuralView/ja/docs/first-schema/) ・ [キーと位置で比べる](https://immutive.github.io/StructuralView/ja/playground/?case=48&value=50) ・ [導入を検討する](https://immutive.github.io/StructuralView/ja/docs/adoption/)
 

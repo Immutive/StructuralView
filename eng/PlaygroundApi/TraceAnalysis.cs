@@ -53,7 +53,8 @@ internal static class TraceAnalysis
             var compilation = Load(path);
             var core = compilation.AssemblyName == Library;
             var consumer = compilation.AssemblyName is "Scenarios" or "Workflows";
-            if (!core && !consumer) checkedFriends.Add(compilation.Assembly.Name);
+            var contracts = compilation.AssemblyName is "EditingDomain" or "ValidationContracts" or "EditingContracts";
+            if (!core && !consumer && !contracts) checkedFriends.Add(compilation.Assembly.Name);
             if (core)
             {
                 foreach (var a in compilation.Assembly.GetAttributes())
@@ -65,6 +66,30 @@ internal static class TraceAnalysis
             foreach (var tree in compilation.SyntaxTrees)
             {
                 var model = compilation.GetSemanticModel(tree);
+                // Test and editor call sites help navigation but never count as published Playground coverage.
+                // 契約テストと編集モデルの利用は、掲載例の網羅性には含めない。
+                if (contracts)
+                {
+                    if (tree.FilePath.StartsWith("examples/", StringComparison.Ordinal) ||
+                        tree.FilePath.StartsWith("tests/", StringComparison.Ordinal))
+                    {
+                        foreach (var node in tree.GetRoot().DescendantNodes())
+                        {
+                            if (node is not (InvocationExpressionSyntax or SimpleNameSyntax)) continue;
+                            var symbol = model.GetSymbolInfo(node).Symbol;
+                            if (symbol is IMethodSymbol method && node is InvocationExpressionSyntax)
+                                symbol = method.ReducedFrom ?? method;
+                            else if (symbol is not IPropertySymbol) continue;
+                            var target = symbol.OriginalDefinition;
+                            var owner = target.ContainingAssembly?.Name;
+                            if ((owner is "Immutive.StructuralView.Validation" or "Immutive.StructuralView.Editing") &&
+                                target.GetDocumentationCommentId() is string id)
+                                features.Add(new { Id = owner + ":" + id, Signature = target.ToDisplayString(),
+                                    Site = At(node), Kind = node is InvocationExpressionSyntax ? "call" : "property" });
+                        }
+                    }
+                    continue;
+                }
                 if (assembly != null)
                 {
                     if (tree.FilePath.StartsWith("site/Scenarios/Case", StringComparison.Ordinal) ||

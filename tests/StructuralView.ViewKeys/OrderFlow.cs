@@ -15,13 +15,18 @@ internal static class OrderExample
         var after = new Cart(1500, [new(8, 40, [9, 7]), new(7, 50, [1, 4])], [11, 15, 5]);
         var byId = source.WithKey(lines, lines.Element.GetField<int>("Id"), policyId: "line-id");
         var keyed = byId.GetRepeat(lines);
-        var schema = byId.Extend(keyed, "pricing", b => b.Scalar("Tax", line => line.UnitPrice / 10));
+        var schema = byId.Extend(keyed, "pricing", b => b.Scalar("Tax", line => line.UnitPrice / 10), out var tax);
+        var reference = schema.GetDescendants().Single(f => f.MemberId == "Tax").Reference;
+        if (reference.SchemaId != "pricing" || !schema.TryGetField(reference, out var item)
+            || item.MemberId != "Tax" || byId.TryGetField(reference, out _))
+            throw new InvalidOperationException($"Cannot find the added tax column: {reference}");
         if (saved is null)
         {
             var fields = Cart.StructureFields;
             var extended = schema.GetRepeat(lines);
             var line = extended.ByKey(7);
-            var tax = extended.Element.GetField<int>("Tax");
+            if (tax.Id != extended.Element.GetField<int>("Tax").Id)
+                throw new InvalidOperationException("The returned field and the tax lookup must agree.");
             var fees = line.Repeat(fields.Lines.Fees);
             var secondFee = fees.ByIndex(1).Get(fees.Element.GetField<int>());
             var chosen = schema.Select(fields.Shipping, fields.Discounts.ByIndex(1),

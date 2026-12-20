@@ -14,8 +14,17 @@ internal static class RectangularArray
     internal static CatalogShape Describe(Type type, Func<CatalogShape> item) =>
         new(type, CatalogKind.Object, [
             new(Shape, static () => new(typeof(ResultArray<Axis>), CatalogKind.Scalar)),
-            new(Cells, () => new(type, CatalogKind.Map, KeyType: typeof(ResultArray<int>), Element: item))
+            new(Cells, () => new(type, CatalogKind.Map, KeyType: typeof(ResultArray<int>), Element: item,
+                Rows: ReadCells), Read: static input => input)
         ]);
+
+    private static IEnumerable<(PathSegment, object?)> ReadCells(object input)
+    {
+        var array = (Array)input;
+        var coordinates = new Coordinates(array);
+        int index = 0;
+        foreach (var cell in array) yield return (coordinates.KeyAt(index++), cell);
+    }
 
     internal static StructureNode InspectStructure<T>(Type type, Array array, PathSegment segment, ScalarBinding<T>? scalar,
         Func<object?, PathSegment, StructureNode> inspect)

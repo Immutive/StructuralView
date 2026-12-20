@@ -188,7 +188,9 @@ class Page:
 <section class="wrap hero">
 <div class="promise">
 <h1 lang="en">Define once. <span>View anywhere.</span></h1>
-<p><strong>{promise}</strong>{intro} <a href="{self.local}playground/?edit=draft">{tr("Edit and validate an immutable draft (preview)", "元の値を保って編集・検証する（開発版）")}{icon("arrow")}</a></p>
+<p><strong>{promise}</strong>{intro}
+{tr("Development preview", "開発版")} · <a href="{self.local}docs/editing/#{tr("validate-an-existing-model", "構築済みのモデルを検証する")}">{tr("Validate a model", "モデルを検証する")}</a> ·
+<a href="{self.local}playground/?edit=draft">{tr("Edit a draft", "下書きを編集する")}{icon("arrow")}</a></p>
 <div class="actions">
 <a class="btn primary" href="{self.local}docs/quick-start/">{icon("code")}{tr("Run this example", "この例を動かす")}</a>
 <a class="btn" href="{self.local}playground/">{icon("play")}{tr("Compare in Playground", "注文を比較する")}</a>

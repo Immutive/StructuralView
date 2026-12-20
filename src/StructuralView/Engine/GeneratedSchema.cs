@@ -231,7 +231,7 @@ internal sealed class GeneratedSchema<T>
                 bound.Select(m=>new ElementMember<T>(m.Name,m.Scalar(),m.BindMember,m.Getter,m.View)).ToArray(),layout));
             return new GeneratedPlan<T>(InspectNode,GetElementPlan:()=>elementPlan.Value,
                 Catalog:()=>new(typeof(T),CatalogKind.Object,
-                    bound.Select(m=>new CatalogMember(m.Name,m.Catalog,m.FieldId)).ToArray()));
+                    bound.Select(m=>new CatalogMember(m.Name,m.Catalog,m.FieldId,m.Read)).ToArray()));
         });
     }
 }
@@ -311,14 +311,15 @@ internal sealed class TypedGeneratedMember<T,TValue>(PathSegment.Member name,Fun
         var resolved=name;
         return new(resolved,(value,state,segment)=>plan.InspectNode(getter(value),state,segment),
             ()=>plan.Scalar,
-            elements=>new TypedMember<T,TValue>(getter,plan.Scalar!,resolved,elements),getter,plan.DescribeCatalog,fieldId);
+            elements=>new TypedMember<T,TValue>(getter,plan.Scalar!,resolved,elements),getter,plan.DescribeCatalog,fieldId,
+            Read: source => getter((T)source));
     }
 }
 
 internal sealed record BoundGeneratedMember<T>(PathSegment.Member Name,
     Func<T,TraversalState,PathSegment,StructureNode> InspectNode,
     Func<ScalarMetadata?> Scalar, Func<IReadOnlyList<T>,IVisitMember<T>>? BindMember,Delegate? Getter,
-    Func<CatalogShape> Catalog,string? FieldId, IViewMember<T>? View = null);
+    Func<CatalogShape> Catalog,string? FieldId, IViewMember<T>? View = null, Func<object, object?>? Read = null);
 
 internal sealed record GeneratedPlan<T>(Func<T,TraversalState,PathSegment,StructureNode> InspectNode,
     Func<ScalarBinding<T>?>? GetScalar=null,

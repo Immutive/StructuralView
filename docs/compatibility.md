@@ -2,6 +2,8 @@
 
 [日本語](compatibility.ja.md) · [All guides](README.md)
 
+**Moving to the development version**　Use matching package versions and rebuild both the model and callers. Pass the complete schema to `Validate` and `BeginEdit`. SVGEN006 flags unsupported calls chained directly after [selection](selection.md). Match rows using typed `Paths` instead of diagnostic `Targets`. Timestamp keys now retain their precision in text. The saved selection format is unchanged.
+
 For an existing app, start with [upgrading from v0.3.0](#upgrade-from-v030), [upgrading from v0.2.0](#upgrade-from-v020) and [using saved selections with an older version](#use-a-saved-selection-with-an-older-version).
 
 | Starting point | Source and build | Settings to verify for v0.4.0 |

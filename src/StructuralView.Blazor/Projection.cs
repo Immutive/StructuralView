@@ -37,7 +37,11 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
     private string trail = "";
     private Func<EditAccess> parent = () => new(EditMode.Editable);
     internal IReadOnlyList<EditProblem> Problems { get; }
-    private readonly Dictionary<string, string> errors = new();
+    internal EditorIssues Issues { get; }
+    private readonly EditorText text;
+    private readonly Func<EditProblem, string>? translate;
+    private string? Error(EditMember m) =>
+        EditorIssues.Describe(Issues.AtVisibleField(m.Address), language, translate: translate) ?? layout.Error?.Invoke(m);
     private readonly string? selected;
     private readonly TablePages pages;
     private readonly bool changesOnly, allRows;
@@ -52,10 +56,10 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
     internal List<string> Operations { get; } = [];
     internal bool CanCopyOperations { get; private set; } = true;
     internal bool Locked { get; private set; }
-    internal string General => language.TwoLetterISOLanguageName == "ja" ? "基本" : "General";
+    internal string General => text.General;
 
     internal Projection(EditSession<T, F> session, EditorLayout<T> layout, string prefix,
-        CultureInfo language, CultureInfo culture, Dictionary<string, ElementReference> elements,
+        EditorText text, CultureInfo culture, Dictionary<string, ElementReference> elements,
         Func<EditProblem, string>? translate, string? selected, TablePages pages, bool changesOnly, bool allRows)
     {
         this.selected = selected;
@@ -64,11 +68,12 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         this.changesOnly = changesOnly;
         this.elements = elements;
         Problems = session.Problems;
-        foreach (var problem in Problems)
-            if (!problem.Warning && problem.Target.Length > 0)
-                errors.TryAdd(problem.Target, translate?.Invoke(problem) ?? problem.GetMessage(language));
-        (this.layout, this.session, this.prefix, this.language, this.culture) =
-            (layout, session, prefix, language, culture);
+        Issues = new(Problems);
+        this.text = text;
+        language = text.Language;
+        this.translate = translate;
+        (this.layout, this.session, this.prefix, this.culture) =
+            (layout, session, prefix, culture);
         foreach (var entry in layout.Styles) styles[session.FieldId(entry.Selection)] = entry.Style;
         session.Fields.Visit(this);
     }
@@ -94,7 +99,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         (bool, V) Parse(string value) => converter == null ? Scalar<V>.Parse(value, culture) : converter.Parse(value, culture);
         var cell = field.Bind(Policy, Format, converter != null || Scalar<V>.Supported ? Parse : null);
         if (!cell.Access.CanEdit && field.IsChanged) Locked = true;
-        string? error = errors.GetValueOrDefault(m.Address) ?? layout.Error?.Invoke(m);
+        string? error = Error(m);
         var input = new EditorInput(new(elements, prefix + m.Address.Replace('/', '-'), label, cell, error));
         void Clear() { if (nullable && cell.Access.CanEdit) field.Set(default!); }
         void Undo() { if (cell.Access.CanEdit) field.Revert(); }
@@ -109,7 +114,8 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
 
     public void Display<V>(EditMember m, Func<V> read)
     {
-        if (!parent().Restrict(Access(m)).Visible) return;
+        var access = parent().Restrict(Access(m)).Restrict(new(EditMode.ReadOnly));
+        if (!access.Visible) return;
         var style = Style(m);
         var label = style.Label ?? Name(m);
         string text;
@@ -117,7 +123,7 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
         catch (ArgumentException) { text = "—"; }
         Register(Tab(style));
         Items.Add(new(m, label, Tab(style), Panel(style), table, row, Join(trail, label), style,
-            null, text, null, null, false, false, false, null, null, null, null) { TableAddress = tableAddress, RowKey = rowKey, ParentAddress = detail?.Address });
+            null, text, null, null, false, false, false, null, null, null, Error(m)) { Access = access, TableAddress = tableAddress, RowKey = rowKey, ParentAddress = detail?.Address });
     }
 
     public void Group(EditMember m, IEditFields fields)
@@ -167,12 +173,11 @@ internal sealed class Projection<T, F> : IEditVisitor where T : class where F : 
             if (!access.CanEdit || layout.ShowRow?.Invoke(m, key) == false) Locked = true;
             else
             {
-                bool ja = language.TwoLetterISOLanguageName == "ja";
                 string op = delta.Operation switch
                 {
-                    RowOperation.Added => ja ? "追加" : "Added",
-                    RowOperation.Removed => ja ? "削除" : "Removed",
-                    _ => ja ? "移動" : "Moved"
+                    RowOperation.Added => text.Added,
+                    RowOperation.Removed => text.Removed,
+                    _ => text.Moved
                 };
                 CanCopyOperations &= access.CanCopy;
                 Operations.Add($"{table} [{key}] {op} {delta.Before + 1} → {delta.After + 1}");

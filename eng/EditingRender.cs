@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using EditingDomain;
+using Immutive.StructuralView;
 using Immutive.StructuralView.Blazor;
 using Immutive.StructuralView.Editing;
 using Microsoft.AspNetCore.Components;
@@ -11,6 +12,7 @@ using Microsoft.JSInterop;
 using Editor = Immutive.StructuralView.Blazor.StructureEditor<EditingDomain.Shipment, EditingDomain.ShipmentStructureEditing.Fields0>;
 
 using var services = new ServiceCollection().AddLogging().AddSingleton<IJSRuntime>(new NoJs()).BuildServiceProvider();
+await CheckDiagnostics();
 foreach (int count in args.Contains("--measure") ? new[] { 50, 10000 } : new[] { 50 })
 {
     var original = new Shipment(new(1, 2), [.. Enumerable.Range(1, count).Select(i => new Parcel(i, 5, 1))], 0m, "Box");
@@ -140,6 +142,69 @@ async Task CompareViews(Shipment original)
             Console.WriteLine($"rows={original.Parcels.Length} mode={mode} {times.Order().ElementAt(3):F3} ms {bytes.Order().ElementAt(3)} B");
         });
     }
+}
+
+async Task CheckDiagnostics()
+{
+    var edit = Bill.StructureSchema.BeginEdit(new Bill(1, 1));
+    edit.Fields.Price.Set(11);
+    if (await edit.CommitAsync((_, _) => throw new Exception("Invalid bill reached storage.")))
+        throw new Exception("Accepted an invalid computed value.");
+    var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    async Task<string> RenderBill(EditMode mode = EditMode.Editable)
+    {
+        await using var renderer = new HtmlRenderer(services, services.GetRequiredService<ILoggerFactory>());
+        var parameters = ParameterView.FromDictionary(new Dictionary<string, object?>
+        {
+            ["Session"] = edit, ["WarnOnLeave"] = false,
+            ["ProblemText"] = (Func<EditProblem, string>)(p => mode == EditMode.Hidden
+                ? throw new Exception("Resolved a hidden diagnostic.") : p.Message),
+            ["Language"] = fr, ["Culture"] = System.Globalization.CultureInfo.InvariantCulture,
+            ["Labels"] = new StructureLabels
+            {
+                ResourceResolver = (key, culture) => (key, culture.Name) switch
+                {
+                    ("EditorLabels.Save", "fr-FR") => "Enregistrer",
+                    ("EditorLabels.CountOne", "fr-FR") => "{0} modification, {1} erreur",
+                    ("EditorLabels.Restricted", "fr-FR") => "Non visible",
+                    _ => null
+                }
+            },
+            ["Layout"] = new EditorLayout<Bill>
+            {
+                Access = m => new(m.Id == Bill.StructureFields.Total.Id ? mode : EditMode.Editable)
+            }
+        });
+        var root = await renderer.Dispatcher.InvokeAsync(() =>
+            renderer.RenderComponentAsync<StructureEditor<Bill, BillStructureEditing.Fields0>>(parameters));
+        return await renderer.Dispatcher.InvokeAsync(() => root.ToHtmlString());
+    }
+    var visible = await RenderBill();
+    if (!visible.Contains("TotalExceedsLimit") || !visible.Contains("1 modification, 1 erreur") ||
+        !visible.Contains("Enregistrer") || !visible.Contains("General") ||
+        !visible.Contains("aria-invalid=\"true\" tabindex=\"-1\""))
+        throw new Exception("Computed error, French labels or fallback missing.");
+    var disabled = await RenderBill(EditMode.Disabled);
+    if (!disabled.Contains("TotalExceedsLimit") || disabled.Contains("class=\"sv-error\""))
+        throw new Exception("Disabled field should explain the problem without offering focus.");
+    var hidden = await RenderBill(EditMode.Hidden);
+    if (hidden.Contains("TotalExceedsLimit") || !hidden.Contains("Non visible"))
+        throw new Exception("Restricted diagnostic not redacted.");
+    edit.Fields.Price.Set(2);
+    edit.ValidateWith(f => [f.Price.Problem("Review price", warning: true),
+        f.Price.Problem("Price error one"), f.Price.Problem("Price error two")]);
+    var multiple = await RenderBill();
+    if (!multiple.Contains("Review price") || !multiple.Contains("Price error one") ||
+        !multiple.Contains("Price error two") || multiple.Contains("TotalExceedsLimit"))
+        throw new Exception("Lost or stale diagnostics.");
+    Console.WriteLine("Computed, restricted and simultaneous diagnostics, custom UI language and fallback passed.");
+}
+
+[GenerateStructureSchema("bill"), GenerateStructureEdits]
+public sealed record Bill(int Quantity, int Price)
+{
+    [System.ComponentModel.DataAnnotations.Range(1, 10, ErrorMessage = "TotalExceedsLimit")]
+    public int Total => Quantity * Price;
 }
 
 sealed class NoJs : IJSRuntime

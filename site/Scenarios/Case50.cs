@@ -1,5 +1,5 @@
 // Input: Start time in minutes | 開始時刻（分）
-// Try: Compare 7 and 33 against an end time of 20. | 終了時刻を20分に固定し、開始時刻を7分と33分に変えてください。
+// Try: Try 7 and 33 with an end time of 20. Switch languages to see the same two targets. | 終了20に対して開始7と33を試します。言語を切り替えてもエラーが指す2項目は同じです。
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Diagnostics.CodeAnalysis;
@@ -10,7 +10,7 @@ namespace Scenarios.Case50;
 internal sealed class WindowText;
 
 [StructureDisplayResource(typeof(WindowText))]
-[GenerateStructureSchema("window"), GenerateStructureEdits, GenerateStructureValidation]
+[GenerateStructureSchema("window"), GenerateStructureEdits]
 internal sealed partial class Window
 {
     [Range(1, 99)]
@@ -38,19 +38,18 @@ public static class Example
         var original = new Window(1, 20);
         if (!schema.Validate(original).IsValid) throw new InvalidOperationException();
         WindowEditSession edit = schema.BeginEdit(original);
-        // Importers can explicitly defer validation until the batch is ready.
-        // 一括入力中に検証を保留した場合は、確定前に有効化する。
-        var import = schema.BeginEdit(original, validation: false);
-        import.EnableValidation();
         edit.Fields.Start.Set(input);
         // No invalid Window is created when the user types 33.
         // 33 を入力しても不正な Window を構築しない。
         StructureValidationResult result = edit.Validation!;
         if (result.IsValid) return $"{input} < 20 · OK";
         StructureViolation issue = result.Issues.Single();
-        var ja = CultureInfo.GetCultureInfo("ja-JP");
-        if (edit.Problems.Any(p => p.GetMessage(ja) != issue.GetMessage(ja)))
+        if (!issue.Paths.Select(path => path.LastSegment?.MemberId).SequenceEqual([nameof(Window.Start), nameof(Window.End)]))
             throw new InvalidOperationException();
-        return $"{input} ≥ 20 · {issue.Code} · {string.Join(", ", issue.Targets)}";
+        var language = CultureInfo.CurrentUICulture;
+        var message = issue.GetMessage(language);
+        if (edit.Problems.Count != issue.Targets.Count || edit.Problems.Any(p => p.GetMessage(language) != message))
+            throw new InvalidOperationException();
+        return $"{input} ≥ 20 · {message}\n{issue.Code} · {string.Join(", ", issue.Targets)}";
     }
 }

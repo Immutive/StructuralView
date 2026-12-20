@@ -23,7 +23,7 @@ Typical operations by phase include [`Define` and `From`](schema-sources.md), [`
 | Definition | 02, 07 | `StructureRules`, `StructureTypeRules<>`, `StructureMemberRules<,>`, `StructureElementRules<,>` |
 | Definition | 13, 15, 39 | `StructureSchema`, `StructureSchema<>`, `StructureBuilder<>` |
 | Definition | 13, 14, 15 | `StructureDeclaration<>`, `StructureAddedField<>`, `StructureAddedField<,>`, `StructureScalarBuilder<>`, `StructureViewFields<,>` |
-| Definition | 12, 16, 41 | `StructureFieldInfo`, `StructureFieldKind`, `StructureRepeatKind` |
+| Definition | 12, 16, 41 | `StructureFieldInfo`, `StructureFieldReference`, `StructureFieldKind`, `StructureRepeatKind` |
 | Definition | 12, 26, 27 | `StructureFieldContract`, `StructureDefinitionField`, `StructureDefinitionSnapshot`, `StructureDefinitionChangeKind`, `StructureDefinitionDifference` |
 | Selection | 16, 17, 18, 19, 48 | `StructureField<,>`, `StructureGroup<,>`, `StructureRepeat<,>`, `StructureSelection<>`, `StructureElementSelection<,>`, `StructureElementSelector` |
 | Selection | 23, 24 | `StructureSelectionElement`, `StructureSelectionField`, `StructureSelectionKey`, `StructureSelectionKind`, `StructureSelectionParts` |
@@ -45,7 +45,7 @@ During [verification](verification.md), an application referencing the newly bui
 
 ## Choose a field and identify the result
 
-- If the field is known at compile time, start with the [generated order fields](selection.md#select-fields-from-the-order-tree). The compiler checks the key type and catches a [condition from another list](filters.md). In a [field picker](selection.md#let-users-choose-fields-at-runtime), keep the pair of `StructureFieldInfo.SchemaId` and `Id`. Convert user input to the declared `KeyType` before calling `StructureElementSelector.ByKey`.
+- If the field is known at compile time, start with the [generated order fields](selection.md#select-fields-from-the-order-tree). The compiler checks the key type and catches a [condition from another list](filters.md). In a [field picker](selection.md#let-users-choose-fields-at-runtime), keep the schema and field IDs together with `StructureFieldInfo.Reference` (development build). Convert user input to the declared `KeyType` before calling `StructureElementSelector.ByKey`.
 - Compare [logical locations](tree.md#find-a-unit-price-starting-at-a-line) with `StructurePath.Equals`. It uses the key matching rules. The `==` operator on paths and `Equals` on individual segments, nodes and changes compare references. An index and an integer key can both appear as `[7]` in a string.
 - In a [dictionary](keys.md#select-dictionary-keys-to-detect-added-and-removed-products), `Key("A")` requests the key and `ByKey("A")` selects its value. For a price list, the key and price share a path. When present, `StructureValue.IsMapKey` identifies the key. When the entry is missing, both results have status `Missing` and the same parent path. Match each result to its request by `SelectionIndex` as in the [price list example](../tests/StructuralView.ViewKeys/MapAndCoordinate.cs).
 - For [flags](generated-shapes.md#delivery-options), `All()` selects every set bit and can be saved. You can also save a [single bit by its enum key](keys.md).

@@ -18,23 +18,29 @@ public sealed partial class StructureGrid
     private long revision;
     private long editing = -1;
 
+    /// <summary>Create a view with independent value formatting, UI language and EditorLabels.* overrides.</summary>
     public static StructureGrid Create<T, F, V>(EditSession<T, F> session, StructureRepeat<T, V> repeat,
-        Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
-        where T : class where F : IEditFields => CreateWithGroups(session, repeat, [], access, culture);
+        Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null,
+        StructureLabels? labels = null, CultureInfo? language = null)
+        where T : class where F : IEditFields => CreateWithGroups(session, repeat, [], access, culture, labels, language);
 
+    /// <summary>Create a grid with grouped columns and optional UI translations.</summary>
     public static StructureGrid CreateWithGroups<T, F, V>(EditSession<T, F> session, StructureRepeat<T, V> repeat,
-        IReadOnlyList<EditGroupColumn<T>> columns, Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
-        where T : class where F : IEditFields => CreateView(session, repeat, columns, null, access, culture);
+        IReadOnlyList<EditGroupColumn<T>> columns, Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null,
+        StructureLabels? labels = null, CultureInfo? language = null)
+        where T : class where F : IEditFields => CreateView(session, repeat, columns, null, access, culture, labels, language);
 
+    /// <summary>Create a grid from the selected rows and optional UI translations.</summary>
     public static StructureGrid CreateView<T, F, V>(EditSession<T, F> session, StructureRepeat<T, V> repeat,
         IReadOnlyList<EditGroupColumn<T>> columns, EditRowView? view,
-        Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
+        Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null,
+        StructureLabels? labels = null, CultureInfo? language = null)
         where T : class where F : IEditFields
     {
         ArgumentNullException.ThrowIfNull(session);
         var id = session.RepeatId(repeat);
         culture ??= CultureInfo.CurrentCulture;
-        var grid = new StructureGrid { japanese = culture.TwoLetterISOLanguageName == "ja" };
+        var grid = new StructureGrid { ui = new(language ?? culture, labels) };
         var formats = columns.Count == 0 ? null : columns.ToDictionary(c => c.Id,
             c => new Func<Func<string, EditCell?>, string>(c.Format));
         void Update(object? sender, EventArgs args)
@@ -55,7 +61,7 @@ public sealed partial class StructureGrid
                 }
                 return;
             }
-            var visitor = new StructureEditor.Visitor(access, culture, session.IsSaving, session.Problems, id, formats, view);
+            var visitor = new StructureEditor.Visitor(access, culture, grid.ui, session.IsSaving, session.Problems, id, formats, view);
             session.Fields.Visit(visitor);
             grid.Render(visitor.Rows, visitor.Headings);
         }
@@ -68,11 +74,11 @@ public sealed partial class StructureGrid
     }
 
     private readonly Immutive.StructuralView.Inputs.DetailBaseline baseline = new();
-    private bool japanese;
+    private EditorText ui;
     private string Title(StructureEditor.Entry group)
     {
         int count = baseline.Count(group.Address, group.Children!.Select(e => (e.Address, e.DetailState)));
-        return group.Label + (japanese ? " · 詳細を開いてからの変更 " : " · Changed since opening ") + count;
+        return group.Label + " · " + ui.ChangedSinceOpen + " " + count;
     }
 
     private string? opened;
@@ -200,6 +206,7 @@ public sealed partial class StructureGrid
         return (top, left, bottom, right);
     }
 
+    /// <summary>Copy the selected rectangle if all its cells permit copying.</summary>
     public string? CopySelection()
     {
         if (Rectangle() is not { } rect) return null;
@@ -223,6 +230,7 @@ public sealed partial class StructureGrid
         catch (InvalidOperationException) { return null; }
     }
 
+    /// <summary>Apply text to the selection as a single draft operation.</summary>
     public PasteResult PasteSelection(string text) =>
         Rectangle() is { } rect ? PasteAt(rect.Top, rect.Left, text) : PasteResult.Shape;
 

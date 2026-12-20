@@ -12,4 +12,5 @@
   <data name="Destination_Site" xml:space="preserve"><value>拠点</value></data>
   <data name="Destination_Floor" xml:space="preserve"><value>階</value></data>
   <data name="Destination_Floor_Range" xml:space="preserve"><value>{0}は{1}～{2}の範囲で指定してください。</value></data>
+  <data name="EditorLabels.Save" xml:space="preserve"><value>出荷データを保存</value></data>
 </root>

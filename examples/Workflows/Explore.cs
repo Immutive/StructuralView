@@ -26,7 +26,8 @@ internal static class Explore
         var scope = stock.GetFields().Single(f => f.MemberId == nameof(Inventory.Depots));
         // The saved ID belongs to the column under Depots. Compare field IDs within the element schema.
         // 保存した ID は倉庫一覧に配置した列を指す。項目 ID 同士は倉庫一つ分の定義内で照合する。
-        if (!stock.TryGetField(stock.Id, "stock-kg", out var column) || column.MemberId is null ||
+        var saved = new StructureFieldReference(stock.Id, "stock-kg");
+        if (!stock.TryGetField(saved.SchemaId, saved.FieldId, out var column) || column.MemberId is null ||
             depots.Element.GetField<decimal>(column.MemberId).Id != kg.Id)
             throw new InvalidOperationException("The saved column no longer identifies the stock quantity.");
 
@@ -59,8 +60,7 @@ internal static class Explore
         if (change.Kind != StructureChangeKind.Modified || !Equals(change.Before?.Value, north.Kg) ||
             change.After?.Value is not decimal remaining || remaining != input - 0.4m ||
             !stock.TryGetField(change, out var changed) || !stock.TryGetField(row, out var shown) ||
-            (changed.SchemaId, changed.Id) != (column.SchemaId, column.Id) ||
-            (shown.SchemaId, shown.Id) != (column.SchemaId, column.Id) || row.Text != query ||
+            changed.Reference != saved || shown.Reference != saved || row.Text != query ||
             !row.GetSourcePath().Equals(change.After.Path) || row.GetSourcePath()[1].Key is not string code)
             throw new InvalidOperationException("The shortage must identify the same depot and column in both views.");
 

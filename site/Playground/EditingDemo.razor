@@ -1,4 +1,4 @@
-@using System.Diagnostics.CodeAnalysis
+@using System.Globalization
 @using EditingDomain
 @using Immutive.StructuralView.Editing
 @using Microsoft.AspNetCore.Components
@@ -9,7 +9,9 @@
 @{
     var saved = edit.Original.Parcels[0];
     var line = edit.Fields.Parcels.ByKey(7);
-    var invalid = edit.HasInvalidInput || edit.Validation?.IsValid == false;
+    var language = CultureInfo.GetCultureInfo(T("en-US", "ja-JP"));
+    var validation = edit.Validation!;
+    var invalid = edit.HasInvalidInput || !validation.IsValid;
     var undo = T("Undo last edit", "直前の操作を元に戻す");
     var redo = T("Redo edit", "取り消した操作をやり直す");
 }
@@ -24,7 +26,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 6 6-6 6m5-6H10a6 6 0 0 0-6 6v3"/></svg>
             </button>
         </div>
-        <button id="draft-batch" disabled="@(invalid || Quantity.Value >= 999)" @onclick="Increase">@T("Add 1 to both", "数量と単価を各 1 増やす")</button>
+        <button id="draft-batch" disabled="@(invalid || Quantity.Value >= Parcel.MaximumQuantity)" @onclick="Increase">@T("Add 1 to both", "数量と単価を各 1 増やす")</button>
     </div>
     <table class="draft-table">
         <thead><tr><th scope="col">@T("Field", "項目")</th><th scope="col">@T("Saved", "保存済み")</th><th scope="col">@T("Draft", "下書き")</th></tr></thead>
@@ -48,7 +50,10 @@
         }
         else if (invalid)
         {
-            <span role="alert">@T("Quantity must be 1–999. Correct it before saving.", "数量は 1～999 です。範囲内に直すと保存できます。")</span>
+            @foreach (var issue in validation.Issues)
+            {
+                <span role="alert">@issue.GetMessage(language)</span>
+            }
         }
         else if (edit.TryBuild(out var candidate, out _))
         {
@@ -95,10 +100,6 @@
         Shipment.StructureSchema.BeginEdit(new Shipment(new(10, 20), [new(7, 5m, 1)], 5m, null));
     private EditField<int> Quantity => edit.Fields.Parcels.ByKey(7).Quantity;
     private decimal total;
-    [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(Shipment))]
-    [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(DeliveryWindow))]
-    [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(Parcel))]
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Preserve the entire sample model above for validation.")]
     protected override void OnInitialized()
     {
         total = edit.Original.Parcels[0].Total;

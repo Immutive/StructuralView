@@ -17,13 +17,13 @@ public static class Example
         // Registered uses the same type but a separate definition.
         // 登録住所だけは同じ型から別に作った定義を使う。
         var shared = AddressSchema();
-        StructureGroup<Order, Address> shipping = null!;
-        var orders = StructureSchema.Define<Order>("orders", b =>
+        var orders = StructureSchema.Define("orders", (StructureBuilder<Order> b) =>
         {
-            shipping = b.Group(nameof(Order.Shipping), x => x.Shipping, shared);
+            var destination = b.Group(nameof(Order.Shipping), x => x.Shipping, shared);
             b.Group(nameof(Order.Billing), x => x.Billing, shared);
             b.Group(nameof(Order.Registered), x => x.Registered, AddressSchema());
-        });
+            return destination;
+        }, out var shipping);
         int Fee(Address address) => address.Zone * input;
         var all = orders.ExtendAll<Address, int>("rate", "Fee", Fee, out _);
         var pair = orders.ExtendShared(shared, "rate", "Fee", Fee, out _);

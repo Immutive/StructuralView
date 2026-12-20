@@ -25,6 +25,11 @@ public static class Example
 
         var charges = Invoice.StructureFields.Charges;
         var invoice = Invoice.StructureSchema.WithFieldId(charges.Shipping, id);
+        // A column reference identifies the field. Restore the selection to include row selectors too.
+        // 項目の参照で列を照合する。行の指定も引き継ぐときは選択を復元する。
+        var reference = new StructureFieldReference(estimate.Id, id);
+        if (!invoice.TryGetField(reference, out var moved) || moved.MemberId != nameof(Charges.Shipping))
+            throw new InvalidOperationException("The saved column no longer identifies shipping.");
         var current = invoice.RestoreSelection(saved).Read(new Invoice(new Charges(input, 2)));
         var fee = current.Values.Single();
         if (fee.Path[0].MemberId != nameof(Invoice.Charges) || !Equals(fee.Value, input))

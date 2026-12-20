@@ -23,6 +23,7 @@ python eng/dev.py check bookmarks --base origin/main
 | `check bookmarks --base REF` | 旧ガイドのパス、見出し ID、明示したアンカーを作業中の原稿と照合します。サイト用の Markdown 処理パッケージを使います。 |
 | `check site --base REF` | 旧リンクの検査、サイトのビルド、Chromium での操作を順に実行します。[準備と期待結果](../site/README.ja.md) |
 | `check browser` | 手元のビルド済みサイトでブラウザー検査を繰り返します。入力を変更したら `check site` で作り直します。 |
+| `check packages --output artifacts/packages` | 開発版の全 6 パッケージを同じ版で新規ディレクトリに作成し、単独参照と導入を検査する。 |
 | `check release PACKAGE --sha256 HASH` | ダウンロードした配布物を配布用ワークフローの SHA-256、手元のタグと Release ビルドに照合する。[手順](../docs/distribution.ja.md) |
 | `check nuget VERSION --sha256 HASH` | GitHub の公開版、タグと配布物を照合する。`--published` を付けると NuGet.org の署名と両 SDK での導入も検査する。[手順](#github-の配布物を-nugetorg-で公開する) |
 | `check published` | 公開済み Pages を HTTPS で読み、URL、言語、HEAD との一致を確認してからアプリを操作します。公開処理は行いません。 |
@@ -55,7 +56,7 @@ python eng/dev.py trace --proposal ../issue.md
 
 変更影響を署名単位で確認するときは `python eng/dev.py trace --roslyn` を使います。通常の `trace` は SDK を起動しません。追加解析はリポジトリ指定の SDK で .NET 10 Release の本体、掲載例、実務例、内部アクセス権を持つテストをビルドします。テストは実行しません。解析対象のソース・プロジェクト設定や SDK バージョンに応じて結果を再利用します。外部のビルド設定や依存関係を変更した場合は `artifacts/trace/roslyn.json` を削除して再生成してください。
 
-- Editing と Validation は通常の検索で公開宣言の候補を調べ、Roslyn では掲載例と実務例からのメソッド呼び出しを追跡します。いずれも本体の内部メンバーの利用元として扱います。本体の公開 API 一覧には加えません。
+- Editing と Validation は通常の検索で公開宣言の候補を調べ、Roslyn では掲載例と実務例に加え、EditingDomain、EditingContracts、ValidationContracts からのメソッドやプロパティの参照を追跡します。後者の3件は Playground の網羅率に含めません。いずれも本体の内部メンバーの利用元として扱います。本体の公開 API 一覧には加えません。
 - 例の詳細で案内する名前に一致する静的参照とその他の参照を分けます。公開宣言は XML ドキュメント ID で識別し、モデル側のメソッドは別に表示します。JSON の `evidence=roslyn` は利用元の行番号と参照の種類を持ちます。型の関連やインターフェースの実装も含み、実行は保証しません。
 - 整理候補には本体から静的参照が見つからない非公開の通常メソッドとプロパティを表示し、テストからの参照があるものを区別します。仮想メソッドやデバッガー表示用の参照などは除外します。動的参照・暗黙の呼び出し・外部利用・未統合ブランチを確認し、削除前後に検証します。`--base` の比較対象は文書上の関係のみです。
 
@@ -87,8 +88,10 @@ python eng/dev.py check nuget 0.4.0 --sha256 d6cb7f4b990ee6bccf09df3f6d85e8f336f
 
 [NuGet.org ワークフロー](../.github/workflows/nuget.yml)は検証済みの最新の `main` から手動実行します。`version` には先頭の v を除いた版番号、`sha256` には上と同じハッシュ値を指定します。二つの検査では `nuget_user` を空欄にします。
 
+6 個を配布する場合は[一覧の SHA-256](../docs/distribution.ja.md) を指定します。送信は本体、Validation、Editing、Blazor、WinForms、Wpf の順です。途中で失敗したら反映を待ち、同じ版とハッシュで **publish** を再実行します。公開済みの署名・所有者・内容が一致した場合に限り、未公開分だけを送信します。不一致や通信エラーがあればキーの取得前に停止します。
+
 1. **check** は既定の検査です。公開状態、タグ、添付ファイル、ハッシュ、パッケージ ID とビルド元のコミットを照合します。OIDC トークンの発行権限はありません。
-2. **publish** は公開を決めたときだけ使います。GitHub の環境 `nuget` で許可するブランチを `main` に限定します。NuGet.org のパッケージ所有者に `Immutive` を選び、[Trusted Publishing ポリシー](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)にリポジトリ所有者 `Immutive`、リポジトリ `StructuralView`、ファイル名 `nuget.yml`、環境 `nuget` を指定します。対象は `Immutive.StructuralView` に限定し、初回だけ新規パッケージの作成を許可します。`nuget_user` はポリシーを作成した人の NuGet.org プロフィール名です。入力内容は公開されます。キーやメールアドレスは入力しないでください。公開ジョブだけが短期キーを取得し、再照合したファイルをそのまま送信します。
+2. **publish** は公開を決めたときだけ使います。GitHub の環境 `nuget` で許可するブランチを `main` に限定します。NuGet.org のパッケージ所有者に `Immutive` を選び、[Trusted Publishing ポリシー](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)にリポジトリ所有者 `Immutive`、リポジトリ `StructuralView`、ファイル名 `nuget.yml`、環境 `nuget` を指定します。対象はそのタグで配布する ID に限定し、初回だけ新規パッケージの作成を許可します。`nuget_user` はポリシーを作成した人の NuGet.org プロフィール名です。入力内容は公開されます。キーやメールアドレスは入力しないでください。公開ジョブだけが短期キーを取得し、再照合したファイルをそのまま送信します。
 3. **verify-published** は NuGet.org への反映後に使います。署名、署名時の所有者 `Immutive`、ZIP の残りの全ファイルを照合します。両 SDK で空のキャッシュから NuGet.org だけを使って最初の比較を実行します。作業中の版が配布版と一致するときは注文の演習と別プロジェクトからの利用例も実行します。通常のビルドでは取得元だけをローカルに替えて検査します。手元で公開版を確認するには上のコマンドに `--published` を付けます。送信結果が不明な場合は、登録状況を調べてから検査を再実行します。一度公開した ID と版の組み合わせは差し替えられません。
 
 ## 合意した名義でコミットする

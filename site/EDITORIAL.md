@@ -15,7 +15,7 @@ When proposing a page, name the task that trips people up and the decision the p
 
 ## Follow the same field from the original to the next value
 
-Route by what the reader has. Compare two existing values or [edit a draft](../docs/editing.md) from one saved value. Identify release and development features at the point of choice.
+Route by what the reader has. Compare two existing values, [validate one](../docs/editing.md#validate-an-existing-model), or [edit a draft](../docs/editing.md) from one saved value. Identify release and development features at the point of choice.
 
 Keep input, rule violation, correction, comparison and saving on one line in the introductory editing task. Show which value remains intact and when the reference changes. Readers who only need validation can go directly to the example for checking an existing model. Distinguish undoing an action, restoring a field and discarding a draft.
 

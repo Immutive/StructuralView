@@ -70,6 +70,8 @@ public sealed class StructureFieldInfo
         => (Family, DefinitionIdentity, Inner, Contract, Ancestors)
             = (family, definitionIdentity, field, contract, ancestors);
 
+    /// <summary>この配置のスキーマ ID と項目 ID をまとめて保持します。</summary>
+    public StructureFieldReference Reference => new(SchemaId, Id);
     /// <summary>この項目が属するスキーマの ID です。</summary>
     public string SchemaId => Inner.Reference.CatalogId.Value;
     /// <summary>この配置における安定した項目IDです。</summary>
@@ -106,6 +108,14 @@ public sealed class StructureFieldInfo
     {
         ArgumentNullException.ThrowIfNull(uiCulture);
         return Inner.GetDisplayName(new(CultureInfo.InvariantCulture, uiCulture));
+    }
+
+    /// <summary>モデルに対応するメンバーのないルート、キー、要素に出力と同じ見出し設定を使います。</summary>
+    public string GetDisplayName(CultureInfo uiCulture, StructureLabels labels)
+    {
+        ArgumentNullException.ThrowIfNull(uiCulture);
+        ArgumentNullException.ThrowIfNull(labels);
+        return Inner.GetDisplayName(new(CultureInfo.InvariantCulture, uiCulture), labels);
     }
 }
 

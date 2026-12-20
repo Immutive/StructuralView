@@ -4,12 +4,13 @@
     <AssemblyName>Immutive.StructuralView.Validation</AssemblyName>
     <RootNamespace>Immutive.StructuralView.Validation</RootNamespace>
     <Description>Schema-based validation for immutable models.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../StructuralView/StructuralView.csproj" />
+    <ProjectReference Include="../StructuralView/StructuralView.csproj" PrivateAssets="contentfiles;build" />
     <InternalsVisibleTo Include="Immutive.StructuralView.Editing" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Update="README.md" Pack="true" PackagePath="/" />

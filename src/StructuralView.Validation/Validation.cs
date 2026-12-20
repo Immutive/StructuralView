@@ -1,4 +1,5 @@
-using System.Collections;
+using System.Globalization;
+using E = Immutive.StructuralView.Engine;
 using System.Runtime.CompilerServices;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
@@ -6,71 +7,144 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Immutive.StructuralView;
 
+/// <summary>Request compile-time validation of rule signatures and generated rule bridges on this type.</summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class GenerateStructureValidationAttribute : Attribute;
 
+/// <summary>Declare a static Boolean rule with one parameter per named member, in the supplied order.</summary>
 [AttributeUsage(AttributeTargets.Method, Inherited = false)]
 public sealed class StructureRuleAttribute(params string[] members) : Attribute
 {
+    /// <summary>Untranslated member names in parameter order.</summary>
     public IReadOnlyList<string> Members { get; } = Array.AsReadOnly(members);
+    /// <summary>Stable diagnostic code. Defaults to the rule method name.</summary>
     public string? Code { get; init; }
+    /// <summary>Fallback text when no translation is available.</summary>
     public string? ErrorMessage { get; init; }
+    /// <summary>Allow an explicitly confirmed commit despite this violation.</summary>
     public bool Warning { get; init; }
 }
 
+/// <summary>One rule violation and its affected targets. Use GetMessage for the current display language.</summary>
 public sealed record StructureViolation(string Code, string Message, IReadOnlyList<string> Targets, bool Warning)
 {
+    /// <summary>Typed schema locations for results produced by validation. Use these for matching values.</summary>
+    /// <remarks>Manually constructed text-only violations have no typed locations.</remarks>
+    public IReadOnlyList<StructurePath> Paths { get; } = [];
+
+    internal StructureViolation(string code, string message, E.StructurePath[] paths, bool warning)
+        : this(code, message, Array.AsReadOnly(Array.ConvertAll(paths, Describe)), warning)
+        => Paths = Array.AsReadOnly(Array.ConvertAll(paths, static path => new StructurePath(path)));
+
+    // The slash-separated text is diagnostic only. Distinct keys may have identical text.
+    private static string Describe(E.StructurePath path) => "$" + string.Concat(path.Select(segment =>
+    {
+        var text = segment switch
+        {
+            E.PathSegment.Member member => member.Id,
+            E.PathSegment.Index index => index.Position.ToString(CultureInfo.InvariantCulture),
+            E.PathSegment.Key { Value: DateTime or DateTimeOffset or TimeOnly } key =>
+                ((IFormattable)key.Value).ToString("O", CultureInfo.InvariantCulture),
+            E.PathSegment.Key key => Convert.ToString(key.Value, CultureInfo.InvariantCulture) ?? "",
+            _ => throw new InvalidOperationException()
+        };
+        return "/" + text.Replace("~", "~0").Replace("/", "~1");
+    }));
+
     internal ValidationText? Text { get; init; }
 
     /// <summary>Resolve a message for this view without running validation again.</summary>
     public string GetMessage(System.Globalization.CultureInfo language) => Text?.Read(language) ?? Message;
 }
 
+/// <summary>All diagnostics produced by one validation pass.</summary>
 public sealed class StructureValidationResult
 {
     internal StructureValidationResult(List<StructureViolation> issues) => Issues = issues.AsReadOnly();
+    /// <summary>Errors and warnings, including shared rules with multiple targets.</summary>
     public IReadOnlyList<StructureViolation> Issues { get; }
+    /// <summary>True when there are no errors. Warnings alone are valid.</summary>
     public bool IsValid => !Issues.Any(issue => !issue.Warning);
 }
 
-public static class StructureValidation
+/// <summary>Validation of immutable snapshots using schema and model metadata.</summary>
+public static partial class StructureValidation
 {
+    /// <summary>Check a constructed model. Set useGeneratedRules to false to invoke rules through reflection.</summary>
     [RequiresUnreferencedCode("Preserve model members, validation attributes and rule methods.")]
     public static StructureValidationResult Validate<T>(this StructureSchema<T> schema, T model,
         bool useGeneratedRules = true) => ValidateSnapshot(schema, model, useGeneratedRules, null);
 
     [RequiresUnreferencedCode("Preserve model members, validation attributes and rule methods.")]
     internal static StructureValidationResult ValidateSnapshot<T>(StructureSchema<T> schema, T model,
-        bool useGeneratedRules, IReadOnlyDictionary<string, object?>? checkedValues,
-        Func<string, object, bool>? checkedRow = null)
+        bool useGeneratedRules, IReadOnlyDictionary<E.StructurePath, object?>? checkedValues,
+        Func<E.StructurePath, object, bool>? checkedRow = null)
     {
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(model);
+        if (schema.IsSelected)
+            throw new ArgumentException("Validation requires a complete schema.", nameof(schema));
         var issues = new List<StructureViolation>();
         var active = new HashSet<object>(ReferenceEqualityComparer.Instance);
         Dictionary<MemberInfo, ValidationAttribute[]>? validators = null;
-        Walk(model, null, "$");
+        var source = schema.Catalog.ReadSource(model)
+            ?? throw new ArgumentException("The mapped validation model is null.", nameof(model));
+        Traverse(source, schema.Catalog.SourceRoot, E.StructurePath.Root);
         return new(issues);
 
-        void Walk(object instance, StructureFieldInfo? parent, string path, StructureFieldInfo[]? columns = null)
+        void Traverse(object value, E.SharedCatalogGraph.Node node, E.StructurePath path, bool row = false)
         {
-            if (columns != null && checkedRow?.Invoke(path, instance) == true) return;
+            if (node.Shape.Kind == E.CatalogKind.Object)
+                Walk(value, node, path, row);
+            else if (node.Shape.Rows is { } rows)
+            {
+                var element = node.Children[^1].Child;
+                if (element.Shape.Kind == E.CatalogKind.Scalar) return;
+                foreach (var (key, item) in rows(value))
+                    if (item is not null) Traverse(item, element, path.Append(key), row: true);
+            }
+        }
+
+        void Walk(object instance, E.SharedCatalogGraph.Node node, E.StructurePath path, bool row)
+        {
+            if (row && checkedRow?.Invoke(path, instance) == true) return;
             if (!active.Add(instance)) throw new InvalidOperationException($"Cycle at {path}");
             var type = instance.GetType();
             var available = Members(type);
-            bool AlreadyChecked(string target, object? value) =>
+            bool AlreadyChecked(E.StructurePath target, object? value) =>
                 checkedValues != null && checkedValues.TryGetValue(target, out var prior) && RuleCache.SameInput(prior, value);
-            var values = new Dictionary<string, (Type Type, object? Value, string Path)>();
+            var values = new Dictionary<string, (Type Type, object? Value, E.StructurePath Path)>();
             ValidationContext? context = null;
-            foreach (var field in columns ?? schema.GetFields(parent))
+            foreach (var edge in node.Children)
             {
-                if (field.IsMapKey) continue;
-                if (!available.TryGetValue(field.MemberId ?? field.Id, out var member))
-                    throw new NotSupportedException($"No public member for {path}/{field.Id}");
-                var value = member is PropertyInfo p ? p.GetValue(instance) : ((FieldInfo)member).GetValue(instance);
-                var declared = member is PropertyInfo prop ? prop.PropertyType : ((FieldInfo)member).FieldType;
-                var target = path + "/" + Escape(field.MemberId ?? field.Id);
-                values.Add(member.Name, (declared, value, target));
+                // Core owns the getter and row identity. Reflection supplies only validation metadata.
+                // A virtual scalar without a matching CLR member has no annotations or rule inputs.
+                if (edge.Member is not { Read: { } read } field) continue;
+                var child = edge.Child;
+                available.TryGetValue(field.Identity.Id, out var member);
+                if (member is null && child.Shape.Kind == E.CatalogKind.Scalar) continue;
+                var value = read(instance);
+                var target = path.Append(field.Identity);
+                if (member is not null)
+                {
+                    var declared = member is PropertyInfo prop ? prop.PropertyType : ((FieldInfo)member).FieldType;
+                    values.Add(member.Name, (declared, value, target));
+                    ValidateMember(member, value, target);
+                }
+                if (value is not null && child.Shape.Kind != E.CatalogKind.Scalar)
+                    Traverse(value, child, target);
+            }
+            EvaluateRules(type, values, issues, useGeneratedRules, rule =>
+                !rule.Members.All(name => values.TryGetValue(name, out var v) && AlreadyChecked(v.Path, v.Value)));
+            foreach (var attr in Attributes(type))
+                Check(attr, context ??= new ValidationContext(instance), instance, path);
+            if (instance is IValidatableObject validatable)
+                foreach (var result in validatable.Validate(context ??= new ValidationContext(instance)))
+                    if (result is not null) Add(result, nameof(IValidatableObject), path);
+            active.Remove(instance);
+
+            void ValidateMember(MemberInfo member, object? value, E.StructurePath target)
+            {
                 var flags = Metadata(member);
                 if (flags.Reusable)
                 {
@@ -92,57 +166,19 @@ public static class StructureValidation
                         if (!ValueOnly(attribute) || !AlreadyChecked(target, value))
                             Check(attribute, new ValidationContext(instance) { MemberName = member.Name }, value, target, member);
                 }
-                if (value is null || field.Kind == StructureFieldKind.Scalar) continue;
-                if (field.Kind == StructureFieldKind.Group) Walk(value, field, target);
-                else if (value is IEnumerable rows)
-                {
-                    var element = schema.GetFields(field).Single(f => !f.IsMapKey);
-                    if (element.Kind == StructureFieldKind.Repeated)
-                        throw new NotSupportedException($"Nested collections need an explicit group at {target}");
-                    StructureFieldInfo[]? rowFields = null;
-                    int index = 0;
-                    foreach (var row in rows)
-                    {
-                        object? item = row;
-                        object key = index++;
-                        if (item is null) continue;
-                        if (field.Repetition == StructureRepeatKind.Map)
-                        {
-                            key = item.GetType().GetProperty("Key")!.GetValue(item)!;
-                            item = item.GetType().GetProperty("Value")!.GetValue(item);
-                        }
-                        else if (field.Repetition == StructureRepeatKind.KeyedSequence)
-                        {
-                            var identity = Keys.GetValue(item.GetType(), static t =>
-                                t.GetMembers().Single(m => m.IsDefined(typeof(StructureSchemaKeyAttribute))));
-                            key = (identity is PropertyInfo k ? k.GetValue(item) : ((FieldInfo)identity).GetValue(item))!;
-                        }
-                        if (item is not null && element.Kind == StructureFieldKind.Group)
-                            Walk(item, element, target + "/" + Escape(Convert.ToString(key, System.Globalization.CultureInfo.InvariantCulture)!),
-                                rowFields ??= schema.GetFields(element).ToArray());
-                    }
-                }
             }
-            EvaluateRules(type, values, issues, useGeneratedRules, rule =>
-                !rule.Members.All(name => values.TryGetValue(name, out var v) && AlreadyChecked(v.Path, v.Value)));
-            foreach (var attr in Attributes(type))
-                Check(attr, context ??= new ValidationContext(instance), instance, path);
-            if (instance is IValidatableObject validatable)
-                foreach (var result in validatable.Validate(context ??= new ValidationContext(instance)))
-                    if (result is not null) Add(result, nameof(IValidatableObject), path);
-            active.Remove(instance);
 
-            void Check(ValidationAttribute attr, ValidationContext ctx, object? input, string target, MemberInfo? source = null)
+            void Check(ValidationAttribute attr, ValidationContext ctx, object? input, E.StructurePath target, MemberInfo? source = null)
             {
                 if (attr.GetValidationResult(input, ctx) is { } result)
                     Add(result, attr.GetType().Name, target, ValidationText.For(source ?? type, attr));
             }
 
-            void Add(ValidationResult result, string code, string fallback, ValidationText? text = null)
+            void Add(ValidationResult result, string code, E.StructurePath fallback, ValidationText? text = null)
             {
                 var targets = result.MemberNames.Select(name => values.TryGetValue(name, out var v)
-                    ? v.Path : path + "/" + Escape(name)).DefaultIfEmpty(fallback).ToArray();
-                issues.Add(new(code, result.ErrorMessage ?? code, Array.AsReadOnly(targets), false) { Text = text });
+                    ? v.Path : path.Append(new E.PathSegment.Member(name))).DefaultIfEmpty(fallback).ToArray();
+                issues.Add(new(code, result.ErrorMessage ?? code, targets, false) { Text = text });
             }
         }
     }
@@ -165,7 +201,6 @@ public static class StructureValidation
     });
 
     private static readonly ConditionalWeakTable<Type, Dictionary<string, MemberInfo>> MemberMaps = new();
-    private static readonly ConditionalWeakTable<Type, MemberInfo> Keys = new();
     private static readonly ConditionalWeakTable<Type, Rule[]> Rules = new();
     private sealed record Rule(MethodInfo Method, StructureRuleAttribute Attribute, ParameterInfo[] Parameters,
         Lazy<Func<object?[], bool>?> Generated);
@@ -216,28 +251,31 @@ public static class StructureValidation
     }
 
     [RequiresUnreferencedCode("Preserve generated row validation methods.")]
-    internal static Action<V, string, List<StructureViolation>>? RowPlan<V>(IEnumerable<StructureFieldInfo> columns)
+    internal static Action<V, E.StructurePath, List<StructureViolation>>? RowPlan<V>(IEnumerable<StructureFieldInfo> columns)
     {
         var type = typeof(V);
-        if (!type.IsSealed || !Metadata(type).Generated || Metadata(type).Validates ||
+        if (!type.IsSealed || Metadata(type).Validates ||
             typeof(IValidatableObject).IsAssignableFrom(type)) return null;
         var members = Members(type);
-        var ids = new Dictionary<string, string>();
-        var annotated = new List<(MemberInfo Member, string Suffix, ValidationAttribute[] Attributes)>();
+        var ids = new Dictionary<string, E.PathSegment.Member>();
+        var annotated = new List<(MemberInfo Member, E.PathSegment.Member Suffix, ValidationAttribute[] Attributes)>();
         foreach (var column in columns)
         {
             if (column.Kind != StructureFieldKind.Scalar || column.MemberId is not { } id ||
                 !members.TryGetValue(id, out var member) ||
-                !ids.TryAdd(member.Name, "/" + Escape(id))) return null;
+                !ids.TryAdd(member.Name, column.Inner.Member!)) return null;
             if (!Metadata(member).Validates) continue;
             if (IsKey(member) || !Metadata(member).Reusable)
                 return null;
             annotated.Add((member, ids[member.Name], Attributes(member).ToArray()));
         }
         if (ids.Count != members.Count) return null;
-        var checks = new List<(Func<V, bool> Test, string Code, StructureRuleAttribute Rule, string[] Paths)>();
+        var checks = new List<(Func<V, bool> Test, string Code, StructureRuleAttribute Rule, E.PathSegment.Member[] Paths)>();
         foreach (var rule in RulesFor(type))
         {
+            // DataAnnotations use member metadata. Only custom rules require generated row delegates.
+            // 標準属性だけの行には生成マーカーがなくても同じ検査を適用する。
+            if (!Metadata(type).Generated) return null;
             var method = type.GetMethod("__SVRow_" + rule.Method.Name,
                 BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
             if (method == null || !method.IsDefined(typeof(CompilerGeneratedAttribute)) ||
@@ -256,13 +294,13 @@ public static class StructureValidation
                 {
                     if (attribute.IsValid(value)) continue;
                     issues.Add(new(attribute.GetType().Name, attribute.FormatErrorMessage(member.Name),
-                        [path + suffix], false) { Text = ValidationText.For(member, attribute) });
+                        [path.Append(suffix)], false) { Text = ValidationText.For(member, attribute) });
                 }
             }
             foreach (var (test, code, rule, paths) in checks)
                 if (!test(row))
                     issues.Add(new(code, rule.ErrorMessage ?? code,
-                        Array.AsReadOnly(paths.Select(p => path + p).ToArray()), rule.Warning) { Text = ValidationText.Rule(type, code) });
+                        Array.ConvertAll(paths, path.Append), rule.Warning) { Text = ValidationText.Rule(type, code) });
         };
     }
 
@@ -270,9 +308,9 @@ public static class StructureValidation
     // 項目間ルールは型と値だけで判定し、モデルの構築を必要としない。
     [RequiresUnreferencedCode("Preserve validation rule methods.")]
     internal static void EvaluateRules(Type type,
-        IReadOnlyDictionary<string, (Type Type, object? Value, string Path)> values,
+        IReadOnlyDictionary<string, (Type Type, object? Value, E.StructurePath Path)> values,
         List<StructureViolation> issues, bool useGeneratedRules, Func<StructureRuleAttribute, bool>? include,
-        RuleCache? cache = null, string path = "$")
+        RuleCache? cache = null, E.StructurePath? path = null)
     {
         bool AllInputsAvailable(StructureRuleAttribute rule)
         {
@@ -281,6 +319,7 @@ public static class StructureValidation
             return true;
         }
 
+        path ??= E.StructurePath.Root;
         var rules = RulesFor(type);
         foreach (var (rule, attr, parameters, generated) in rules)
         {
@@ -308,10 +347,8 @@ public static class StructureValidation
             {
                 var code = attr.Code ?? rule.Name;
                 issues.Add(new(code, attr.ErrorMessage ?? code,
-                    Array.AsReadOnly(attr.Members.Select(name => values[name].Path).ToArray()), attr.Warning) { Text = ValidationText.Rule(type, code) });
+                    attr.Members.Select(name => values[name].Path).ToArray(), attr.Warning) { Text = ValidationText.Rule(type, code) });
             }
         }
     }
-
-    internal static string Escape(string segment) => segment.Replace("~", "~0").Replace("/", "~1");
 }

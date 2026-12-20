@@ -34,7 +34,9 @@ jobs:
   check:
     if: github.repository == 'Immutive/StructuralView' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    outputs:
+      pending: ${{ steps.packages.outputs.pending }}
     permissions:
       contents: read
       actions: read
@@ -56,11 +58,12 @@ jobs:
               .path == ".github/workflows/verify.yml" and .event == "push" and .head_branch == "main" and
               .status == "completed" and .conclusion == "success"'
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: inputs.operation == 'verify-published'
+        if: inputs.operation != 'check'
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
       - name: Check the public release and optionally restore from NuGet.org
+        id: packages
         env:
           VERSION: ${{ inputs.version }}
           SHA256: ${{ inputs.sha256 }}
@@ -69,15 +72,19 @@ jobs:
           set -euo pipefail
           options=()
           case "$OPERATION" in
-            check|publish) ;;
+            check) ;;
+            publish) options+=(--pending "$RUNNER_TEMP/pending") ;;
             verify-published) options+=(--published) ;;
             *) exit 1 ;;
           esac
           python3 eng/dev.py check nuget "$VERSION" --sha256 "$SHA256" "${options[@]}"
+          if [[ "$OPERATION" == publish ]]; then
+            echo "pending=$(base64 -w0 "$RUNNER_TEMP/pending")" >> "$GITHUB_OUTPUT"
+          fi
 
   publish:
     needs: check
-    if: inputs.operation == 'publish' && github.ref == 'refs/heads/main' && github.repository == 'Immutive/StructuralView'
+    if: inputs.operation == 'publish' && needs.check.outputs.pending != '' && github.ref == 'refs/heads/main' && github.repository == 'Immutive/StructuralView'
     environment: nuget
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -87,6 +94,7 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       SHA256: ${{ inputs.sha256 }}
+      PENDING: ${{ needs.check.outputs.pending }}
     steps:
       # This job has no checkout. It never builds or executes the package.
       - name: Recheck main and the exact download before requesting a key
@@ -98,28 +106,35 @@ jobs:
           [[ "$NUGET_USER" =~ ^[a-zA-Z0-9_.-]+$ ]]
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$SHA256" =~ ^[a-fA-F0-9]{64}$ ]]
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-          file="Immutive.StructuralView.$VERSION.nupkg"
-          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$file" -o "$file"
-          echo "$SHA256  $file" | sha256sum --check
-          status=$(curl -sS -o /dev/null -w '%{http_code}' \
-            "https://api.nuget.org/v3-flatcontainer/immutive.structuralview/$VERSION/${file,,}")
-          if [[ "$status" != 404 ]]; then
-            echo "::error::NuGet.org returned HTTP $status. Check the existing version with verify-published."
-            exit 1
-          fi
+          printf '%s' "$PENDING" | base64 -d > "$RUNNER_TEMP/pending"
+          while read -r id digest; do
+            [[ "$id" =~ ^Immutive\.StructuralView(\.(Validation|Editing|Blazor|WinForms|Wpf))?$ ]]
+            [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+            file="$id.$VERSION.nupkg"
+            curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$file" -o "$file"
+            echo "$digest  $file" | sha256sum --check
+            status=$(curl -sS -o /dev/null -w '%{http_code}' \
+              "https://api.nuget.org/v3-flatcontainer/${id,,}/$VERSION/${file,,}")
+            if [[ "$status" != 404 ]]; then
+              echo "::error::$id returned HTTP $status. Recheck the existing version before retrying."
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/pending"
       - name: Request a short-lived key using Trusted Publishing
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: login
         with:
           user: ${{ inputs.nuget_user }}
-      - name: Push only the checked package
+      - name: Push checked packages in dependency order
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           set -euo pipefail
           test -n "$NUGET_API_KEY"
-          file="Immutive.StructuralView.$VERSION.nupkg"
-          echo "$SHA256  $file" | sha256sum --check
-          dotnet nuget push "$file" --no-symbols --api-key "$NUGET_API_KEY" \
-            --source https://api.nuget.org/v3/index.json
+          while read -r id digest; do
+            file="$id.$VERSION.nupkg"
+            echo "$digest  $file" | sha256sum --check
+            dotnet nuget push "$file" --no-symbols --api-key "$NUGET_API_KEY" \
+              --source https://api.nuget.org/v3/index.json
+          done < "$RUNNER_TEMP/pending"
           echo 'After indexing, run verify-published with the same version and SHA-256.' >> "$GITHUB_STEP_SUMMARY"

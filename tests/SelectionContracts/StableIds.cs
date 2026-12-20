@@ -30,6 +30,15 @@ internal static class StableIds
         var before = ShippingEstimate.StructureSchema.WithFieldId(ShippingEstimate.StructureFields.Delivery.Fee, "delivery-fee");
         var after = ShippingInvoice.StructureSchema.WithFieldId(ShippingInvoice.StructureFields.Charges.ShippingFee, "delivery-fee");
         var saved = before.Select(ShippingEstimate.StructureFields.Delivery.Fee).SaveSelection();
+        var reference = before.GetDescendants().Single(f => f.Id == "delivery-fee").Reference;
+        if (reference != new StructureFieldReference(before.Id, "delivery-fee")
+            || !after.TryGetField(reference, out var moved) || moved.MemberId != nameof(Charges.ShippingFee)
+            || moved.Reference != reference
+            || after.TryGetField(new StructureFieldReference("other", reference.FieldId), out _)
+            || after.TryGetField(default(StructureFieldReference), out _))
+            throw new InvalidOperationException("移動後の項目をスキーマ ID と項目 ID の組で識別できません。");
+        Reject<ArgumentException>(() => new StructureFieldReference("", reference.FieldId));
+        Reject<ArgumentException>(() => new StructureFieldReference(reference.SchemaId, "  "));
         var previous = StructureDefinitionSnapshot.FromJson(before.ExportStructure(t => t.Name).ToJson());
         var current = StructureDefinitionSnapshot.FromJson(after.ExportStructure(t => t.Name).ToJson());
         var move = previous.Compare(current).Single(change => change.FieldId == "delivery-fee");

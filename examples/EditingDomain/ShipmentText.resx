@@ -12,4 +12,5 @@
   <data name="Destination_Site" xml:space="preserve"><value>Site</value></data>
   <data name="Destination_Floor" xml:space="preserve"><value>Floor</value></data>
   <data name="Destination_Floor_Range" xml:space="preserve"><value>Choose a floor from {1} to {2}.</value></data>
+  <data name="EditorLabels.Save" xml:space="preserve"><value>Save shipment</value></data>
 </root>

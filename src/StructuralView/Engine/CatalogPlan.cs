@@ -5,10 +5,12 @@ namespace Immutive.StructuralView.Engine;
 
 // Metadata comes from the effective bound plan, not a second evaluator.
 internal enum CatalogKind { Unsupported, Omitted, Scalar, Object, Sequence, KeyedSequence, Map, Set }
-internal sealed record CatalogMember(PathSegment.Member Identity, Func<CatalogShape> Shape, string? FieldId = null);
+internal sealed record CatalogMember(PathSegment.Member Identity, Func<CatalogShape> Shape, string? FieldId = null,
+    Func<object, object?>? Read = null);
 internal sealed record CatalogShape(Type Type, CatalogKind Kind,
     IReadOnlyList<CatalogMember>? Members = null, Type? KeyType = null, Func<CatalogShape>? Element = null,
-    string? KeyPolicyId = null, CatalogVariantDescriptor? Variant = null, StructureFieldContract? ScalarContract = null);
+    string? KeyPolicyId = null, CatalogVariantDescriptor? Variant = null, StructureFieldContract? ScalarContract = null,
+    Func<object, IEnumerable<(PathSegment Segment, object? Value)>>? Rows = null);
 
 // A numeric category is not a promise that a particular rounding or
 // formatting operation is supported (for example, Complex and BigInteger).

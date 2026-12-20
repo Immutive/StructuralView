@@ -16,18 +16,22 @@ public sealed partial class StructureEditor
     private string? writing;
     private readonly List<Line> lines = [];
 
+    /// <summary>Bind a form on its UI thread with separate formatting, language and EditorLabels.* overrides. Dispose the view when finished.</summary>
     public static StructureEditor Create<T, F>(EditSession<T, F> session,
-        Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null)
+        Func<EditMember, EditAccess>? access = null, CultureInfo? culture = null,
+        StructureLabels? labels = null, CultureInfo? language = null)
         where T : class where F : IEditFields
     {
         ArgumentNullException.ThrowIfNull(session);
         var view = new StructureEditor();
         culture ??= CultureInfo.CurrentCulture;
+        var ui = new EditorText(language ?? culture, labels);
         void RefreshView(object? sender, EventArgs args)
         {
-            var visitor = new Visitor(access, culture, session.IsSaving, session.Problems);
+            var visitor = new Visitor(access, culture, ui, session.IsSaving, session.Problems);
             session.Fields.Visit(visitor);
             view.Render(visitor.Items);
+            view.ShowSummary(visitor.Summary(session.HasInvalidInput));
         }
         RefreshView(null, EventArgs.Empty);
         session.Changed += RefreshView;
@@ -35,7 +39,7 @@ public sealed partial class StructureEditor
         return view;
     }
 
-    /// <summary>Route a current diagnostic to a visible input. Hidden and disabled inputs are skipped.</summary>
+    /// <summary>Route a current diagnostic to a visible field. Hidden and disabled fields are skipped.</summary>
     public bool TryReveal(EditProblem problem)
     {
         ArgumentNullException.ThrowIfNull(problem);
@@ -103,26 +107,36 @@ public sealed partial class StructureEditor
     internal sealed record Entry(string Id, string Address, string Group, string Label, string Text, bool Boolean,
         EditCell? Cell, Action? Revert, EditAccess Access, string? Original, string? Error, string Undo)
     {
-        internal CultureInfo Language { get; init; } = CultureInfo.InvariantCulture;
+        internal IEnumerable<EditProblem> Diagnostics { get; init; } = [];
+        internal string? Warning { get; init; }
         internal bool Matches(EditProblem problem) =>
-            Address == problem.Target && Error == problem.GetMessage(Language) && Access.Focusable && Cell?.Access.Focusable == true;
+            Address == problem.Target && Diagnostics.Contains(problem) && Access.Focusable &&
+            (Cell?.Access ?? DisplayAccess?.Invoke())?.Focusable == true;
         internal bool TextValue { get; init; }
         internal Func<EditAccess>? DisplayAccess { get; init; }
         internal object? DetailState { get; init; }
         internal List<Entry>? Children { get; init; }
         internal string Caption => Label + (Original == null ? "" : " ✎") + (Error == null ? "" : " !");
-        internal string Detail => string.Join(" · ", new[] { Original, Error }.Where(s => s != null));
+        internal string Detail => string.Join(" · ", new[] { Original, Error, Warning }.Where(s => s != null));
     }
 
     internal sealed class Visitor(Func<EditMember, EditAccess>? access, CultureInfo culture,
-        bool saving, IReadOnlyList<EditProblem> problems, string? tableId = null,
+        EditorText ui, bool saving, IReadOnlyList<EditProblem> problems, string? tableId = null,
         IReadOnlyDictionary<string, Func<Func<string, EditCell?>, string>>? summaries = null, EditRowView? view = null) : IEditVisitor
     {
         internal List<Entry> Items { get; } = [];
         internal List<string?> Headings { get; } = [];
         internal List<Entry[]> Rows { get; } = [];
         private bool collecting;
-        private bool Japanese => culture.TwoLetterISOLanguageName == "ja";
+        private readonly EditorIssues issues = new(problems);
+        internal string? Summary(bool invalidInput)
+        {
+            bool restricted = issues.Restricted || (invalidInput && !Items.Any(item => item.Cell?.IsInvalid == true));
+            if (!issues.Global.Any()) return restricted ? ui.Restricted : null;
+            var messages = issues.Global.Select(p => p.GetMessage(ui.Language));
+            return string.Join(" · ", restricted ? messages.Append(ui.Restricted) : messages);
+        }
+
         private string group = "";
         private Func<EditAccess> parent = () => new(EditMode.Editable);
         private EditAccess Access(EditMember m) => access?.Invoke(m) ?? new(EditMode.Editable);
@@ -137,13 +151,15 @@ public sealed partial class StructureEditor
                 Scalar<V>.Supported ? s => Scalar<V>.Parse(s, culture) : null);
             var rule = cell.Access;
             if (!rule.Visible) return;
-            var error = cell.IsInvalid ? (Japanese ? "入力形式を確認してください" : "Invalid input") :
-                problems.FirstOrDefault(p => p.Target == m.Address)?.GetMessage(culture);
-            string? before = cell.IsChanged ? (Japanese ? "元の値 " : "Original ") +
+            var diagnostics = issues.AtVisibleField(m.Address);
+            var error = EditorIssues.Describe(diagnostics, ui.Language);
+            if (cell.IsInvalid) error = error == null ? ui.InvalidInput : ui.InvalidInput + " · " + error;
+            string? before = cell.IsChanged ? ui.OriginalPrefix +
                 (field.OriginalValue is null ? "null" : Scalar<V>.Format(field.OriginalValue, culture)) : null;
-            Items.Add(new(m.Id, m.Address, group, m.Label(culture), cell.Text!, typeof(V) == typeof(bool),
-                cell, field.Revert, rule, before, error, Japanese ? "↺ 保存値に戻す" : "↺ Restore")
-                { Language = culture, TextValue = typeof(V) == typeof(string), DetailState = insideGroup ? (field.Value, field.InvalidText) : null });
+            Items.Add(new(m.Id, m.Address, group, m.Label(ui.Language), cell.Text!, typeof(V) == typeof(bool),
+                cell, field.Revert, rule, before, error, ui.Restore)
+                { Diagnostics = diagnostics, Warning = EditorIssues.Describe(diagnostics, ui.Language, warnings: true),
+                  TextValue = typeof(V) == typeof(string), DetailState = insideGroup ? (field.Value, field.InvalidText) : null });
         }
 
         public void Display<V>(EditMember m, Func<V> read)
@@ -156,20 +172,23 @@ public sealed partial class StructureEditor
             string text;
             try { text = Scalar<V>.Format(read(), culture); }
             catch (ArgumentException) { text = "—"; }
-            Items.Add(new(m.Id, m.Address, group, m.Label(culture), text, false, null, null, rule, null, null, "")
-                { Language = culture, TextValue = typeof(V) == typeof(string), DisplayAccess = Policy });
+            var diagnostics = issues.AtVisibleField(m.Address);
+            Items.Add(new(m.Id, m.Address, group, m.Label(ui.Language), text, false, null, null, rule, null,
+                EditorIssues.Describe(diagnostics, ui.Language), "")
+                { Diagnostics = diagnostics, Warning = EditorIssues.Describe(diagnostics, ui.Language, warnings: true),
+                  TextValue = typeof(V) == typeof(string), DisplayAccess = Policy });
         }
 
         public void Group(EditMember m, IEditFields fields)
         {
-            if (!collecting || insideGroup) { Visit(m, m.Label(culture), fields); return; }
+            if (!collecting || insideGroup) { Visit(m, m.Label(ui.Language), fields); return; }
             if (summaries == null || !summaries.TryGetValue(m.Id, out var format))
                 throw new NotSupportedException("Configure each group in the row as a column.");
             var policy = parent().Restrict(Access(m));
             if (!policy.Visible) return;
             int first = Items.Count;
             insideGroup = true;
-            Visit(m, m.Label(culture), fields);
+            Visit(m, m.Label(ui.Language), fields);
             insideGroup = false;
             var children = Items.GetRange(first, Items.Count - first);
             if (children.Count == 0) return;
@@ -179,8 +198,8 @@ public sealed partial class StructureEditor
             int errors = children.Count(x => x.Error != null);
             string? changes = changed == 0 ? null : $"✎ {changed}";
             string? issues = errors == 0 ? null : $"! {errors}";
-            string caption = string.IsNullOrEmpty(text) ? m.Label(culture) : text;
-            Items.Add(new(m.Id, m.Address, group, m.Label(culture),
+            string caption = string.IsNullOrEmpty(text) ? m.Label(ui.Language) : text;
+            Items.Add(new(m.Id, m.Address, group, m.Label(ui.Language),
                 $"{caption} ↗ {changes} {issues}".TrimEnd(), false, null, null,
                 saving ? new(EditMode.Disabled) : policy, changes, issues, "") { Children = children });
         }
@@ -224,7 +243,7 @@ public sealed partial class StructureEditor
                 return;
             }
             if (!parent().Restrict(Access(m)).Visible) return;
-            foreach (var key in rows.Keys()) Visit(m, $"{m.Label(culture)} [{key}]", rows.ByKey(key));
+            foreach (var key in rows.Keys()) Visit(m, $"{m.Label(ui.Language)} [{key}]", rows.ByKey(key));
         }
     }
 }

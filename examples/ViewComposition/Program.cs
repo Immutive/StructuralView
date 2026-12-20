@@ -124,9 +124,8 @@ static StructureSchema<Order> WithTax(StructureSchema<Order> source, StructureRe
 {
     var row = lines.ByKey(7);
     var price = row.Get(unitPrice);
-    StructureField<Line, decimal> tax = null!;
     var extended = source.Extend(lines, "tax", b =>
-        tax = b.Scalar("Tax", line => line.Subtotal * 0.10m));
+        b.Scalar("Tax", line => line.Subtotal * 0.10m), out var tax);
 
     if (source.GetDescendants().Any(field => field.MemberId == "Tax") ||
         !extended.GetDescendants().Any(field => field.MemberId == "Tax"))

@@ -48,5 +48,7 @@
 | `SVGEN002` | エラー | [生成可能な構造](../../docs/generated-shapes.ja.md)を確認します。一覧をルートにしたいならレコードのメンバーにします。`object` は具体的な宣言型にするか、値全体を比較するメンバーに `[StructureSchemaScalar]` を付けます。 |
 | `SVGEN003` | エラー | 同じ親の中の項目 ID を一意にします。照合キーの重複指定や null 許容型、矛盾する属性、[書式やリソースの設定](../../docs/display-defaults.ja.md)を点検します。 |
 | `SVGEN004` | 情報 | レコードで `[field: StructureSchemaKey]` と書くと、属性が非公開の格納先に付きます。公開プロパティに適用する場合は `[property: StructureSchemaKey]` に直します。 |
+| `SVGEN005` | エラー | 検証規則のシグネチャと、依存する項目の名前と型を確認します。 |
+| `SVGEN006` | 警告 | `Select`、`RestoreSelection`、`RestoreSelectionParts` の直後に完全なスキーマが必要な操作を呼んでいます。[選択前のスキーマを使います](../../docs/selection.ja.md#項目を画面で選ぶ)。 |
 
 生成に失敗しても Reflection には自動で切り替わりません。[外部モデルに規則を指定する方法](../../docs/type-rules.ja.md)や[手書き定義](../../docs/views.ja.md)も選べます。対応する正常例と誤用例は[生成器のテスト](../../tests/StructuralView.GeneratorTests/Program.cs)で確認できます。

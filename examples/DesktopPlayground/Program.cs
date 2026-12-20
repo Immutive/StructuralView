@@ -21,7 +21,9 @@ internal static class Program
         var mode = EditMode.Editable;
         bool allowCopy = true;
         EditAccess Policy(EditMember member) => new(member.Id == price ? mode : EditMode.Editable, member.Id != price || allowCopy);
-        session.ValidateWith(f => f.Fee.Value < 0 ? [f.Fee.Problem("Negative fee")] : []);
+        session.ValidateWith(f => f.Fee.Value < 0 ? [
+            f.Fee.Problem("Review fee", warning: true), f.Fee.Problem("Negative fee"), f.Fee.Problem("Fee too small")
+        ] : []);
 
         // Both native controls observe one session on the same UI thread.
         // 同じ UI スレッドで二つの画面が一つのセッションを購読する。
@@ -143,6 +145,46 @@ internal static class Program
             {
                 if (!ok) throw new InvalidOperationException(message);
             }
+            var labels = new Immutive.StructuralView.StructureLabels
+            {
+                ResourceResolver = (key, language) =>
+                    key == "EditorLabels.Copy" && language.Name == "fr-FR" ? "Copier" : null
+            };
+            var fr = CultureInfo.GetCultureInfo("fr-FR");
+            using var frForms = FormsGrid.Create(session, parcels, culture: CultureInfo.InvariantCulture, labels: labels, language: fr);
+            using var frWpf = WpfGrid.Create(session, parcels, culture: CultureInfo.InvariantCulture, labels: labels, language: fr);
+            Assert(frForms.ContextMenuStrip!.Items["Copy"]!.Text == "Copier" &&
+                frForms.ContextMenuStrip.Items["Paste"]!.Text == "Paste" &&
+                frWpf.ContextMenu!.Items.OfType<W.MenuItem>().Single(i => i.Name == "Copy").Header.Equals("Copier"),
+                "Custom UI translations and fallback");
+            // Attach the same diagnostic to a read-only computed amount in both editors and grids.
+            // 読み取り専用の計算列に対しても、フォームと表の両方で診断を表示し移動する。
+            var sample = Shipment.StructureSchema.BeginEdit(shipment);
+            var totalId = sample.FieldId(Shipment.StructureFields.Parcels.All().Total);
+            string? target = null;
+            var totalMode = EditMode.ReadOnly;
+            EditAccess Access(EditMember member)
+            {
+                if (member.Id != totalId) return new(EditMode.Editable);
+                target ??= member.Address;
+                return new(totalMode);
+            }
+            using var form = FormsEditor.Create(sample, Access, CultureInfo.InvariantCulture);
+            using var view = WpfEditor.Create(sample, Access, CultureInfo.InvariantCulture);
+            using var grid = FormsGrid.Create(sample, parcels, Access, CultureInfo.InvariantCulture);
+            using var table = WpfGrid.Create(sample, parcels, Access, CultureInfo.InvariantCulture);
+            var problem = new EditProblem(target!, "Private total");
+            sample.ValidateWith(_ => [problem]);
+            Assert(form.TryReveal(problem) && view.TryReveal(problem) && grid.TryReveal(problem) && table.TryReveal(problem),
+                "Locate computed field");
+            Assert(grid.CurrentCell?.ErrorText == problem.Message, "Computed diagnostic missing");
+            totalMode = EditMode.Hidden;
+            sample.Refresh();
+            Assert(!form.TryReveal(problem) && !view.TryReveal(problem) && !grid.TryReveal(problem) && !table.TryReveal(problem),
+                "Hidden field selected");
+            var summary = ((FlowLayoutPanel)form.Controls[0]).Controls.OfType<System.Windows.Forms.Label>();
+            Assert(summary.Any(label => label.Text.Contains("restricted")) &&
+                !summary.Any(label => label.Text.Contains(problem.Message)), "Hidden diagnostic not redacted");
             rightOrders.Measure(new System.Windows.Size(640, 180));
             rightOrders.Arrange(new System.Windows.Rect(0, 0, 640, 180));
             rightOrders.UpdateLayout();
@@ -377,8 +419,12 @@ internal static class Program
             Assert(!leftGrid.TryReveal(invalid) && !rightGrid.TryReveal(invalid), "Corrected row");
             session.Fields.Fee.Set(-1m);
             Assert(((W.StackPanel)Right("Fee").Single().Parent).Children.OfType<W.TextBlock>()
-                .Any(t => t.Text.Contains("Negative fee")), "Missing validation");
+                .Any(t => t.Text.Contains("Negative fee") && t.Text.Contains("Fee too small") && t.Text.Contains("Review fee")),
+                "Missing simultaneous diagnostics");
+            var feeProblems = session.Problems.ToArray();
+            Assert(feeProblems.Length == 3 && feeProblems.All(p => forms.TryReveal(p) && wpf.TryReveal(p)), "Find fee diagnostics");
             session.Revert();
+            Assert(!feeProblems.Any(p => forms.TryReveal(p) || wpf.TryReveal(p)), "Corrected fee");
             session.Fields.Parcels.ByKey(7).Price.Set(9m);
             Assert(Left("Price").First().Text == "9" && Right("Price").First().Text == "9", "External write");
             mode = EditMode.ReadOnly;

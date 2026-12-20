@@ -23,14 +23,14 @@ public partial class StructureEditor<T, TFields> where T : class where TFields :
             var view = Project();
             var pending = Leaves(view.Items).Where(i => i.Pending).ToArray();
             if (!CanReport(view, pending)) return;
-            string[] headers = [L("Field", "項目"), L("Before", "変更前"), L("After", "変更後")];
+            string[] headers = [Text.Field, Text.Before, Text.After];
             var rows = pending.Select(i => new[] { i.Path, i.Before, i.After }).ToArray();
-            await module.InvokeVoidAsync("download", Language.TwoLetterISOLanguageName == "ja" ? "ja" : "en",
-                L("Draft changes", "変更内容（確定前）"), headers, rows, view.Operations);
+            await module.InvokeVoidAsync("download", Language.Equals(System.Globalization.CultureInfo.InvariantCulture) ? "en" : Language.TwoLetterISOLanguageName,
+                Text.DraftChanges, headers, rows, view.Operations);
         }
         catch (JSException)
         {
-            notice = L("Report unavailable", "レポートを出力できません");
+            notice = Text.ReportUnavailable;
         }
     }
 }

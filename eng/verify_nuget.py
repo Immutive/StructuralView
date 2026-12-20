@@ -6,10 +6,12 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
 from urllib.request import urlopen
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
+from package_set import DEPENDENCIES, check_member, release_digest
 from verify_distribution import NAME, REPOSITORY, verify_terms
 from verify_usage import GUIDE, NUGET_ORG, QUICK, SKILL, sdks, try_guide
 
@@ -23,10 +25,8 @@ def download(url):
         return response.read()
 
 
-def check_metadata(release, version, commit, digest):
+def check_metadata(release, version, commit, digest, names=(NAME,)):
     tag = "v" + version
-    name = f"{NAME}.{version}.nupkg"
-    url = f"{REPOSITORY}/releases/download/{tag}/{name}"
     if (release.get("tag_name") != tag or release.get("target_commitish") != commit
             or release.get("draft") is not False or release.get("prerelease") is not False
             or not release.get("published_at") or release.get("html_url") != f"{REPOSITORY}/releases/tag/{tag}"):
@@ -34,13 +34,22 @@ def check_metadata(release, version, commit, digest):
     notes = re.findall(r"^\*\*SHA-256\*\*\s+`([0-9a-f]{64})`\s*$",
                        release.get("body") or "", re.MULTILINE)
     assets = release.get("assets", [])
-    if notes != [digest] or len(assets) != 1:
+    if notes != [digest] or len(assets) != len(names):
         raise ValueError("リリースノートの SHA-256 または添付数が一致しません。")
-    asset = assets[0]
-    if (asset.get("name") != name or asset.get("browser_download_url") != url
-            or asset.get("state") != "uploaded" or asset.get("digest") != f"sha256:{digest}"):
-        raise ValueError("添付ファイルの名前、URL、状態または SHA-256 が一致しません。")
-    return url
+    downloads = {}
+    hashes = {}
+    for name in names:
+        filename = f"{name}.{version}.nupkg"
+        url = f"{REPOSITORY}/releases/download/{tag}/{filename}"
+        asset = next((a for a in assets if a.get("name") == filename), {})
+        if (asset.get("browser_download_url") != url or asset.get("state") != "uploaded"
+                or not re.fullmatch("sha256:[a-f0-9]{64}", asset.get("digest") or "")):
+            raise ValueError("添付ファイルの名前、URL、状態または SHA-256 が一致しません。")
+        hashes[filename] = asset["digest"].removeprefix("sha256:")
+        downloads[name] = url, hashes[filename]
+    if release_digest(hashes) != digest:
+        raise ValueError("添付ファイルの SHA-256 が一致しません。")
+    return downloads
 
 
 def contents(archive, *, signed):
@@ -50,10 +59,13 @@ def contents(archive, *, signed):
     return {path: sha256(archive.read(path)).digest() for path in paths if path != SIGNATURE}
 
 
-def check_package(data, version, commit, digest):
+def check_package(data, version, commit, digest, member=None):
     if sha256(data).hexdigest() != digest:
         raise ValueError("ダウンロードしたファイルの SHA-256 が一致しません。")
     with ZipFile(BytesIO(data)) as archive:
+        if member:
+            check_member(archive, member, version, commit)
+            return contents(archive, signed=False)
         metadata = ET.fromstring(archive.read(NAME + ".nuspec"))
         verify_terms(metadata)
         repo = metadata.find(".//{*}repository")
@@ -86,24 +98,33 @@ def verify_signature(package):
     print("NuGet.org のリポジトリ署名と公開時の所有者 Immutive を確認しました。", flush=True)
 
 
-def check_published(root, version, expected):
+def check_published(root, version, expected, name=NAME, *, preflight=False):
     with TemporaryDirectory() as folder:
-        package = Path(folder) / f"{NAME}.{version}.nupkg"
-        url = f"{NUGET}/v3-flatcontainer/{NAME.lower()}/{version}/{package.name.lower()}"
-        package.write_bytes(download(url))
+        package = Path(folder) / f"{name}.{version}.nupkg"
+        url = f"{NUGET}/v3-flatcontainer/{name.lower()}/{version}/{package.name.lower()}"
+        try:
+            package.write_bytes(download(url))
+        except HTTPError as error:
+            # Only a missing package may be queued. A policy or verification error must stop the set.
+            if preflight and error.code == 404:
+                return False
+            raise
         verify_signature(package)
         with ZipFile(package) as archive:
             if contents(archive, signed=True) != expected:
                 raise ValueError("署名以外に GitHub と NuGet.org の配布内容が異なる箇所があります。")
+        if preflight or name != NAME:
+            return True
         # The quick start follows the release. The longer examples can already target the next build.
         current = ET.parse(root / "Directory.Build.props").findtext("PropertyGroup/Version")
         guides = (QUICK, GUIDE, SKILL) if current == version else (QUICK,)
         for sdk in sdks():
             for guide in guides:
                 try_guide(package, root, version, sdk, guide, online=True)
+        return True
 
 
-def check_nuget(root, version, digest, published):
+def check_nuget(root, version, digest, published, pending=None):
     if not re.fullmatch(r"(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}", version):
         raise ValueError("正式版の版番号を指定してください。")
     if not re.fullmatch(r"[a-fA-F0-9]{64}", digest):
@@ -113,11 +134,21 @@ def check_nuget(root, version, digest, published):
         ["git", "rev-parse", "--verify", f"refs/tags/v{version}^{{commit}}"], cwd=root, text=True).strip()
     subprocess.run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=root, check=True)
     release = json.loads(download(f"{GITHUB_API}/releases/tags/v{version}"))
-    url = check_metadata(release, version, commit, digest)
+    # Select the contract from the reviewed tag, never from the number of uploaded assets.
+    marker = "eng/package_set.py"
+    has_set = subprocess.check_output(["git", "ls-tree", "--name-only", commit, "--", marker],
+                                      cwd=root, text=True).strip() == marker
+    downloads = check_metadata(release, version, commit, digest, DEPENDENCIES if has_set else (NAME,))
+    queue = []
     try:
-        expected = check_package(download(url), version, commit, digest)
-        print(f"{NAME} {version}  Git {commit}  SHA-256 {digest}", flush=True)
-        if published:
-            check_published(root, version, expected)
+        for name, (url, checksum) in downloads.items():
+            expected = check_package(download(url), version, commit, checksum, name if has_set else None)
+            print(f"{name} {version}  Git {commit}  SHA-256 {checksum}", flush=True)
+            if published:
+                check_published(root, version, expected, name)
+            elif pending is not None and not check_published(root, version, expected, name, preflight=True):
+                queue.append(f"{name} {checksum}\n")
+        if pending is not None:
+            pending.write_text("".join(queue), encoding="ascii")
     except (BadZipFile, KeyError, ET.ParseError) as error:
         raise ValueError(f"配布物または署名情報が不正です。{error}") from error

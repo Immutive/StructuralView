@@ -163,7 +163,7 @@ def start_links(html):
     # The Pages landing page already displays the tagline.
     html = html.removeprefix("<p><strong>Define once. View anywhere.</strong></p>\n")
     first, end, tail = html.partition("</ul>")
-    icons = ("code", "play", "search")
+    icons = ("code", "search", "play")
     if not end or not first.startswith("<ul>") or first.count("<a ") != len(icons):
         raise ValueError("Expected three entry points at the top of the guide index.")
     symbols = iter(icons)

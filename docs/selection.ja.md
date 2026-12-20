@@ -103,6 +103,8 @@ Id
 
 `Price` は C# の名前、`price` はメンバー ID、`単価` はこの例で固定した表示名です。保存するのは定義の `(SchemaId, Id)` と要素のキー `7` です。最初の指定（`SelectionIndex` は 0）で、移動後も商品 7 の単価 75 を取得できました。変更は 50 → 75 の 1 件です。`Path` はこの入力での値の位置を示します。表示文字列は言語によって変わり得ます。
 
+**開発版では**スキーマ ID と項目 ID を `StructureFieldReference` でまとめて扱えます。上の例では `var saved = (choice.Reference, Key: 7);` として、`schema.TryGetField(saved.Reference, out var column)` で列を取得できます。参照が識別するのは列です。行のキーは別に保持するか、行と列を含む選択全体を `SaveSelection()` で保存します。
+
 `"price"` を `"Id"` に替えて試してください。同じ商品の ID は 7 のままなので変更は 0 件です。現在値だけなら `selected.Read(after)` を使います。[設定を永続化する](selection-parts.ja.md)場合は、一覧の識別子と照合規則も保存し、定義を照合してから選択を戻してください。
 
 **注文への応用**　以降は[注文のスキーマ](#スキーマのツリーから項目を選ぶ)に戻ります。
@@ -110,6 +112,8 @@ Id
 比較する列を利用者が決める場合は、`schema.GetFields()` と `schema.GetFields(parent)` で選択肢を表示できます。項目を保存するときは `StructureFieldInfo.SchemaId` と `Id` を組にします。後から追加した項目は注文全体とスキーマ ID が異なることがあります。`schema.TryGetField(schemaId, fieldId, out var field)` が false なら、現在の定義から選び直します。
 
 利用者が選び直せるように、`Select` を呼ぶ前の完全なスキーマを保持します。`IsSelected` が `true` のスキーマで `GetSelection` を呼ぶと `InvalidOperationException` になります。
+
+開発版では `schema.Select(field).Select(other)` のように続けて呼ぶと `SVGEN006` が警告します。両方を選ぶには `schema.Select(field, other)` と指定します。選択後は `Read` や `Compare` を使い、`Extend`、`BeginEdit`、`Validate` は完全なスキーマから始めます。診断の対象は直接連続する呼び出しです。変数を経由したときも実行時に検査します。
 
 `GetSelection` の対象は `Kind` が `Scalar` の項目です。[保存した ID で単価を探す実行例](../tests/SelectionContracts/StoredColumns.cs)のように、明細の繰り返しの定義を `lines`、その中の単価の定義を `price` とすると、明細 7 の単価を選ぶ指定は `schema.GetSelection(price, StructureElementSelector.ByKey(lines, 7))` です。戻り値を型付きの指定と一緒に `schema.Select(...)` に渡せます。`ByKey` には `lines.KeyType` に合う値を渡します。整数のキーを文字列から自動変換する処理はありません。
 

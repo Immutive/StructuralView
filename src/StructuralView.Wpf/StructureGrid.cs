@@ -23,6 +23,7 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
         });
     }
 
+    /// <summary>Detach this view from its session.</summary>
     public void Dispose()
     {
         DetachGrid();
@@ -40,10 +41,10 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
             menu.Items.Add(item);
             return item;
         }
-        var copy = Add("Copy", japanese ? "コピー" : "Copy", "Ctrl+C", () => Transfer(true));
-        var pasteItem = Add("Paste", japanese ? "貼り付け" : "Paste", "Ctrl+V", () => Transfer(false));
+        var copy = Add("Copy", ui.Copy, "Ctrl+C", () => Transfer(true));
+        var pasteItem = Add("Paste", ui.Paste, "Ctrl+V", () => Transfer(false));
         menu.Items.Add(new Separator());
-        Add("SelectAll", japanese ? "すべて選択" : "Select all", "Ctrl+A", SelectAllCells);
+        Add("SelectAll", ui.SelectAll, "Ctrl+A", SelectAllCells);
         menu.Opened += (_, _) =>
         {
             copy.IsEnabled = CopySelection() != null;
@@ -52,6 +53,7 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
         ContextMenu = menu;
     }
 
+    /// <inheritdoc/>
     protected override void OnPreviewMouseRightButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseRightButtonDown(e);
@@ -95,6 +97,7 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
         else Focus();
     }
 
+    /// <inheritdoc/>
     protected override void OnPreviewMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseLeftButtonUp(e);
@@ -179,12 +182,14 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnBeginningEdit(DataGridBeginningEditEventArgs e)
     {
         base.OnBeginningEdit(e);
         if (!e.Cancel) e.Cancel = !Start(Items.IndexOf(e.Row.Item), Columns.IndexOf(e.Column));
     }
 
+    /// <inheritdoc/>
     protected override void OnCellEditEnding(DataGridCellEditEndingEventArgs e)
     {
         base.OnCellEditEnding(e);
@@ -194,6 +199,7 @@ public sealed partial class StructureGrid : DataGrid, IDisposable
         else editing = -1;
     }
 
+    /// <inheritdoc/>
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         if (editing < 0 && e.Key == Key.Enter && OpenCurrentGroup() != null)

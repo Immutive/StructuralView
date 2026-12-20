@@ -7,7 +7,7 @@ namespace EditingDomain;
 // 表・詳細・クリップボード・保存の各処理で同じ規則を使う。
 public sealed class ProductEditor
 {
-    public EditSession<Dispatch, DispatchStructureEditing.Fields0> Session { get; } =
+    public DispatchEditSession Session { get; } =
         Dispatch.StructureSchema.BeginEdit(new Dispatch([
             new(1, [new(7, "Pen", 5m, 1), new(8, "Paper", 4m, 2)]),
             new(2, [new(7, "Bag", 3m, 1)])]));
@@ -41,7 +41,7 @@ public sealed class ProductEditor
         return id;
     }
 
-    public ProductEditor() => Session.ValidateWith(Validate);
+    public ProductEditor() => Session.ValidateWith(_ => Validate());
 
     public void SetAccess(EditAccess access, bool limitFee)
     {
@@ -86,8 +86,9 @@ public sealed class ProductEditor
         }
     }
 
-    private IEnumerable<EditProblem> Validate(DispatchStructureEditing.Fields0 fields)
+    private IEnumerable<EditProblem> Validate()
     {
+        var fields = Session.Fields;
         if (!Access.CanEdit)
         {
             if (fields.HasChanges) yield return new("", "locked");

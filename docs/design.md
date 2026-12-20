@@ -23,14 +23,14 @@ Developers working with immutable business data can define a structure once for 
 
 | Value | Concept | Constraint | Goal |
 |---|---|---|---|
-| V01 Share definitions | Schema and view | Add task-specific fields without tying the logical structure to screen columns. | Reuse calculations and decisions |
-| V02 Protect originals | Editing and validation | Validate the draft and preserve the original if commit fails. | Validate input before saving |
-| V03 Navigate safely with types | Identity and selection | Distinguish keys from positions and never restore selections by translated labels. | Track the same item, Carry settings forward |
-| V04 Explain changes | Comparison | Distinguish selection before comparison from hiding results. | Account for changes |
-| V05 Switch languages | Presentation | Share StructureDisplayResource for labels and validation messages. Preserve identity and decisions across translations. | Present one result to different audiences, Validate input before saving |
-| V06 Choose output | Projection | Preserve value state and origin in tables and trees. | Present one result to different audiences, Find records to review |
-| V07 Start with little code | Source generation | Keep internal generated names out of routine operations. | Reuse calculations and decisions, Validate input before saving |
-| V08 Handle large inputs | Evaluation and reuse | Avoid unnecessary reads. Measure time and allocations under matching conditions. | Reuse calculations and decisions |
+| V01 Share definitions | Schema and view | Add task-specific fields without tying the logical structure to screen columns. [Computed fields](../tests/StructuralView.ViewKeys/NamedPrices.cs) · [Schema accessors](../tests/ValidationContracts/SchemaIdentity.cs) | Reuse calculations and decisions |
+| V02 Protect originals | Editing and validation | Validate the draft and preserve the original if commit fails. [Reject and retry](../tests/EditingContracts/DeclaredValidation.cs) | Validate input before saving |
+| V03 Navigate safely with types | Identity and selection | Distinguish keys from positions and never restore selections by translated labels. [Restore columns](../tests/SelectionContracts/StoredColumns.cs) · [Timestamp keys](../tests/EditingContracts/KeyIdentity.cs) | Track the same item, Carry settings forward |
+| V04 Explain changes | Comparison | Distinguish selection before comparison from hiding results. [Hidden changes](../tests/DisplayContracts/DisplayChanges.cs) | Account for changes |
+| V05 Switch languages | Presentation | Share StructureDisplayResource for labels and validation messages. Preserve identity and decisions across translations. [Validation text](../tests/ValidationContracts/Program.cs) · [Missing translations](../tests/ValidationContracts/TranslationAudit.cs) | Present one result to different audiences, Validate input before saving |
+| V06 Choose output | Projection | Preserve value state and origin in tables and trees. [Report checks](../tests/RenderContracts/StructuredReports.cs) | Present one result to different audiences, Find records to review |
+| V07 Start with little code | Source generation | Keep internal generated names out of routine operations. [Generated code](../tests/StructuralView.GeneratorTests/Program.cs) | Reuse calculations and decisions, Validate input before saving |
+| V08 Handle large inputs | Evaluation and reuse | Avoid unnecessary reads. Measure time and allocations under matching conditions. [Table validation cost](../tests/EditingContracts/DeclaredValidation.cs) | Reuse calculations and decisions |
 
 ## Business problems and adoption goals
 
@@ -275,23 +275,27 @@ In [example 50](../site/Scenarios/Case50.cs), set the start to 7, then 33. The e
 
 Reference `Immutive.StructuralView.Validation` and call `schema.Validate(model)` on a complete snapshot. Use DataAnnotations on properties and `StructureRule` on a static Boolean method for related values. Its arguments follow the declared member order. The generator detects `StructureRule` on reachable top-level, non-generic partial classes and records in the same project. It checks signatures and generates calls. Metadata lookup still requires reflection. Keep model metadata when trimming. The constructor rejects invalid intervals. The editor calls the same rule on the proposed values before construction. With a start of 33, inspect `edit.Validation` for a single violation and `edit.Problems` for its two field addresses.
 
+Use the complete schema for validation and editing. Selecting fields for comparison does not remove dependencies between inputs. Passing a selection to validation or editing throws an exception. Keep the selection for reading and comparison. [Validate an existing model](editing.md#validate-an-existing-model)
+
+Validation uses the accessors, row keys and equality policies of the schema. Constraints on computed model properties still apply. Virtual columns added only for display have no model constraints and are skipped. Match violations with read results using `StructureViolation.Paths`, which preserves key types and equality policies.
+
 Generated editors validate by default. Existing `ValidateWith` callbacks remain active. Check `HasInvalidInput` separately because conversion errors defer dependent rules. A successful draft check does not guarantee a successful commit. Rules that need an instance, including custom validation attributes and `IValidatableObject`, run after construction and before saving. Instance errors remain visible until the draft changes or you call `Refresh()`. Use `CommitConfirmedAsync` to accept warnings. It cannot override errors. `TryBuild` remains a construction probe. [Commit and rollback examples](../tests/EditingContracts/DeclaredValidation.cs)
 
 During editing, unchanged original rows with no violations can reuse the last check. Use pure rules and call `Refresh()` if external conditions change. Paste and commit check all rows. Compare `python eng/verify_editing.py --measure` with `python eng/verify_editing.py --measure --validation` to measure repeated Blazor updates after initial rendering.
 
 ### Go from a validation message to the input
 
-In the [Blazor editor](../site/Playground/GeneratedEditorDemo.razor), set the end to 10 while the start is 10. Select the end in the error list, then enter 11. The two entries refer to one rule. Both disappear when the interval is valid. In the address table, enter 0 for the floor, close the detail and select the error. The editor returns to that row and reopens the detail. Use `ProblemText` with `EditProblem.Code` to translate a declared rule independently of its message.
+In the [Blazor editor](../site/Playground/GeneratedEditorDemo.razor), set the end to 10 while the start is 10. Select the end in the error list, then enter 11. The two entries refer to one rule. Both disappear when the interval is valid. In the address table, enter 0 for the floor, close the detail and select the error. The editor returns to that row and reopens the detail. The view resolves translations with `GetMessage`. Use `ProblemText` only to override the text for a particular screen.
 
 In [WinForms and WPF](../examples/DesktopPlayground/Program.cs), pass a current item from `session.Problems` to `StructureGrid.TryReveal(problem)` or `StructureEditor.TryReveal(problem)`. The grid can open a group cell. A false result means the view cannot route this issue, for example when the field is hidden or disabled, the row is filtered out, or the error was corrected. Try another authorized view. Avoid displaying raw diagnostic text for restricted fields.
 
 A preview can reuse the Boolean result of a static rule when its declared inputs match. A failed conversion defers only dependent rules. Use `Refresh()` after an external condition changes. [Validation tests](../tests/EditingContracts/DeclaredValidation.cs) compare each result with an independent full evaluation. Run `dotnet run -c Release --project tests/EditingContracts -f net10.0 -- --measure-validation` to separate the cost of one edited row from a full scan and a 50-row paste.
 
-Use `GenerateStructureValidation` explicitly for row types built in a separate project. Generated editors can validate unchanged rows directly. This applies to complete scalar rows with generated rules. On non-key columns, the editor reuses `Required`, `StringLength` and numeric-bound `Range` attributes within one table scan. Custom attributes, `Range` with a type and string bounds, and `IValidatableObject` use the regular validation path. Edited rows use draft values. Paste and save validate every row and compare the constructed values if a factory replaces a row.
+Use `GenerateStructureValidation` explicitly for row types built in a separate project. Generated editors can validate unchanged rows directly. This applies to sealed, complete scalar rows with a generated editor providing the original value. Rows using only supported standard attributes do not need `GenerateStructureValidation`. Cross-field rules require generated calls for this optimization. On non-key columns, the editor reuses `Required`, `StringLength` and numeric-bound `Range` attributes within one table scan. Custom attributes, `Range` with a type and string bounds, and `IValidatableObject` use the regular validation path. Edited rows use draft values. Paste and save validate every row and compare the constructed values if a factory replaces a row.
 
 ## Editing an immutable shipment
 
-Reference both Immutive.StructuralView and Immutive.StructuralView.Editing in the model project. Add GenerateStructureEdits alongside GenerateStructureSchema. This opt-in generates a separate typed editor. The original read API and its dependencies stay unchanged. See [the model](../examples/EditingDomain/Shipment.cs), [the consumer](../tests/EditingContracts/Program.cs) and [the Blazor view](../site/Playground/EditingDemo.razor).
+Reference the [editing package](editing.md#choose-a-package) in the model project. Add GenerateStructureEdits alongside GenerateStructureSchema. This opt-in generates a separate typed editor. The original read API and its dependencies stay unchanged. See [the model](../examples/EditingDomain/Shipment.cs), [the consumer](../tests/EditingContracts/Program.cs) and [the Blazor view](../site/Playground/EditingDemo.razor).
 
 ```csharp
 var edit = Shipment.StructureSchema.BeginEdit(shipment);

@@ -37,9 +37,8 @@ internal static class Audit
     {
         var cell = StructureSchema.Define<Cell>("cell", b =>
             b.Scalar("Units", c => c.Units, contract: new("piece", "count/v1", "integer/v1", "on-hand")));
-        StructureGrid<Sheet, Cell> shelves = null!;
-        var schema = StructureSchema.Define<Sheet>("inventory", b =>
-            shelves = b.Grid<Cell[,], Cell>("Shelves", s => s.Shelves, cell));
+        var schema = StructureSchema.Define("inventory", (StructureBuilder<Sheet> b) =>
+            b.Grid<Cell[,], Cell>("Shelves", s => s.Shelves, cell), out var shelves);
         var units = cell.GetField<int>("Units");
         schema = schema.WithFieldId(shelves.Cells.All().Get(units), "units");
         var selected = schema.Select(shelves.Cells.ByCoordinate(0, 1).Get(units));
@@ -55,12 +54,12 @@ internal static class Audit
             b.RepeatValues<int[], int>("Boxes", x => x.Boxes);
             b.Scalar("Units", x => x.Boxes.Sum(), contract: new("piece", "sum/v2", "integer/v1", "on-hand"));
         });
-        StructureRepeat<Inventory, Bin> bins = null!;
-        var schema = StructureSchema.Define<Inventory>("inventory", b =>
+        var schema = StructureSchema.Define("inventory", (StructureBuilder<Inventory> b) =>
         {
-            bins = b.Repeat("Bins", x => x.Bins, x => x.Code, bin, StringComparer.OrdinalIgnoreCase, "bin-code/v1");
+            var rows = b.Repeat("Bins", x => x.Bins, x => x.Code, bin, StringComparer.OrdinalIgnoreCase, "bin-code/v1");
             b.DictionaryValues<Dictionary<string, string>, string, string>("Labels", x => x.Labels);
-        });
+            return rows;
+        }, out var bins);
         return schema.WithFieldId(bins.All().Get(bin.GetField<int>("Units")), "units");
     }
 

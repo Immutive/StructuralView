@@ -156,15 +156,28 @@ internal sealed partial class SharedCatalogGraph
 
     internal IEnumerable<PathSegment.Member> Members()
     {
+        foreach (var node in Nodes())
+            foreach (var edge in node.Children)
+                if (edge.Member is { } member) yield return member.Identity;
+    }
+
+    internal IEnumerable<CatalogShape> ObjectShapes()
+    {
+        foreach (var node in Nodes())
+            if (node.Shape.Kind == CatalogKind.Object) yield return node.Shape;
+    }
+
+    private IEnumerable<Node> Nodes()
+    {
         var seen = new HashSet<Node> { root };
         var queue = new Queue<Node>();
         queue.Enqueue(root);
         while (queue.TryDequeue(out var node))
+        {
+            yield return node;
             foreach (var edge in node.Children)
-            {
-                if (edge.Member is { } member) yield return member.Identity;
                 if (seen.Add(edge.Child)) queue.Enqueue(edge.Child);
-            }
+        }
     }
 
     internal CatalogStructure.Source Export(FieldReference? parent, Func<Type, string> typeId,

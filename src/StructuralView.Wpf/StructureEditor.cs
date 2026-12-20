@@ -8,17 +8,31 @@ public sealed partial class StructureEditor : UserControl, IDisposable
 {
     private readonly StackPanel panel = new();
 
-    private StructureEditor() => Content = new ScrollViewer { Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private readonly TextBlock summary = new() { Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap };
 
+    private StructureEditor()
+    {
+        Content = new ScrollViewer { Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
+        panel.Children.Add(summary);
+    }
+
+    /// <summary>Detach this view from its session.</summary>
     public void Dispose()
     {
         Detach();
         IsEnabled = false;
     }
 
+    private void ShowSummary(string? message)
+    {
+        summary.Text = message ?? "";
+        summary.Visibility = message == null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private void ReplaceLines()
     {
         panel.Children.Clear();
+        panel.Children.Add(summary);
         string group = "";
         foreach (var line in lines)
         {

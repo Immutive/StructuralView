@@ -23,7 +23,7 @@
 | 定義 | 02・07 | `StructureRules`、`StructureTypeRules<>`、`StructureMemberRules<,>`、`StructureElementRules<,>` |
 | 定義 | 13・15・39 | `StructureSchema`、`StructureSchema<>`、`StructureBuilder<>` |
 | 定義 | 13・14・15 | `StructureDeclaration<>`、`StructureAddedField<>`、`StructureAddedField<,>`、`StructureScalarBuilder<>`、`StructureViewFields<,>` |
-| 定義 | 12・16・41 | `StructureFieldInfo`、`StructureFieldKind`、`StructureRepeatKind` |
+| 定義 | 12・16・41 | `StructureFieldInfo`、`StructureFieldReference`、`StructureFieldKind`、`StructureRepeatKind` |
 | 定義 | 12・26・27 | `StructureFieldContract`、`StructureDefinitionField`、`StructureDefinitionSnapshot`、`StructureDefinitionChangeKind`、`StructureDefinitionDifference` |
 | 選択 | 16・17・18・19・48 | `StructureField<,>`、`StructureGroup<,>`、`StructureRepeat<,>`、`StructureSelection<>`、`StructureElementSelection<,>`、`StructureElementSelector` |
 | 選択 | 23・24 | `StructureSelectionElement`、`StructureSelectionField`、`StructureSelectionKey`、`StructureSelectionKind`、`StructureSelectionParts` |
@@ -45,7 +45,7 @@
 
 ## 項目を選び、結果を識別する
 
-- コードで項目が決まるときは、[注文の生成例](selection.ja.md#注文のツリーから選ぶ)のように型付きの項目を使います。キーの型の誤りや、[別の一覧の項目を使った条件](filters.ja.md)はコンパイル時に分かります。[画面で項目を選ぶ](selection.ja.md#項目を画面で選ぶ)ときは `StructureFieldInfo.SchemaId` と `Id` を組で保持します。入力したキーは宣言された `KeyType` に変換してから `StructureElementSelector.ByKey` に渡します。
+- コードで項目が決まるときは、[注文の生成例](selection.ja.md#注文のツリーから選ぶ)のように型付きの項目を使います。キーの型の誤りや、[別の一覧の項目を使った条件](filters.ja.md)はコンパイル時に分かります。[画面で項目を選ぶ](selection.ja.md#項目を画面で選ぶ)ときは 開発版の `StructureFieldInfo.Reference` でスキーマ ID と項目 ID をまとめて保持できます。入力したキーは宣言された `KeyType` に変換してから `StructureElementSelector.ByKey` に渡します。
 - [論理位置](tree.ja.md#明細を起点に単価を探す)は、キーの照合規則を使う `StructurePath.Equals` で比較します。パスの `==` や、経路要素・ノード・変更の `Equals` は参照を比較します。文字列では添字の 7 と整数キーの 7 がどちらも `[7]` と表示されることがあります。
 - [辞書](keys.ja.md#辞書のキーを選んで商品の増減を調べる)では `Key("A")` でキーを、`ByKey("A")` でその値を選びます。価格表のキーと価格は同じ位置にあり、取得できたときは `StructureValue.IsMapKey` でキーを識別できます。該当する商品がないときは両方とも `Missing` で、位置も同じ親までです。[価格表の例](../tests/StructuralView.ViewKeys/MapAndCoordinate.cs)のように `SelectionIndex` で元の指定と対応付けます。
 - [フラグ](generated-shapes.ja.md#配送オプションの変更)では、すべての有効なビットを選ぶ `All()` を保存できます。[列挙値で個別のビットを選ぶ指定](keys.ja.md)も保存できます。

@@ -55,6 +55,8 @@ foreach (var current in new[] { schema, StructureSchema.From<Order>("order") })
         problems.First(x => x.Code == "RangeAttribute").GetMessage(ja) ==
         problems.First(x => x.Code == "RangeAttribute").Message, "Assembly, type override and missing key");
 }
+ValidationContracts.TranslationAudit.Run();
+SchemaIdentity.Check();
 UseCase.Verified(50);
 Console.WriteLine("Validation contracts passed");
 

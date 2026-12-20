@@ -1,11 +1,14 @@
-"""タグのソースから 1 個だけ作り、配布するファイルを別のアプリで検証する。"""
+"""タグから各パッケージを一度だけ作り、配布するファイルを別のアプリで検証する。"""
 import argparse
 from hashlib import sha256
+import os
 from pathlib import Path
+import sys
 import subprocess
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from package_set import pack_set, release_digest, verify_hashes
 from verify import PACKAGE_ID, consume, run, verify_package
 
 
@@ -33,7 +36,20 @@ def pack(source, tag, output):
         consume(native, package=package, source=source)
     if digest != sha256(package.read_bytes()).hexdigest():
         raise RuntimeError("検証中にパッケージが変わりました。")
-    print(digest, package.name)
+    hashes = {package.name: digest}
+    if (source / "eng/package_set.py").is_file():
+        _, hashes = pack_set(source, output, release_version=version)
+        run(sys.executable, "eng/package_set.py", output, version, cwd=source)
+    verify_hashes(output, hashes)
+    note = f"**SHA-256** `{release_digest(hashes)}`"
+    print(note)
+    if summary := os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as stream:
+            print(note, file=stream)
+            print("\n```text", file=stream)
+            for filename, checksum in hashes.items():
+                print(f"{checksum}  {filename}", file=stream)
+            print("```", file=stream)
 
 
 if __name__ == "__main__":

@@ -77,7 +77,8 @@ internal static class GeneratedSchemaFactory
                     return optimized;
                 return InspectionRuntime.InspectSequence(BclCollectionPolicies.Instance,values,segment,typeof(C),
                     (x,p)=>item.InspectNode(x,s,p),item.Scalar,s.Deferred);
-            },()=>new(typeof(C),CatalogKind.Sequence,Element:item.DescribeCatalog));
+            },()=>new(typeof(C),CatalogKind.Sequence,Element:item.DescribeCatalog,
+                Rows: source => CatalogRows.Sequence(convert((C)source))));
         public GeneratedPlan<C> Keyed<K>(Func<T,K> key,IEqualityComparer<K> comparer,string? policyId,
             Func<object?,CultureInfo,string?>? standardFormatter,MemberInfo? directMember=null) where K:notnull
         {
@@ -96,7 +97,8 @@ internal static class GeneratedSchemaFactory
                         comparer,policyId,keyFormatter,customKeyFormatter,item.ExplicitScalarPolicy,directMember,declaredGetter) is {} optimized) return optimized;
                     return InspectionRuntime.InspectConfiguredKeyedSequence(BclCollectionPolicies.Instance,values,segment,typeof(C),key,comparer,policyId,
                         (x,q)=>item.InspectNode(x,s,q),keyFormatter,customKeyFormatter,item.ExplicitScalarPolicy,s.Deferred);
-                },()=>new(typeof(C),CatalogKind.KeyedSequence,KeyType:typeof(K),Element:item.DescribeCatalog,KeyPolicyId:policyId));
+                },()=>new(typeof(C),CatalogKind.KeyedSequence,KeyType:typeof(K),Element:item.DescribeCatalog,KeyPolicyId:policyId,
+                    Rows: source => CatalogRows.Keyed(convert((C)source), key, comparer, policyId)));
     }
 
     /// <summary>生成専用。各軸の下限と長さを保ち、座標で要素を照合する多次元配列のスキーマを作成します。</summary>
@@ -184,7 +186,8 @@ internal static class GeneratedSchemaFactory
             return Collection<C>(
                 (v,s,segment)=>InspectionRuntime.InspectMap(BclCollectionPolicies.Instance,convert(v),segment,typeof(C),(x,q)=>item.InspectNode(x,s,q),
                     item.UsesNativeScalarEquality,item.ExplicitScalarPolicy,formatter,customFormatter,s.Deferred),
-                ()=>new(typeof(C),CatalogKind.Map,KeyType:typeof(K),Element:item.DescribeCatalog));
+                ()=>new(typeof(C),CatalogKind.Map,KeyType:typeof(K),Element:item.DescribeCatalog,
+                    Rows: source => CatalogRows.Map(convert((C)source))));
         }, (FieldSchema<V> element) => Map(convert, () => element.Definition, formatter, customFormatter));
 
     /// <summary>生成専用。集合のスキーマを構築します。</summary>
@@ -203,7 +206,8 @@ internal static class GeneratedSchemaFactory
             return Collection<C>(
                 (v,s,segment)=>InspectionRuntime.InspectSet(BclCollectionPolicies.Instance,convert(v),segment,typeof(C),(x,q)=>item.InspectNode(x,s,q),
                     item.ExplicitScalarPolicy,formatter,customFormatter,s.Deferred),
-                ()=>new(typeof(C),CatalogKind.Set,KeyType:typeof(T),Element:item.DescribeCatalog));
+                ()=>new(typeof(C),CatalogKind.Set,KeyType:typeof(T),Element:item.DescribeCatalog,
+                    Rows: source => CatalogRows.Set(convert((C)source))));
         });
 
 }

@@ -94,6 +94,10 @@ static void CheckResult(int id, int input, string result)
         45 when CultureInfo.CurrentUICulture.Name == "en-US" =>
             result.Contains($"*Not projected* → {input} (Modified)") && result.Contains("*Hidden*") &&
             result.Contains("*Missing*") && result.Contains("*Null*") && result.Contains("*Empty string*"),
+        50 when input < 20 => result == $"{input} < 20 · OK",
+        50 => result == $"{input} ≥ 20 · " +
+              (CultureInfo.CurrentUICulture.Name == "ja-JP" ? "終了は開始より後に指定してください" : "Start must precede end") +
+              "\nInvalidRange · $/Start, $/End",
         _ => true
     };
     if (!valid) throw new InvalidOperationException($"Example {id:D2}({input}) displayed an unexpected result.\n{result}");

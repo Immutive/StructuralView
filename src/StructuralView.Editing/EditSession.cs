@@ -2,6 +2,7 @@ using System.ComponentModel;
 
 namespace Immutive.StructuralView.Editing;
 
+/// <summary>A diagnostic addressed to a draft member, or to the session when Target is empty.</summary>
 public sealed record EditProblem(string Target, string Message, bool Warning = false)
 {
     /// <summary>Stable identifier for translating a declared rule. Manual diagnostics may omit it.</summary>
@@ -28,6 +29,7 @@ public partial class EditSession<T, TFields> where T : class
     private Func<TFields, IEnumerable<EditProblem>>? validate;
     private EditScope<T> Root => new(Original, new Cursor(draft, new([])));
 
+    /// <summary>Create a session from its schema, definition, original model and reconstruction functions.</summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public EditSession(StructureSchema<T> schema, StructureSchema<T> definition, T original,
         Func<EditScope<T>, TFields> fields, Func<EditScope<T>, T> build)
@@ -78,6 +80,7 @@ public partial class EditSession<T, TFields> where T : class
         }
     }
 
+    /// <summary>Describe a group shown as one table column with its own detail editor.</summary>
     public EditGroupColumn<T> GroupColumn<V>(StructureGroup<T, V> group,
         Func<Func<StructureSelection<T>, string?>, string> summarize)
     {
@@ -92,6 +95,7 @@ public partial class EditSession<T, TFields> where T : class
             field => Identify(definition, field), summarize);
     }
 
+    /// <summary>Resolve the schema identifier for a field selection.</summary>
     public string FieldId(StructureSelection<T> selection) => Identify(context, selection);
 
     private static string Identify(DefinitionContext context, StructureSelection<T> selection)
@@ -102,11 +106,17 @@ public partial class EditSession<T, TFields> where T : class
         return bound.Reference.FieldId.Value;
     }
 
+    /// <summary>Most recently accepted immutable snapshot.</summary>
     public T Original { get; private set; }
+    /// <summary>Typed access to the current draft.</summary>
     public TFields Fields => fields(Root);
+    /// <summary>Whether the draft contains pending changes.</summary>
     public bool HasChanges => draft.Root?.Changed == true;
+    /// <summary>Whether any input text still needs conversion.</summary>
     public bool HasInvalidInput => draft.Root?.HasErrors == true;
+    /// <summary>Whether a commit is in progress.</summary>
     public bool IsSaving => draft.Saving;
+    /// <summary>Raised synchronously on the thread changing session state.</summary>
     public event EventHandler? Changed;
     private void Notify()
     {
@@ -114,6 +124,7 @@ public partial class EditSession<T, TFields> where T : class
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Discard changes to the current draft.</summary>
     public void Revert() => Root.Revert();
 
     private EditValidation<T>? CurrentValidation =>
@@ -123,6 +134,7 @@ public partial class EditSession<T, TFields> where T : class
     /// <summary>Declared rules for this draft. Instance errors are available after a build during commit.</summary>
     public StructureValidationResult? Validation => CurrentValidation?.Result;
 
+    /// <summary>Current declared, manual and asynchronous diagnostics. Check HasInvalidInput separately.</summary>
     public IReadOnlyList<EditProblem> Problems => remoteProblems.Length == 0 || draft.Batching
         ? Combine(CurrentValidation) : [.. Combine(CurrentValidation), .. remoteProblems];
 
@@ -153,6 +165,7 @@ public partial class EditSession<T, TFields> where T : class
         Notify();
     }
 
+    /// <summary>Register application rules that run alongside declared validation.</summary>
     public void ValidateWith(Func<TFields, IEnumerable<EditProblem>> rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
@@ -163,6 +176,7 @@ public partial class EditSession<T, TFields> where T : class
         Notify();
     }
 
+    /// <summary>Reevaluate dependent view state after external conditions change.</summary>
     public void Refresh()
     {
         cleanRows?.Clear();
@@ -173,6 +187,7 @@ public partial class EditSession<T, TFields> where T : class
         Notify();
     }
 
+    /// <summary>Apply a rectangular paste atomically or leave the draft unchanged.</summary>
     public PasteResult Paste(EditRange range, string text, Func<Exception, bool>? expected = null)
     {
         ArgumentNullException.ThrowIfNull(range);
@@ -222,6 +237,7 @@ public partial class EditSession<T, TFields> where T : class
         }
     }
 
+    /// <summary>Probe construction without saving. This does not establish that validation passed.</summary>
     public bool TryBuild(out T candidate, out Exception? error, Func<Exception, bool>? expected = null)
     {
         if (HasInvalidInput)
@@ -248,6 +264,7 @@ public partial class EditSession<T, TFields> where T : class
     public Task<bool> CommitAsync(Func<T, CancellationToken, Task<T?>> save,
         CancellationToken cancellationToken = default) => CommitCore(save, false, cancellationToken);
 
+    /// <summary>Commit after confirming warnings. Errors still block saving.</summary>
     public Task<bool> CommitConfirmedAsync(Func<T, CancellationToken, Task<T?>> save,
         CancellationToken cancellationToken = default) => CommitCore(save, true, cancellationToken);
 

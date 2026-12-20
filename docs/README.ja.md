@@ -5,8 +5,10 @@
 [English](README.md) ・ [公式サイト](https://immutive.github.io/StructuralView/ja/) ・ [オンラインガイド](https://immutive.github.io/StructuralView/ja/docs/)
 
 - [属性で試す · v0.4.0](quick-start.ja.md)
+- [構築済みのモデルを検証する · 開発版](editing.ja.md#構築済みのモデルを検証する)
 - [下書きを編集・検証する · 開発版](editing.ja.md)
-- [API 名で探す](public-types.ja.md)
+
+API 名で探す · [コア](public-types.ja.md) · [検証・編集・UI](editing.ja.md#パッケージを選ぶ)
 
 [注文の比較](https://immutive.github.io/StructuralView/ja/playground/)とレポートは **v0.4.0** で試せます。下書きの編集と入力検証は開発版の [Playground](https://immutive.github.io/StructuralView/ja/playground/?edit=draft) で動きます。[パッケージの導入](overview.ja.md#公開版を追加する) ・ [v0.3.0 からの更新](compatibility.ja.md#v030-から更新する) ・ [旧版のガイド](https://github.com/Immutive/StructuralView/blob/v0.3.0/docs/README.ja.md)
 

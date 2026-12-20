@@ -26,7 +26,7 @@
         </select>
         <button id="auto-batch" disabled="@(mode != EditMode.Editable)" @onclick="Update">@L("Update both prices", "単価を一括変更")</button>
     </div>
-    <StructureEditor Session="@session" Layout="@Layout()" OnCommit="@Accept" Language="@Language" Culture="@Numbers" />
+    <StructureEditor Session="@session" Layout="@Layout()" OnCommit="@Accept" Language="@Language" Culture="@Numbers" Labels="@labels" />
     </div>
     <section id="auto-minimal" hidden="@(Scene != "options")">
         <StructureEditor Schema="@DeliveryOptions.StructureSchema.Editor()" Value="@initial" OnCommit="@AcceptOptions"
@@ -103,6 +103,14 @@
 </section>
 
 @code {
+    // Use the same resources for the editor's Save button and model labels.
+    // 保存ボタンの文言とモデルの項目名を同じリソースで管理する。
+    private static readonly Immutive.StructuralView.StructureLabels labels = new()
+    {
+        ResourceResolver = (key, language) =>
+            Immutive.StructuralView.StructureResourceKey.GetString(typeof(ShipmentText), key, language)
+    };
+
     [Parameter] public string Scene { get; set; } = "form";
     [Parameter] public bool Japanese { get; set; }
     private bool ja, comma, custom, customInput, accent, cents, round;

@@ -2,6 +2,7 @@ namespace Immutive.StructuralView.Editing
 {
     // Nonnegative identities refer to the original index. Added rows use session-unique negative IDs.
     // An order vector is allocated only on a structural edit, never on a scalar edit.
+    /// <summary>A keyed collection in one draft. Keys identify rows across moves.</summary>
     public sealed class EditRows<K, T, TFields> where K : notnull
     {
         private readonly Cursor cursor;
@@ -96,6 +97,7 @@ namespace Immutive.StructuralView.Editing
             }
         }
 
+        /// <summary>Describe added, removed or moved rows relative to the original sequence.</summary>
         public IReadOnlyList<RowChange<K>> Changes()
         {
             if (State is not { } state) return [];
@@ -117,6 +119,7 @@ namespace Immutive.StructuralView.Editing
             return changes;
         }
 
+        /// <summary>Row count including additions and excluding removals.</summary>
         public int Count => State?.Order.Count ?? original.Count;
         private int IdAt(int index) => State?.Order[index] ?? index;
         private T Read(int id) => id >= 0 ? original[id] : State!.Added[id];
@@ -175,13 +178,16 @@ namespace Immutive.StructuralView.Editing
             return id;
         }
 
+        /// <summary>Whether the collection or its rows contain draft changes.</summary>
         public bool HasChanges => cursor.Find()?.Changed == true;
+        /// <summary>Find the active row by its key, independent of display order.</summary>
         public TFields ByKey(K value)
         {
             int id = Require(value);
             return BindRow(id, Read(id));
         }
 
+        /// <summary>Append a row with an unused key.</summary>
         public void Add(T row)
         {
             cursor.Draft.Check(true);
@@ -193,6 +199,7 @@ namespace Immutive.StructuralView.Editing
             cursor.Draft.Publish();
         }
 
+        /// <summary>Remove the active row with this key.</summary>
         public void Remove(K value)
         {
             cursor.Draft.Check(true);
@@ -206,6 +213,7 @@ namespace Immutive.StructuralView.Editing
             cursor.Draft.Publish();
         }
 
+        /// <summary>Move a row to the specified zero-based storage position.</summary>
         public void Move(K value, int index)
         {
             cursor.Draft.Check(true);
@@ -219,6 +227,7 @@ namespace Immutive.StructuralView.Editing
             cursor.Draft.Publish();
         }
 
+        /// <summary>Reset a row to its original state and position, or remove a draft addition.</summary>
         public void Revert(K value)
         {
             cursor.Draft.Check(true);
@@ -244,11 +253,13 @@ namespace Immutive.StructuralView.Editing
             cursor.Prune();
         }
 
+        /// <summary>Discard all changes to this collection.</summary>
         public void RevertAll()
         {
             if (cursor.Revert()) cursor.Draft.Publish();
         }
 
+        /// <summary>Rebuild the current sequence in storage order for the generated editor.</summary>
         [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
         public T[] Build()
         {

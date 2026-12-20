@@ -56,13 +56,13 @@ def check_design(root, cases):
     for english, name in enumerate(("design.ja.md", "design.md")):
         lines = (root / "docs" / name).read_text(encoding="utf-8-sig").splitlines()
         entries = list(values(lines, english))
-        ids.append({code for _, code, *_ in entries})
+        ids.append({code: sorted(TEST.findall(rule)) for _, code, _, _, rule, _ in entries})
         for i, code, _, _, _, names in entries:
             for goal in names:
                 if f"| **{goal}** |" not in "\n".join(lines):
                     raise ValueError(f"{name}:{i} {code} 採用目的を確認してください: {goal}")
     if ids[0] != ids[1]:
-        raise ValueError("提供価値の ID を日英で確認してください")
+        raise ValueError("提供価値の ID と検証先を日英で確認してください")
     en = evidence(root, "docs/design.md", cases)
     ja = evidence(root, "docs/design.ja.md", cases)
     if not en and not ja:

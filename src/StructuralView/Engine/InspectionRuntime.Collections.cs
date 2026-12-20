@@ -100,9 +100,20 @@ internal static partial class InspectionRuntime
         Func<T,K> key, IEqualityComparer<K> comparer, Func<T,Segment,Node> inspect,
         ScalarMetadata metadata, IInspectionEquality? valuePolicy) where K:notnull
     {
+        var (payloads, keys) = CaptureKeyedElements(values, key, comparer);
+        var slots = new TypedKeySlots<K>(keys, metadata);
+        return Node.Group.DeferredKeyed(segment, slots,
+            i => inspect(payloads[i], slots.KeyAt(i)), declaredType, valuePolicy,
+            typedElements: null, elementSlots: new ElementSlots<T>(i => payloads[i]));
+    }
+
+    internal static (List<T> Rows, KeyedIndex<K> Index) CaptureKeyedElements<T,K>(
+        IEnumerable<T> values, Func<T,K> key, IEqualityComparer<K> comparer) where K:notnull
+    {
         // Enumerate once, without calling a custom Count or indexer. As in
         // InspectKeyed, finish all key reads before reporting duplicates.
-        int capacity = values switch { T[] array => array.Length, List<T> list => list.Count, _ => 0 };
+        int capacity = values switch { T[] array => array.Length, List<T> list => list.Count,
+            ImmutableArray<T> items => items.Length, _ => 0 };
         var payloads = new List<T>(capacity);
         var keys = ImmutableArray.CreateBuilder<K>(capacity);
         foreach (var value in values)
@@ -112,10 +123,7 @@ internal static partial class InspectionRuntime
             keys.Add(identity);
             payloads.Add(value);
         }
-        var slots = new TypedKeySlots<K>(new(keys.DrainToImmutable(), comparer), metadata);
-        return Node.Group.DeferredKeyed(segment, slots,
-            i => inspect(payloads[i], slots.KeyAt(i)), declaredType, valuePolicy,
-            typedElements: null, elementSlots: new ElementSlots<T>(i => payloads[i]));
+        return (payloads, new(keys.DrainToImmutable(), comparer));
     }
 
     internal static Node.Group InspectMap<K,V>(BclCollectionPolicies policies, IReadOnlyDictionary<K,V> map, Segment segment, Type declaredType,

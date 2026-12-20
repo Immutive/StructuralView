@@ -4,16 +4,18 @@
     <AssemblyName>Immutive.StructuralView.Blazor</AssemblyName>
     <RootNamespace>Immutive.StructuralView.Blazor</RootNamespace>
     <Description>Blazor editors for generated StructuralView schemas.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Inputs/EditorText.cs" Link="Shared/EditorText.cs" />
     <Compile Include="../Inputs/Scalar.cs" Link="Shared/Scalar.cs" />
     <Compile Include="../Inputs/DetailBaseline.cs" Link="Shared/DetailBaseline.cs" />
     <Compile Include="../Inputs/GridClipboard.cs" Link="Shared/GridClipboard.cs" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
-    <ProjectReference Include="../StructuralView.Editing/StructuralView.Editing.csproj" />
+    <ProjectReference Include="../StructuralView.Editing/StructuralView.Editing.csproj" PrivateAssets="contentfiles;build" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Update="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
