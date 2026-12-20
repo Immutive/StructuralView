@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Core · StructuralView</title>
-<meta name="description" content="Core · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="Core · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,132 +66,130 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
       <h1>Core</h1>
-      <p>Use <code>Immutive.StructuralView</code> on its own to read a .NET model, compare immutable snapshots and export the result. Define once how to identify each item and what counts as a change. A console job, an API and a report can then agree on the same differences.</p>
+      <p><a href="../guide/#packages">Immutive.StructuralView</a> alone can read immutable .NET models, compare revisions and export reports. Define how to match items once so a batch job and a screen agree even when rows move.</p>
 <h2 id="start">Compare two points</h2>
-<p><a href="../guide/#packages">Reference Core</a> and import <code>Immutive.StructuralView</code> and <code>System.Linq</code>. This entire example uses C# tuples and two getters. It needs no model attributes.</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Y</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"point"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
+<p>Import <code>Immutive.StructuralView</code> and <code>System.Linq</code>. Two getters describe the tuple. No attributes are required.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Y</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"point"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"x"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">X</span><span class="p">);</span>
-<span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"y"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Y</span><span class="p">);</span>
+<span class="w">    </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"x"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">);</span>
+<span class="w">    </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"y"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><wbr/><span class="p">.</span><span class="n">Y</span><span class="p">);</span>
 <span class="p">});</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<p>Only <code>x</code> changed. <code>change.Kind</code> is <code>Modified</code>, <code>change.Before.Value</code> is <strong>10</strong> and <code>change.After.Value</code> is <strong>15</strong>. <code>change.Path.LastSegment.MemberId</code> is <code>"x"</code>. Here <code>Single()</code> checks a known result. In an app, iterate <code>diff.Changes</code> to handle zero or many changes.</p>
-<p><a href="../sample.zip?rev=e409f6774141d430">Download the examples</a> and run this command from the extracted directory. The first line is <code>x: 10 -&gt; 15</code>. The remaining lines come from the individual examples in <code>website/sample/CoreTour.cs</code>. Each example runs in its own method and checks its results.</p>
+<span class="kt">var</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><wbr/><span class="p">.</span><span class="n">Changes</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p><strong>One change</strong> · <code>x</code> <strong>10 → 15</strong> · <code>Modified</code>. Both points have Y = 1.</p>
+<p><code>Single()</code> checks this known result. In your app, loop over <code>diff.Changes</code> and inspect each <code>change.Kind</code>, <code>change.Path</code>, <code>change.Before</code> and <code>change.After</code>.</p>
+<p><a href="../sample.zip?rev=19a340e07acb4cce">Download the examples</a> and run this command in the extracted folder.</p>
 <pre><code class="language-sh">dotnet run --project website/sample -- --core
 </code></pre>
-<p>Prefer a generated model? <a href="../guide/#run">Run the complete point list example</a> or <a href="../#demo">change its inputs in the browser</a>.</p>
+<p>The first line is <code>x: 10 -&gt; 15</code>. Each method in <code>website/sample/CoreTour.cs</code> checks its own result.</p>
+<p>For a single fixed field, <code>before.X != after.X</code> may suffice. <a href="../adoption/#manual">Compare a hand-written loop</a> or <a href="../?file=compare#demo">try the generated list example</a>.</p>
 <h2 id="features">Find a feature</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>What you need</th>
-<th>Where to start</th>
-<th>What you get</th>
+<th>Goal</th>
+<th>Start here</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Describe existing data</td>
-<td><a href="../concepts/#sources">Generator, reflection or manual definitions</a></td>
-<td>A reusable <a href="../api/structureschema-1/">schema</a> for scalars, groups and collections</td>
+<td>Use an existing model</td>
+<td><a href="../concepts/#sources">Generate, reflect or define getters</a></td>
 </tr>
 <tr>
-<td>Add a calculation for one use</td>
-<td><a href="../concepts/#compute">Extend a definition</a></td>
-<td>A new schema with a selectable, comparable field</td>
+<td>Add a calculated field</td>
+<td><a href="../concepts/#compute">Extend a schema</a></td>
 </tr>
 <tr>
-<td>Read one item or a whole branch</td>
-<td><a href="../selection/#read">Typed paths</a> or a <a href="../selection/#lists">runtime field picker</a></td>
-<td>A tree of values, with <a href="../selection/#states">status for each request</a></td>
+<td>Read a field or branch</td>
+<td><a href="../selection/#read">Typed selection</a>, <a href="../selection/#lists">runtime picker</a> or <a href="../selection/#states">missing values</a></td>
 </tr>
 <tr>
-<td>Track items after a reorder</td>
-<td><a href="../selection/#keys">Keys, indices, maps and coordinates</a></td>
-<td>A stable identity or a slot, depending on the collection</td>
+<td>Follow an item after sorting</td>
+<td><a href="../selection/#keys">Key or position</a></td>
 </tr>
 <tr>
-<td>Detect a difference or explain it</td>
-<td><a href="../comparison/#equality">Matching and equality</a></td>
-<td>A yes/no answer, old and new values, structural events and paths</td>
+<td>Detect, count or inspect changes</td>
+<td><a href="../comparison/#reuse">Choose a comparison API</a> and <a href="../comparison/#equality">define equality</a></td>
 </tr>
 <tr>
-<td>Build screens and reports</td>
-<td><a href="../display/#visibility">Visibility</a>, <a href="../display/#language">language</a> and <a href="../display/#tables">layout</a></td>
-<td>A tree or table, Markdown, HTML, JSON or XML</td>
+<td>Export Markdown, HTML, JSON or XML</td>
+<td><a href="../display/#tables">Layouts</a> and <a href="../display/#language">languages</a></td>
 </tr>
 <tr>
-<td>Reopen a saved choice</td>
-<td><a href="../selection/#restore">Save selectors</a> and <a href="../selection/#contracts">compare definitions</a></td>
-<td>The user's choice applied to fresh data, with incompatible settings flagged</td>
+<td>Restore a user's choices</td>
+<td><a href="../selection/#restore">Save selections</a> and <a href="../selection/#contracts">detect incompatible definitions</a></td>
 </tr>
 <tr>
 <td>Process large inputs</td>
-<td><a href="../performance/">Reuse evaluations or visit once</a></td>
-<td>Shared results for multiple consumers or a one-pass aggregate</td>
+<td><a href="../performance/">Reuse results or visit once</a></td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="choose">Choose the right operation</h2>
-<p>A <strong>schema</strong> describes a logical tree. A <strong>view</strong> can use a subset or an extension of that schema. The output can change independently of both. For example, if X and Y both change, which count should a review show?</p>
+<h2 id="choose">What changes when you create a view?</h2>
+<p>In the <a href="../guide/#run">point list</a>, A and B both move along X. A <strong>schema</strong> defines the logical tree. A <strong>view</strong> adapts that definition for a task. Neither reads data until you request values or compare inputs.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>Goal</th>
-<th>Operation</th>
+<th>Stage</th>
+<th>Choice</th>
 <th>Result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Monitor X alone</td>
-<td><a href="../api/structureschema-1/#member-select"><code>Select</code></a> X before <code>Compare</code></td>
-<td>One change. Y is outside the question.</td>
+<td>Shared schema</td>
+<td>Compare the full tree</td>
+<td>2 changes</td>
 </tr>
 <tr>
-<td>Count everything but show only X</td>
-<td>Compare both, then <a href="../api/structurecomparison/#member-fordisplay"><code>ForDisplay</code></a> with Y hidden</td>
-<td>Two changes, one hidden.</td>
+<td>View for monitoring A</td>
+<td><a href="../api/structureschema-1/#member-select"><code>Select</code></a> A’s X before comparing</td>
+<td>1 change, B excluded</td>
 </tr>
 <tr>
-<td>Print the same result in a different table</td>
+<td>Display for reviewing A</td>
+<td>Compare both, then <a href="../display/#visibility">hide the change to B’s X with <code>ForDisplay</code></a></td>
+<td>2 changes, 1 hidden</td>
+</tr>
+<tr>
+<td>Report</td>
 <td>Pass a layout to <a href="../api/structuredisplaycomparison/#member-rendermarkdown"><code>RenderMarkdown</code></a></td>
-<td>Same counts and formatted values, different rows or columns.</td>
+<td>New rows or columns, same counts and text</td>
 </tr>
 </tbody>
 </table></div>
-<p>For a fixed one-off check, <code>before.X != after.X</code> may be enough. <a href="../adoption/#manual">Compare the manual loop</a> when items can disappear, keys can move and several consumers need the same answer.</p>
 <h2 id="limits">Check the input and package boundaries</h2>
-<p>Keep the <strong>entire input immutable and acyclic</strong>. Capture revisions before comparing. Getters can run on demand, and identical references can skip work. <a href="../concepts/#snapshots">Check the snapshot rules</a> before using mutable data sources.</p>
-<p>Core provides results and formatting. Your app controls authorization, storage and business rules. Hiding values still leaves the raw result available to the caller.</p>
-<p>Add <a href="../validation/">Validation</a> to check a model against rules.</p>
-<p>Add <a href="../editing/">Editing</a> for a draft with change tracking, undo and commit.</p>
-<p>Choose a <a href="../ui/">UI package</a> only if you want its controls.</p>
-<p><a href="../overview/">Compare packages and dependencies</a> · <a href="../api/structureschema/">Core API</a></p>
+<p>Keep the <a href="../concepts/#snapshots">entire input immutable and acyclic</a>. Getters can run late and identical references can skip reads. Your app controls access, storage and business rules. Hidden values can remain in the result.</p>
+<ul>
+<li><a href="../validation/">Validation</a> checks a model against rules.</li>
+<li><a href="../editing/">Editing</a> tracks a draft, undo and commit.</li>
+<li><a href="../ui/">UI packages</a> provide ready-made controls.</li>
+</ul>
+<p><a href="../overview/">Package dependencies</a> · <a href="../api/structureschema/">Core API</a></p>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../guide/">← Install and run</a>
         <a rel="next" href="../concepts/">Schema and data →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/core.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/core.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#start">Compare two points</a><a href="#features">Find a feature</a><a href="#choose">Choose the right operation</a><a href="#limits">Check the input and package boundaries</a>    </nav>  </div>
+<a href="#start">Compare two points</a><a href="#features">Find a feature</a><a href="#choose">What changes when you create a view?</a><a href="#limits">Check the input and package boundaries</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Choose a UI · StructuralView</title>
-<meta name="description" content="Choose a UI · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="Choose a UI · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,74 +66,98 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
       <h1>Choose a UI</h1>
-      <p>Connect a form and grid to the same editing session. A correction in the form appears in the grid. Both show the same original values, validation results and undo history without a separate synchronization layer.</p>
-<h2 id="screens">See actual screens and code</h2>
-<ul>
-<li><a href="../blazor/">Blazor</a> brings forms and tables to an interactive web app. Try field templates, paging, reviewing changes and saving.</li>
-<li><a href="../wpf/#screen">WPF</a> places a form and a <code>DataGrid</code> in one window. Follow a quantity change and an invalid value in both views.</li>
-<li><a href="../winforms/#screen">WinForms</a> integrates an editor and a <code>DataGridView</code> into an existing form. Try range paste and a menu command.</li>
-<li><a href="../editing/#integrate">Custom controls</a> need only Editing. When your inputs and navigation are already defined, handle text conversion, notifications, navigation to errors and unsubscription in your app.</li>
-</ul>
-<p>For read-only tables or trees, start with <a href="../display/#tables">Core projection</a>.</p>
-<h2 id="shared">Decide what to share</h2>
-<p>Open one session for each shared draft. To edit independently, open separate sessions. The <a href="../editing/#external">application handles conflicts</a> and database writes.</p>
-<ul>
-<li><strong>Input</strong>. Check both <a href="../editing/#input">unparsed input</a> and validation results. A partial number and a parsed number outside the allowed range need different feedback.</li>
-<li><strong>Rows</strong>. Sorting, filtering and grouping rows affect presentation. Hidden rows can still have errors. Showing a structural group in a summary column with details is a separate operation.</li>
-<li><strong>Access</strong>. Filtering cannot enforce authorization. Apply view, edit and copy restrictions to <a href="../editing/#permissions">all views</a> and enforce permissions again on the server.</li>
-<li><strong>Save</strong>. Finish input in both views and review the draft before <a href="../editing/#commit">committing</a>. If saving fails, keep displaying the same draft.</li>
-</ul>
+      <p>Use a <strong>form</strong> to edit a whole object or a <strong>grid</strong> to compare rows and paste ranges. Connect both to one Editing session and a correction in the form appears in the grid. The views share the draft, validation results and any enabled undo history.</p>
+<h2 id="screens">Choose by screen</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>What you need</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An interactive web form with editable lists</td>
+<td><a href="../blazor/">Blazor</a> · Reuse the draft in a second layout</td>
+</tr>
+<tr>
+<td>A WPF form and a DataGrid</td>
+<td><a href="../wpf/">WPF</a> · Filter rows and show an address in one column</td>
+</tr>
+<tr>
+<td>An editor and a DataGridView in a Windows form</td>
+<td><a href="../winforms/">WinForms</a> · Paste two quantities and reset the cart</td>
+</tr>
+<tr>
+<td>Your existing controls and navigation</td>
+<td><a href="../editing/#integrate">Editing</a> · Handle input, notifications, errors and cleanup yourself</td>
+</tr>
+<tr>
+<td>Read-only tables or trees</td>
+<td><a href="../display/#tables">Core</a> · Project values without opening a draft</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../guide/#packages">Add the UI reference</a> to the screen project. A <a href="../overview/#projects">separate model project</a> can stay independent of the UI.</p>
 <h2 id="platforms">Platform differences</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>Platform</th>
-<th>Controls and rows</th>
-<th>Interaction and cleanup</th>
+<th>UI</th>
+<th>Layout and rows</th>
+<th>Clipboard and cleanup</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../blazor/#layout">Blazor</a></td>
-<td>Replace templates in Razor. Show child tables in tabs or cells. Paging is built in.</td>
-<td>Browser clipboard permissions apply. Supply your own menu. Disposal follows component lifetime.</td>
+<td>Razor templates, paging, child grids in tabs or cells</td>
+<td>Browser permission required. Supply your own menu. Blazor disposes the component.</td>
 </tr>
 <tr>
 <td><a href="../wpf/#views">WPF</a></td>
-<td>Place native controls, query rows with <code>CreateView</code> and bind custom controls to the draft.</td>
-<td><code>ContextMenu</code> and the OS clipboard. Call <code>Dispose</code> on the UI thread when the window closes.</td>
+<td>Native controls, child grids in cells, no built-in paging</td>
+<td>OS clipboard and <code>ContextMenu</code>. Dispose both controls on the UI thread when the window closes.</td>
 </tr>
 <tr>
 <td><a href="../winforms/#views">WinForms</a></td>
-<td>Add controls to a container. Use <code>CreateWithGroups</code> for summary columns and <code>CreateView</code> for row queries.</td>
-<td><code>ContextMenuStrip</code> and the OS clipboard. The parent form can dispose its children, or call <code>Dispose</code> explicitly.</td>
+<td>Native controls, child grids in cells, no built-in paging</td>
+<td>OS clipboard and <code>ContextMenuStrip</code>. Disposing the form releases child controls. Dispose removed controls yourself.</td>
 </tr>
 </tbody>
 </table></div>
-<p><a href="../overview/#projects">Dependencies by project</a> · <a href="../guide/#packages">Install matching versions</a></p>
+<h2 id="shared">Decide what to share</h2>
+<ul>
+<li><strong>Draft</strong> — Use separate sessions for independent edits. Before <a href="../editing/#commit">committing</a>, finish input in all connected views. Check <a href="../editing/#input">unparsed text</a> as well as validation errors.</li>
+<li><strong>Rows</strong> — Filtering, sorting or grouping rows preserves storage order. A filtered-out row can still block saving. A group column instead collects fields of one row into a cell that opens details.</li>
+<li><strong>Storage</strong> — The application <a href="../editing/#external">resolves conflicts</a> and writes to the database. Keep the draft on failure.</li>
+</ul>
+<h2 id="access">Allow reading without copying</h2>
+<p><code>ReadOnly</code> still allows focus and, by default, copying. Use <code>new EditAccess(EditMode.ReadOnly, AllowCopy: false)</code> to keep focus but block copying. Choose <code>Disabled</code> to prevent focus or <code>Hidden</code> to omit the field.</p>
+<p>Apply the <a href="../editing/#permissions">access policy</a> to every view and check authorization again on the server. Anyone who can clear a filter can see the rows it excluded.</p>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../editing/">← Editing</a>
         <a rel="next" href="../blazor/">Blazor →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/ui.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/ui.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#screens">See actual screens and code</a><a href="#shared">Decide what to share</a><a href="#platforms">Platform differences</a>    </nav>  </div>
+<a href="#screens">Choose by screen</a><a href="#platforms">Platform differences</a><a href="#shared">Decide what to share</a><a href="#access">Allow reading without copying</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

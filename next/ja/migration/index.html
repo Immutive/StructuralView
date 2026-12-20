@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<html lang="ja" data-version="next" data-base="../../" data-search="cfb5e23f5e8ab01f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>選択を保存して更新後も使う · StructuralView</title>
-<meta name="description" content="選択を保存して更新後も使う · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<meta name="description" content="選択を保存して更新後も使う · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,7 +66,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" aria-current="page">移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -76,10 +76,10 @@
       <p>アプリを開くたびに点 A の X 座標を表示したいとします。利用者が選んだ項目を一度保存しておけば、入力が変わるたびに最新の値を取得できます。</p>
 <h2 id="restore">選択を保存して復元する</h2>
 <p><code>website/sample/Exercises.cs</code> の<a href="../selection/#read">点 A を選ぶ演習</a>の続きです。<code>schema</code> は完全な定義、<code>selected</code> は点 A の X 座標を選んだスキーマです。まずはモデルと照合規則を変えずに試します。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">SaveSelection</span><span class="p">();</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">restored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">RestoreSelection</span><span class="p">(</span><span class="n">saved</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restored</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">latest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restored</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">SaveSelection</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">restored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">RestoreSelection</span><span class="p">(</span><span class="n">saved</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restored</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">latest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restored</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
 <p><code>SaveSelection()</code> が返す JSON には、キーと項目を特定する情報が入っています。この JSON をアプリで保存します。<code>RestoreSelection</code> で復元した選択を<a href="../concepts/#inputs">2 つの入力</a>に使うと、同じ経路から <code>before</code> では <strong>10</strong>、<code>after</code> では <strong>15</strong> を読み取れます。</p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structureschema-1/#use-profile">保存した選択を開く · StructureSchema&lt;T&gt;</a></details><h2 id="changes">更新後は復元前に変更点を確認する</h2>
 <p>比較する情報は <a href="../selection/#contracts">定義の書き出し</a>で確認できます。</p>
@@ -133,12 +133,12 @@
 <p><code>Where</code> を含む選択は関数を使うため <code>SaveSelection</code> が拒否します。条件の引数を保存し、信頼できるアプリのコードから規則を再構築します。</p>
 <h2 id="compatibility">互換性の範囲を確認する</h2>
 <p>v1.0 以降はサポート対象の公開範囲に <a href="https://semver.org/lang/ja/">SemVer</a> を適用します。対象は公開 API のソース・バイナリ互換性、再ビルド後の生成入口、仕様で定めた比較の意味、同じ契約のもとでのサポート対象の旧選択の読み込みです。生成補助型の名前、例外文面、未規定の列挙順、JSON の空白に依存しないでください。新しい選択は旧版で読めない場合があります。</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/docs/compatibility.ja.md">この版の互換性情報</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/UpdateAudit.cs">移行の検査</a> · <a href="https://github.com/Immutive/StructuralView/tags">v1 以前のタグ</a></p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/docs/compatibility.ja.md">この版の互換性情報</a> · <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/SelectionContracts/UpdateAudit.cs">移行の検査</a> · <a href="https://github.com/Immutive/StructuralView/tags">v1 以前のタグ</a></p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/adoption/">← 採用の判断</a>
         <a rel="next" href="../../ja/api/">API リファレンス →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/migration.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/migration.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -146,10 +146,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">ビルド 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

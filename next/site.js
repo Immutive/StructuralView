@@ -54,40 +54,89 @@
   const list = $('#search-results');
   const opener = $('#search-open');
   const normalize = value => value.normalize('NFKC').toLowerCase();
-  let index;
+  const noTerms = new Set();
+  let index, loading;
   async function openSearch() {
     if (dialog.open) return;
     toggleMenu(false);
     dialog.showModal();
     input.focus();
     input.select();
+    if (loading) return;
     if (!index) {
+      loading = true;
       status.textContent = t('Loading…','読み込み中…');
       try {
         const response = await fetch(base + 'search.' + lang + '.json?rev=' + search);
         if (!response.ok) throw Error(response.status);
-        index = (await response.json()).map(row => ({
-          ...row, name: normalize(row.title), content: normalize(row.text)
-        }));
+        index = (await response.json()).map(prepare);
       } catch {
         status.textContent = t('Search unavailable. Reopen to retry.', '検索を開き直してください。');
         return;
+      } finally {
+        loading = false;
       }
     }
     showMatches();
   }
+  function prepare(row) {
+    const path = row.url.replace(/^ja\//, '');
+    const name = normalize(row.title);
+    const group = normalize(row.page);
+    const api = /^api\/[^#]/.test(path) && path !== 'api/coverage/';
+    // Keep the full overload searchable as well as Type.Member and Member.
+    const qualified = api ? name.split('(')[0].replace(/<[^>]+>/g, '') : '';
+    const member = qualified.split('.').pop();
+    const content = normalize(row.text);
+    const terms = row.terms ? new Set(row.terms.split(' ')) : noTerms;
+    const related = row.related ? new Set(row.related.split(' ')) : noTerms;
+    return {...row, path, name, group, api, qualified, member, terms, related, content};
+  }
+
+  function relevance(row, query, words, intent) {
+    if (!query) return row.path.includes('#') ? null : 0;
+    const {name, qualified, member, group, terms, related} = row;
+    if (row.api && (query === name || query === qualified)) return 0;
+    if (row.path === query + '/') return 0;
+    if (row.api) {
+      if (query === member || query === qualified + '()' || query === member + '()') return 1;
+      if (words.length === 2 && words.includes(group) && (words.includes(member) || words.includes(qualified))) return 1;
+    }
+    if (name === query) return 2;
+    const topical = w => terms.has(w) || related.has(w) || group === w;
+    if (intent.every(topical)) return intent.some(w => terms.has(w)) ? 2 : 3;
+    if (!words.every(w => topical(w) || name.includes(w) || qualified.includes(w) || row.content.includes(w))) return null;
+    if (words.some(w => terms.has(w))) return 4;
+    if (name.startsWith(query) || member.startsWith(query)) return 5;
+    if (name.includes(query)) return 6;
+    if (row.path.startsWith('examples/')) return 7;
+    return row.api ? 9 : 8;
+  }
+
+  function preview(row) {
+    const lines = row.text.split('\n');
+    const summary = (row.api ? lines[0] : lines[1] || lines[0]).trim()
+      .replace(/\s+/g, ' ').replace(/ +([.,、。])/g, '$1');
+    const limit = t(112, 68);
+    const end = Math.max(summary.lastIndexOf('。', limit), summary.lastIndexOf('. ', limit));
+    let hint = summary;
+    if (summary.length > limit) {
+      hint = end >= 10 ? summary.slice(0, end + 1) : summary.slice(0, limit) + '…';
+    }
+    return !hint || hint === row.title ? row.page : row.page + ' · ' + hint;
+  }
+
   function showMatches() {
     if (!index) return;
     const query = normalize(input.value.trim());
-    const terms = query.split(/\s+/);
+    const words = query.split(/\s+/);
+    // Match e.g. 変更を取り消す only when every part is a topic of this
+    // entry. Preserve the literal query for API, heading and prose matches.
+    const intent = lang === 'ja' ? query.split(/[\sをの]+/) : words;
     const matches = [];
     for (const row of index) {
-      if (!query && row.url.includes('#')) continue;
-      if (terms.every(term => row.name.includes(term) || row.content.includes(term))) {
-        const score = row.name === query ? 0 : row.name.startsWith(query) ? 1 :
-          row.name.includes(query) ? 2 : row.url.includes('api/') ? 4 : 3;
-        matches.push({row, score});
-      }
+      const score = relevance(row, query, words, intent);
+      if (score !== null) matches.push({row, score});
     }
     status.textContent = !query ? t('Browse this version', 'この版のページ') :
       !matches.length ? t('No matches in this version','この版に該当する項目はありません') :
@@ -99,7 +148,7 @@
       const meta = document.createElement('small');
       a.href = base + row.url;
       a.textContent = row.title;
-      meta.textContent = row.page === row.title ? row.text.slice(0,100) : row.page;
+      meta.textContent = preview(row);
       a.append(meta);
       a.onclick = () => dialog.close();
       li.append(a);

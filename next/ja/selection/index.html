@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<html lang="ja" data-version="next" data-base="../../" data-search="cfb5e23f5e8ab01f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ID で点を選んで値を読む · StructuralView</title>
-<meta name="description" content="ID で点を選んで値を読む · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<meta name="description" content="ID で点を選んで値を読む · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,60 +66,78 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
       <h1>ID で点を選んで値を読む</h1>
-      <p>点 A の X 座標はいくつでしょうか。<a href="../concepts/#inputs">最初の入力</a>では A が (10, 1)、B が (20, 2) にあります。B が先頭に来ても、A の X 座標 <strong>10</strong> を取得できるようにします。</p>
+      <p>点 A は (10, 1)、点 B は (20, 2) にあります。<a href="#keys">キーで A を追う</a>と、B が先頭に来ても A の X 座標 <strong>10</strong> を取得できます。</p>
 <h2 id="read">1 つの値を読み取る</h2>
-<p>前の章の<a href="../concepts/#model">点のモデル</a>と変数 <code>before</code> を使います。<a href="../guide/#app">サンプルを実行</a>して、<code>website/sample/Exercises.cs</code> を 1 行ずつ追うこともできます。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">xA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">xA</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<ol>
-<li><code>Data.StructureFields</code> から、モデルの定義に基づいて生成された項目をたどれます。<code>Items</code> で ID が <code>"A"</code> の要素を選び、その中の <code>Position.X</code> を指定します。</li>
-<li><code>schema.Select(xA)</code> で 1 項目に絞ったスキーマを作ります。元の <code>schema</code> は別の選択にも使えます。</li>
-<li><code>selected.Read(before)</code> で入力を読み取ります。LINQ の <code>Single()</code> は、<code>Values</code> の結果がちょうど 1 件のときにその 1 件を返します。</li>
-</ol>
-<p><code>current</code> を確認すると、<code>Status</code> は <code>Present</code>、<code>Value</code> は整数の <strong>10</strong> です。</p>
-<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureelementselection-2/#use-handles">型付きで選択を組み立てる · StructureElementSelection&lt;T, TElement&gt;</a><a href="../api/structurenode/#use-node">ツリーの一部を読む · StructureNode</a></details><h2 id="keys">一覧を逆順にする</h2>
-<p>B が先頭、A が 2 番目になる新しい入力を作ります。元の <code>before</code> の先頭は A のままです。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">reversed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="k">with</span>
-<span class="p">{</span>
-<span class="w">    </span><span class="n">Items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[..</span><span class="w"> </span><span class="n">before</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">Reverse</span><span class="p">()]</span>
-<span class="p">};</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">reversed</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<p><code>moved.Value</code> は引き続き <strong>10</strong> です。<a href="../api/generator/#ByKey"><code>ByKey("A")</code></a> は <code>StructureSchemaKey</code> を付けた <code>Id</code> で要素をたどります。ID には同じ一覧の中で重複しない、null 以外の値を使います。<code>ByIndex(1)</code> は位置で照合する一覧でだけ使えます。</p>
-<p>先頭にどの点があるかを知るには、同じモデルから Reflection で別のスキーマを作り、キーの指定を上書きします。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">slots</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">From</span><span class="o">&lt;</span><span class="n">Data</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"slots"</span><span class="p">,</span><span class="w"> </span><span class="n">rules</span><span class="w"> </span><span class="o">=&gt;</span>
-<span class="w">    </span><span class="n">rules</span><span class="p">.</span><span class="n">For</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">().</span><span class="nf">Positional</span><span class="p">());</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">slots</span><span class="p">.</span><span class="n">GetRepeat</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">(</span><span class="k">nameof</span><span class="p">(</span><span class="n">Data</span><span class="p">.</span><span class="n">Items</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list</span><span class="p">.</span><span class="n">Element</span><span class="p">.</span><span class="nf">GetField</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">slots</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">list</span><span class="p">.</span><span class="nf">ByIndex</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="nf">Get</span><span class="p">(</span><span class="n">id</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">occupant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">).</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<p><code>occupant</code> は <strong>Modified、A → B</strong> です。<code>ByIndex(0)</code> は絞り込む前の列挙順で 0 番目の位置を追います。キー付きの一覧全体を比較すると<a href="../comparison/#changes">並べ替え</a>が 1 件です。照合規則は一覧の定義時に決めます。整数のキーを渡しても位置照合には切り替わりません。<a href="../core/#start">両方を手元で試す</a></p>
-<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structurebuilder-1/#use-map">辞書のキーと集合を読む · StructureBuilder&lt;T&gt;</a><a href="../api/structureelementselector/#use-identity">行の識別子と位置を使い分ける · StructureElementSelector</a></details><h2 id="scope">すべての点の X 座標を読む</h2>
-<p><code>ByKey("A")</code> を <code>All()</code> に替えると、一覧のすべての要素をたどります。1 つの指定から 0 件以上の結果が返るようになります。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">allX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">items</span><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">coordinates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allX</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
-<p>今回の <code>coordinates</code> には <strong>10</strong> と <strong>20</strong> の 2 件が入ります。どちらも最初の 1 つの指定から得られたため、<code>SelectionIndex</code> はどちらも 0 です。</p>
-<h2 id="missing">存在しない ID を指定する</h2>
-<p>C、A の順に X 座標を要求します。入力にあるのは A と B だけです。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">xC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"C"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">requested</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">xC</span><span class="p">,</span><span class="w"> </span><span class="n">xA</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">requested</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
+<p><a href="../concepts/#model">生成した項目</a>と<a href="../concepts/#inputs">最初の入力</a>を使います。<code>Items</code> で A を選び、その中の <code>Position.X</code> を指定します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">xA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><wbr/><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">xA</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p><strong><code>current.Value</code> は 10</strong>、<code>current.Status</code> は <code>Present</code> です。<code>Select</code> で再利用できる定義を作り、<code>Read</code> で 1 つの入力を読み取ります。LINQ の <code>Single()</code> は結果がちょうど 1 件の場合に使います。<a href="../guide/#app">Exercises.cs を実行する</a></p>
+<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureelementselection-2/#use-handles">型付きで選択を組み立てる · StructureElementSelection&lt;T, TElement&gt;</a><a href="../api/structurenode/#use-node">ツリーの一部を読む · StructureNode</a></details><h2 id="keys">並べ替えた後もキーで追うか、位置で追うか</h2>
+<p>各点の座標を変えずに A、B を B、A の順にします。照合方法は一覧の定義時に選びます。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>要求した ID</th>
+<th>追う対象</th>
+<th>指定</th>
+<th>並べ替えの前後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同じ点</td>
+<td><a href="../api/generator/#ByKey"><code>ByKey("A")</code></a></td>
+<td>A → A、X は <strong>10</strong> のまま</td>
+</tr>
+<tr>
+<td>先頭の位置</td>
+<td><code>ByIndex(0)</code></td>
+<td>A → B、X は <strong>10 → 20</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="#read">キー付きの一覧</a>では <code>StructureSchemaKey</code> を付けた <code>Id</code> で照合します。同じ一覧の中で重複しない、null 以外のキーが必要です。整数のキーでも位置照合には切り替わりません。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">reversed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="k">with</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[..</span><span class="w"> </span><span class="n">before</span><wbr/><span class="p">.</span><span class="n">Items</span><wbr/><span class="p">.</span><span class="nf">Reverse</span><span class="p">()]</span>
+<span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">reversed</span><span class="p">).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p><code>moved.Value</code> は <strong>10</strong> です。キー付きの一覧全体を比較すると <a href="../comparison/#changes"><code>Reordered</code></a> が 1 件です。</p>
+<p><code>ByIndex</code> は位置照合の一覧で使います。絞り込み前の順で 0 から数えます。<a href="../core/#start">実行例</a>で先頭の ID の変更 <strong>A → B</strong>（<code>Modified</code>）を確認できます。</p>
+<details><summary>Reflection でキーの指定を位置照合に切り替えるコード</summary>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">slots</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">From</span><span class="o">&lt;</span><span class="n">Data</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"slots"</span><span class="p">,</span><span class="w"> </span><span class="n">rules</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">rules</span><wbr/><span class="p">.</span><span class="n">For</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">().</span><span class="nf">Positional</span><span class="p">());</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">slots</span><wbr/><span class="p">.</span><span class="n">GetRepeat</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">(</span><span class="k">nameof</span><span class="p">(</span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list</span><wbr/><span class="p">.</span><span class="n">Element</span><wbr/><span class="p">.</span><span class="nf">GetField</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><wbr/><span class="p">.</span><span class="n">Id</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">slots</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">list</span><wbr/><span class="p">.</span><span class="nf">ByIndex</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="nf">Get</span><span class="p">(</span><span class="n">id</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">occupant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">).</span><span class="n">Changes</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+</details>
+<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structurebuilder-1/#use-map">辞書のキーと集合を読む · StructureBuilder&lt;T&gt;</a><a href="../api/structureelementselector/#use-identity">行の識別子と位置を使い分ける · StructureElementSelector</a></details><h2 id="scope">すべての点の X 座標を読む</h2>
+<p><code>ByKey("A")</code> を <code>All()</code> に替えると、一覧のすべての要素をたどります。1 つの指定から 0 件以上の結果が返るようになります。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">allX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">items</span><wbr/><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">coordinates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allX</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
+<p>今回の <code>coordinates</code> には <strong>10</strong> と <strong>20</strong> の 2 件が入ります。どちらも最初の 1 つの指定から得られたため、<code>SelectionIndex</code> はどちらも 0 です。</p>
+<h2 id="missing">存在しない ID を指定する</h2>
+<p>C、A の順に X 座標を要求します。入力にあるのは A と B だけです。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">xC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><wbr/><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"C"</span><span class="p">).</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">requested</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">xC</span><span class="p">,</span><span class="w"> </span><span class="n">xA</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">requested</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
 <th><code>SelectionIndex</code></th>
 <th><code>Status</code></th>
-<th>わかること</th>
+<th>結果</th>
 </tr>
 </thead>
 <tbody>
@@ -127,7 +145,7 @@
 <td>C</td>
 <td>0</td>
 <td><code>Missing</code></td>
-<td>ID が C の要素はない</td>
+<td><code>Path</code> は <code>Items</code> まで</td>
 </tr>
 <tr>
 <td>A</td>
@@ -137,60 +155,72 @@
 </tr>
 </tbody>
 </table></div>
-<p>C の <code>Path</code> は <code>Items</code> までしか示しません。要求した ID を順番に保持し、結果ごとの <code>SelectionIndex</code> で元の指定を特定します。<code>All()</code> で複数の値が返ると、結果の通し番号だけでは対応がずれます。</p>
-<p>今回の <code>X</code> は <code>int</code> 型です。null を許す項目を持つモデルでは、値が null のときに <code>Status</code> を確認します。<code>Present</code> なら項目まで到達し、その値が null でした。<code>NullAncestor</code> なら途中の親が null だったため、その先に進めませんでした。</p>
-<h2 id="states">取得の成否と値の状態を区別する</h2>
-<p><a href="../api/structurevalue/#member-status"><code>StructureValue.Status</code></a> で項目に到達できたかが分かります。読み取れた項目にセンサーのエラーが記録されていることもあります。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span><span class="p">(</span>
-<span class="w">    </span><span class="s">"sensor"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"reading"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">.</span><span class="nf">Error</span><span class="p">(</span><span class="s">"OFFLINE"</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">online</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">.</span><span class="nf">Value</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reading</span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">error</span><span class="p">,</span><span class="w"> </span><span class="n">online</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="n">Before</span><span class="p">.</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">recovered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">old</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">.</span><span class="n">Error</span>
-<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="n">After</span><span class="p">.</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">().</span><span class="n">Value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">.</span><span class="n">Value</span><span class="p">;</span></code></pre>
-<p><code>old.Status</code> は <strong>Present</strong>、<code>recovered</code> は <strong>true</strong> です。センサーの <code>Error("OFFLINE")</code> が正常値の 0 に変わりました。<a href="../core/#start">Core の例で実行</a>できます。</p>
+<p><code>All()</code> では 1 つの要求から複数の値が返る場合があります。ID を要求順に保持し、<code>SelectionIndex</code> で元の指定を特定します。</p>
+<h2 id="states">null、欠損、取得失敗を区別する</h2>
+<p><code>Value</code> を解釈する前に <a href="../api/structurevalue/#member-status"><code>StructureValue.Status</code></a> を確認します。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>状況</th>
-<th>判定方法</th>
+<th>結果</th>
+<th>対処</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>要素がない、または親が null</td>
-<td><code>Missing</code> または <code>NullAncestor</code>。<code>Value</code> を解釈する前に確認します。</td>
+<td>指定したキーの要素がない</td>
+<td><code>Missing</code></td>
+<td>要求した ID を確認</td>
 </tr>
 <tr>
-<td>項目に到達した</td>
-<td><code>Present</code>。null も含め、実際の値を確認します。</td>
+<td>途中の親が null</td>
+<td><code>NullAncestor</code></td>
+<td>親の値を確認</td>
 </tr>
 <tr>
-<td>測定値、代替文字、未着、報告されたエラー</td>
-<td><a href="../api/structurereportvalue-1/"><code>StructureReportValue&lt;T&gt;</code></a> の <code>Value</code>、<code>Text</code>、<code>Unavailable</code>、<code>Error</code> を区別します。<code>Text("0")</code> と <code>Value(0)</code> は表示が同じでも差分になります。</td>
+<td>項目自体が null</td>
+<td><code>Present</code></td>
+<td>到達した値を null として処理</td>
+</tr>
+<tr>
+<td>センサーがエラーを報告</td>
+<td><code>Present</code></td>
+<td>項目に記録されたエラーを確認</td>
 </tr>
 <tr>
 <td>取得関数が例外を投げた</td>
-<td>値が必要になった時点で評価が失敗します。入力や規則を直して評価し直します。同じ結果から再取得すると同じ失敗が返ることがあります。</td>
+<td>評価時に例外</td>
+<td>入力や規則を直して再評価。同じ結果を使うと同じ失敗が返る場合がある</td>
 </tr>
 </tbody>
 </table></div>
-<p><code>StructureTree</code> の階層は <code>Root.Children</code> からたどります。グループと単一値の両方を見るには<a href="../api/structurenode/">ノード</a>を、末端の値だけなら <code>EnumerateScalars()</code> を列挙します。<code>Value</code> は単一値だけで読み取ります。空の一覧は子のないグループ、一覧自体が null ならその位置は null の単一値です。</p>
+<p><a href="../core/#start">実行例</a>ではセンサーの <code>Error("OFFLINE")</code> が正常値の 0 に変わります。<code>old.Status</code> は <strong>Present</strong>、<code>recovered</code> は <strong>true</strong> です。</p>
+<details><summary>センサーが報告した状態を確認する C# コード</summary>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="s">"sensor"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"reading"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><wbr/><span class="p">.</span><span class="nf">Error</span><span class="p">(</span><span class="s">"OFFLINE"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">online</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><wbr/><span class="p">.</span><span class="nf">Value</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reading</span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">error</span><span class="p">,</span><span class="w"> </span><span class="n">online</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><wbr/><span class="p">.</span><span class="n">Before</span><wbr/><span class="p">.</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">recovered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">old</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><wbr/><span class="p">.</span><span class="n">Error</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">diff</span><wbr/><span class="p">.</span><span class="n">After</span><wbr/><span class="p">.</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">().</span><span class="n">Value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">StructureReportValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="p">;</span></code></pre>
+</details>
+<p><a href="../api/structurereportvalue-1/"><code>StructureReportValue&lt;T&gt;</code></a> で測定値 <code>Value</code>、代替文字 <code>Text</code>、未着 <code>Unavailable</code>、エラー <code>Error</code> を区別します。<code>Text("0")</code> と <code>Value(0)</code> は表示が同じでも差分になります。</p>
+<p><a href="../api/structurenode/">グループと単一値</a>は <code>Root.Children</code> から、末端の値だけなら <code>EnumerateScalars()</code> でたどります。<code>Value</code> は単一値だけで読みます。空の一覧は子のないグループ、一覧自体が null なら null の単一値です。</p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structurereportvalue-1/#use-state">値に業務上の状態を持たせる · StructureReportValue&lt;T&gt;</a><a href="../api/structureschema-1/#use-values">欠損と null を区別 · StructureSchema&lt;T&gt;</a></details><h2 id="lists">項目を実行時に選び、入れ子の一覧をたどる</h2>
 <p>画面で選択肢を作るには、入力を受け取る前に完全なスキーマの項目を列挙します。この例では 1 か所だけに存在する <code>X</code> を選びます。実際の画面では <code>GetDisplayName(uiCulture)</code> を表示し、ID を保持します。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">GetFields</span><span class="p">().</span><span class="nf">Single</span><span class="p">();</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">choice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">GetDescendants</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
-<span class="w">    </span><span class="p">.</span><span class="nf">Single</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">MemberId</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">nameof</span><span class="p">(</span><span class="n">Point</span><span class="p">.</span><span class="n">X</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">choice</span><span class="p">.</span><span class="n">SchemaId</span><span class="p">,</span><span class="w"> </span><span class="n">choice</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="n">Key</span><span class="p">:</span><span class="w"> </span><span class="s">"A"</span><span class="p">);</span>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">GetFields</span><span class="p">().</span><span class="nf">Single</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">choice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">GetDescendants</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+<span class="w">    </span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><wbr/><span class="p">.</span><span class="n">MemberId</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">nameof</span><span class="p">(</span><span class="n">Point</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">choice</span><wbr/><span class="p">.</span><span class="n">SchemaId</span><span class="p">,</span><span class="w"> </span><span class="n">choice</span><wbr/><span class="p">.</span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="n">Key</span><span class="p">:</span><span class="w"> </span><span class="s">"A"</span><span class="p">);</span>
 
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">schema</span><span class="p">.</span><span class="nf">TryGetField</span><span class="p">(</span><span class="n">saved</span><span class="p">.</span><span class="n">SchemaId</span><span class="p">,</span><span class="w"> </span><span class="n">saved</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">column</span><span class="p">))</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">TryGetField</span><span class="p">(</span><span class="n">saved</span><wbr/><span class="p">.</span><span class="n">SchemaId</span><span class="p">,</span><span class="w"> </span><span class="n">saved</span><wbr/><span class="p">.</span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">column</span><span class="p">))</span>
 <span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">InvalidOperationException</span><span class="p">(</span><span class="s">"Choose a column again."</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">GetSelection</span><span class="p">(</span><span class="n">column</span><span class="p">,</span>
-<span class="w">    </span><span class="n">StructureElementSelector</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="n">saved</span><span class="p">.</span><span class="n">Key</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">request</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="k">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<span class="kt">var</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">GetSelection</span><span class="p">(</span><span class="n">column</span><span class="p">,</span>
+<span class="w">    </span><span class="n">StructureElementSelector</span><wbr/><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="n">saved</span><wbr/><span class="p">.</span><span class="n">Key</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">request</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="k">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
 <p>型付きの選択と同じく A の <strong>10</strong> が返ります。旧 ID が見つからなければ、以前の設定を残したまま選び直せるようにします。<code>GetSelection</code> に単一値の項目と、外側から繰り返しごとに 1 つの<a href="../api/structureelementselector/">要素指定</a>を渡します。<code>GetAncestors(column)</code> を逆順にして <code>Repeated</code> だけを残すと、この順番になります。ユーザーの入力は事前に <code>KeyType</code> の型に変換します。型が違うとデータを読む前に <code>ArgumentException</code> が発生することがあります。複数の指定は一度に <code>Select</code> に渡します。選び直すときは完全なスキーマから始めます。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -202,7 +232,7 @@
 <tbody>
 <tr>
 <td>入れ子の一覧</td>
-<td>外側のオブジェクトをキーで、その子の位置照合の一覧の 2 番目を <code>ByIndex(1)</code> で指定します。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.ViewKeys/OrderFlow.cs">入れ子の例</a></td>
+<td>外側のオブジェクトをキーで、その子の位置照合の一覧の 2 番目を <code>ByIndex(1)</code> で指定します。<a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/StructuralView.ViewKeys/OrderFlow.cs">入れ子の例</a></td>
 </tr>
 <tr>
 <td>辞書・集合</td>
@@ -210,7 +240,7 @@
 </tr>
 <tr>
 <td>矩形配列</td>
-<td><code>Cells.ByCoordinate(0, 1)</code> でセル、<code>Shape</code> で各次元の下限と長さを取得します。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">辞書と座標の例</a></td>
+<td><code>Cells.ByCoordinate(0, 1)</code> でセル、<code>Shape</code> で各次元の下限と長さを取得します。<a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">辞書と座標の例</a></td>
 </tr>
 <tr>
 <td>フラグ</td>
@@ -254,39 +284,39 @@
 <p><code>choice.Reference</code> は 2 つの ID を <a href="../api/structurefieldreference/"><code>StructureFieldReference</code></a> にまとめます。これを <code>TryGetField</code> に渡し、行の条件は別に保持します。</p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureelementselector/#use-lookup">画面をまたいで項目を特定 · StructureElementSelector</a><a href="../api/structurepath/#use-path">論理位置を保持 · StructurePath</a></details><h2 id="restore">選択を保存し、新しい入力で開く</h2>
 <p><a href="#lists">項目選択の例</a>の続きです。経路による検索と、<a href="../api/structureselectionparts/">選択の構成要素</a>から復元する方法を比べます。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">value</span><span class="p">.</span><span class="n">Path</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">).</span><span class="nf">TryGetNode</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">node</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">ExportSelection</span><span class="p">();</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">reopened</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><span class="p">.</span><span class="nf">RestoreSelectionParts</span><span class="p">(</span><span class="n">parts</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reopened</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">).</span><span class="n">Values</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">value</span><wbr/><span class="p">.</span><span class="n">Path</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">).</span><span class="nf">TryGetNode</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">node</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">ExportSelection</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">reopened</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">RestoreSelectionParts</span><span class="p">(</span><span class="n">parts</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reopened</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
 <p>どちらでも <strong>15</strong> が取得できます。設定を列に分けて保存するなら <code>ExportSelection</code> を使います。項目順、入れ子の指定順、照合規則、各キーの符号化方式・版・データを保持してください。1 つの JSON 文書にするなら <a href="../migration/#restore"><code>SaveSelection</code> と <code>RestoreSelection</code></a> を使います。どちらも値や関数は保存しません。<a href="../comparison/#matching">絞り込みの条件</a>はアプリの設定から組み立て直します。</p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structureschema-1/#use-columns">選択を列に分けて保存 · StructureSchema&lt;T&gt;</a></details><h2 id="contracts">復元する前に単位を照合する</h2>
 <p><a href="../core/#start">タプルを使った例</a>の続きです。同じ <code>x</code> でも単位がミリメートルに変わりました。選択は復元できてしまう場合があるので、新旧の<strong>定義</strong>を先に比較します。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">static</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="nf">TypeId</span><span class="p">(</span><span class="n">Type</span><span class="w"> </span><span class="n">type</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="w">    </span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">typeof</span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"int32"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">NotSupportedException</span><span class="p">();</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">.</span><span class="n">GetField</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"x"</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">pixels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">.</span><span class="nf">WithContract</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">unitId</span><span class="p">:</span><span class="w"> </span><span class="s">"px"</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">stored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pixels</span><span class="p">.</span><span class="nf">ExportStructure</span><span class="p">(</span><span class="n">TypeId</span><span class="p">).</span><span class="nf">ToJson</span><span class="p">();</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">millimetres</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">.</span><span class="nf">WithContract</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">unitId</span><span class="p">:</span><span class="w"> </span><span class="s">"mm"</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">previous</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureDefinitionSnapshot</span><span class="p">.</span><span class="nf">FromJson</span><span class="p">(</span><span class="n">stored</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">mismatch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">previous</span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">millimetres</span><span class="p">.</span><span class="nf">ExportStructure</span><span class="p">(</span><span class="n">TypeId</span><span class="p">)).</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><wbr/><span class="p">.</span><span class="n">GetField</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"x"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">pixels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><wbr/><span class="p">.</span><span class="nf">WithContract</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">unitId</span><span class="p">:</span><span class="w"> </span><span class="s">"px"</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">stored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pixels</span><wbr/><span class="p">.</span><span class="nf">ExportStructure</span><span class="p">(</span><span class="n">TypeId</span><span class="p">).</span><span class="nf">ToJson</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">millimetres</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><wbr/><span class="p">.</span><span class="nf">WithContract</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">unitId</span><span class="p">:</span><span class="w"> </span><span class="s">"mm"</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">previous</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureDefinitionSnapshot</span><wbr/><span class="p">.</span><span class="nf">FromJson</span><span class="p">(</span><span class="n">stored</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">mismatch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">previous</span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">millimetres</span><wbr/><span class="p">.</span><span class="nf">ExportStructure</span><span class="p">(</span><span class="n">TypeId</span><span class="p">)).</span><span class="nf">Single</span><span class="p">();</span></code></pre>
 <p><code>mismatch.Kind</code> は <code>Modified</code> です。<a href="../api/structurefieldcontract/">項目の契約</a>が <code>px</code> から <code>mm</code> に変わったことが分かります。単位の変換処理は行いません。格納する型ごとに異なる安定した ID を使い、計算式と比較器の版を管理します。ID を変えずに関数だけ変更すると検出できないため、<a href="../migration/#changes">既知の入力での確認と復元失敗時の処理</a>も必要です。</p><details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structuredefinitionchangekind/#use-contract">項目の意味の変化を検出 · StructureDefinitionChangeKind</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/concepts/">← スキーマとデータ</a>
         <a rel="next" href="../../ja/comparison/">比較 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/selection.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/selection.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#read">1 つの値を読み取る</a><a href="#keys">一覧を逆順にする</a><a href="#scope">すべての点の X 座標を読む</a><a href="#missing">存在しない ID を指定する</a><a href="#states">取得の成否と値の状態を区別する</a><a href="#lists">項目を実行時に選び、入れ子の一覧をたどる</a><a href="#identity">項目、要求、結果の識別方法を使い分ける</a><a href="#restore">選択を保存し、新しい入力で開く</a><a href="#contracts">復元する前に単位を照合する</a>    </nav>  </div>
+<a href="#read">1 つの値を読み取る</a><a href="#keys">並べ替えた後もキーで追うか、位置で追うか</a><a href="#scope">すべての点の X 座標を読む</a><a href="#missing">存在しない ID を指定する</a><a href="#states">null、欠損、取得失敗を区別する</a><a href="#lists">項目を実行時に選び、入れ子の一覧をたどる</a><a href="#identity">項目、要求、結果の識別方法を使い分ける</a><a href="#restore">選択を保存し、新しい入力で開く</a><a href="#contracts">復元する前に単位を照合する</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">ビルド 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

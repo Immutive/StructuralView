@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install and run · StructuralView</title>
-<meta name="description" content="Install and run · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="Install and run · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,19 +66,23 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
       <h1>Install and run</h1>
-      <p>The comparison from the tutorial needs only the Core package.</p>
+      <p>The point comparison needs <strong>Core only</strong>. The sample targets <code>net10.0</code> and uses C# 14 or later. An app targeting .NET 8 cannot reference the library directly.</p>
 <h2 id="run">Run the sample locally</h2>
-<p>Unzip the <a href="../sample.zip?rev=e409f6774141d430">sample projects</a> and run this command from the extracted folder. Use the .NET 10 SDK, or the .NET 11 SDK with the .NET 10 runtime.</p>
+<p>Use the .NET 10 SDK, or the .NET 11 SDK with the .NET 10 runtime. Extract the <a href="../sample.zip?rev=19a340e07acb4cce">sample ZIP</a> and run this command from its root.</p>
 <pre><code class="language-sh">dotnet run --project website/quickstart
 </code></pre>
-<p>The program prints two lines, <code>A: 10 -&gt; 15</code> and <code>B: 20 -&gt; 25</code>. In <code>website/quickstart/Program.cs</code>, change the X coordinate of B in the second list from 25 back to 20 and run again. Only the change to A remains.</p>
+<p><strong>Two lines</strong> show how the X coordinates changed.</p>
+<pre><code class="language-text">A: 10 -&gt; 15
+B: 20 -&gt; 25
+</code></pre>
+<p>In <code>website/quickstart/Program.cs</code>, change the second X coordinate of B from 25 back to 20. Run the program again. Only A remains in the output.</p>
 <details><summary>Show and copy the complete Program.cs</summary>
 <pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">System</span><span class="p">;</span>
 <span class="k">using</span><span class="w"> </span><span class="nn">System.Collections.Immutable</span><span class="p">;</span>
@@ -95,14 +99,14 @@
 <span class="p">]);</span>
 
 <span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span>
-<span class="w">        </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">        </span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span>
 
-<span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="n">Changes</span><span class="p">)</span>
+<span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">diff</span><wbr/><span class="p">.</span><span class="n">Changes</span><span class="p">)</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">change</span><span class="p">.</span><span class="n">Path</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">Key</span><span class="p">)</span>
-<span class="w">        </span><span class="p">.</span><span class="n">OfType</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="p">().</span><span class="nf">Single</span><span class="p">();</span>
-<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">change</span><wbr/><span class="p">.</span><span class="n">Path</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">s</span><wbr/><span class="p">.</span><span class="n">Key</span><span class="p">)</span>
+<span class="w">        </span><wbr/><span class="p">.</span><span class="n">OfType</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="p">().</span><span class="nf">Single</span><span class="p">();</span>
+<span class="w">    </span><span class="n">Console</span><wbr/><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span>
 <span class="w">        </span><span class="s">$"{id}: {change.Before?.Value} -&gt; {change.After?.Value}"</span><span class="p">);</span>
 <span class="p">}</span>
 
@@ -114,45 +118,62 @@
 <span class="w">    </span><span class="n">Point</span><span class="w"> </span><span class="n">Position</span><span class="p">);</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Y</span><span class="p">);</span></code></pre>
 </details>
-<h2 id="app">Run the optional exercises</h2>
-<p>Run the full set of sample checks from the same folder.</p>
-<p>This download includes development sources. It tests the revision shown on this site. Installing the latest package from NuGet can give you a different API.</p>
-<pre tabindex="0"><code class="language-sh">dotnet run --project website/sample</code></pre>
-<p>The program prints the <a href="../examples/#service">advanced example’s</a> two changes as JSON and a Markdown table. The checks start in <code>website/sample/Program.cs</code>.</p>
-<p>To inspect a single point, set a breakpoint just after <code>selected.Read(before)</code> in <code>website/sample/Exercises.cs</code>. Check that <code>current.Value</code> is <strong>10</strong>, the original X coordinate of A.</p>
-<h2 id="packages">Choose packages for your app</h2>
-<p>The sample targets <code>net10.0</code> and requires C# 14 or later. Start with <code>Immutive.StructuralView</code> for the comparison. The Core package includes the generator. In a multi-project solution, build the model project with the generator and rebuild its consumers against the same release. Import <code>Immutive.StructuralView</code> and the model namespace.</p>
-<p><strong>For comparison only</strong>, the minimal example above also runs with <a href="https://www.nuget.org/packages/Immutive.StructuralView/0.4.0">Core 0.4.0 on NuGet</a>. For validation, editing and UI features, reference the development projects listed below at the same commit.</p>
-<p><strong>To try this development build</strong>, adapt the <code>ProjectReference</code> paths in the extracted <code>website/quickstart/Sample.props</code> to the location of your model project. Keep <code>OutputItemType="Analyzer"</code> and <code>ReferenceOutputAssembly="false"</code> on the generator reference.</p>
-<p>Choose the smallest reference for your project from the <a href="../overview/#dependencies">dependency diagram</a>.</p>
-<p>Find the matching projects in <a href="https://github.com/Immutive/StructuralView/archive/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa.zip">the full source</a>.</p>
+<h2 id="packages">Add references to your app</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>What to try</th>
+<th>What to reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Just the comparison above</td>
+<td>Also tested with <a href="https://www.nuget.org/packages/Immutive.StructuralView/0.4.0">Core 0.4.0 from NuGet</a></td>
+</tr>
+<tr>
+<td>Features in this development build</td>
+<td>Source projects at the same commit, as in the download</td>
+</tr>
+</tbody>
+</table></div>
+<p>For development builds, adapt the <code>ProjectReference</code> paths from the extracted <code>website/quickstart/Sample.props</code> to your model project. Keep <code>OutputItemType="Analyzer"</code> and <code>ReferenceOutputAssembly="false"</code> on the generator reference.</p>
+<p><a href="../overview/#projects">Choose a reference for each project</a>. The Core NuGet package includes the generator. Run it in the model project. Import <code>Immutive.StructuralView</code> and the model namespace in the consumer and rebuild.</p>
+<p>Find the matching projects in <a href="https://github.com/Immutive/StructuralView/archive/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784.zip">the full source</a>.</p>
 <pre tabindex="0"><code class="language-text">src/StructuralView/StructuralView.csproj
 src/StructuralView.Validation/StructuralView.Validation.csproj
 src/StructuralView.Editing/StructuralView.Editing.csproj
 src/StructuralView.Blazor/StructuralView.Blazor.csproj
 src/StructuralView.WinForms/StructuralView.WinForms.csproj
 src/StructuralView.Wpf/StructuralView.Wpf.csproj</code></pre>
-<p>Use the <a href="../examples/#quick">commands by task</a> to run individual examples.</p>
-<p>For imported models, reference <a href="../validation/">Validation</a> in the model project. Use DataAnnotations for a single field and <code>[StructureRule]</code> on a static bool method for related fields. Include every validated public member in the schema and preserve member metadata when trimming.</p>
-<p>In the full example, a <a href="../editing/">draft</a> holds and validates edits while the original data stays intact. For comparisons alone, you can omit <code>[GenerateStructureEdits]</code> and the UI packages.</p>
 <h2 id="troubleshoot">If the generated properties are missing</h2>
-<p>Check the <strong>target framework</strong> as well as the installed SDK. A .NET 8 project cannot directly reference a <code>net10.0</code> library. Look for generator diagnostics on the model assembly. With positional records, use <code>property:</code> for the key attribute. A <code>field:</code> attribute can land on a private backing field.</p>
+<ul>
+<li><strong>.NET 8 apps</strong> keep their target when you install a new SDK. Check whether the project's <code>TargetFramework</code> can reference <code>net10.0</code>.</li>
+<li><strong>Model projects</strong> report generator diagnostics at build time. Use <code>property:</code> for the key on a positional record. With <code>field:</code> the attribute can land on a private backing field.</li>
+</ul>
+<h2 id="app">Run the optional exercises</h2>
+<p><a href="../examples/#quick">Choose one exercise</a> or run the full set of checks from the extracted folder.</p>
+<pre tabindex="0"><code class="language-sh">dotnet run --project website/sample</code></pre>
+<p>The program prints the two <a href="../examples/#service">service configuration</a> changes as JSON and a Markdown table. The checks start in <code>website/sample/Program.cs</code>.</p>
+<details><summary>Inspect the original value in a debugger</summary>
+<p>Set a breakpoint just after <code>selected.Read(before)</code> in <code>website/sample/Exercises.cs</code>. Check that <code>current.Value</code> is 10, the original X coordinate of A.</p>
+</details>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../overview/">← Choose packages</a>
         <a rel="next" href="../core/">Core →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/guide.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/guide.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#run">Run the sample locally</a><a href="#app">Run the optional exercises</a><a href="#packages">Choose packages for your app</a><a href="#troubleshoot">If the generated properties are missing</a>    </nav>  </div>
+<a href="#run">Run the sample locally</a><a href="#packages">Add references to your app</a><a href="#troubleshoot">If the generated properties are missing</a><a href="#app">Run the optional exercises</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

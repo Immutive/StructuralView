@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<html lang="ja" data-version="next" data-base="../../" data-search="cfb5e23f5e8ab01f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI を選ぶ · StructuralView</title>
-<meta name="description" content="UI を選ぶ · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<meta name="description" content="UI を選ぶ · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,74 +66,98 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
       <h1>UI を選ぶ</h1>
-      <p>フォームと表を同じ編集セッションにつなぐと、フォームで直した値が表にも反映されます。元の値、検証結果、取り消し履歴を画面ごとに同期する処理を省けます。</p>
-<h2 id="screens">実際の画面とコード</h2>
-<ul>
-<li><a href="../blazor/">Blazor</a>　対話型の Web アプリにフォームと表を置きます。項目テンプレート、ページ分割、変更の確認と保存を試せます。</li>
-<li><a href="../wpf/#screen">WPF</a>　ウィンドウにフォームと <code>DataGrid</code> を置き、数量の変更と入力エラーを両方に表示します。</li>
-<li><a href="../winforms/#screen">WinForms</a>　既存のフォームにエディターと <code>DataGridView</code> を組み込みます。範囲の貼り付けやメニューを試せます。</li>
-<li><a href="../editing/#integrate">自作の UI</a>　入力部品や画面遷移が決まっているなら Editing だけで実装できます。値の入力、通知、エラーへの移動、購読の解除をアプリで扱います。</li>
-</ul>
-<p>読み取り専用の表やツリーを作るだけなら <a href="../display/#tables">Core の出力</a>で始められます。</p>
-<h2 id="shared">画面を増やす前に決めること</h2>
-<p>編集状態を共有する範囲ごとにセッションを 1 つ用意します。2 画面で独立して編集したい場合は別々に開きます。同時更新の競合やデータベースへの保存は<a href="../editing/#external">アプリで処理</a>します。</p>
-<ul>
-<li><strong>入力</strong>　数値の途中の文字列と、変換できた範囲外の数値を区別します。<a href="../editing/#input">未変換の入力</a>と検証結果を両方確認してください。</li>
-<li><strong>一覧</strong>　並べ替え、絞り込み、行のグループ分けは表示を変えます。非表示の行にもエラーが残る場合があります。構造上のグループを 1 列に要約して詳細を開く操作とは別です。</li>
-<li><strong>権限</strong>　フィルターを認可の代わりに使えません。閲覧、編集、コピーの可否を<a href="../editing/#permissions">すべての画面</a>に適用し、サーバー側でも再判定します。</li>
-<li><strong>保存</strong>　両方の画面で編集を終え、下書きを確認してから<a href="../editing/#commit">確定</a>します。保存に失敗した場合は同じ下書きを表示し続けます。</li>
-</ul>
-<h2 id="platforms">実装の違い</h2>
+      <p>オブジェクト全体を編集するなら<strong>フォーム</strong>、行の見比べや範囲の貼り付けには<strong>表</strong>を使います。同じ編集セッションにつなぐと、フォームで直した値が表にも反映されます。下書き、検証結果、有効にした取り消し履歴を共有できます。</p>
+<h2 id="screens">作りたい画面から選ぶ</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>環境</th>
-<th>部品と一覧の構成</th>
-<th>操作と後始末</th>
+<th>作りたい画面</th>
+<th>最初に試す例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一覧も編集できる対話型 Web フォーム</td>
+<td><a href="../blazor/">Blazor</a> · 配置の違う 2 画面で下書きを共有</td>
+</tr>
+<tr>
+<td>WPF のフォームと DataGrid</td>
+<td><a href="../wpf/">WPF</a> · 行を絞り込み、住所を 1 列に要約</td>
+</tr>
+<tr>
+<td>Windows フォームにエディターと DataGridView を配置</td>
+<td><a href="../winforms/">WinForms</a> · 数量 2 件を貼り付けてカートをリセット</td>
+</tr>
+<tr>
+<td>既存の入力部品と画面遷移を維持</td>
+<td><a href="../editing/#integrate">Editing</a> · 入力、通知、エラーへの移動、購読の解除を自分で実装</td>
+</tr>
+<tr>
+<td>読み取り専用の表やツリー</td>
+<td><a href="../display/#tables">Core</a> · 下書きを作らずに値を出力</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../guide/#packages">UI の参照を追加する</a>のは画面のプロジェクトです。<a href="../overview/#projects">モデルを別プロジェクトに置く</a>と UI への依存を避けられます。</p>
+<h2 id="platforms">UI ごとの違い</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>UI</th>
+<th>配置と表</th>
+<th>クリップボードと後始末</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../blazor/#layout">Blazor</a></td>
-<td>Razor でテンプレートを差し替え、子表はタブまたはセル内。ページ分割あり</td>
-<td>ブラウザーのクリップボード権限が必要。独自メニューはアプリで用意。破棄はコンポーネントの寿命に従う</td>
+<td>Razor テンプレート、ページ分割あり。子表はタブかセル内</td>
+<td>ブラウザーの許可が必要。メニューはアプリで用意。コンポーネントは Blazor が破棄</td>
 </tr>
 <tr>
 <td><a href="../wpf/#views">WPF</a></td>
-<td>標準コントロールを配置し、行のクエリは <code>CreateView</code>。自前の部品は下書きに接続</td>
-<td><code>ContextMenu</code> と OS のクリップボード。ウィンドウを閉じたら UI スレッドで <code>Dispose</code></td>
+<td>標準コントロール、子表はセル内。ページ分割なし</td>
+<td>OS と <code>ContextMenu</code> を使用。ウィンドウを閉じたら UI スレッドで両方の部品を破棄</td>
 </tr>
 <tr>
 <td><a href="../winforms/#views">WinForms</a></td>
-<td>コントロールをコンテナーに追加し、要約列は <code>CreateWithGroups</code>。行のクエリは <code>CreateView</code></td>
-<td><code>ContextMenuStrip</code> と OS のクリップボード。親フォームによる破棄または明示的な <code>Dispose</code></td>
+<td>標準コントロール、子表はセル内。ページ分割なし</td>
+<td>OS と <code>ContextMenuStrip</code> を使用。親フォームの破棄で子も破棄。取り外した部品は自分で破棄</td>
 </tr>
 </tbody>
 </table></div>
-<p><a href="../overview/#projects">各プロジェクトの依存関係</a> · <a href="../guide/#packages">版をそろえて導入する</a></p>
+<h2 id="shared">画面間で何を共有するか</h2>
+<ul>
+<li><strong>下書き</strong>　独立して編集するならセッションを分けます。<a href="../editing/#commit">確定</a>の前に各画面で入力を終え、<a href="../editing/#input">変換できない文字列</a>と検証エラーを確認します。</li>
+<li><strong>一覧</strong>　絞り込み、並べ替え、行のグループ分けでは格納順は変わりません。抽出対象外の行のエラーも保存を妨げます。グループ列は 1 行の複数項目をセルにまとめ、詳細を開くために使います。</li>
+<li><strong>保存</strong>　<a href="../editing/#external">競合の解決</a>とデータベースへの書き込みはアプリが担当します。失敗時は下書きを残します。</li>
+</ul>
+<h2 id="access">読み取りを許可し、コピーを禁止する</h2>
+<p><code>ReadOnly</code> はフォーカスでき、既定ではコピーも可能です。フォーカスを許してコピーを禁止するなら <code>new EditAccess(EditMode.ReadOnly, AllowCopy: false)</code> を使います。フォーカスも禁止するなら <code>Disabled</code>、非表示にするなら <code>Hidden</code> です。</p>
+<p><a href="../editing/#permissions">操作の制限</a>は各画面に適用し、サーバーでも権限を確認します。フィルターだけでは解除すると行が見えます。</p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/editing/">← Editing</a>
         <a rel="next" href="../../ja/blazor/">Blazor →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/ui.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/ui.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#screens">実際の画面とコード</a><a href="#shared">画面を増やす前に決めること</a><a href="#platforms">実装の違い</a>    </nav>  </div>
+<a href="#screens">作りたい画面から選ぶ</a><a href="#platforms">UI ごとの違い</a><a href="#shared">画面間で何を共有するか</a><a href="#access">読み取りを許可し、コピーを禁止する</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">ビルド 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

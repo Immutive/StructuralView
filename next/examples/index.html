@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Examples by task · StructuralView</title>
-<meta name="description" content="Examples by task · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="Examples by task · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,14 +66,14 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
       <h1>Examples by task</h1>
-      <p>Each small example stands alone. Extract the <a href="../sample.zip?rev=e409f6774141d430">sample ZIP</a> and run the commands from its root. The UI guides link to their own runnable projects.</p>
+      <p>Each small example stands alone. Extract the <a href="../sample.zip?rev=19a340e07acb4cce">sample ZIP</a> and run the commands from its root. The UI guides link to their own runnable projects.</p>
 <h2 id="quick">Try one operation</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -145,11 +145,11 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">payA</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">]</span><span class="w"> </span><span class="p">};</span></code></pre>
 <h2 id="compare">Check the payment settings</h2>
 <p>Use <code>ByKey("pay")</code> to find the <a href="#service">payment route</a> in both versions. <a href="../comparison/#select">Select two fields</a> on its policy and compare them.</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureFields</span>
-<span class="w">    </span><span class="p">.</span><span class="n">Routes</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"pay"</span><span class="p">).</span><span class="n">Policy</span><span class="p">;</span>
-<span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><span class="p">.</span><span class="n">StructureSchema</span>
-<span class="w">    </span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">policy</span><span class="p">.</span><span class="n">TimeoutMs</span><span class="p">,</span><span class="w"> </span><span class="n">policy</span><span class="p">.</span><span class="n">Retry</span><span class="p">.</span><span class="n">MaxAttempts</span><span class="p">)</span>
-<span class="w">    </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><wbr/><span class="p">.</span><span class="n">StructureFields</span>
+<span class="w">    </span><wbr/><span class="p">.</span><span class="n">Routes</span><wbr/><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"pay"</span><span class="p">).</span><span class="n">Policy</span><span class="p">;</span>
+<span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Service</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">    </span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">policy</span><wbr/><span class="p">.</span><span class="n">TimeoutMs</span><span class="p">,</span><span class="w"> </span><span class="n">policy</span><wbr/><span class="p">.</span><span class="n">Retry</span><wbr/><span class="p">.</span><span class="n">MaxAttempts</span><span class="p">)</span>
+<span class="w">    </span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
 <p><a href="../playground/?tab=raw">Inspect the two entries in <code>diff.Changes</code></a>. The timeout increases from 1,000 to 2,000 ms as requested. <strong>The maximum number of attempts also increases from 2 to 3.</strong> <a href="#history">Revision B</a> corrects the limit.</p>
 <h3 id="try">Try changing the settings</h3>
 <p><a href="../playground/">Open the service settings</a>. Each link below starts an independent check.</p>
@@ -182,7 +182,7 @@
 </table></div>
 <p><a href="../playground/?pair=live-b&amp;tab=tree">Check the route order in both trees</a>, then <a href="../playground/?pair=live-b&amp;tab=report">export the comparison as Markdown</a>. Switch languages and verify that the path and count in <strong>API data</strong> stay the same. The application tracks versions and controls access to them.</p>
 <h2 id="exercises">Run the checks locally</h2>
-<p><a href="../sample.zip?rev=e409f6774141d430">Download the project</a> and <a href="../guide/#app">run the service sample</a>. Its <code>website/sample/Exercises.cs</code> also checks the operations from the earlier chapters.</p>
+<p><a href="../sample.zip?rev=19a340e07acb4cce">Download the project</a> and <a href="../guide/#app">run the service sample</a>. Its <code>website/sample/Exercises.cs</code> also checks the operations from the earlier chapters.</p>
 <ul>
 <li><a href="../selection/#read">Read a value by key</a>. The returned <a href="../api/structurevalue/"><code>StructureValue</code></a> holds the original X coordinate of A, 10.</li>
 <li><a href="../selection/#missing">Check for a missing key</a>. The list contains points A and B, so the lookup for C returns <code>Missing</code>.</li>
@@ -191,7 +191,7 @@
 <li><a href="../editing/#validate">Validate imported settings</a> before opening a draft.</li>
 </ul>
 <h3 id="other">Test other data structures</h3>
-<p>The repository includes checks for <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.GeneratorTests/GeneratedShapes.cs">a rectangular array and a recursive type</a> and for <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">matching dictionary keys</a>. Use the repository revision shown in the footer and its <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/global.json">SDK</a>. Run these commands from the repository root.</p>
+<p>The repository includes checks for <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/StructuralView.GeneratorTests/GeneratedShapes.cs">a rectangular array and a recursive type</a> and for <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">matching dictionary keys</a>. Use the repository revision shown in the footer and its <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/global.json">SDK</a>. Run these commands from the repository root.</p>
 <pre><code class="language-sh">dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
 dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
 </code></pre>
@@ -200,7 +200,7 @@ dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
         <a rel="prev" href="../winforms/">← WinForms</a>
         <a rel="next" href="../performance/">Performance →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/examples.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/examples.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -208,10 +208,10 @@ dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

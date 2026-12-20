@@ -15,9 +15,9 @@
   const defaultFile = home ? 'model' : 'compare';
   const defaultView = 'diff';
   let runner, pending = 0, view = defaultView, file = defaultFile, data = initial;
+  let initialized = false;
   let lastEdit = 'set';
-  let saved = Number(query.get('saved'));
-  if (!Number.isInteger(saved) || saved < 1 || saved > 5) saved = null;
+  let saved = null;
   const pair = $('#pair');
   const ms = $('#ms');
   const attempts = $('#attempts');
@@ -29,11 +29,11 @@
     if (home) return {scope:scope(), keepB:$('#keep-b').checked};
     return {
       lang, saved, scope:scope(), pair:pair?.value || 'live-a', compact:$('#compact').checked,
-      reversed:!!$('#reversed')?.checked, ms:ms && ms.dataset.override ? ms.valueAsNumber : null
+      reversed:!!$('#reversed')?.checked, ms:ms.dataset.override && ms.validity.valid ? ms.valueAsNumber : null
     };
   }
 
-  function syncLinks() {
+  function syncLinks(replace = true) {
     const state = options();
     const params = new URLSearchParams();
     if (state.scope !== 'both') params.set('scope',state.scope);
@@ -45,7 +45,10 @@
     if (file !== defaultFile || (home && state.scope !== 'both')) params.set('file',file);
     const url = new URL(location.href);
     url.search = params;
-    if (url.href !== location.href) history.replaceState(null,'',url);
+    if (url.href !== location.href) {
+      if (replace) history.replaceState(null,'',url);
+      else history.pushState(null,'',url);
+    }
     $('#locale-switch').search = params;
     if (home && file !== 'model') $('#locale-switch').hash = 'demo';
   }
@@ -58,6 +61,8 @@
     const state = options();
     const chunks = [];
     let note = '';
+    files.forEach(b => b.setAttribute('aria-pressed',b.dataset.file === file));
+    $('#copy').hidden = false;
     if (home) {
       const selection = {both:'basicBoth', a:'basicA', b:'basicB'}[state.scope];
       if (file === 'inputs') chunks.push('basicBefore', state.keepB ? 'basicKeep' : 'basicAfter');
@@ -79,21 +84,29 @@
       if (state.pair === 'other') chunks.push('otherInput');
       if (state.pair === 'same') chunks.push('sameInput');
       // Use the values returned by C#, including any saved revision B.
-      const pay = data.rows.find(row => row.id === 'pay');
+      const pay = data?.rows.find(row => row.id === 'pay');
       if (['a-b','live-b'].includes(state.pair)) {
-        source.attemptsValue = element('span', `var attempts = ${pay.tries};`).innerHTML;
+        if (!pay && !saved) {
+          // The built-in B revision exists only in C#. Never substitute A's retry limit.
+          code.replaceChildren();
+          $('#copy').hidden = true;
+          $('#file-note').hidden = false;
+          $('#file-note').textContent = t('Revision B will appear after C# runs.', '訂正版 B の値は C# の実行後に表示します。');
+          return;
+        }
+        source.attemptsValue = element('span', `var attempts = ${pay?.tries ?? saved};`).innerHTML;
         chunks.push('attemptsValue','historyB',state.pair==='live-b' ? 'liveB' : 'proposalB');
       }
       if (representable(state.ms)) {
-        source.timeoutValue = element('span', `var timeout = ${pay.time};`).innerHTML;
+        source.timeoutValue = element('span', `var timeout = ${state.ms};`).innerHTML;
         chunks.push('timeoutValue','timeoutInput');
       }
       if (state.reversed) chunks.push('reverse');
       note = t('Initial snapshots and selected input transformations. See Tree for current values.', '初期データと選択した変換です。現在の入力値はツリーで確認できます。');
     } else if (file === 'manual') {
       chunks.push('manual');
-      note = t('Plain C# counts two fields on /pay only. Both inputs must contain exactly one pay route.',
-               '自前の例は /pay の 2 項目の件数専用です。両方の入力に pay が 1 つずつ必要です。');
+      note = t('Plain C# checks just two fields on /pay. Each input needs one pay route. Results come from StructuralView.',
+               '自前の例は /pay の 2 項目専用です。各入力に pay が 1 つ必要です。結果欄は StructuralView の比較です。');
     } else if (view === 'edit') {
       chunks.push('begin','edit');
       if (['reject','save'].includes(lastEdit)) chunks.push('save');
@@ -146,7 +159,6 @@
     const caption = $('#file-note');
     caption.hidden = !note;
     caption.textContent = note;
-    files.forEach(b => b.setAttribute('aria-pressed',b.dataset.file === file));
   }
 
   function element(name, text, className) {
@@ -306,7 +318,7 @@
     message.dataset.status = edit.status;
     message.textContent = edit.message || ({
       rejected:t('Save rejected. The draft is intact. Retry with Save as B.', '保存を拒否しました。下書きを保持しています。B として再保存できます。'),
-      saved:t('B saved in memory. Changes now compares both fields in r42 and B, in original order without filters.', 'B をメモリに保存しました。「変更点」は本番 r42 と B の 2 項目を、元の順序ですべて表示します。'),
+      saved:t('B saved in memory. Select Changes to compare it with production.', 'B をメモリに保存しました。「変更点」で本番と比較できます。'),
       ready:t('Enter a value from 1 to 5.', '1〜5 の値を入力してください。')
     })[edit.status];
     attempts.setAttribute('aria-invalid', !edit.valid);
@@ -324,19 +336,48 @@
     $('#total').textContent = data.total;
   }
 
-  function render() {
+  function render(updateCode = true) {
     const state = options();
-    showCode();
+    if (updateCode) showCode();
+    const help = view === 'edit' ? (lastEdit === 'reject' ? 'save' : lastEdit) :
+      ['raw','report'].includes(view) ? view : state.compact ? 'compact' :
+      state.scope === 'all' ? 'compare' : 'select';
+    all('[data-help]').forEach(link => link.hidden = link.dataset.help !== help);
+    const guide = view === 'edit' ? 'editing' : state.compact || state.scope === 'time' ? 'display' : 'examples';
+    all('[data-guide]').forEach(link => link.hidden = link.dataset.guide !== guide);
+
+    const mode = result.dataset.state;
+    const editing = view === 'edit' && ['ready','editing','invalid-draft'].includes(mode);
+    $('#recording').hidden = mode !== 'snapshot';
     for (const button of tabs) {
       const active = view === button.dataset.view;
       button.setAttribute('aria-pressed', active);
-      $('#' + button.dataset.view + '-pane').hidden = !active;
+      $('#' + button.dataset.view + '-pane').hidden = !active || (view === 'edit' ? !editing : !data);
+    }
+    $('#pending-pane').hidden = editing || (view !== 'edit' && !!data);
+    $('#pending-note').textContent = status.textContent;
+    status.classList.toggle('sr', !data);
+    $('#retry').hidden = mode !== 'failed';
+    $('#explain').hidden = !data;
+    $('#change-label').hidden = $('#result .summary').hidden = !data;
+    if (editing) {
+      $('#edit-summary').hidden = mode !== 'ready';
+      if (!data) {
+        $('#edit-status').textContent = status.textContent;
+        delete $('#edit-status').dataset.status;
+      }
+    }
+    if (!data) {
+      $('#explain').textContent = '';
+      $('#count').textContent = $('#hidden').textContent = $('#total').textContent = '';
+      $('#export').removeAttribute('href');
+      return;
     }
     showCounts();
     showDiff(state);
     if (view === 'tree') showTree(state);
     $('#hidden').textContent = data.hidden;
-    if (data.edit.enabled) showEdit();
+    if (editing) showEdit();
     if (document.activeElement !== ms) ms.value = data.rows.find(r => r.id==='pay').time;
     $('#raw').textContent = JSON.stringify({type:data.type, changes:data.changes}, null, 2);
     $('#report').textContent = data.report;
@@ -347,54 +388,83 @@
         t('Comparing two fields on /pay. Check all routes before making a decision.', '/pay の 2 項目だけを比較しています。判断前にサービス全体を確認してください。')) +
       (state.compact ? t(' Hiding values preserves the comparison.',' 非表示にしても元の差分は残ります。') : '') +
       (state.reversed ? t(' The pay route moved from position 1 to 2.',' pay は 1 番目から 2 番目に移動しました。') : '');
-    syncLinks();
   }
 
   function representable(value) {
     return Number.isInteger(value) && value >= -2147483648 && value <= 2147483647;
   }
 
-  async function execute(action = 'compare') {
+  function phase(mode, message, output = null) {
+    data = output;
+    result.dataset.state = mode;
+    result.setAttribute('aria-busy', ['loading','snapshot','editing'].includes(mode));
+    status.textContent = message;
+    // The code changed with the request. Preserve its highlighted lines when results arrive.
+    render(mode !== 'ready' || (file === 'inputs' && !code.textContent));
+  }
+
+  async function execute(action = 'compare', replace = false) {
     const token = ++pending;
-    result.dataset.state = 'loading';
-    result.setAttribute('aria-busy','true');
-    status.textContent = t('Running C# locally…','ブラウザーで C# を実行中…');
-    const request = {...options(), action, attempts:representable(attempts?.valueAsNumber) ? attempts.valueAsNumber : data.edit.draft};
+    const request = {...options(), action};
+    syncLinks(replace);
+    if (action === 'set') {
+      request.attempts = attempts.valueAsNumber;
+      if (!representable(request.attempts)) {
+        phase('invalid-draft', t('Enter a whole number from 1 to 5.', '1〜5 の整数を入力してください。'));
+        return;
+      }
+    }
+    if (!ms.validity.valid) {
+      phase('invalid', t('Enter a whole number from 1 to 600000 ms.', '1〜600000 ms の整数を入力してください。'));
+      return;
+    }
+    // Only the first unmodified r42 → A comparison has a matching build-time recording.
+    if (token === 1 && view === 'diff' && request.pair === 'live-a' && request.scope === 'both' &&
+        !request.compact && !request.reversed && request.ms === null && !saved) {
+      phase('snapshot', t('Recorded C# result · Loading WebAssembly…', 'C# 実行記録 · WebAssembly を読み込み中…'), initial);
+    } else if (action === 'set') {
+      phase('editing', t('Validating the draft…', '下書きを検証中…'));
+    } else {
+      phase('loading', initialized ? t('Running C# locally…','ブラウザーで C# を実行中…') :
+        t('Loading WebAssembly…','WebAssembly を読み込み中…'));
+    }
+    // Keep the save and its refreshed comparison together. Only C# knows whether B was accepted.
+    const locked = action === 'save' ? all('.controls input, #pair, .scope input, #reset') : [];
+    locked.forEach(control => control.disabled = true);
     try {
-      const runtime = await (runner ??= import(new URL(model.dataset.runtime, document.baseURI)));
-      const {run} = runtime;
+      const {run} = await (runner ??= import(new URL(model.dataset.runtime, document.baseURI)));
+      if (token !== pending && action === 'compare') return;
       let next = await run(request);
+      initialized = true;
       if (token !== pending) return;
       if (action === 'save' && next.edit.status === 'saved') {
-        saved = next.edit.saved;
-        pair.value = 'live-b';
-        delete ms.dataset.override;
-        $('#compact').checked = $('#reversed').checked = false;
-        $('input[value=both]').checked = true;
+        restore(new URLSearchParams({pair:'live-b', saved:next.edit.saved, tab:view, file}));
+        lastEdit = 'save';
+        syncLinks(false);
+        render();
         next = await run(options());
         if (token !== pending) return;
       }
-      data = next;
-      render();
-      result.dataset.state = 'ready';
-      status.textContent = t('C# running locally · WebAssembly','ブラウザーで C# を実行 · WebAssembly');
+      phase('ready', t('C# running locally · WebAssembly','ブラウザーで C# を実行 · WebAssembly'), next);
     } catch (error) {
       if (token !== pending) return;
-      result.dataset.state = 'failed';
-      status.textContent = t('Execution failed. Showing the previous result. Reload to retry.',
-                             '実行失敗。前回の結果を表示中です。再読み込みしてください。');
+      phase('failed', t('C# execution failed. Reload to retry.', 'C# の実行に失敗しました。再読み込みして再試行してください。'));
       console.error(error);
     } finally {
-      if (token === pending) result.setAttribute('aria-busy','false');
+      locked.forEach(control => control.disabled = false);
     }
   }
 
-  for (const box of all('input[name=scope]')) box.checked = box.value === query.get('scope');
-  if (!$('input[name=scope]:checked')) $('input[value=both]').checked = true;
-  if (files.some(b => b.dataset.file === query.get('file'))) file = query.get('file');
-  else if (home && (scope() !== 'both' || query.get('tab') === 'diff')) file = 'compare';
+  function selectCode(query) {
+    for (const box of all('input[name=scope]')) box.checked = box.value === query.get('scope');
+    if (!$('input[name=scope]:checked')) $('input[value=both]').checked = true;
+    file = files.some(b => b.dataset.file === query.get('file')) ? query.get('file') : defaultFile;
+  }
 
   if (home) {
+    selectCode(query);
+    if (!files.some(b => b.dataset.file === query.get('file')) &&
+        (scope() !== 'both' || query.get('tab') === 'diff')) file = 'compare';
     $('#keep-b').checked = query.get('keepB') === '1';
     all('.demo input').forEach(control => control.onchange = showStep);
     files.forEach(button => button.onclick = () => {
@@ -412,40 +482,65 @@
     return;
   }
 
-  function selectView(next) {
-    view = next;
-    render();
+  function setTimeoutInput(value) {
+    ms.value = value ?? '';
+    if (ms.validity.valid) {
+      ms.dataset.override = '1';
+    } else {
+      delete ms.dataset.override;
+      const rows = ['same','other'].includes(pair.value) ? initial.beforeRows : initial.rows;
+      ms.value = rows.find(row => row.id === 'pay').time;
+    }
   }
-  tabs.forEach(b => b.onclick = () => selectView(b.dataset.view));
+
+  function restore(query) {
+    selectCode(query);
+    view = tabs.some(b => b.dataset.view === query.get('tab')) ? query.get('tab') : defaultView;
+    pair.value = query.get('pair');
+    if (!pair.value) pair.value = 'live-a';
+    setTimeoutInput(query.get('ms'));
+    $('#reversed').checked = query.get('reversed') === '1';
+    $('#compact').checked = query.get('compact') === '1';
+    const value = Number(query.get('saved'));
+    saved = attempts && Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+  }
+
+  tabs.forEach(b => b.onclick = () => {
+    view = b.dataset.view;
+    syncLinks(false);
+    if (result.dataset.state === 'invalid-draft') execute();
+    else if (view === 'edit' && result.dataset.state === 'snapshot')
+      phase('loading', t('Loading WebAssembly…','WebAssembly を読み込み中…'));
+    else render();
+  });
   files.forEach(b => b.onclick = () => {
     file = b.dataset.file;
     showCode();
-    syncLinks();
+    syncLinks(false);
   });
   all('.demo input:not([type=number]), #pair').forEach(control => control.onchange = () => {
-    if (control === pair) delete ms.dataset.override;
+    if (control === pair) setTimeoutInput();
     execute();
   });
-  ms.onchange = () => {
-    if (!ms.reportValidity()) { ms.value = data.rows.find(r => r.id==='pay').time; return; }
+  // A single history entry for all keystrokes in the same timeout edit.
+  let typing = false;
+  ms.oninput = () => {
     ms.dataset.override = '1';
-    execute();
+    const previous = location.search;
+    execute('compare', typing);
+    typing ||= previous !== location.search;
   };
+  ms.onblur = () => { typing = false; };
+  $('#retry').onclick = () => location.reload();
   $('#reset').onclick = () => {
-    all('.controls input[type=checkbox]').forEach(box => box.checked=false);
-    $('input[value=both]').checked = true;
-    pair.value = 'live-a';
-    delete ms.dataset.override;
+    restore(new URLSearchParams());
     lastEdit = 'set';
-    saved = null;
-    view = 'diff';
-    file = 'compare';
     execute('reset');
   };
   if (attempts) {
-    attempts.onchange = () => {
-      if (!representable(attempts.valueAsNumber)) return attempts.reportValidity();
+    attempts.oninput = () => {
       lastEdit = 'set';
+      attempts.removeAttribute('aria-invalid');
       execute('set');
     };
     for (const action of ['undo','redo','reject','save']) {
@@ -456,13 +551,20 @@
       };
     }
   }
-  if ([...pair.options].some(option => option.value===query.get('pair'))) pair.value = query.get('pair');
-  if (query.has('ms')) {
-    ms.value = query.get('ms');
-    if (ms.validity.valid) ms.dataset.override = '1';
-  }
-  $('#reversed').checked = query.get('reversed')==='1';
-  $('#compact').checked = query.get('compact')==='1';
-  if (tabs.some(b => b.dataset.view===query.get('tab'))) view=query.get('tab');
-  execute();
+  window.addEventListener('popstate', () => {
+    const previous = saved;
+    restore(new URLSearchParams(location.search));
+    typing = false;
+    // Saved B seeds a new C# session only at startup. Never replay a save callback.
+    if (saved !== previous || $('#reset').disabled) {
+      ++pending;
+      phase('loading', t('Restoring the saved revision…','保存した版を復元中…'));
+      location.reload();
+      return;
+    }
+    execute('compare', true);
+  });
+  restore(query);
+  execute('compare', true);
+  $('.controls').hidden = $('.workspace').hidden = false;
 })();

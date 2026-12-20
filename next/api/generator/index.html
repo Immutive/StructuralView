@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Source generator · StructuralView</title>
-<meta name="description" content="Source generator · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="Source generator · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,7 +66,7 @@
           <a href="../../adoption/" >Evaluate the fit</a>
           <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -74,7 +74,7 @@
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>Source generator</h1>
       <p><a href="../">API</a> · <a href="../../concepts/#model">Sample model</a></p><h2 id="section-1">Generated members</h2><h3 id="StructureSchema"><code>StructureSchema</code></h3><p>The generator adds this static extension property to your model. Build the model and consumers with C# 14 or newer.</p><h3 id="StructureFields"><code>StructureFields</code></h3><p>Start a typed selection here. For a name conflict on Data, use DataStructure.Schema and DataStructure.StructureFields.</p><h3 id="ByKey"><code>ByKey</code></h3><p>On a keyed collection, select the element by its declared key. For a dictionary, Key selects the key itself.</p><h3 id="ByIndex"><code>ByIndex</code></h3><p>Use the original zero-based position in an unkeyed sequence.</p><h3 id="Key"><code>Key</code></h3><p>Select a dictionary key using the dictionary's own matching rules.</p><h3 id="AllKeys"><code>AllKeys</code></h3><p>Select keys instead of the values in a dictionary.</p><h3 id="Where"><code>Where</code></h3><p>Filter using a scalar predicate. If either side matches, the comparison includes both sides.</p><h3 id="WhereDisplayValue"><code>WhereDisplayValue</code></h3><p>Filter by formatted text. A change in style or language may affect the selected scope.</p><h3 id="All"><code>All</code></h3><p>Select all matching elements. A selected field can produce many values.</p><h3 id="ByCoordinate"><code>ByCoordinate</code></h3><p>For a rectangular array, select a cell by its coordinates. Shape selects each dimension's lower bound and length.</p><h3 id="BeginEdit"><code>BeginEdit</code></h3><p>Use GenerateStructureEdits to generate a typed draft session factory. Pass the complete schema.</p><h3 id="Values.ByIndex"><code>Values.ByIndex</code></h3><p>In a generated draft, select an unkeyed scalar by its current zero-based storage index. The binding follows moves until removal or save.</p><h3 id="Values.Move"><code>Values.Move</code></h3><p>Move a draft value from one index to another. Add appends, RemoveAt deletes by index and RevertAll restores the entire list. Count and HasChanges describe the draft list.</p><h3 id="Editor"><code>Editor</code></h3><p>Obtain the generated edit definition to bind the model and schema to an editor.</p><h2 id="section-2">Build diagnostics</h2><h3 id="SVGEN001"><code>SVGEN001 · Error</code></h3><p>Check model visibility, type parameters, schema ID and generated name conflicts.</p><h3 id="SVGEN002"><code>SVGEN002 · Error</code></h3><p>Inspect unsupported shapes and recursion on the reported member.</p><h3 id="SVGEN003"><code>SVGEN003 · Error</code></h3><p>Check field IDs, keys and display rules including format strings.</p><h3 id="SVGEN004"><code>SVGEN004 · Info</code></h3><p>A private backing field received an attribute intended for a public property. Check the property: target.</p><h3 id="SVGEN005"><code>SVGEN005 · Error</code></h3><p>Match the validation method's signature and dependencies to the declared members.</p><h3 id="SVGEN006"><code>SVGEN006 · Warning</code></h3><p>Use the full schema for validation or editing. Check the immediate call after selection or restoration.</p>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/src">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/src">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -82,10 +82,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Performance and memory · StructuralView</title>
-<meta name="description" content="Performance and memory · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="Performance and memory · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,7 +66,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -78,35 +78,39 @@
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>Question</th>
+<th>Goal</th>
 <th>Measure</th>
-<th>What can still run</th>
+<th>Stopping point</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Did anything change?</td>
-<td><a href="../api/structurecomparison/#member-haschanges"><code>HasChanges</code></a></td>
-<td>Stops at the first change. Matching can already have read all the keys.</td>
+<td>Detect a change</td>
+<td><a href="../api/structurecomparison/#member-haschanges"><code>diff.HasChanges</code></a></td>
+<td>First difference or end. Matching may have read all keys.</td>
 </tr>
 <tr>
-<td>How many changes?</td>
-<td><a href="../api/structureschema-1/#member-visitchanges"><code>VisitChanges</code></a></td>
-<td>Sends events as it compares. Use <code>VisitValues</code> for a single input.</td>
+<td>Count once</td>
+<td><a href="../api/structureschema-1/#member-visitchanges"><code>schema.VisitChanges</code></a></td>
+<td>End for a full count. Returning <code>false</code> from a callback stops the visit and makes it return <code>false</code>.</td>
 </tr>
 <tr>
-<td>What changed, and where?</td>
-<td><code>diff.Changes.ToArray()</code></td>
-<td>Finishes enumeration, keeps details and allocates the array. Reuse <code>diff.Before</code> and <code>diff.After</code>.</td>
+<td>Reopen details</td>
+<td><code>diff.Changes</code></td>
+<td>As far as you enumerate. <code>ToArray()</code> consumes all changes and allocates an array.</td>
 </tr>
 <tr>
-<td>What should another screen show?</td>
-<td><a href="../display/#tables"><code>ForDisplay</code> and rendering</a> separately</td>
-<td>Formatting and layout can cost more than detecting the change.</td>
+<td>Show another view</td>
+<td><a href="../display/#tables"><code>ForDisplay</code> and rendering</a></td>
+<td>Measure each separately. Formatting and layout can cost more than change detection.</td>
 </tr>
 </tbody>
 </table></div>
-<p><a href="../core/#start">Run the Core examples</a> with the <a href="../concepts/#inputs">two point lists</a>. The visitor counts both coordinate changes. A list with A modified and B removed also gives <strong>2</strong>. Counting only <code>Modified</code> would miss the removal. Place the counter type inside the containing class and the call inside a method.</p>
+<p><a href="../core/#start">Run the counter</a> on the <a href="../concepts/#inputs">two point lists</a>. Call this inside a method.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Counter</span><span class="p">();</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">complete</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="nf">VisitChanges</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">,</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">counter</span><span class="p">);</span></code></pre>
+<p><strong><code>counter.Total</code> is 2</strong> and <code>complete</code> is <code>true</code>. If A changes and B disappears, the total is still 2. Count both <code>Modified</code> and <code>Structural</code> callbacks to include the removal.</p>
+<details><summary>Counter definition to put inside the containing class</summary>
 <pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Counter</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">IStructureChangeVisitor</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Total</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">private</span><span class="w"> </span><span class="k">set</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
@@ -123,19 +127,36 @@
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Counter</span><span class="p">();</span>
-<span class="kt">bool</span><span class="w"> </span><span class="n">complete</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">VisitChanges</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">,</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">counter</span><span class="p">);</span></code></pre>
-<p><code>complete</code> is <code>true</code> and <code>counter.Total</code> is <strong>2</strong>. Pass a struct by <code>ref</code> to receive its final state or pass a class directly. Return <code>false</code> in a callback to stop early. The visit then returns <code>false</code>. Events already received remain in effect, including when a later callback throws. To keep a <a href="../api/structurevisitpath/">visit path</a> after a callback, use <code>ToPath()</code> inside it.</p>
-<p>For a <a href="../api/istructurevaluevisitor/">value visitor</a>, <code>Enter</code> precedes children and <code>Leave</code> follows a completed group. <code>Value&lt;T&gt;</code> receives each scalar, including null. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/SelectionContracts/ArrayVisits.cs">Check early termination</a>.</p>
-<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/istructurechangevisitor/#use-visitor">Process a stream and stop early · IStructureChangeVisitor</a></details><h2 id="memory">Keep only results you need</h2>
-<ul>
-<li>Reuse the schema across immutable inputs. <code>Select</code> can skip unrequested calculations. Keys and predicate inputs may still be needed. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/benchmarks/price-sharing.md">Share expensive intermediate calculations</a> explicitly when getters use the same data.</li>
-<li>Reuse the same <a href="../comparison/#reuse">comparison</a> for a summary and its details. Values and failures can be reused. A new <code>Read</code> starts a separate evaluation. Identical references can skip getters entirely.</li>
-<li>Release the comparison, trees and displays when the review ends. With <code>Where</code> or <code>WhereDisplayValue</code>, keeping even one side can retain both inputs. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ChangeReuse/SnapshotSharing.cs">Check retention</a>.</li>
-<li>For large exports, use <code>WriteHtml</code> or a similar writer to avoid constructing the whole output string in your code. Intermediate display data and the writer's own buffers still consume memory.</li>
-</ul>
+</details>
+<p>Pass a struct by <code>ref</code> or a class directly. Stopping or throwing never undoes earlier callbacks. Call <a href="../api/structurevisitpath/"><code>path.ToPath()</code></a> inside a callback to retain the path.</p>
+<p>For one input, use <a href="../api/istructurevaluevisitor/"><code>VisitValues</code></a>. <code>Enter</code> precedes children, <code>Leave</code> follows a completed group and <code>Value&lt;T&gt;</code> receives each scalar, including null. <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/SelectionContracts/ArrayVisits.cs">Early termination tests</a>.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/istructurechangevisitor/#use-visitor">Process a stream and stop early · IStructureChangeVisitor</a></details><h2 id="memory">Share definitions or evaluated results?</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reuse</th>
+<th>What it saves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same schema across inputs</td>
+<td>Field definitions and rules. Each <code>Read</code> or <code>Compare</code> starts a new evaluation.</td>
+</tr>
+<tr>
+<td>Same <a href="../comparison/#reuse">comparison</a> for summary and detail</td>
+<td>Already evaluated values, failures and changes. Keep <code>diff.Before</code> and <code>diff.After</code> for this comparison.</td>
+</tr>
+<tr>
+<td>One baseline for multiple comparisons</td>
+<td>Use <code>CompareTrees</code> on standalone reads from the same schema instance.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Select</code> can skip unrequested calculations. Keys and predicates may still need values. Identical references can bypass reads. <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/benchmarks/price-sharing.md">Share expensive intermediate calculations</a> explicitly.</p>
+<p>Release comparisons, trees and displays after use. With <code>Where</code> or <code>WhereDisplayValue</code>, <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/ChangeReuse/SnapshotSharing.cs">keeping one side can retain both inputs</a>. For large exports, <code>WriteHtml</code> avoids a single output string. Display data and writer buffers still use memory.</p>
 <h2 id="measure">Read the numbers and reproduce the checks</h2>
-<p>A <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">historical benchmark</a> measured <strong>103 changed prices across 1,024 keyed lines</strong>, with distinct snapshots in the same order. The first two rows below both compute a count. The last keeps all changes.</p>
+<p>A <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">historical benchmark</a> measured <strong>103 changed prices across 1,024 keyed lines</strong>, with distinct snapshots in the same order. The first two rows below both compute a count. The last keeps all changes.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -163,7 +184,7 @@
 </tbody>
 </table></div>
 <p>Measured on Linux x64, AMD EPYC 7763, two logical processors exposed to .NET, Release, tiered compilation disabled, commit <code>52884938f6e1</code> (0.4.0-alpha.1). These are warmed-up medians across four processes. Allocations cover the calling thread. Startup, retained memory, UI costs and the current build require separate measurements.</p>
-<p>Run the <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/benchmarks/README.md">standard checks</a> from the repository root with the SDK in <code>global.json</code> and the .NET 10 runtime. They use a separate 512-line workload.</p>
+<p>Run the <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/benchmarks/README.md">standard checks</a> from the repository root with the SDK in <code>global.json</code> and the .NET 10 runtime. They use a separate 512-line workload.</p>
 <pre><code class="language-sh">dotnet run --project benchmarks/StructuralView.Benchmarks -c Release -- --verify
 </code></pre>
 <p>Compare <code>median_us</code>, <code>B/op</code> and retained bytes (<code>live_B</code>) separately. Try <code>--display</code> for rendering or <code>--keys</code> for irregular and reversed IDs. Verify IDs, change kinds and counts before comparing speed. Repeat on your target runtime with no changes, the first or last item changed and a typical edit.</p>
@@ -172,18 +193,18 @@
         <a rel="prev" href="../examples/">← Examples</a>
         <a rel="next" href="../adoption/">Evaluate the fit →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/performance.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/performance.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#evaluation">Choose how much to evaluate</a><a href="#memory">Keep only results you need</a><a href="#measure">Read the numbers and reproduce the checks</a>    </nav>  </div>
+<a href="#evaluation">Choose how much to evaluate</a><a href="#memory">Share definitions or evaluated results?</a><a href="#measure">Read the numbers and reproduce the checks</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

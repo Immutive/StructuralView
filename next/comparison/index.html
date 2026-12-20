@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare · StructuralView</title>
-<meta name="description" content="Compare · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="Compare · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,53 +66,91 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
       <h1>Compare</h1>
-      <p><code>Compare</code> matches two snapshots and reports which fields changed. The schema determines which fields to compare.</p>
+      <p>Use <a href="../selection/#read"><code>Read</code></a> for the values in one snapshot. Use <code>Compare</code> to match items across two snapshots. <a href="#reuse">Choose a quick check, a count or the details</a>.</p>
 <h2 id="compare">Compare the whole list</h2>
-<p>Use <a href="../concepts/#inputs">the original inputs</a>. In <code>after</code>, the X coordinates are 15 for A and 25 for B. The generated <code>Data.StructureSchema</code> uses <code>Item.Id</code> to match A with A and B with B.</p>
+<p>The <a href="../concepts/#model">generated schema</a> matches points by <code>Item.Id</code>. Start with <a href="../concepts/#inputs">both lists</a>.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span>
-<span class="w">        </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
-<p>The returned <a href="../api/structurecomparison/"><code>StructureComparison</code></a> contains the two trees, <code>diff.Before</code> and <code>diff.After</code>, and the sequence of changes, <code>diff.Changes</code>. Use <code>diff.HasChanges</code> when you only need to know whether anything changed.</p>
-<p>The <a href="../?file=compare#demo">full comparison</a> reports two changes to <code>Position.X</code>. Each change has a <code>Path</code> identifying the item and field. Its <code>Before</code> and <code>After</code> nodes hold the old and new values.</p>
+<span class="w">    </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">        </span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
+<p><a href="../?file=compare#demo">Two changes</a> to <code>Position.X</code> appear in <code>diff.Changes</code>. Each <code>Path</code> identifies the item and field.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>ID</th>
-<th style="text-align: right;">Position.X before</th>
-<th style="text-align: right;">Position.X after</th>
+<th>Operation</th>
+<th>A.X</th>
+<th>B.X</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>A</td>
-<td style="text-align: right;">10</td>
-<td style="text-align: right;">15</td>
+<td><code>Read(before)</code></td>
+<td>10</td>
+<td>20</td>
 </tr>
 <tr>
-<td>B</td>
-<td style="text-align: right;">20</td>
-<td style="text-align: right;">25</td>
+<td><code>Read(after)</code></td>
+<td>15</td>
+<td>25</td>
+</tr>
+<tr>
+<td><code>Compare(before, after)</code></td>
+<td>10 → 15</td>
+<td>20 → 25</td>
 </tr>
 </tbody>
 </table></div>
+<p>Already have a <a href="../api/structurecomparison/"><code>StructureComparison</code></a>? Its <code>diff.Before</code> and <code>diff.After</code> trees give you the values used in the comparison. <a href="#matching">Filters can affect which items they contain</a>.</p>
 <h2 id="select">Compare only the X coordinate of A</h2>
-<p>Replace the comparison above with this code. <code>ByKey("A")</code> identifies the item, and <code>Select</code> creates a schema restricted to its <code>Position.X</code>.</p>
+<p>Replace the full comparison with this code. <code>ByKey("A")</code> identifies the item. <code>Select</code> limits the comparison to its X coordinate.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="n">StructureComparison</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span>
-<span class="w">        </span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span>
-<span class="w">            </span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">)</span>
-<span class="w">        </span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
-<p>Try <a href="../?scope=a&amp;file=compare#demo">A only</a>. The result contains <strong>one change, A from 10 to 15</strong>. B also changed, but it falls outside this comparison.</p>
-<p>Now select <strong>B only</strong> and check <strong>Keep B unchanged</strong>. The selection has zero changes while the full list still has one, the change to A. To see all changes, compare with the original schema.</p>
-<p>If both changes must remain in the count, <a href="../display/#visibility">hide A in one display</a> instead. <code>ForDisplay</code> cannot recover a field already omitted by <code>Select</code>.</p>
-<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structureschema-1/#use-scope">Choose the comparison scope · StructureSchema&lt;T&gt;</a></details><h2 id="changes">Understand each kind of change</h2>
+<span class="w">    </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span>
+<span class="w">        </span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Items</span>
+<span class="w">            </span><wbr/><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">)</span>
+<span class="w">        </span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">);</span></code></pre>
+<ul>
+<li><a href="../?scope=a&amp;file=compare#demo">A only</a> gives <strong>1 change</strong> (10 → 15). B is outside the comparison.</li>
+<li><a href="../?scope=b&amp;keepB=1&amp;file=compare#demo">B only with B unchanged</a> gives <strong>0 changes</strong>. The full list still has 1 change to A.</li>
+</ul>
+<p>To count both changes and show only A, compare the full lists and <a href="../display/#visibility">hide the change to B’s X with <code>ForDisplay</code></a>. It cannot recover excluded changes.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structureschema-1/#use-scope">Choose the comparison scope · StructureSchema&lt;T&gt;</a></details><h2 id="reuse">Check, count or inspect changes</h2>
+<p>For the two modified points, choose by what you need next.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Operation</th>
+<th>When it stops</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any change?</td>
+<td><a href="../api/structurecomparison/#member-haschanges"><code>diff.HasChanges</code></a> → <code>true</code></td>
+<td>First difference, or the end if equal. Some keys may already have been read.</td>
+</tr>
+<tr>
+<td>Count once</td>
+<td><a href="../performance/#evaluation"><code>schema.VisitChanges</code></a> → counter <strong>2</strong></td>
+<td>Return <code>true</code> for every event. Returning <code>false</code> stops early. The method returns completion status.</td>
+</tr>
+<tr>
+<td>Open details later</td>
+<td><a href="../api/structurecomparison/#member-changes"><code>diff.Changes</code></a> → A and B</td>
+<td>Enumerate on demand. The comparison reuses changes already read.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a summary with drill-down, <strong>keep the same <code>diff</code></strong> after <code>HasChanges</code>. Each new <code>Read</code> or <code>Compare</code> starts a separate evaluation. Keep both inputs fixed until the last <a href="../display/#language">display</a>.</p>
+<p>To share a baseline, give <a href="../api/structureschema-1/#member-comparetrees"><code>CompareTrees</code></a> two standalone reads from the <strong>same schema instance</strong>. Repeating <code>Select</code> or <code>RestoreSelection</code> creates another instance. Its tree and a previous comparison’s <code>After</code> both cause <code>ArgumentException</code> here. <a href="#matching">See how a filter changes the comparison trees</a>.</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/ChangeReuse/CommonOrder.cs">Align different input types and units</a> · <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/ChangeReuse/TreeReuse.cs">Tests for reuse and failures</a></p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structurecomparison/#use-compare">Reuse a baseline · StructureComparison</a></details><h2 id="changes">Understand each kind of change</h2>
 <p>Check <a href="../api/structurechange/#member-kind"><code>change.Kind</code></a> before using either node. A whole branch can be one change, even if a <a href="../display/#tables">report expands its children</a>.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -145,29 +183,29 @@
 </tr>
 </tbody>
 </table></div>
-<p>Reordering compares the relative order of keys retained on both sides. Inserting C at the front alone leaves A and B in their old relative order. Ordinary maps and sets ignore enumeration order. An <code>OrderedDictionary</code> also compares retained-key order. For collection-level changes, <a href="../api/structurecollectionpolicychange/"><code>PolicyChanges</code></a> distinguishes a change of collection kind, key equality, value equality or ordering. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ChangeReuse/CollectionSemantics.cs">Collection tests</a></p>
+<p>Reordering compares the relative order of keys retained on both sides. Inserting C at the front alone leaves A and B in their old relative order. Ordinary maps and sets ignore enumeration order. An <code>OrderedDictionary</code> also compares retained-key order. For collection-level changes, <a href="../api/structurecollectionpolicychange/"><code>PolicyChanges</code></a> distinguishes a change of collection kind, key equality, value equality or ordering. <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/ChangeReuse/CollectionSemantics.cs">Collection tests</a></p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structurechange/#use-changes">Account for structural differences · StructureChange</a></details><h2 id="matching">Match rows and filter across revisions</h2>
 <p>Choose a <a href="../selection/#keys">key or a slot</a> first. If an existing schema uses positions, <a href="../api/structureschema-1/#member-withkey"><code>WithKey</code></a> can add a key to a top-level, non-recursive object list before composition or selection. Get the repeat again from the new schema. For nested lists, declare the key when defining the list.</p>
 <p>Now keep points where <strong>X is below 15</strong>. A moves from 10 to 15. Should the comparison report a removal?</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">items</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">low</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">revised</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">CompareTrees</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">revised</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">items</span><wbr/><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">items</span><wbr/><span class="p">.</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">low</span><wbr/><span class="p">.</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">before</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">revised</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">Read</span><span class="p">(</span><span class="n">after</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">CompareTrees</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">revised</span><span class="p">);</span></code></pre>
 <p><code>original.Values</code> contains 10 and <code>revised.Values</code> is empty. A still exists. A comparison includes both sides when <strong>either side</strong> meets the condition, so <code>diff.Changes</code> has one <code>Modified</code> from 10 to 15. <code>diff.After</code> contains 15. <a href="../core/#start">Run this check</a>.</p>
 <p>Use <code>Where</code> for typed predicates and <code>WhereDisplayValue</code> for searching formatted text. Changing language or rounding can affect the latter. Both contain functions. <code>SaveSelection</code> throws <code>NotSupportedException</code> for these requests. Store the search terms separately.</p>
 <details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureelementrules-2/#use-key-rule">Match rows across snapshots · StructureElementRules&lt;T, TElement&gt;</a><a href="../api/structureelementselector/#use-filter">Keep changes crossing a threshold · StructureElementSelector</a></details><h2 id="equality">Separate row matching from value equality</h2>
 <p>Change the spelling of A's ID to <code>a</code>. Leave all coordinates and B unchanged. The <a href="../concepts/#model">generated schema</a> treats the new spelling as a different key. Try ignoring case when matching rows, then also when comparing their ID text.</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">lower</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Data</span><span class="p">([</span><span class="n">before</span><span class="p">.</span><span class="n">Items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"a"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">before</span><span class="p">.</span><span class="n">Items</span><span class="p">[</span><span class="mi">1</span><span class="p">]]);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">relaxed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">From</span><span class="o">&lt;</span><span class="n">Data</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"labels"</span><span class="p">,</span><span class="w"> </span><span class="n">rules</span><span class="w"> </span><span class="o">=&gt;</span>
-<span class="w">    </span><span class="n">rules</span><span class="p">.</span><span class="n">For</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">().</span><span class="nf">KeyMember</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span>
-<span class="w">        </span><span class="n">StringComparer</span><span class="p">.</span><span class="n">OrdinalIgnoreCase</span><span class="p">,</span><span class="w"> </span><span class="s">"id/v1"</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">rename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">relaxed</span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">lower</span><span class="p">).</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">folded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">relaxed</span><span class="p">.</span><span class="nf">Transform</span><span class="p">(</span><span class="n">relaxed</span><span class="p">.</span><span class="n">GetRepeat</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"Items"</span><span class="p">),</span>
-<span class="w">    </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="nf">WithComparer</span><span class="p">(</span><span class="n">row</span><span class="p">.</span><span class="nf">GetField</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="p">),</span>
-<span class="w">        </span><span class="n">StringComparer</span><span class="p">.</span><span class="n">OrdinalIgnoreCase</span><span class="p">,</span><span class="w"> </span><span class="s">"text/v1"</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">changed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">folded</span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">lower</span><span class="p">).</span><span class="n">HasChanges</span><span class="p">;</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">lower</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Data</span><span class="p">([</span><span class="n">before</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"a"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">before</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">[</span><span class="mi">1</span><span class="p">]]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">relaxed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">From</span><span class="o">&lt;</span><span class="n">Data</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"labels"</span><span class="p">,</span><span class="w"> </span><span class="n">rules</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">rules</span><wbr/><span class="p">.</span><span class="n">For</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">().</span><span class="nf">KeyMember</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><wbr/><span class="p">.</span><span class="n">Id</span><span class="p">,</span>
+<span class="w">        </span><span class="n">StringComparer</span><wbr/><span class="p">.</span><span class="n">OrdinalIgnoreCase</span><span class="p">,</span><span class="w"> </span><span class="s">"id/v1"</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">rename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">relaxed</span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">lower</span><span class="p">).</span><span class="n">Changes</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">folded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">relaxed</span><wbr/><span class="p">.</span><span class="nf">Transform</span><span class="p">(</span><span class="n">relaxed</span><wbr/><span class="p">.</span><span class="n">GetRepeat</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"Items"</span><span class="p">),</span>
+<span class="w">    </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><wbr/><span class="p">.</span><span class="nf">WithComparer</span><span class="p">(</span><span class="n">row</span><wbr/><span class="p">.</span><span class="nf">GetField</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><wbr/><span class="p">.</span><span class="n">Id</span><span class="p">),</span>
+<span class="w">        </span><span class="n">StringComparer</span><wbr/><span class="p">.</span><span class="n">OrdinalIgnoreCase</span><span class="p">,</span><span class="w"> </span><span class="s">"text/v1"</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">changed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">folded</span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">lower</span><span class="p">).</span><span class="n">HasChanges</span><span class="p">;</span></code></pre>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -195,27 +233,23 @@
 </tbody>
 </table></div>
 <p><code>KeyMember</code> picks a direct key in a reflection schema. Use <code>KeyBy</code> for a calculated key. <a href="../api/structureschema-1/#member-withcomparer"><code>WithComparer</code></a> controls a field after matching. Equal keys must have equal hashes. With case-insensitive matching, A and a in <strong>one input list</strong> are duplicates. Use stable policy IDs when <a href="../selection/#contracts">saving settings</a>.</p>
-<p>For a custom value with a <a href="../selection/#states">status</a>, <a href="../api/structureschema-1/#member-withvariant"><code>WithVariant</code></a> can extract an ordinary amount while retaining the original object. <code>WithVariantComparer</code> and <code>WithVariantFormat</code> accept separate rules for ordinary values and other states. A missing price displayed as zero can still differ from a known zero. <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/TypedPricing/StatefulPrices.cs">Example with a custom price type</a></p>
-<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureschema-1/#use-equal">Choose equality separately from formatting · StructureSchema&lt;T&gt;</a><a href="../api/structureschema-1/#use-variant">Keep a custom status type · StructureSchema&lt;T&gt;</a></details><h2 id="reuse">Reuse results deliberately</h2>
-<p>A call to <code>Read</code> or <code>Compare</code> starts a new evaluation. Keep both snapshots unchanged until you finish using the result. Reuse the comparison for several <a href="../display/">displays</a>.</p>
-<p>To share a baseline, pass standalone <code>Read</code> results from the <strong>same schema instance</strong> to <a href="../api/structureschema-1/#member-comparetrees"><code>CompareTrees</code></a>, as in the threshold example. A new <code>Select</code> or <code>RestoreSelection</code> creates a different instance. Passing its tree or a previous comparison's <code>After</code> tree raises <code>ArgumentException</code>. A comparison side can already reflect the other side's predicate. For incompatible inputs, first <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ChangeReuse/CommonOrder.cs">convert them to common units and types</a>.</p>
-<p><a href="../performance/">Measure evaluation and memory</a> · <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ChangeReuse/TreeReuse.cs">Verify reuse and failures</a></p><details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structurecomparison/#use-compare">Reuse a baseline · StructureComparison</a></details>
+<p>For a custom value with a <a href="../selection/#states">status</a>, <a href="../api/structureschema-1/#member-withvariant"><code>WithVariant</code></a> can extract an ordinary amount while retaining the original object. <code>WithVariantComparer</code> and <code>WithVariantFormat</code> accept separate rules for ordinary values and other states. A missing price displayed as zero can still differ from a known zero. <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/TypedPricing/StatefulPrices.cs">Example with a custom price type</a></p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureschema-1/#use-equal">Choose equality separately from formatting · StructureSchema&lt;T&gt;</a><a href="../api/structureschema-1/#use-variant">Keep a custom status type · StructureSchema&lt;T&gt;</a></details>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../selection/">← Select and read</a>
         <a rel="next" href="../display/">Display and export →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/comparison.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/comparison.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#compare">Compare the whole list</a><a href="#select">Compare only the X coordinate of A</a><a href="#changes">Understand each kind of change</a><a href="#matching">Match rows and filter across revisions</a><a href="#equality">Separate row matching from value equality</a><a href="#reuse">Reuse results deliberately</a>    </nav>  </div>
+<a href="#compare">Compare the whole list</a><a href="#select">Compare only the X coordinate of A</a><a href="#reuse">Check, count or inspect changes</a><a href="#changes">Understand each kind of change</a><a href="#matching">Match rows and filter across revisions</a><a href="#equality">Separate row matching from value equality</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

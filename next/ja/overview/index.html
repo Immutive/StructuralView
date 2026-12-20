@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<html lang="ja" data-version="next" data-base="../../" data-search="cfb5e23f5e8ab01f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>どのパッケージを使うか · StructuralView</title>
-<meta name="description" content="どのパッケージを使うか · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<meta name="description" content="どのパッケージを使うか · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,7 +66,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -89,20 +89,42 @@
 <p>例えば Editing は Core と Validation の<strong>両方に直接</strong>依存します。三つのパッケージを手で追加する必要はありません。
 Blazor から見れば Editing が直接の依存先で、Validation と Core は推移的に届きます。WPF や WinForms は不要です。</p>
 <h2 id="projects">プロジェクトを分けている場合</h2>
-<ol>
-<li><strong>モデル</strong>　型を宣言するプロジェクトに、その宣言で使う属性のパッケージを参照します。構造だけなら Core です。Core の NuGet に C# の Source Generator が含まれ、ビルド時に <code>StructureSchema</code> と <code>StructureFields</code> が生成されます。<a href="../concepts/#sources">手動定義や Reflection</a> も選べます。</li>
-<li><strong>アプリケーション</strong>　データを検査するプロジェクトには Validation を参照します。モデルで <code>[StructureRule]</code> を使う場合は、モデル側でも Validation が必要です。</li>
-<li><strong>編集を提供する層</strong>　<code>[GenerateStructureEdits]</code> を宣言するモデルと <code>BeginEdit</code> を呼ぶ側に Editing が届くようにします。セッションをどこまで共有するか、いつ保存するかはアプリが決めます。</li>
-<li><strong>画面</strong>　UI 用のパッケージは画面プロジェクトに置きます。例えば Web 画面を追加してもモデルに Web の依存は入りません。</li>
-</ol>
-<p>同じプロジェクトにまとめる場合は、使う機能を含む最小の参照で始めます。すべて同じ製品バージョンにそろえ、モデルと利用側を再ビルドしてください。</p>
+<p><strong>モデルを宣言する側で生成し、画面から利用します。</strong> 同じ製品バージョンで両方を再ビルドしてください。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>プロジェクト</th>
+<th>必要な参照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>モデル DLL</td>
+<td>構造だけなら Core。NuGet に付属する生成器が <code>StructureSchema</code> と <code>StructureFields</code> を生成</td>
+</tr>
+<tr>
+<td>項目間の規則</td>
+<td><code>[StructureRule]</code> を付けるモデル側と、検査を実行する側に Validation</td>
+</tr>
+<tr>
+<td>下書きを扱う層</td>
+<td><code>[GenerateStructureEdits]</code> を宣言するモデルと、<code>BeginEdit</code> を呼ぶ側に Editing</td>
+</tr>
+<tr>
+<td>画面</td>
+<td>使う UI のパッケージだけ。モデル側には不要</td>
+</tr>
+</tbody>
+</table></div>
+<p>例えば規則と編集を含むモデル DLL には Editing、Web 画面には Blazor を追加します。DLL に Web の依存は入りません。</p>
+<p>1 プロジェクトなら必要な機能を含む最小の参照で始めます。生成器を使えない場合は<a href="../concepts/#sources">手動定義や Reflection</a>も選べます。</p>
 <p><strong>開発版を試すとき</strong>　図はこのコミットの構成です。配布済みの Core で試せる範囲と、開発版のプロジェクト参照・生成器の設定は<a href="../guide/#packages">導入と実行</a>で確認してください。</p>
 <p><a href="../adoption/#manual">自前の実装との比較</a> · <a href="../performance/">性能とメモリ</a> · <a href="../examples/">目的別の実行例</a></p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/#demo">← チュートリアル</a>
         <a rel="next" href="../../ja/guide/">導入と実行 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/overview.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/overview.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -110,10 +132,10 @@ Blazor から見れば Editing が直接の依存先で、Validation と Core �
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">ビルド 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

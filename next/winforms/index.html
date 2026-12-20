@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WinForms · Generate a form and a data grid · StructuralView</title>
-<meta name="description" content="WinForms · Generate a form and a data grid · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="WinForms · Generate a form and a data grid · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,24 +66,30 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
       <h1>WinForms · Generate a form and a data grid</h1>
-      <p>Add <code>Immutive.StructuralView.WinForms</code> to a Windows Forms app to generate a <code>UserControl</code> for the whole draft or a <code>DataGridView</code> for a collection. Both controls use <a href="../editing/">Editing</a>. When a user changes a value, the session updates every attached view. You can skip the mutable row copies and the event handlers that would otherwise synchronize the form and grid.</p>
-<h2 id="screen">Inspect the result in a DataGridView</h2>
-<p>Change the two Quantity boxes in the form from <strong>3 to 9</strong> and <strong>5 to 0</strong>. The grid marks Pen as changed and places an error icon on Paper. The form shows the original quantities and the message <code>Enter 1 to 99.</code> beside the invalid entry.</p>
+      <p><code>Immutive.StructuralView.WinForms</code> generates a <code>UserControl</code> for a cart and a <code>DataGridView</code> for its items. Already have your own controls? <a href="../editing/#integrate">Use Editing directly</a>.</p>
+<h2 id="screen">Edit once and see both controls update</h2>
+<p>Enable <a href="#start">editing code generation on Cart</a>. Pass both controls the same session and tell the grid which list to show.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">cart</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Cart</span><span class="p">(</span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Pen"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Paper"</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cart</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">cart</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cart</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Items</span><wbr/><span class="p">.</span><span class="n">Source</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">editor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureEditor</span><wbr/><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">session</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureGrid</span><wbr/><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">);</span></code></pre>
+<p>Change Pen’s quantity <strong>3 → 9</strong> and Paper’s <strong>5 → 0</strong> in the form. Both controls show the new quantities and flag Paper’s range error. The original cart still holds 3 and 5.</p>
 <p><img alt="Native Windows Forms editor above a DataGridView. Pen shows 9, Paper shows 0 with a red error icon and both have Restore buttons." src="../assets/winforms.png"/></p>
-<p>Click <strong>Restore</strong> beside Paper to return it to 5 in both controls while retaining Pen’s 9. The original cart stays at 3 and 5 throughout this exercise.</p>
-<p>To try the <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop">desktop project</a> on Windows, extract <a href="https://github.com/Immutive/StructuralView/archive/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa.zip">this version’s source</a> and run the following command from the repository root with the SDK specified in <code>global.json</code> and the .NET 10 Desktop Runtime.</p>
+<p><strong>Restore</strong> beside Paper resets it to 5 and clears the error in both views. Pen stays at 9.</p>
+<p>On Windows, unzip <a href="https://github.com/Immutive/StructuralView/archive/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784.zip">this version’s source</a>. From the root, use the SDK in <code>global.json</code> and the .NET 10 Desktop Runtime.</p>
 <pre><code class="language-sh">dotnet run --project website/ui/Desktop -- --winforms
 </code></pre>
-<p>Pass the current range error from <code>session.Problems</code> to <a href="../api/winforms-structuregrid/#member-tryreveal"><code>grid.TryReveal(issue)</code></a> to select its cell or open a detail. For a filtered-out row try <a href="../api/winforms-structureeditor/#member-tryreveal"><code>editor.TryReveal(issue)</code></a> on the full form. Corrected, hidden or disabled targets can return <code>false</code>. Provide an access-checked summary for global or unreachable issues.</p>
-<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structureeditor/#use-winforms-reveal">Find a problem in WinForms · StructureEditor</a></details><h2 id="start">Add generated controls to a Form</h2>
-<p>Enable <code>UseWindowsForms</code> in a <code>net10.0-windows</code> project and reference <code>Immutive.StructuralView.WinForms</code>. In a separate model library, reference Editing and use the generator from Core. The comparison project above also references WPF. You can omit it in a WinForms app. See <a href="../guide/#packages">project setup</a>.</p>
+<p>Before restoring, pass the issue from <code>session.Problems</code> to <a href="../api/winforms-structuregrid/#member-tryreveal"><code>grid.TryReveal(issue)</code></a>. If the grid cannot reveal a filtered-out row, try <a href="../api/winforms-structureeditor/#member-tryreveal"><code>editor.TryReveal(issue)</code></a> on the form. A corrected, disabled or hidden target can return <code>false</code>. Summarize unreachable or global issues within the user’s permissions.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structureeditor/#use-winforms-reveal">Find a problem in WinForms · StructureEditor</a></details><h2 id="start">Define the cart and place the controls</h2>
+<p>Target <code>net10.0-windows</code>, enable <code>UseWindowsForms</code> and reference <code>Immutive.StructuralView.WinForms</code>. Only the sample needs both Windows UIs. In a separate model project, use Editing and the Core generator <a href="../guide/#packages">at the same version</a>.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">System.Collections.Immutable</span><span class="p">;</span>
 <span class="k">using</span><span class="w"> </span><span class="nn">System.ComponentModel.DataAnnotations</span><span class="p">;</span>
 <span class="k">using</span><span class="w"> </span><span class="nn">Immutive.StructuralView</span><span class="p">;</span>
@@ -95,122 +101,167 @@
 <span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
 <span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span>
 <span class="w">    </span><span class="na">[property: Range(1, 99, ErrorMessage = "Enter 1 to 99.")]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Quantity</span><span class="p">);</span></code></pre>
-<p><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/WinFormsDemo.cs">WinFormsDemo.cs</a> imports <code>Immutive.StructuralView.WinForms</code>. Pass the session to <a href="../api/winforms-structureeditor/#member-create"><code>StructureEditor.Create</code></a>. For <a href="../api/winforms-structuregrid/#member-create"><code>StructureGrid.Create</code></a>, also pass the repeat to display. The controls build their own fields and columns.</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">cart</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Cart</span><span class="p">(</span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Pen"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"Paper"</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)]);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cart</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">cart</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cart</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="n">Source</span><span class="p">;</span>
-<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">editor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureEditor</span><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">session</span><span class="p">);</span>
-<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">);</span>
-
-<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Form</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Cart"</span><span class="p">,</span><span class="w"> </span><span class="n">ClientSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Size</span><span class="p">(</span><span class="mi">640</span><span class="p">,</span><span class="w"> </span><span class="mi">440</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
-<span class="n">editor</span><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><span class="p">.</span><span class="n">Fill</span><span class="p">;</span>
-<span class="n">grid</span><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><span class="p">.</span><span class="n">Bottom</span><span class="p">;</span>
-<span class="n">grid</span><span class="p">.</span><span class="n">Height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
-<span class="n">window</span><span class="p">.</span><span class="n">Controls</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">editor</span><span class="p">);</span>
-<span class="n">window</span><span class="p">.</span><span class="n">Controls</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">grid</span><span class="p">);</span></code></pre>
-<p>Call <code>Application.Run(window)</code> in the same <code>using</code> scope at the app’s entry point. To embed the pair in an existing form, add the controls to a panel’s <code>Controls</code> collection in the order shown. The grid docks to the bottom first, then the editor fills the remaining space.</p>
-<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structureeditor/#use-winforms-form">Bind a WinForms form · StructureEditor</a></details><h2 id="layout">Adjust the form and locate errors</h2>
-<p>The editor arranges groups and keyed rows vertically in a scrolling <code>FlowLayoutPanel</code>. A non-nullable <code>bool</code> such as Express gets a checkbox. Quantity gets a text box. Keys, computed fields and values with no supported parser are read-only. The grid uses text cells for scalar values.</p>
+<p>Import <code>Immutive.StructuralView.WinForms</code> as in <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/ui/Desktop/WinFormsDemo.cs">WinFormsDemo.cs</a>. After <a href="#screen">creating the controls</a>, dock the grid below the form.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Form</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Cart"</span><span class="p">,</span><span class="w"> </span><span class="n">ClientSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Size</span><span class="p">(</span><span class="mi">640</span><span class="p">,</span><span class="w"> </span><span class="mi">440</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="n">editor</span><wbr/><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><wbr/><span class="p">.</span><span class="n">Fill</span><span class="p">;</span>
+<span class="n">grid</span><wbr/><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><wbr/><span class="p">.</span><span class="n">Bottom</span><span class="p">;</span>
+<span class="n">grid</span><wbr/><span class="p">.</span><span class="n">Height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="n">window</span><wbr/><span class="p">.</span><span class="n">Controls</span><wbr/><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">editor</span><span class="p">);</span>
+<span class="n">window</span><wbr/><span class="p">.</span><span class="n">Controls</span><wbr/><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="n">grid</span><span class="p">);</span></code></pre>
+<p>Call <code>Application.Run(window)</code> in the same <code>using</code> scope at startup. In an existing form, add the controls to a panel’s <code>Controls</code> collection in the order shown.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structureeditor/#use-winforms-form">Bind a WinForms form · StructureEditor</a></details><h2 id="layout">Adjust inputs and messages</h2>
+<p>The form stacks groups and keyed rows in a scrollable <code>FlowLayoutPanel</code>. A non-nullable <code>bool</code> like <code>Express</code> gets a checkbox. <code>Quantity</code> gets a text box. Keys, calculated values and types without a parser are read-only. The grid uses text cells for scalar values.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>To change</th>
-<th>Use</th>
+<th>Input</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Input control</td>
-<td>For a <code>NumericUpDown</code>, hide the generated field with <code>access</code> and <a href="../editing/#permissions">connect your own control</a> to the draft. For example, call <code>session.Fields.Items.ByKey(1).Quantity.Set(6)</code> and listen to <code>session.Changed</code> for updates. The factory has no per-field control selector.</td>
+<td><code>x</code></td>
+<td><code>session.HasInvalidInput</code> is true. The text stays available for correction.</td>
 </tr>
 <tr>
-<td>Access</td>
-<td>Pass a function returning <a href="../api/editing-editaccess/"><code>EditAccess</code></a> to each view. <code>ReadOnly</code> keeps a field accessible, <code>Disabled</code> blocks interaction, <code>Hidden</code> omits it. Parent restrictions apply. Call <code>session.Refresh()</code> when the policy changes.</td>
-</tr>
-<tr>
-<td>Formatting and text</td>
-<td>Choose <code>culture</code> for conversion and <code>language</code> for UI messages. Use <code>labels</code> to override resources such as <code>EditorLabels.Paste</code>. The example’s range message is English. Use <a href="../validation/#messages">validation resources</a> for other languages.</td>
+<td><code>0</code></td>
+<td>Conversion succeeds. Check <code>session.Problems</code>, the field’s <code>AccessibleDescription</code> and the cell’s <code>ErrorText</code> and <code>ToolTipText</code>.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Entering <code>x</code> preserves the text for correction and sets <code>session.HasInvalidInput</code>. Entering <code>0</code> succeeds as an integer and violates the range rule. Look in <code>session.Problems</code> for that issue. The editor sets <code>AccessibleDescription</code> on the input. The grid also exposes <code>ErrorText</code> and <code>ToolTipText</code> on the cell.</p>
-<h2 id="clipboard">Paste two quantities in one operation</h2>
-<p>Finish editing the cell, select Pen’s Quantity and press Ctrl+C. <a href="../api/winforms-structuregrid/#member-copyselection"><code>grid.CopySelection()</code></a> also gives you the text <code>"9"</code> in code. It returns <code>null</code> for a disjoint selection or if any cell blocks copying.</p>
-<p>Press Ctrl+V with two lines, 6 and 4, on the clipboard. You can test the same change without the clipboard using <a href="../api/winforms-structuregrid/#member-pasteselection"><code>grid.PasteSelection("6\r\n4")</code></a>. The grid applies the source once from the top left. The form now shows 6 and 4, and the error disappears.</p>
-<p>Check <a href="../api/editing-pasteresult/"><code>PasteResult</code></a> for <code>Applied</code>. A paste extending past the grid, touching a key or summary column, or failing conversion or validation leaves the entire draft as it was. Select the range again after a row move or column change.</p>
-<p>Right-clicking outside a selection makes that cell the new starting point. Keep the default Copy, Paste and SelectAll actions and add a draft reset to the native <code>ContextMenuStrip</code>.</p>
-<pre tabindex="0"><code class="language-csharp"><span class="n">grid</span><span class="p">.</span><span class="n">ContextMenuStrip</span><span class="o">!</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="s">"Reset cart"</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">Revert</span><span class="p">());</span></code></pre>
-<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structuregrid/#use-winforms-paste">Transfer a rectangle in WinForms · StructureGrid</a></details><h2 id="views">Choose the grid factory</h2>
+<ul>
+<li><strong>Custom input</strong> — The factory has no per-field templates. Hide the generated field with <code>access</code>, connect a <code>NumericUpDown</code> to the same draft, call <code>session.Fields.Items.ByKey(1).Quantity.Set(6)</code> and refresh on <code>session.Changed</code>.</li>
+<li><strong>Access</strong> — Pass <a href="../ui/#access">edit and copy restrictions</a> via <code>access</code> to each view. Parent restrictions apply. Call <code>session.Refresh()</code> when an external condition changes.</li>
+<li><strong>Language</strong> — Use <code>culture</code> for conversion, <code>language</code> for UI text and <code>labels</code> for overrides like <code>EditorLabels.Paste</code>. The sample hardcodes its range message in English. Use <a href="../validation/#messages">validation resources</a> for translations.</li>
+</ul>
+<h2 id="views">Filter rows or show group columns</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>Factory</th>
-<th>When to use it</th>
+<th>What the grid needs</th>
+<th>StructureGrid method</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Draft order, no group columns</td>
 <td><a href="../api/winforms-structuregrid/#member-create"><code>Create</code></a></td>
-<td>Follow draft order for a repeat with no direct group fields.</td>
 </tr>
 <tr>
-<td><a href="../api/winforms-structuregrid/#member-createview"><code>CreateView</code></a></td>
-<td>Show a subset, change the order or label groups of rows. Pass <code>[]</code> if there are no group columns.</td>
+<td>Draft order, one cell per address</td>
+<td><a href="../api/winforms-structuregrid/#member-createwithgroups"><code>CreateWithGroups</code></a> with a summary column per direct group</td>
 </tr>
 <tr>
-<td><a href="../api/winforms-structuregrid/#member-createwithgroups"><code>CreateWithGroups</code></a></td>
-<td>Keep draft order and present each direct group as a button column. Pass the same column definitions to <code>CreateView</code> to combine both features.</td>
+<td>Filter, sort or group rows</td>
+<td><a href="../api/winforms-structuregrid/#member-createview"><code>CreateView</code></a> with a <code>RowView</code>. Pass <code>[]</code> for no group columns or <a href="#groups"><code>[column]</code> to summarize each address</a>.</td>
 </tr>
 </tbody>
 </table></div>
-<p>For a second grid, add <code>filtered</code> to another panel. This query sorts positive quantities in descending order, then groups them by the first occurrence of each label. It leaves storage order unchanged. The generated columns disable the default header sort.</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">Items</span><span class="p">,</span>
-<span class="w">    </span><span class="n">orderBy</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
-<span class="w">    </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-<span class="w">    </span><span class="k">group</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"Bulk"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Standard"</span><span class="p">);</span>
-<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">filtered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">CreateView</span><span class="p">(</span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="n">rows</span><span class="p">);</span></code></pre>
-<p>With 9 and 0 only Pen appears under Bulk. The hidden row’s error still affects the session. With 6 and 4 the view has both rows. The grid reevaluates rows on change and has no built-in paging. Test responsiveness with a realistic row count.</p>
-<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structuregrid/#use-winforms-grid">Choose a WinForms grid factory · StructureGrid</a></details><h3 id="groups">Open a group or a child table</h3>
-<p>In this separate <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/ui/Desktop/Addresses.cs">address example</a>, a policy keeps the site readable but blocks copying. Import <code>Immutive.StructuralView.Editing</code> to define it.</p>
+<p>Place <code>filtered</code> in a second panel. It groups positive quantities after sorting highest first. Group order follows first appearance.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><wbr/><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">,</span>
+<span class="w">    </span><span class="n">orderBy</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><wbr/><span class="p">.</span><span class="n">Quantity</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">    </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><wbr/><span class="p">.</span><span class="n">Quantity</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="k">group</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><wbr/><span class="p">.</span><span class="n">Quantity</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"Bulk"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Standard"</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">filtered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureGrid</span><wbr/><span class="p">.</span><span class="nf">CreateView</span><span class="p">(</span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="n">rows</span><span class="p">);</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Draft in storage order</th>
+<th>Filtered grid</th>
+<th>Paper’s error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pen 9, Paper 0</td>
+<td>Bulk · Pen</td>
+<td>Still in the session</td>
+</tr>
+<tr>
+<td><a href="#clipboard">Paste 6 and 4</a></td>
+<td>Bulk · Pen, Standard · Paper</td>
+<td>Cleared</td>
+</tr>
+</tbody>
+</table></div>
+<p>Edits refresh the query without reordering the draft. Header sorting is disabled. Test your row count as there is no paging.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structuregrid/#use-winforms-grid">Choose a WinForms grid factory · StructureGrid</a></details><h3 id="groups">Combine a row filter with an address column</h3>
+<p>In <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/ui/Desktop/Addresses.cs">Addresses.cs</a>, use <code>session.GroupColumn</code> to summarize the address. Pass the column to <code>CreateWithGroups</code> for draft order or to <code>CreateView</code> with a <code>RowView</code> to filter <code>Orders.Rows</code>.</p>
+<details><summary>Show the order model, summary column and copy policy</summary>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("orders"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Orders</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Rows</span><span class="p">);</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Order</span><span class="p">([</span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="n">StructureSchemaKey</span><span class="p">]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="n">Address</span><span class="w"> </span><span class="n">ShipTo</span><span class="p">);</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Address</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">City</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Site</span><span class="p">);</span></code></pre>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Orders</span><span class="p">([</span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="s">"Tokyo"</span><span class="p">,</span><span class="w"> </span><span class="s">"HQ"</span><span class="p">))]);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Orders</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">orders</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Orders</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Rows</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">ShipTo</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">column</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">GroupColumn</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Source</span><span class="p">,</span>
-<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">City</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="nf">text</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Site</span><span class="p">)</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" · "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">""</span><span class="p">));</span>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Orders</span><span class="p">([</span><span class="k">new</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="s">"Tokyo"</span><span class="p">,</span><span class="w"> </span><span class="s">"HQ"</span><span class="p">)),</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="s">"Kyoto"</span><span class="p">,</span><span class="w"> </span><span class="s">"Branch"</span><span class="p">))]);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Orders</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="n">orders</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Orders</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Rows</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><wbr/><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">ShipTo</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">column</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><wbr/><span class="p">.</span><span class="nf">GroupColumn</span><span class="p">(</span><span class="n">address</span><wbr/><span class="p">.</span><span class="n">Source</span><span class="p">,</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="n">address</span><wbr/><span class="p">.</span><span class="n">City</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="nf">text</span><span class="p">(</span><span class="n">address</span><wbr/><span class="p">.</span><span class="n">Site</span><span class="p">)</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" · "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">site</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">""</span><span class="p">));</span>
 
-<span class="kt">var</span><span class="w"> </span><span class="n">siteId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><span class="p">.</span><span class="nf">FieldId</span><span class="p">(</span><span class="n">address</span><span class="p">.</span><span class="n">Site</span><span class="p">);</span>
-<span class="n">EditAccess</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">EditMember</span><span class="w"> </span><span class="n">member</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">member</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">siteId</span>
-<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><span class="p">.</span><span class="n">ReadOnly</span><span class="p">,</span><span class="w"> </span><span class="n">AllowCopy</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">)</span>
-<span class="w">    </span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><span class="p">.</span><span class="n">Editable</span><span class="p">);</span></code></pre>
-<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">forms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Immutive</span><span class="p">.</span><span class="n">StructuralView</span><span class="p">.</span><span class="n">WinForms</span><span class="p">.</span><span class="n">StructureGrid</span><span class="p">.</span><span class="nf">CreateWithGroups</span><span class="p">(</span>
-<span class="w">    </span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="n">Source</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">column</span><span class="p">],</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span></code></pre>
-<p>The button shows <strong>Tokyo</strong>. The supplied <code>text</code> function returns <code>null</code> for HQ because the site cannot be copied. Provide a column for each direct group or creation can throw <code>NotSupportedException</code>.</p>
-<p>Click the button, press Enter, or call <a href="../api/winforms-structuregrid/#member-opencurrentgroup"><code>forms.OpenCurrentGroup()</code></a> on the selected group cell. The grid owns the editor in the separate form. Its title counts changes since opening. Closing it keeps the shared draft. On a regular cell the method returns <code>null</code>.</p>
-<p>A nested collection opens a child grid inside its parent cell. Select the outer repeat at creation so a parent row can be identified. Click the cell or press Enter to open it. After finishing a cell edit press Esc to return. The child has an independent selection and inherits the parent’s restrictions.</p>
-<h2 id="lifetime">Manage the controls’ lifetime</h2>
-<p>Change the session on the UI thread. Use <code>Control.InvokeAsync</code> to return from a worker. Disposing a WinForms form disposes its child controls and releases their subscriptions. If you remove and replace a control yourself, call <code>Dispose()</code> on the old control. Unsubscribe any handlers you added.</p>
-<p>The sample keeps edits in memory. The host finishes active cell input, checks authorization and <a href="../editing/#commit">saves the candidate</a>. <a href="../ui/">Compare UI packages</a> or see <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/DesktopPlayground/Program.cs">both Windows controls in one application</a>.</p>
+<span class="kt">var</span><span class="w"> </span><span class="n">siteId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><wbr/><span class="p">.</span><span class="nf">FieldId</span><span class="p">(</span><span class="n">address</span><wbr/><span class="p">.</span><span class="n">Site</span><span class="p">);</span>
+<span class="n">EditAccess</span><span class="w"> </span><span class="nf">Policy</span><span class="p">(</span><span class="n">EditMember</span><span class="w"> </span><span class="n">member</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">member</span><wbr/><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">siteId</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><wbr/><span class="p">.</span><span class="n">ReadOnly</span><span class="p">,</span><span class="w"> </span><span class="n">AllowCopy</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">)</span>
+<span class="w">    </span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><wbr/><span class="p">.</span><span class="n">Editable</span><span class="p">);</span></code></pre>
+</details>
+<p><strong>Tokyo and Kyoto</strong> in draft order</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">forms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Immutive</span><wbr/><span class="p">.</span><span class="n">StructuralView</span><wbr/><span class="p">.</span><span class="n">WinForms</span><wbr/><span class="p">.</span><span class="n">StructureGrid</span><wbr/><span class="p">.</span><span class="nf">CreateWithGroups</span><span class="p">(</span>
+<span class="w">    </span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">rows</span><wbr/><span class="p">.</span><span class="n">Source</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">column</span><span class="p">],</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span></code></pre>
+<p><strong>Kyoto only</strong> after filtering</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><wbr/><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><wbr/><span class="p">.</span><span class="n">Rows</span><span class="p">,</span><span class="w"> </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">row</span><wbr/><span class="p">.</span><span class="n">ShipTo</span><wbr/><span class="p">.</span><span class="n">City</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"Kyoto"</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">byCity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Immutive</span><wbr/><span class="p">.</span><span class="n">StructuralView</span><wbr/><span class="p">.</span><span class="n">WinForms</span><wbr/><span class="p">.</span><span class="n">StructureGrid</span><wbr/><span class="p">.</span><span class="nf">CreateView</span><span class="p">(</span>
+<span class="w">    </span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">rows</span><wbr/><span class="p">.</span><span class="n">Source</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">column</span><span class="p">],</span><span class="w"> </span><span class="n">view</span><span class="p">,</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span></code></pre>
+<p>Import <code>Immutive.StructuralView.Editing</code> for <code>Policy</code>. The site is visible in details. Copying it is blocked, so the supplied <code>text</code> function returns <code>null</code> for HQ and Branch. Only cities appear in the summaries. Omitting the address column here raises <code>NotSupportedException</code>.</p>
+<p>Click the group cell, press Enter or call <a href="../api/winforms-structuregrid/#member-opencurrentgroup"><code>forms.OpenCurrentGroup()</code></a>. The grid owns the detail editor in a separate form. It counts changes since opening. Closing it keeps the draft. A regular cell returns <code>null</code>.</p>
+<p>For nested lists, create the grid for the outer list. Enter opens a child grid <strong>in its parent cell</strong>, with its own selection and inherited restrictions. Finish editing and press Esc to return.</p>
+<p>To run the filter and address checks, replace <code>--winforms</code> in the <a href="#screen">sample command</a> with <code>--capture artifacts/screens</code>.</p>
+<h2 id="clipboard">Paste two quantities and extend the menu</h2>
+<p>In the original grid, finish editing and select Pen’s Quantity. Ctrl+C and Ctrl+V use the system clipboard. The same operations in code work without it.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../api/winforms-structuregrid/#member-copyselection"><code>grid.CopySelection()</code></a></td>
+<td><code>"9"</code> for the screenshot, <code>null</code> for a disjoint or restricted selection</td>
+</tr>
+<tr>
+<td><a href="../api/winforms-structuregrid/#member-pasteselection"><code>grid.PasteSelection("6\r\n4")</code></a></td>
+<td><a href="../api/editing-pasteresult/"><code>PasteResult</code></a> is <code>Applied</code>. Both views show 6 and 4, and the error clears.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paste starts at the top left and applies the source once. Keys, summary columns, out-of-bounds cells and conversion or validation failures reject the entire paste. Select again after rows or columns move.</p>
+<p>Right-click outside the selection to start a new one. To add a reset alongside Copy, Paste and SelectAll, extend <code>ContextMenuStrip</code>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="n">grid</span><wbr/><span class="p">.</span><span class="n">ContextMenuStrip</span><span class="o">!</span><wbr/><span class="p">.</span><span class="n">Items</span><wbr/><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="s">"Reset cart"</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">session</span><wbr/><span class="p">.</span><span class="nf">Revert</span><span class="p">());</span></code></pre>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structuregrid/#use-winforms-paste">Transfer a rectangle in WinForms · StructureGrid</a></details><h2 id="lifetime">Dispose the controls when the form closes</h2>
+<p>Create, update and dispose controls on the UI thread. Use <code>Control.InvokeAsync</code> for background results.</p>
+<ul>
+<li><strong>Disposing the form</strong> also disposes its child controls and releases their session subscriptions.</li>
+<li><strong>Replacing a control</strong> requires calling <code>Dispose()</code> on the removed control.</li>
+<li><strong>In either case</strong>, unsubscribe handlers the app added.</li>
+</ul>
+<p>The app must finish input, authorize and <a href="../editing/#commit">save the candidate</a>. The <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/examples/DesktopPlayground/Program.cs">two-UI sample</a> demonstrates shared editing in memory.</p>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../wpf/">← WPF</a>
         <a rel="next" href="../examples/">Examples →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/winforms.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/winforms.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#screen">Inspect the result in a DataGridView</a><a href="#start">Add generated controls to a Form</a><a href="#layout">Adjust the form and locate errors</a><a href="#clipboard">Paste two quantities in one operation</a><a href="#views">Choose the grid factory</a><a href="#lifetime">Manage the controls’ lifetime</a>    </nav>  </div>
+<a href="#screen">Edit once and see both controls update</a><a href="#start">Define the cart and place the controls</a><a href="#layout">Adjust inputs and messages</a><a href="#views">Filter rows or show group columns</a><a href="#clipboard">Paste two quantities and extend the menu</a><a href="#lifetime">Dispose the controls when the form closes</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

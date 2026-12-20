@@ -1,7 +1,7 @@
 {
   "next": {
-    "bytes": 16824947,
-    "hash": "1d5d8b4b34b76e18dc5e401d57e5ce73bb146113c455472d5bcc6fc764544efe",
+    "bytes": 16818120,
+    "hash": "9a73a0f1610b81275a9da283ab8d9c5e481ed201902e7aa0f758032ca16d73e7",
     "packages": [
       "Immutive.StructuralView",
       "Immutive.StructuralView.Validation",
@@ -10,7 +10,7 @@
       "Immutive.StructuralView.WinForms",
       "Immutive.StructuralView.Wpf"
     ],
-    "revision": "b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa",
-    "sha": "b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa"
+    "revision": "05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784",
+    "sha": "05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784"
   }
 }

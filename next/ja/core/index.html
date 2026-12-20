@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<html lang="ja" data-version="next" data-base="../../" data-search="cfb5e23f5e8ab01f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Core · StructuralView</title>
-<meta name="description" content="Core · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<meta name="description" content="Core · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,132 +66,130 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
       <h1>Core</h1>
-      <p><code>Immutive.StructuralView</code> 単体で、.NET モデルの読み取り、不変のスナップショット同士の比較、結果の出力ができます。同じ要素をどう見分け、どんな違いを変更として数えるかを一度定義すれば、バッチ処理でも Web API でも帳票でも同じ判定を使えます。</p>
+      <p><a href="../guide/#packages">Immutive.StructuralView</a> 単体で、不変の .NET モデルの読み取り、比較、帳票出力ができます。同じ要素を見分ける規則を一度決めれば、行が移動してもバッチ処理と画面で同じ差分を確認できます。</p>
 <h2 id="start">2 つの点を比較する</h2>
-<p><a href="../guide/#packages">Core を参照</a>し、<code>Immutive.StructuralView</code> と <code>System.Linq</code> をインポートします。ここでは C# のタプルと 2 つの取得関数だけで定義できます。モデルに属性を付ける必要はありません。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Y</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"point"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
+<p><code>Immutive.StructuralView</code> と <code>System.Linq</code> をインポートします。タプルに 2 つの取得関数を指定すれば、属性なしで比較できます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Y</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"point"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"x"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">X</span><span class="p">);</span>
-<span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"y"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Y</span><span class="p">);</span>
+<span class="w">    </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"x"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">);</span>
+<span class="w">    </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"y"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><wbr/><span class="p">.</span><span class="n">Y</span><span class="p">);</span>
 <span class="p">});</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><span class="p">.</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<p>変わったのは <code>x</code> だけです。<code>change.Kind</code> は <code>Modified</code>、<code>change.Before.Value</code> は <strong>10</strong>、<code>change.After.Value</code> は <strong>15</strong>、<code>change.Path.LastSegment.MemberId</code> は <code>"x"</code> です。ここでは結果が 1 件になることを <code>Single()</code> で確認します。アプリでは 0 件や複数件も扱えるように <code>diff.Changes</code> を列挙します。</p>
-<p><a href="../../sample.zip?rev=e409f6774141d430">実行例をダウンロード</a>して展開先で次のコマンドを実行します。先頭行に <code>x: 10 -&gt; 15</code> と出ます。続く出力は <code>website/sample/CoreTour.cs</code> の実行結果です。各機能の例は個別のメソッドで実行し、結果を検査します。</p>
+<span class="kt">var</span><span class="w"> </span><span class="n">diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">diff</span><wbr/><span class="p">.</span><span class="n">Changes</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p><strong>変更は 1 件</strong>。種類は <code>Modified</code> で、<code>x</code> が <strong>10 → 15</strong> に変わりました。Y はどちらも 1 です。</p>
+<p>ここでは <code>Single()</code> で 1 件と確認します。アプリでは <code>diff.Changes</code> を列挙し、各変更の <code>change.Kind</code>、<code>change.Path</code>、<code>change.Before</code>、<code>change.After</code> を調べます。</p>
+<p><a href="../../sample.zip?rev=19a340e07acb4cce">実行例をダウンロード</a>し、展開先で次のコマンドを実行します。</p>
 <pre><code class="language-sh">dotnet run --project website/sample -- --core
 </code></pre>
-<p>モデルから生成する場合は、<a href="../guide/#run">点の一覧を使うコード全体を実行</a>するか、<a href="../#demo">ブラウザーで入力を変えてみましょう</a>。</p>
+<p>先頭行は <code>x: 10 -&gt; 15</code> です。<code>website/sample/CoreTour.cs</code> の各メソッドで結果を検査しています。</p>
+<p>固定の 1 項目なら <code>before.X != after.X</code> で十分なこともあります。<a href="../adoption/#manual">自前のループと比べる</a> · <a href="../?file=compare#demo">生成コードで一覧を比較する</a></p>
 <h2 id="features">目的から機能を探す</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>目的</th>
 <th>使う機能</th>
-<th>得られるもの</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>手元のデータ構造を定義する</td>
+<td>既存のモデルを使う</td>
 <td><a href="../concepts/#sources">ソース生成・Reflection・手書き</a></td>
-<td>単一値、グループ、一覧を扱う再利用可能な<a href="../api/structureschema-1/">スキーマ</a></td>
 </tr>
 <tr>
-<td>特定の用途に計算を追加する</td>
-<td><a href="../concepts/#compute">定義の拡張</a></td>
-<td>計算項目を選択・比較できる新しいスキーマ</td>
+<td>計算項目を追加する</td>
+<td><a href="../concepts/#compute">スキーマの拡張</a></td>
 </tr>
 <tr>
 <td>1 項目や枝全体を読む</td>
-<td><a href="../selection/#read">型付きの選択</a>・<a href="../selection/#lists">実行時の項目選択</a></td>
-<td>値のツリーと要求ごとの<a href="../selection/#states">取得状態</a></td>
+<td><a href="../selection/#read">型付きの選択</a>・<a href="../selection/#lists">実行時の選択</a>・<a href="../selection/#states">欠損の判定</a></td>
 </tr>
 <tr>
 <td>並べ替えた要素を追う</td>
-<td><a href="../selection/#keys">キー・位置・辞書・座標</a></td>
-<td>同じ対象や同じ位置の値</td>
+<td><a href="../selection/#keys">キーと位置</a></td>
 </tr>
 <tr>
-<td>変更の有無や内容を調べる</td>
-<td><a href="../comparison/#equality">照合と等価性</a></td>
-<td>有無の判定、変更前後の値、構造の変化とその経路</td>
+<td>変更の有無、件数、明細を調べる</td>
+<td><a href="../comparison/#reuse">比較 API の使い分け</a>・<a href="../comparison/#equality">等価性の指定</a></td>
 </tr>
 <tr>
-<td>画面や帳票を作る</td>
-<td><a href="../display/#visibility">表示範囲</a>・<a href="../display/#language">言語</a>・<a href="../display/#tables">レイアウト</a></td>
-<td>ツリーと表、Markdown・HTML・JSON・XML</td>
+<td>Markdown・HTML・JSON・XML に出力する</td>
+<td><a href="../display/#tables">表やツリーの配置</a>・<a href="../display/#language">言語の切替</a></td>
 </tr>
 <tr>
-<td>前回の選択を開く</td>
-<td><a href="../selection/#restore">選択の保存</a>・<a href="../selection/#contracts">定義の比較</a></td>
-<td>新しいデータで同じ項目を選んだ結果や、設定の不一致の情報</td>
+<td>前回の選択を復元する</td>
+<td><a href="../selection/#restore">選択の保存</a>・<a href="../selection/#contracts">定義の不一致の検出</a></td>
 </tr>
 <tr>
 <td>大量の入力を処理する</td>
-<td><a href="../performance/">評価結果の再利用・1 回での走査</a></td>
-<td>複数の利用先で共有できる結果や、走査中の集計</td>
+<td><a href="../performance/">評価結果の再利用と 1 回での走査</a></td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="choose">目的に合う操作を選ぶ</h2>
-<p><strong>スキーマ</strong>で論理的なツリーを定義します。用途ごとの<strong>ビュー</strong>には、この定義の一部を選んだり、項目を追加したりできます。出力時には見せ方も変えられます。例えば X と Y の両方が変わったとき、何件の変更と伝えたいでしょうか。</p>
+<h2 id="choose">スキーマとビューで何が変わるか</h2>
+<p><a href="../guide/#run">点の一覧</a>では A と B の X 座標が両方変わります。共通のツリーを定めるのが<strong>スキーマ</strong>、それを用途に合わせて絞ったり拡張したりしたものが<strong>ビュー</strong>です。どちらも定義の段階では入力を読みません。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>目的</th>
+<th>段階</th>
 <th>操作</th>
 <th>結果</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>X だけを監視する</td>
-<td><code>Compare</code> の前に <a href="../api/structureschema-1/#member-select"><code>Select</code></a> で X を指定</td>
-<td>変更 1 件。Y は判定の対象外</td>
+<td>共通のスキーマ</td>
+<td>ツリー全体を比較</td>
+<td>変更 2 件</td>
 </tr>
 <tr>
-<td>全件を数え、X だけ見せる</td>
-<td>両方を比較し、<a href="../api/structurecomparison/#member-fordisplay"><code>ForDisplay</code></a> で Y を非表示にする</td>
+<td>A を監視するビュー</td>
+<td>比較前に <a href="../api/structureschema-1/#member-select"><code>Select</code></a> で A の X を指定</td>
+<td>変更 1 件、B は対象外</td>
+</tr>
+<tr>
+<td>A だけを見る画面</td>
+<td>両方を比較し、<a href="../display/#visibility"><code>ForDisplay</code> で B の X の変更を隠す</a></td>
 <td>変更 2 件、うち非表示 1 件</td>
 </tr>
 <tr>
-<td>同じ結果を別の表で出力する</td>
-<td><a href="../api/structuredisplaycomparison/#member-rendermarkdown"><code>RenderMarkdown</code></a> にレイアウトを渡す</td>
-<td>件数や書式化した値を保って行や列を変更</td>
+<td>帳票</td>
+<td><a href="../api/structuredisplaycomparison/#member-rendermarkdown"><code>RenderMarkdown</code></a> にレイアウトを指定</td>
+<td>件数と表記を保って行や列を変更</td>
 </tr>
 </tbody>
 </table></div>
-<p>決まった項目を一度だけ調べるなら <code>before.X != after.X</code> で十分なこともあります。要素の削除や並べ替えがあり、複数の利用先で結果を共有したい場合は<a href="../adoption/#manual">自前のループと比較</a>してください。</p>
 <h2 id="limits">入力の条件とパッケージの分担</h2>
-<p><strong>入力全体を不変かつ非循環</strong>に保ち、時点ごとに値を固定してから比較します。後で初めて読み取ることや、同じ参照なら読み取りを省くことがあります。可変のデータを扱う場合は<a href="../concepts/#snapshots">スナップショットの条件</a>を確認してください。</p>
-<p>Core は判定結果やその表示を提供します。認可、永続化、業務規則はアプリが担います。非表示にしても呼び出し側から元の値を参照できます。</p>
-<p>モデルを規則に照らして検査するには <a href="../validation/">Validation</a> を追加します。</p>
-<p>下書きの変更追跡、元に戻す操作、確定には <a href="../editing/">Editing</a> を追加します。</p>
-<p>既製の入力部品を使いたい場合に <a href="../ui/">UI パッケージ</a> を選びます。</p>
-<p><a href="../overview/">パッケージと依存関係の比較</a> · <a href="../api/structureschema/">Core の API</a></p>
+<p><a href="../concepts/#snapshots">入力全体を不変かつ非循環に</a>保ちます。値を後で初めて読んだり、同じ参照なら読み取りを省いたりするためです。認可、永続化、業務規則はアプリが担います。隠した値も結果に残ることがあります。</p>
+<ul>
+<li><a href="../validation/">Validation</a> でモデルを規則に照らして検査できます。</li>
+<li><a href="../editing/">Editing</a> で下書きの変更を追跡し、元に戻したり確定したりできます。</li>
+<li><a href="../ui/">UI パッケージ</a> で既製の入力部品を使えます。</li>
+</ul>
+<p><a href="../overview/">パッケージの依存関係</a> · <a href="../api/structureschema/">Core の API</a></p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/guide/">← 導入と実行</a>
         <a rel="next" href="../../ja/concepts/">スキーマとデータ →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/core.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/core.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#start">2 つの点を比較する</a><a href="#features">目的から機能を探す</a><a href="#choose">目的に合う操作を選ぶ</a><a href="#limits">入力の条件とパッケージの分担</a>    </nav>  </div>
+<a href="#start">2 つの点を比較する</a><a href="#features">目的から機能を探す</a><a href="#choose">スキーマとビューで何が変わるか</a><a href="#limits">入力の条件とパッケージの分担</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">ビルド 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

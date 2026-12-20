@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<html lang="ja" data-version="next" data-base="../../" data-search="cfb5e23f5e8ab01f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blazor でフォームと編集可能な表を生成する · StructuralView</title>
-<meta name="description" content="Blazor でフォームと編集可能な表を生成する · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<meta name="description" content="Blazor でフォームと編集可能な表を生成する · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,23 +66,50 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
       <h1>Blazor でフォームと編集可能な表を生成する</h1>
-      <p><code>Immutive.StructuralView.Blazor</code> は一つの<a href="../editing/">編集セッション</a>から、単一の値には入力欄、グループには見出し付きの区画、一覧には表を作ります。下書きを共有したまま、一つの入力欄を差し替えたり、行の順序を変えたり、別の画面を開いたりできます。</p>
-<h2 id="screen">表で検証エラーを確認する</h2>
-<p>次の画面では、荷物 <strong>7</strong> の数量を <strong>2</strong> から <strong>0</strong> に変えました。変更したセルが強調され、エラーから該当の入力欄へ移動できます。保存ボタンは無効になり、原本の数量は <strong>2</strong> のままです。</p>
+      <p><code>Immutive.StructuralView.Blazor</code> は <a href="#start">1 つの下書き</a>から入力欄、グループ、表を作ります。一方で直した値は<a href="#layout">別の配置の画面</a>にも反映されます。既存の入力部品を使い続けるなら <a href="../editing/#integrate">Editing に直接つなげます</a>。</p>
+<h2 id="screen">数量の誤りで保存が止まることを確認する</h2>
+<p>対話型の Razor コンポーネントで、<a href="#model">荷物の編集セッションと保存処理</a>を <code>StructureEditor</code> に渡します。言語切替はアプリが用意します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="o">&lt;</span><span class="n">label</span><span class="o">&gt;&lt;</span><span class="n">input</span><span class="w"> </span><span class="n">type</span><span class="o">=</span><span class="s">"checkbox"</span><span class="w"> </span><span class="n">@bind</span><span class="o">=</span><span class="s">"japanese"</span><span class="w"> </span><span class="o">/&gt;</span><span class="w"> </span><span class="n">Japanese</span><span class="o">&lt;/</span><span class="n">label</span><span class="o">&gt;</span>
+<span class="o">&lt;</span><span class="n">StructureEditor</span><span class="w"> </span><span class="n">Session</span><span class="o">=</span><span class="s">"@edit"</span><span class="w"> </span><span class="n">OnCommit</span><span class="o">=</span><span class="s">"@Accept"</span>
+<span class="w">                 </span><span class="n">Language</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">Culture</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="o">/&gt;</span></code></pre>
+<p><strong>Parcels</strong> で荷物 <strong>7</strong> の数量を <strong>2</strong> から <strong>0</strong> に変え、Tab を押します。変更したセルが強調され、エラーから入力欄に移動できます。<strong>保存</strong>は無効になり、原本の数量は <strong>2</strong> のままです。</p>
 <p><img alt="荷物 2 件を表示する Blazor の表。行 7 の数量は 0 で範囲エラーが表示され、保存ボタンは無効。" src="../../assets/blazor.ja.png"/></p>
-<p><a href="https://github.com/Immutive/StructuralView/archive/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa.zip">この版のソース一式</a>を展開し、<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/global.json">global.json</a> の SDK と .NET 10 ランタイムを用意します。ローカルビルドの静的ファイルを配信するため、リポジトリのルートから開発モードで起動します。<code>http://127.0.0.1:5180/server</code> を開き、<strong>Japanese</strong> をオンにして <strong>Parcels</strong> を選びます。同じアプリで <code>/wasm</code> と <code>/auto</code> も試せます。</p>
+<p><a href="https://github.com/Immutive/StructuralView/archive/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784.zip">この版のソース</a>を展開し、<code>global.json</code> の SDK と .NET 10 ランタイムを用意します。ローカルの静的ファイルを配信するため、ルートで開発モードを指定して起動します。</p>
 <pre><code class="language-sh">dotnet run --project eng/BlazorModes/Host -c Release -- --environment Development --urls http://127.0.0.1:5180
 </code></pre>
-<h2 id="start">モデルと Razor コンポーネントをつなぐ</h2>
-<p>モデル側で <a href="../editing/"><code>Immutive.StructuralView.Editing</code></a>、UI 側で <a href="../guide/#packages"><code>Immutive.StructuralView.Blazor</code></a> を参照します。UI パッケージの対象は <code>net10.0</code> です。入力と JavaScript 連携のために <a href="../api/blazor-structureeditor-2/"><code>StructureEditor</code></a> を対話型レンダーモードで使います。既存の自作フォームに Editing を直接組み込むこともできます。</p>
-<p><strong>モデル。</strong> 不変モデルのルートでスキーマと編集コードの生成を指定します。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/examples/EditingDomain/Shipment.cs">Shipment.cs の全体</a>には配送時間帯とリソースの型もあります。キーで行を識別し、範囲属性で数量を制限します。計算した金額は読み取り専用です。</p>
+<p><code>http://127.0.0.1:5180/server</code> を開き、<strong>Japanese</strong> をオンにして <strong>Parcels</strong> を選びます。同じアプリで <code>/wasm</code> と <code>/auto</code> も試せます。</p>
+<h2 id="start">セッションを共有するか、コンポーネントに任せるか</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th><a href="../api/blazor-structureeditor-2/"><code>StructureEditor</code></a> に渡すもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 画面の連動、履歴、独自の操作</td>
+<td><code>Session="@edit"</code>。<code>BeginEdit</code> で一度だけ作り、再描画後も両方に同じインスタンスを渡す</td>
+</tr>
+<tr>
+<td>独立した 1 画面</td>
+<td><code>Schema="@Shipment.StructureSchema.Editor()"</code> と <code>Value="@original"</code>。固定した原本からコンポーネントが下書きを作る</td>
+</tr>
+</tbody>
+</table></div>
+<p>各エディターが <code>Changed</code> を購読し、<a href="../api/blazor-structureeditor-2/#member-dispose"><code>Dispose</code></a> で解除します。保存を許す画面に <code>OnCommit</code> を指定します。<code>Session</code> と <code>Schema</code>・<code>Value</code> の組のどちらも指定しないと <code>InvalidOperationException</code> になります。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-structureeditor-2/#use-component">Blazor で下書きを開始・共有 · StructureEditor&lt;T, TFields&gt;</a></details><h2 id="model">モデルと Razor のプロジェクトをつなぐ</h2>
+<ul>
+<li><strong>モデル</strong>　<code>Immutive.StructuralView.Editing</code> と Core の生成器を使い、不変モデルのルートに属性を付けます。<a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/examples/EditingDomain/Shipment.cs">Shipment.cs</a> には配送時間帯とリソースの型もあります。キーで荷物を識別し、範囲属性で数量を制限します。計算した金額は読み取り専用です。</li>
+<li><strong>画面</strong>　<a href="../guide/#packages">同じ版</a>の <code>Immutive.StructuralView.Blazor</code> を参照します。対象は <code>net10.0</code> です。入力と JavaScript 連携には対話型レンダーモードを使います。</li>
+</ul>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("shipment"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Shipment</span><span class="p">(</span><span class="n">DeliveryWindow</span><span class="w"> </span><span class="n">Window</span><span class="p">,</span><span class="w"> </span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Parcel</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Parcels</span><span class="p">,</span>
 <span class="w">    </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Fee</span><span class="p">,</span><span class="w"> </span><span class="kt">string?</span><span class="w"> </span><span class="n">Note</span><span class="p">);</span>
@@ -94,21 +121,17 @@
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">MaximumQuantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">999</span><span class="p">;</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Total</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Quantity</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
-<p><strong>コンポーネント。</strong> <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes/Client/Editor.razor">Editor.razor</a> で <code>EditingDomain</code>、<code>Immutive.StructuralView.Blazor</code>、<code>System.Globalization</code> をインポートします。次の宣言を <code>@code</code> に置きます。再描画しても同じセッションを使います。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/eng/BlazorModes/Client/Editor.razor">Editor.razor</a> で <code>EditingDomain</code>、<code>Immutive.StructuralView.Blazor</code>、<code>System.Globalization</code> をインポートします。<a href="#screen">最初の画面</a>で使う次の宣言を <code>@code</code> に置きます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">japanese</span><span class="p">;</span>
-<span class="k">private</span><span class="w"> </span><span class="n">CultureInfo</span><span class="w"> </span><span class="n">Language</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">CultureInfo</span><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"ja-JP"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"en-US"</span><span class="p">);</span>
+<span class="k">private</span><span class="w"> </span><span class="n">CultureInfo</span><span class="w"> </span><span class="n">Language</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">CultureInfo</span><wbr/><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"ja-JP"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"en-US"</span><span class="p">);</span>
 
-<span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">ShipmentEditSession</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Shipment</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span>
+<span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">ShipmentEditSession</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Shipment</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span>
 <span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Shipment</span><span class="p">(</span><span class="k">new</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="k">new</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mf">5m</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mf">9m</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)],</span><span class="w"> </span><span class="mf">1m</span><span class="p">,</span><span class="w"> </span><span class="s">"Box"</span><span class="p">));</span>
 
 <span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="w"> </span><span class="nf">Accept</span><span class="p">(</span><span class="n">Shipment</span><span class="w"> </span><span class="k">value</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
-<span class="w">    </span><span class="n">Task</span><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="p">(</span><span class="k">value</span><span class="p">);</span></code></pre>
-<p>Razor に次の要素を配置します。言語切替はアプリ側で用意しています。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes/Host/App.razor">ホスト側</a>は <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code> を使ってパッケージ付属のスタイルシートを読み込みます。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="o">&lt;</span><span class="n">label</span><span class="o">&gt;&lt;</span><span class="n">input</span><span class="w"> </span><span class="n">type</span><span class="o">=</span><span class="s">"checkbox"</span><span class="w"> </span><span class="n">@bind</span><span class="o">=</span><span class="s">"japanese"</span><span class="w"> </span><span class="o">/&gt;</span><span class="w"> </span><span class="n">Japanese</span><span class="o">&lt;/</span><span class="n">label</span><span class="o">&gt;</span>
-<span class="o">&lt;</span><span class="n">StructureEditor</span><span class="w"> </span><span class="n">Session</span><span class="o">=</span><span class="s">"@edit"</span><span class="w"> </span><span class="n">OnCommit</span><span class="o">=</span><span class="s">"@Accept"</span>
-<span class="w">                 </span><span class="n">Language</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">Culture</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="o">/&gt;</span></code></pre>
-<p>複数の画面や履歴、独自の操作を使うなら <strong><code>Session</code></strong> を渡します。単独のフォームなら、<strong><code>Schema</code></strong> に <code>Shipment.StructureSchema.Editor()</code>、<strong><code>Value</code></strong> に同じスナップショットを渡すと、コンポーネントがセッションを作ります。どちらの指定もないと <code>InvalidOperationException</code> になります。どちらの場合も保存には <strong><code>OnCommit</code></strong> が必要です。</p>
-<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-structureeditor-2/#use-component">Blazor で下書きを開始・共有 · StructureEditor&lt;T, TFields&gt;</a></details><h2 id="save">入力を訂正して確定する</h2>
+<span class="w">    </span><span class="n">Task</span><wbr/><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="p">(</span><span class="k">value</span><span class="p">);</span></code></pre>
+<p><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/eng/BlazorModes/Host/App.razor">ホスト</a>で <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code> を読み込みます。この例の <code>Accept</code> はメモリ上で保存します。</p>
+<h2 id="save">入力を訂正して保存する</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -118,92 +141,119 @@
 </thead>
 <tbody>
 <tr>
-<td>先頭の数量に <strong>0</strong> を入力して Tab</td>
-<td>1～999 の範囲を外れます。メッセージを選ぶと入力欄にフォーカスが移ります。数値に変換できない文字列も訂正用に残り、保存できません。</td>
+<td><strong>0</strong> を入力して Tab</td>
+<td>1～999 の範囲外。メッセージを選ぶと入力欄に移動。数値に変換できない文字列も訂正用に残り、保存不可</td>
 </tr>
 <tr>
 <td><strong>4</strong> に直して Tab</td>
-<td>金額は <strong>20</strong> になります。「変更前」を開くと <strong>2</strong>、「変更確認」を開くと変更 1 件が表示されます。</td>
+<td>金額は <strong>20</strong>。「変更前」は <strong>2</strong>、「変更確認」は 1 件</td>
 </tr>
 <tr>
 <td>アプリの <strong>Undo</strong>、<strong>Redo</strong> を順に押す</td>
-<td>エラーが戻り、再び解消します。アプリが <code>edit.EnableHistory(8)</code> で履歴を有効にしています。</td>
+<td>エラーが戻り、再び解消。アプリが <code>edit.EnableHistory(8)</code> で履歴を有効化</td>
 </tr>
 <tr>
 <td><strong>保存</strong> を押す</td>
-<td>確定した数量は <strong>4</strong> になり、未確定の変更と履歴が消えます。この例での保存先はメモリです。</td>
+<td>確定した数量は <strong>4</strong>。未確定の変更と履歴が消える</td>
 </tr>
 </tbody>
 </table></div>
-<p><a href="../api/blazor-commitedit-1/"><code>CommitEdit&lt;T&gt;</code></a> コールバックは候補とキャンセルトークンを受け取ります。サーバーで権限、保存済みの版、検証規則を再確認します。成功したら実際に受け入れた値を返し、拒否して下書きを残すなら <code>null</code> を返します。警告があるとボタンは「警告を確認して保存」に変わります。エラー、未解決の外部更新、未完了の非同期検証があると保存できません。</p>
-<p><code>ArgumentException</code>、キャンセル、<code>ExpectedError</code> が認識した例外は保存失敗として表示します。例えば HTTP 通信の失敗を扱うなら <code>ExpectedError="@(e =&gt; e is System.Net.Http.HttpRequestException)"</code> と指定します。それ以外の例外は呼び出し側へ伝わります。「すべて元に戻す」で変更を破棄し、矢印ボタンで 1 項目だけ戻せます。</p>
-<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-commitedit-1/#use-blazor-save">保存処理を接続 · CommitEdit&lt;T&gt;</a></details><h2 id="layout">一つの下書きを二つの配置で表示する</h2>
-<p>アプリの <strong>Customize</strong> をオンにすると、二つ目の画面が開きます。一つ目で <strong>基本</strong> を選び、二つ目の備考を <strong>Box</strong> から <strong>Bag</strong> に変えて Tab を押します。両方の値が <strong>Bag</strong> に変わります。保存処理は一つ目だけに設定しています。「すべて元に戻す」はどちらから実行しても両方に反映されます。</p>
-<p><img alt="二つ目の画面。読み取り専用の送料、複数行の備考、2 列の配送時間帯、荷物 8 から始まるページ付きの表。" src="../../assets/blazor-form.ja.png"/></p>
+<p>「すべて元に戻す」で変更を破棄し、矢印ボタンで 1 項目だけ戻せます。警告があると「警告を確認して保存」に変わります。エラー、未解決の外部更新、未完了の非同期検証があると保存できません。</p>
+<p><a href="../api/blazor-commitedit-1/"><code>CommitEdit&lt;T&gt;</code></a> は候補とキャンセルトークンを受け取ります。サーバーで権限、保存済みの版、規則を再確認します。成功したら受け入れた値を返し、下書きを残すなら <code>null</code> を返します。</p>
+<p><code>ArgumentException</code>、キャンセル、<code>ExpectedError</code> が認識した例外は保存失敗と表示します。例えば HTTP 通信の失敗には <code>ExpectedError="@(e =&gt; e is System.Net.Http.HttpRequestException)"</code> を指定します。ほかの例外は呼び出し側へ伝わります。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-commitedit-1/#use-blazor-save">保存処理を接続 · CommitEdit&lt;T&gt;</a></details><h2 id="layout">配置の違う 2 画面で下書きを共有する</h2>
+<p><strong>Customize</strong> をオンにすると、アプリが<a href="#start">同じセッション</a>で次の画面を追加します。保存処理は最初の画面だけに設定しています。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="o">&lt;</span><span class="n">StructureEditor</span><span class="w"> </span><span class="n">Session</span><span class="o">=</span><span class="s">"@edit"</span><span class="w"> </span><span class="n">Layout</span><span class="o">=</span><span class="s">"@Customize()"</span>
 <span class="w">                 </span><span class="n">Language</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">Culture</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">WarnOnLeave</span><span class="o">=</span><span class="s">"false"</span><span class="w"> </span><span class="o">/&gt;</span></code></pre>
-<p><code>EditMode</code> には <code>Immutive.StructuralView.Editing</code> をインポートします。この <a href="../api/blazor-editorlayout-1/"><code>EditorLayout&lt;T&gt;</code></a> は<a href="#grid">表の抽出と並べ替え</a>と<a href="#input">備考の入力テンプレート</a>を組み合わせています。</p>
+<p><img alt="編集前の二つ目の画面。読み取り専用の送料、備考の Box、2 列の配送時間帯、荷物 8 から始まるページ付きの表。" src="../../assets/blazor-form.ja.png"/></p>
+<p>最初の画面で <strong>基本</strong> を選び、もう一方で備考を <strong>Box</strong> から <strong>Bag</strong> に変えて Tab を押します。両方の備考が <strong>Bag</strong> になります。「すべて元に戻す」も両方に反映されます。</p>
+<p><a href="../api/blazor-editorlayout-1/"><code>EditorLayout&lt;T&gt;</code></a> で<a href="#grid">表の抽出と並べ替え</a>と<a href="#input">備考のテンプレート</a>を組み合わせます。<code>EditMode</code> には <code>Immutive.StructuralView.Editing</code> をインポートします。</p>
+<details><summary>この配置を作る Customize() を見る</summary>
 <pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="n">EditorLayout</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">Customize</span><span class="p">()</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Shipment</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">;</span>
-<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">Parcels</span><span class="p">,</span>
-<span class="w">        </span><span class="n">orderBy</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">Price</span><span class="p">.</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
-<span class="w">        </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">Price</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">5m</span><span class="p">,</span>
-<span class="w">        </span><span class="k">group</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">Quantity</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"3+"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"≤ 2"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Shipment</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><wbr/><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><wbr/><span class="p">.</span><span class="n">Parcels</span><span class="p">,</span>
+<span class="w">        </span><span class="n">orderBy</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><wbr/><span class="p">.</span><span class="n">Price</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">        </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><wbr/><span class="p">.</span><span class="n">Price</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">5m</span><span class="p">,</span>
+<span class="w">        </span><span class="k">group</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><wbr/><span class="p">.</span><span class="n">Quantity</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"3+"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"≤ 2"</span><span class="p">);</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">EditorLayout</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">&gt;</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="n">Tabs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="p">,</span><span class="w"> </span><span class="n">Columns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">PageSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">RowViews</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">rows</span><span class="p">],</span>
-<span class="w">        </span><span class="n">Access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">edit</span><span class="p">.</span><span class="n">Fields</span><span class="p">.</span><span class="n">Fee</span><span class="p">.</span><span class="n">Id</span>
-<span class="w">            </span><span class="o">?</span><span class="w"> </span><span class="n">EditMode</span><span class="p">.</span><span class="n">ReadOnly</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">EditMode</span><span class="p">.</span><span class="n">Editable</span><span class="p">)</span>
-<span class="w">    </span><span class="p">}.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><span class="p">.</span><span class="n">Window</span><span class="p">.</span><span class="n">Start</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Order</span><span class="p">:</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
-<span class="w">     </span><span class="p">.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><span class="p">.</span><span class="n">Fee</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Label</span><span class="p">:</span><span class="w"> </span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"送料（参照のみ）"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Fee (read only)"</span><span class="p">))</span>
-<span class="w">     </span><span class="p">.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><span class="p">.</span><span class="n">Note</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Label</span><span class="p">:</span><span class="w"> </span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"備考"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Note"</span><span class="p">,</span><span class="w"> </span><span class="n">Template</span><span class="p">:</span><span class="w"> </span><span class="n">NoteBox</span><span class="p">));</span>
+<span class="w">        </span><span class="n">Access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">m</span><wbr/><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">edit</span><wbr/><span class="p">.</span><span class="n">Fields</span><wbr/><span class="p">.</span><span class="n">Fee</span><wbr/><span class="p">.</span><span class="n">Id</span>
+<span class="w">            </span><span class="o">?</span><span class="w"> </span><span class="n">EditMode</span><wbr/><span class="p">.</span><span class="n">ReadOnly</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">EditMode</span><wbr/><span class="p">.</span><span class="n">Editable</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><wbr/><span class="p">.</span><span class="n">Window</span><wbr/><span class="p">.</span><span class="n">Start</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Order</span><span class="p">:</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="w">     </span><wbr/><span class="p">.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><wbr/><span class="p">.</span><span class="n">Fee</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Label</span><span class="p">:</span><span class="w"> </span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"送料（参照のみ）"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Fee (read only)"</span><span class="p">))</span>
+<span class="w">     </span><wbr/><span class="p">.</span><span class="nf">Field</span><span class="p">(</span><span class="n">fields</span><wbr/><span class="p">.</span><span class="n">Note</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">FieldStyle</span><span class="p">(</span><span class="n">Label</span><span class="p">:</span><span class="w"> </span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"備考"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"Note"</span><span class="p">,</span><span class="w"> </span><span class="n">Template</span><span class="p">:</span><span class="w"> </span><span class="n">NoteBox</span><span class="p">));</span>
 <span class="p">}</span></code></pre>
+</details>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>目的</th>
-<th>設定と結果</th>
+<th>設定</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>配置を変える</td>
-<td><code>Columns</code> は 1～8 列です。<code>Flatten</code> は既定のグループ分けを外します。<a href="../api/blazor-fieldstyle/"><code>FieldStyle</code></a> の <code>Tab</code>、<code>Group</code>、<code>Order</code>、<code>Label</code>、<code>Hint</code>、<code>Placeholder</code> で項目ごとに調整します。順序は小さい数が先です。</td>
+<td><code>Columns</code> は 1～8 列。<code>Flatten</code> でグループ分けを解除。<a href="../api/blazor-fieldstyle/"><code>FieldStyle</code></a> で <code>Tab</code>、<code>Group</code>、<code>Order</code>（小さい順）、<code>Label</code>、<code>Hint</code>、<code>Placeholder</code> を指定</td>
 </tr>
 <tr>
 <td>変更に印を付ける</td>
-<td><code>ChangedClass</code> にアプリ側の CSS クラス、<code>ChangedMark</code> に目印を指定します。「変更とエラーのみ」で表示を絞れます。</td>
+<td><code>ChangedClass</code> に CSS クラス、<code>ChangedMark</code> に記号を指定。「変更とエラーのみ」で絞り込み</td>
 </tr>
 <tr>
 <td>操作を制限する</td>
-<td><code>Access</code> から <a href="../api/editing-editaccess/"><code>EditAccess</code></a> を返します。<code>ReadOnly</code> はフォーカス可、<code>Disabled</code> は不可、<code>Hidden</code> は非表示です。コピーの可否は <code>AllowCopy</code> で指定できます。親の制限は子にも及びます。変更後に編集権限を失った項目があると、その画面での保存が止まる場合があります。</td>
+<td><code>Access</code> で<a href="../ui/#access">編集とコピーを制限</a>。子は親の制限を継承。変更後に編集権限を失うと、その画面での保存が止まる場合がある</td>
 </tr>
 <tr>
 <td>画面独自のチェックを加える</td>
-<td><code>Error</code> でその画面だけのメッセージを指定します。全画面で守る規則は <a href="../validation/">Validation</a> に置きます。</td>
+<td><code>Error</code> で画面ごとの文言を指定。共通規則は <a href="../validation/">Validation</a> に置く</td>
 </tr>
 </tbody>
 </table></div>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-form">配置ごとにフォームを整える · EditorLayout&lt;T&gt;</a></details><h2 id="input">一つの入力欄だけを差し替える</h2>
-<p>真偽値にはチェックボックス、通常の列挙型には選択リスト、対応するフラグには複数のチェックボックス、<code>DateOnly</code> には日付欄ができます。変換処理がない型は読み取り専用です。列全体の変換を変えるには <a href="../api/blazor-editorlayout-1/#member-convert"><code>Convert</code></a> に代表する項目と、カルチャを受け取る書式設定・解析の関数を渡します。</p>
-<p>要素そのものを変えるときは <code>FieldStyle.Template</code> を使います。備考が編集可能なとき、テンプレートは <a href="../api/blazor-editorinput/"><code>EditorInput</code></a> を受け取ります。</p>
+<p>真偽値はチェックボックス、通常の列挙型は選択リスト、対応するフラグは複数のチェックボックス、<code>DateOnly</code> は日付欄です。変換処理がない型は読み取り専用です。</p>
+<ul>
+<li><strong>列全体の変換を変える</strong>　<a href="../api/blazor-editorlayout-1/#member-convert"><code>Convert</code></a> に代表する項目と、カルチャを受け取る書式設定・解析の関数を渡します。</li>
+<li><strong>要素を変える</strong>　<code>FieldStyle.Template</code> を使います。備考が編集可能ならテンプレートが <a href="../api/blazor-editorinput/"><code>EditorInput</code></a> を受け取ります。</li>
+</ul>
 <pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="n">RenderFragment</span><span class="o">&lt;</span><span class="n">EditorInput</span><span class="o">&gt;</span><span class="w"> </span><span class="n">NoteBox</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="w">    </span><span class="err">@</span><span class="o">&lt;</span><span class="n">textarea</span><span class="w"> </span><span class="n">@ref</span><span class="o">=</span><span class="s">"input.Element"</span><span class="w"> </span><span class="n">id</span><span class="o">=</span><span class="s">"@input.Id"</span><span class="w"> </span><span class="n">aria</span><span class="o">-</span><span class="n">label</span><span class="o">=</span><span class="s">"@input.Label"</span>
 <span class="w">        </span><span class="n">aria</span><span class="o">-</span><span class="n">invalid</span><span class="o">=</span><span class="s">"@(input.Invalid ? "</span><span class="k">true</span><span class="s">" : "</span><span class="k">false</span><span class="s">")"</span>
 <span class="w">        </span><span class="n">aria</span><span class="o">-</span><span class="n">describedby</span><span class="o">=</span><span class="s">"@(input.Invalid ? input.Id + "</span><span class="o">-</span><span class="n">error</span><span class="s">" : null)"</span>
 <span class="w">        </span><span class="k">value</span><span class="o">=</span><span class="s">"@input.Text"</span><span class="w"> </span><span class="n">@onchange</span><span class="o">=</span><span class="s">"e =&gt; input.Input(e.Value?.ToString() ?? string.Empty)"</span><span class="w"> </span><span class="o">/&gt;</span><span class="p">;</span></code></pre>
-<p>エラーから入力欄に戻れるよう、ID、ラベル、エラーとの関連付け、要素への参照を保ちます。<code>Text</code> は変換できなかった入力も返します。<code>Input</code> は権限を確認し、変換に成功したかを返します。変換できても検証規則に違反することがあります。テンプレートから下書きに直接代入する操作はありません。</p>
-<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-editorinput/#use-blazor-input">変換または入力部品を変更 · EditorInput</a></details><h2 id="grid">表の抽出、移動、コピーと貼り付け</h2>
-<ul>
-<li><strong>ソート、フィルタ、グループ化。</strong> 上の <a href="../api/editing-editsession-2/#member-rowview"><code>RowView</code></a> は単価 5 以上を高い順に並べ、数量でまとめます。最初は単価 9 の荷物 8 です。一つ目の画面で荷物 7 の単価を 4 に変えると、二つ目の表からその行が消えても「変更確認」に変更が残ります。<code>PageSize = 1</code> は 1 ページ 1 行、0 は全行です。抽出や並べ替えをしても格納順は変わりません。条件の入力欄やコンテキストメニューはアプリで用意します。</li>
-<li><strong>行の表示制限。</strong> 表示してよい行は <code>ShowRow</code> で指定します。キーなしのリストでは識別子が下書き内だけで有効です。通常の抽出は「絞り込み対象外も表示」で解除できるため、権限の制御には使えません。グループの見出しにも表示を許した値だけを使います。</li>
-<li><strong>詳細を開く。</strong> 行内のグループにはセッションの <a href="../api/editing-editsession-2/#member-groupcolumn"><code>GroupColumn</code></a> を使い、<code>GroupColumns</code> に渡すと、要約から項目を開けます。詳細内に別のグループ列や表は置けません。繰り返しの子表は既定ではタブに分かれます。<code>Tabs = false</code> なら親セルのボタンで Enter、子表内の移動は Tab、閉じるときは Esc です。ページと選択範囲は子表ごとに独立します。</li>
-<li><strong>矩形範囲を転記する。</strong> 現在のページでドラッグまたは Shift＋矢印で選択します。Ctrl+C でタブ区切りの値をコピーし、Ctrl+V で左上のセルから貼り付けます。「範囲のコピーと貼り付け」で位置も指定できます。HTTPS または localhost でクリップボードの利用を許可します。古い範囲、権限不足、入力エラーで貼り付け全体が拒否される場合があります。ページや表示を変えたら再選択します。</li>
-<li><strong>下書きを出力する。</strong> 「変更確認」から確定前の HTML を取得できます。変換できない入力、編集制限、コピーできない変更があると出力できない場合があります。保存の成否はこのレポートからは分かりません。</li>
-</ul>
+<p>エラーから移動できるよう、ID、ラベル、エラーとの関連付け、要素への参照を保ちます。<code>Text</code> は変換前の文字列も返します。<code>Input</code> は権限を確認し、変換の成否を返します。変換できても検証に失敗することがあります。テンプレートから下書きに直接代入はできません。</p>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-editorinput/#use-blazor-input">変換または入力部品を変更 · EditorInput</a></details><h2 id="grid">行の絞り込み、移動、コピー</h2>
+<p>もう一方の画面の <a href="../api/editing-editsession-2/#member-rowview"><code>RowView</code></a> は単価 5 以上を高い順に並べ、数量でまとめます。先頭は単価 9 の荷物 8 です。最初の画面で荷物 7 の単価を 4 に変えると、もう一方の画面の表からは消えますが、「変更確認」に変更が残ります。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ページを分ける</td>
+<td><code>PageSize = 1</code> は 1 ページ 1 行、0 は全行。格納順は変わらない。条件の入力欄やメニューはアプリで用意</td>
+</tr>
+<tr>
+<td>表示を制限する</td>
+<td><code>ShowRow</code> を使用。通常の抽出は「絞り込み対象外も表示」で解除可能。見出しには閲覧可能な値だけを使う。キーなしの識別子は下書き内だけで有効</td>
+</tr>
+<tr>
+<td>グループを要約する</td>
+<td>セッションの <a href="../api/editing-editsession-2/#member-groupcolumn"><code>GroupColumn</code></a> を <code>GroupColumns</code> に渡す。要約から開く詳細には別のグループ列や表を置けない</td>
+</tr>
+<tr>
+<td>子表を開く</td>
+<td>既定はタブ。<code>Tabs = false</code> ならセルのボタンで Enter、子表内の移動は Tab、閉じるときは Esc。ページと選択は子表ごとに独立</td>
+</tr>
+</tbody>
+</table></div>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-grid">Blazor の表を構成 · EditorLayout&lt;T&gt;</a></details><h3 id="paste">2 セルの貼り付けを試す</h3>
-<p>初期状態の表で先頭の単価にフォーカスを移し、Shift＋右矢印、Ctrl+C の順に押します。表計算アプリに貼り付けると <strong>5</strong> と <strong>2</strong> が隣り合うセルに入ります。そこで 2 セルを編集してコピーし、Blazor の先頭の単価に貼り付けます。</p>
+<p>初期状態で先頭の単価を選び、Shift＋右矢印、Ctrl+C の順に押します。表計算アプリに貼り付けると <strong>5</strong> と <strong>2</strong> が隣り合うセルに入ります。そこで変更した 2 セルをコピーし、先頭の単価で Ctrl+V を押します。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -214,35 +264,39 @@
 <tbody>
 <tr>
 <td><strong>7</strong> と <strong>0</strong></td>
-<td>数量のエラーで両方の変更が拒否されます。単価は <strong>5</strong>、数量は <strong>2</strong> のままです。</td>
+<td>数量エラーで両方とも拒否。単価は <strong>5</strong>、数量は <strong>2</strong> のまま</td>
 </tr>
 <tr>
 <td><strong>7</strong> と <strong>3</strong></td>
-<td>両方の値が下書きに入り、「変更確認」に 2 件表示されます。<code>draft-changes.html</code> をダウンロードできます。</td>
+<td>両方が下書きに入り「変更確認」に 2 件表示。<code>draft-changes.html</code> をダウンロード可能</td>
 </tr>
 </tbody>
 </table></div>
+<p>HTTPS または localhost でクリップボードの利用を許可します。現在のページでドラッグか Shift＋矢印で矩形を選び、タブ区切りでコピーして左上から貼り付けます。「範囲のコピーと貼り付け」で位置も指定できます。ページや表示を変えたら再選択します。古い範囲、権限不足、入力エラーで貼り付け全体が拒否される場合があります。</p>
+<p>HTML は確定前の変更を示します。不正な入力、編集制限、コピー禁止で出力できない場合があります。保存の成否は別に確認します。</p>
 <h2 id="lifecycle">再描画、言語切替、破棄</h2>
-<p><strong>下書きの寿命に合わせてセッションを管理します。</strong> コンポーネントが <code>Changed</code> を購読し、破棄時に Blazor が <a href="../api/blazor-structureeditor-2/#member-dispose"><code>Dispose</code></a> を呼ぶと購読と表の連携用参照が解除されます。別の集計欄を持つならアプリ側でも購読し、<code>InvokeAsync(StateHasChanged)</code> で更新して終了時に購読を解除します。書き込みは直列に行います。コンポーネントがセッションを作った場合、編集中に別の <code>Value</code> が届くと、取消後に再読込するよう促します。<code>WarnOnLeave</code> は既定で有効です。二つ目の画面では重複した確認を省きます。接続が失われた後の下書きの復元は別途実装します。</p>
-<p><strong>表示言語と数値書式を分けられます。</strong> 文言は <code>Language</code>、値の変換は <code>Culture</code>、<code>EditorLabels.Save</code> などのキーの解決には <code>Labels</code> を使います。<code>ProblemText</code> で検証文言を調整できます。例えば <code>p =&gt; p.Warning ? "⚠ " + p.GetMessage(Language) : p.GetMessage(Language)</code> とすれば警告に印が付きます。画面固有の項目名は <code>EditorLayout.Translate</code> で変えられます。この例は荷物の項目に日本語のリソースを用意しています。表の名前 <strong>Parcels</strong> はモデルの表記を使います。</p>
-<p>WebAssembly では対応するサテライトアセンブリを起動時に読み込みます。この例では日本語を指定し、英語は既定のリソースを使います。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/verify_blazor.py">ブラウザー検査</a>では .NET 10 と 11 で Server、WebAssembly、Auto を確認し、Auto は WebAssembly 取得後の再訪時にも操作します。</p>
-<p><a href="../ui/">UI パッケージを比較する</a> · <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/eng/BlazorModes">Blazor アプリの全体</a> · <a href="../editing/">Editing で独自の画面を作る</a></p><details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">表示言語と終了処理 · StructureEditor&lt;T, TFields&gt;</a></details>
+<ul>
+<li><strong>更新</strong>　書き込みは直列に行います。独自の集計欄はアプリで <code>Changed</code> を購読し、<code>InvokeAsync(StateHasChanged)</code> で更新し、終了時に購読を解除します。エディター自身の購読と表の連携用参照は部品が解除します。</li>
+<li><strong>画面遷移</strong>　部品がセッションを作った場合、編集中に別の <code>Value</code> が届くと、取消後の再読込を促します。<code>WarnOnLeave</code> は既定で有効です。もう一方の画面では重複確認を省きます。切断後の下書きの復元はアプリで実装します。</li>
+<li><strong>翻訳</strong>　文言は <code>Language</code>、値の変換は <code>Culture</code>、<code>EditorLabels.Save</code> などのキーの解決は <code>Labels</code>、見出しは <code>EditorLayout.Translate</code> で調整します。<code>ProblemText</code> に <code>p =&gt; p.Warning ? "⚠ " + p.GetMessage(Language) : p.GetMessage(Language)</code> を指定すると警告に印が付きます。</li>
+</ul>
+<p>WebAssembly では起動時にサテライトアセンブリを読み込みます。この例は日本語を指定し、英語は既定のリソースを使います。荷物の項目は翻訳し、表の名前 <strong>Parcels</strong> はモデルの表記を使います。<a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/eng/verify_blazor.py">ブラウザー検査</a>では .NET 10 と 11 で Server、WebAssembly、Auto を確認し、Auto は WebAssembly 取得後の再訪時にも操作します。</p><details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">表示言語と終了処理 · StructureEditor&lt;T, TFields&gt;</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/ui/">← UI の選び方</a>
         <a rel="next" href="../../ja/wpf/">WPF →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/blazor.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/blazor.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#screen">表で検証エラーを確認する</a><a href="#start">モデルと Razor コンポーネントをつなぐ</a><a href="#save">入力を訂正して確定する</a><a href="#layout">一つの下書きを二つの配置で表示する</a><a href="#input">一つの入力欄だけを差し替える</a><a href="#grid">表の抽出、移動、コピーと貼り付け</a><a href="#lifecycle">再描画、言語切替、破棄</a>    </nav>  </div>
+<a href="#screen">数量の誤りで保存が止まることを確認する</a><a href="#start">セッションを共有するか、コンポーネントに任せるか</a><a href="#model">モデルと Razor のプロジェクトをつなぐ</a><a href="#save">入力を訂正して保存する</a><a href="#layout">配置の違う 2 画面で下書きを共有する</a><a href="#input">一つの入力欄だけを差し替える</a><a href="#grid">行の絞り込み、移動、コピー</a><a href="#lifecycle">再描画、言語切替、破棄</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">ビルド 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

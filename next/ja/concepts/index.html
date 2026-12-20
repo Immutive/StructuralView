@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="3b7beebfffc41cd2">
+<html lang="ja" data-version="next" data-base="../../" data-search="cfb5e23f5e8ab01f">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>スキーマとデータ · StructuralView</title>
-<meta name="description" content="スキーマとデータ · C# の属性から生成したスキーマで、不変の .NET モデルをキーで比較し、元の値を保ったまま編集・検証できます。差分はツリーや表に表示し、多言語レポートにも出力できます。">
+<meta name="description" content="スキーマとデータ · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,14 +66,14 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
       <h1>スキーマとデータ</h1>
-      <p><strong>スキーマ</strong>は、データのどこにどんな項目があるか、一覧の中で同じ要素をどう見分けるかを定めます。点 A と点 B の座標が変わっても、ID を使えば同じ点を追えます。</p>
+      <p><strong>スキーマ</strong>は項目の構造と要素の照合方法を定めます。点 A と B が動いても、ID で同じ点を追えます。<a href="#sources">既存の型に属性を付けられない場合</a>も定義できます。</p>
 <h2 id="model">属性で起点とキーを指定する</h2>
 <p>点の一覧を <code>Data</code>、その中の各要素を <code>Item</code> で表します。<code>Item</code> は識別用の <code>Id</code> と、座標をまとめた <code>Position</code> を持ちます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("data")]</span>
@@ -118,50 +118,57 @@
 <p><a href="../#demo">チュートリアルの構造ツリー</a>で <code>Items</code> から <code>Position</code>、その下の <code>X</code> と <code>Y</code> をたどれます。項目の種類と階層はデータを用意する前に決まります。表の行や列は出力時に決めます。</p>
 <p><code>GetFields()</code> と <code>GetFields(parent)</code> で<a href="../selection/#lists">項目の選択肢</a>を作れます。空の一覧でも繰り返しには要素の定義があります。再帰する型では<a href="#rules">探索する深さを制限</a>します。</p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structurebuilder-1/#use-recursive">再帰する定義を組み立てる · StructureBuilder&lt;T&gt;</a><a href="../api/structurefieldinfo/#use-browse">入力を読まずに項目一覧を作る · StructureFieldInfo</a></details><h2 id="inputs">変更前と変更後の一覧を作る</h2>
-<p>ある時点のデータを固定したものを<strong>スナップショット</strong>と呼びます。ここでは元の一覧 <code>before</code> を残したまま、A と B の <code>X</code> だけを変えた一覧 <code>after</code> を作ります。</p>
+<p>ある時点のデータを固定したものを<strong>スナップショット</strong>と呼びます。最初の位置は A が (10, 1)、B が (20, 2) です。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">before</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Data</span><span class="p">([</span>
 <span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)),</span>
 <span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
 <span class="p">]);</span></code></pre>
-<p>次に、それぞれの点の X 座標を 5 ずつ増やした一覧を作ります。</p>
+<p><code>before</code> を残し、各点の X を 5 ずつ増やした新しい <code>Data</code> を作ります。同じスキーマで<a href="../comparison/#compare">前後の一覧を比較</a>できます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Data</span><span class="p">([</span>
 <span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)),</span>
 <span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
 <span class="p">]);</span></code></pre>
-<p>どちらも <code>Data</code> 型なので、同じスキーマで読み取れます。</p>
 <h2 id="snapshots">入力全体を固定する</h2>
-<p>変更がない要素は、両方の一覧で共有できます。<a href="../?file=inputs&amp;keepB=1#demo">B を変更しない場合の入力を見る</a>と、新しい一覧の 2 番目に元の点 B（<code>before.Items[1]</code>）が入っています。</p>
-<p>コレクションの順番やキーも含め、<strong>到達できるすべての値</strong>を不変に保ってください。画面がリストを直接書き換えるなら、編集の前後で別々のスナップショットを作ります。同じ参照を 2 回渡すと読み取りが省略され、変更を見失うことがあります。</p>
-<p>再帰する<strong>型</strong>を定義できます。入力は、選択しなかった枝も含めて循環がないようにします。同じ子を 2 つの枝で共有した場合は論理的に 2 か所に現れます。取得関数、条件、比較器が参照する外部の値も固定し、同じ条件で同じ結果が得られるようにします。スキーマを並行して使うなら関数も並行実行できるようにします。</p>
-<h2 id="sources">スキーマの作り方を選ぶ</h2>
-<p>どの方法でも <a href="../api/structureschema-1/"><code>StructureSchema&lt;T&gt;</code></a> ができます。項目を指定するときは、そのスキーマで取得したものを使います。ID が一致するだけでは、別々に作ったスキーマの項目を相互に使えません。</p>
+<ul>
+<li>順番やキーも含め、<strong>到達できるすべての値</strong>を不変に保ちます。可変のデータは編集前後に別々にコピーします。同じ参照を 2 回渡すと読み取りが省略され、変更を見失うことがあります。</li>
+<li>上の例では両方の点が動きます。<a href="../?file=inputs&amp;keepB=1#demo">A だけ変更する例</a>では B に <code>before.Items[1]</code> を再利用します。<strong>変わらない子は共有</strong>でき、枝ごとに別の位置を持ちます。再帰する型を使う場合も入力全体に循環がないようにします。</li>
+<li>外部の値も固定し、取得関数、条件、比較器は同じ入力に同じ結果を返すようにします。並行して使う場合は関数も並行実行できるようにします。</li>
+</ul>
+<h2 id="sources">属性の有無でスキーマの作り方を選ぶ</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>状況</th>
-<th>入口</th>
-<th>特徴と注意点</th>
+<th>モデル</th>
+<th>定義方法</th>
+<th>条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>起点の型に属性を付けられる</td>
-<td><a href="../api/generator/">ソース生成器</a>と <code>Data.StructureFields</code></td>
-<td>生成した項目名やキーの型はコンパイル時に検査されます。未対応の構造は診断が出ます。Reflection に自動では切り替わりません。</td>
+<td>起点に属性を付けられる</td>
+<td><a href="../api/generator/">ソース生成器</a></td>
+<td>項目名とキーの型をコンパイル時に検査。未対応の構造は診断が出る。Reflection への自動切替なし</td>
 </tr>
 <tr>
-<td>実行時に公開メンバーを調べる</td>
-<td><a href="../api/structureschema/#member-from"><code>StructureSchema.From&lt;Data&gt;("data")</code></a></td>
-<td>属性を読み取り、既存の型にも<a href="../selection/#keys">型付きの規則</a>を指定できます。メタデータと動的コードが必要です。トリミングや Native AOT の制約を確認してください。</td>
+<td>公開インスタンスのフィールドと読み取り可能なプロパティを使う（インデクサーを除く）</td>
+<td><a href="../api/structureschema/#member-from"><code>StructureSchema.From&lt;T&gt;</code></a> で Reflection</td>
+<td>属性なしで使え、既存の属性も反映。メタデータと動的コードが必要。トリミングや Native AOT の制約に注意</td>
 </tr>
 <tr>
-<td>取得関数を自分で決める</td>
-<td><a href="../api/structureschema/#member-define"><code>Define&lt;T&gt;</code></a> と<a href="../api/structurebuilder-1/">ビルダー</a></td>
-<td>安定した ID、表示名、キーを自分で指定します。構築時の条件に応じて項目を増減できます。<a href="../core/#start">2 つの取得関数で試す</a></td>
+<td>項目を明示するか条件で選ぶ</td>
+<td><a href="../api/structureschema/#member-define"><code>Define&lt;T&gt;</code></a> と<a href="../core/#start">手書きの取得関数</a></td>
+<td>公開する項目と安定した ID、表示名、キーを自分で決める</td>
 </tr>
 </tbody>
 </table></div>
-<p>末端の値には <code>Scalar</code>、子のスキーマを配置するには <code>Group</code>、オブジェクトの一覧には <code>Repeat</code> を使います。単一値の一覧は <code>RepeatValues</code> で指定できます。ルート自体が一覧なら <a href="../api/structureschema/#member-sequence"><code>Sequence</code> や <code>SequenceValues</code></a> を使うと、一覧を包む型を用意せずに済みます。</p>
+<p><strong>外部の型に属性を追加できない場合</strong>は、<code>From</code> で公開項目を取り込み、選択の前に <code>Extend</code> で計算項目を追加できます。<a href="#model">属性のない Point</a> は X と Y だけを持ちます。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">From</span><span class="o">&lt;</span><span class="n">Point</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"coordinates"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">extended</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><wbr/><span class="p">.</span><span class="nf">Extend</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"sum"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><wbr/><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><wbr/><span class="p">.</span><span class="n">Y</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">extended</span><wbr/><span class="p">.</span><span class="n">GetField</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"sum"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">extended</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">sum</span><span class="p">).</span><span class="nf">Read</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)).</span><span class="n">Values</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p><a href="../core/#start">実行例</a>では <code>total.Value</code> は <strong>11</strong> です。3 番目の項目は <code>extended</code> だけにあります。どの方法でも <a href="../api/structureschema-1/"><code>StructureSchema&lt;T&gt;</code></a> ができます。同じ ID の別の定義があっても、項目は使うスキーマから取得します。</p>
+<p><a href="../api/structurebuilder-1/">ビルダー</a>では単一値に <code>Scalar</code>、子のスキーマに <code>Group</code>、オブジェクトや単一値の一覧にそれぞれ <code>Repeat</code>、<code>RepeatValues</code> を使います。ルート自体が一覧なら <a href="../api/structureschema/#member-sequence"><code>Sequence</code> や <code>SequenceValues</code></a> を使えます。</p>
 <details class="related"><summary>関連 API と使い分け (3)</summary><a href="../api/generatestructureschemaattribute/#use-schema">スキーマの取得方法を選ぶ · GenerateStructureSchemaAttribute</a><a href="../api/structurebuilder-1/#use-builder">単一値とグループを手書き · StructureBuilder&lt;T&gt;</a><a href="../api/structurebuilder-1/#use-sequence">一覧をルートまたは子にする · StructureBuilder&lt;T&gt;</a></details><h2 id="rules">何を変更 1 件と数えるか決める</h2>
 <p><code>Position</code> を展開すると、両方の座標が変わったときに X と Y の変更が各 1 件になります。点全体を単一値にすると、点の変更 1 件として扱えます。この場合、<code>X</code> だけを選ぶことはできません。</p>
 <ul>
@@ -169,27 +176,27 @@
 <li><strong>Reflection</strong> の <code>From&lt;T&gt;(id, configure)</code> では <a href="../api/structurerules/#member-for"><code>For&lt;T&gt;()</code></a> で宣言型ごとの既定を指定します。<code>Member</code> で直下のプロパティやフィールドを選び、さらに <code>Elements&lt;TElement&gt;()</code> で要素を指定できます。<code>AsScalar</code>、<code>AsStructure</code> と <code>Equality</code> で展開と等価性を別々に決めます。項目の規則は型の既定より優先されます。同じ場所の指定が矛盾すると定義時に失敗することがあります。</li>
 <li><strong>派生スキーマ</strong>では <code>Without</code> で項目を除外し、<code>Transform</code> で特定のグループや繰り返しの規則を変更できます。<a href="../comparison/#equality">キーの照合と値の比較</a>も区別します。変更を済ませてから <code>Select</code> します。</li>
 </ul>
-<p>再帰するモデルでは、同じ型の子に <code>RepeatSelf</code>、相互参照には<a href="../api/structuredeclaration-1/">宣言</a>と <code>GroupReference</code> や <code>RepeatReference</code> を使います。定義は <code>GetFields(parent)</code> で 1 段ずつ調べます。孫までなら <code>GetDescendants(parent, maxDepth: 2)</code> です。再帰する枝を上限なしで列挙すると <code>InvalidOperationException</code> が発生します。<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/ExtensionScopes/Program.cs">再帰のテストを読む</a></p>
+<p>再帰するモデルでは、同じ型の子に <code>RepeatSelf</code>、相互参照には<a href="../api/structuredeclaration-1/">宣言</a>と <code>GroupReference</code> や <code>RepeatReference</code> を使います。定義は <code>GetFields(parent)</code> で 1 段ずつ調べます。孫までなら <code>GetDescendants(parent, maxDepth: 2)</code> です。再帰する枝を上限なしで列挙すると <code>InvalidOperationException</code> が発生します。<a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/ExtensionScopes/Program.cs">再帰のテストを読む</a></p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureelementrules-2/#use-reflection">Reflection の規則を上書き · StructureElementRules&lt;T, TElement&gt;</a><a href="../api/structureschemaignoreattribute/#use-declaration">定義に含める範囲 · StructureSchemaIgnoreAttribute</a></details><h2 id="compute">用途別のビューに計算項目を追加する</h2>
 <p>ほかの利用先に元のスキーマを残したまま、特定のビューに計算を追加できます。例えばリクエスト枠の上限と使用数だけを保存し、ダッシュボードに残りの回数も表示します。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">quota</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Limit</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Used</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"quota"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">quota</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Limit</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Used</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"quota"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"limit"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">Limit</span><span class="p">);</span>
-<span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"used"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">Used</span><span class="p">);</span>
+<span class="w">    </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"limit"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">q</span><wbr/><span class="p">.</span><span class="n">Limit</span><span class="p">);</span>
+<span class="w">    </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"used"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">q</span><wbr/><span class="p">.</span><span class="n">Used</span><span class="p">);</span>
 <span class="p">});</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">dashboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">quota</span><span class="p">.</span><span class="nf">Extend</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
-<span class="w">    </span><span class="n">b</span><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"remaining"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">Limit</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">Used</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><span class="p">.</span><span class="n">GetField</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"remaining"</span><span class="p">);</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">balance</span><span class="p">)</span>
-<span class="w">    </span><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">)).</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<p>元のスキーマは 2 項目のままです。<code>Extend</code> で <code>dashboard</code> に 3 番目の項目を追加しました。使用数が 60 から 85 に増え、選んだ残り回数が <strong>40 から 15</strong> に減ります。<a href="../../sample.zip?rev=e409f6774141d430">サンプルプロジェクト</a>の <code>Exercises.cs</code> で確認できます。</p>
+<span class="kt">var</span><span class="w"> </span><span class="n">dashboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">quota</span><wbr/><span class="p">.</span><span class="nf">Extend</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">b</span><wbr/><span class="p">.</span><span class="nf">Scalar</span><span class="p">(</span><span class="s">"remaining"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">q</span><wbr/><span class="p">.</span><span class="n">Limit</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">q</span><wbr/><span class="p">.</span><span class="n">Used</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><wbr/><span class="p">.</span><span class="n">GetField</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"remaining"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">balance</span><span class="p">)</span>
+<span class="w">    </span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">)).</span><span class="n">Changes</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<p>元のスキーマは 2 項目のままです。<code>Extend</code> で <code>dashboard</code> に 3 番目の項目を追加しました。使用数が 60 から 85 に増え、選んだ残り回数が <strong>40 から 15</strong> に減ります。<a href="../../sample.zip?rev=19a340e07acb4cce">サンプルプロジェクト</a>の <code>Exercises.cs</code> で確認できます。</p>
 <p><a href="#inputs">点の一覧</a>では各 <code>Item</code> に計算項目を追加し、A の分を選びます。<a href="../core/#start">Core の例を実行</a>すると <strong>11 → 16</strong> と出ます。</p>
-<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureFields</span><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><span class="p">.</span><span class="n">StructureSchema</span><span class="p">.</span><span class="n">ExtendAll</span><span class="o">&lt;</span><span class="n">Item</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span>
-<span class="w">    </span><span class="s">"metrics"</span><span class="p">,</span><span class="w"> </span><span class="s">"sum"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Position</span><span class="p">.</span><span class="n">Y</span><span class="p">,</span>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">ExtendAll</span><span class="o">&lt;</span><span class="n">Item</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="s">"metrics"</span><span class="p">,</span><span class="w"> </span><span class="s">"sum"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><wbr/><span class="p">.</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><wbr/><span class="p">.</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">Y</span><span class="p">,</span>
 <span class="w">    </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="n">contract</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">calculationId</span><span class="p">:</span><span class="w"> </span><span class="s">"x-plus-y/v1"</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">metrics</span><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">items</span><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="nf">Get</span><span class="p">(</span><span class="n">sum</span><span class="p">));</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">delta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">).</span><span class="n">Changes</span><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">metrics</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">items</span><wbr/><span class="p">.</span><span class="nf">ByKey</span><span class="p">(</span><span class="s">"A"</span><span class="p">).</span><span class="nf">Get</span><span class="p">(</span><span class="n">sum</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">delta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">selected</span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">).</span><span class="n">Changes</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
 <p><code>sum</code> は追加項目の定義です。<code>ByKey("A").Get(sum)</code> で点 A を指定します。<code>"metrics"</code> は拡張の ID、<code>"x-plus-y/v1"</code> は<a href="../selection/#contracts">定義の照合</a>に使う計算式の版です。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -217,23 +224,23 @@
 </tr>
 </tbody>
 </table></div>
-<p>複数の結果が同じ変換を使うなら、<a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/tests/TypedPricing/Program.cs">計算用のモデル</a>を使って拡張し、<a href="../api/structureviewfields-2/"><code>StructureViewFields</code></a> から項目を取り出せます。入力全体をスキーマに合わせるなら <a href="../api/structureschema-1/#member-mapsource"><code>MapSource</code></a> で受け取ったデータを変換します。評価中は外部の価格表や設定も固定してください。</p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureaddedfield-2/#use-shared">計算項目を共有 · StructureAddedField&lt;T, TValue&gt;</a><a href="../api/structureschema-1/#use-addition">一か所に項目を追加 · StructureSchema&lt;T&gt;</a></details>
+<p>複数の結果が同じ変換を使うなら、<a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/tests/TypedPricing/Program.cs">計算用のモデル</a>を使って拡張し、<a href="../api/structureviewfields-2/"><code>StructureViewFields</code></a> から項目を取り出せます。入力全体をスキーマに合わせるなら <a href="../api/structureschema-1/#member-mapsource"><code>MapSource</code></a> で受け取ったデータを変換します。評価中は外部の価格表や設定も固定してください。</p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureaddedfield-2/#use-shared">計算項目を共有 · StructureAddedField&lt;T, TValue&gt;</a><a href="../api/structureschema-1/#use-addition">一か所に項目を追加 · StructureSchema&lt;T&gt;</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/core/">← Core</a>
         <a rel="next" href="../../ja/selection/">選択と読み取り →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/concepts.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/concepts.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#model">属性で起点とキーを指定する</a><a href="#definition">構造ツリーを読む</a><a href="#inputs">変更前と変更後の一覧を作る</a><a href="#snapshots">入力全体を固定する</a><a href="#sources">スキーマの作り方を選ぶ</a><a href="#rules">何を変更 1 件と数えるか決める</a><a href="#compute">用途別のビューに計算項目を追加する</a>    </nav>  </div>
+<a href="#model">属性で起点とキーを指定する</a><a href="#definition">構造ツリーを読む</a><a href="#inputs">変更前と変更後の一覧を作る</a><a href="#snapshots">入力全体を固定する</a><a href="#sources">属性の有無でスキーマの作り方を選ぶ</a><a href="#rules">何を変更 1 件と数えるか決める</a><a href="#compute">用途別のビューに計算項目を追加する</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">ビルド b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">ビルド 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

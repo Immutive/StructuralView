@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="fb7df0a5512a184c">
+<html lang="en" data-version="next" data-base="../" data-search="aa92827ad3bb6932">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Which package do I need? · StructuralView</title>
-<meta name="description" content="Which package do I need? · Use one schema generated from C# attributes to compare immutable .NET models by key, edit drafts and validate input. Show changes in trees, tables and multilingual reports.">
+<meta name="description" content="Which package do I need? · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=00d603d2adcff6a5">
-<script defer src="../site.js?rev=436aceead0e6960e"></script>
+<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
 <body class="docs">
@@ -66,7 +66,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=e409f6774141d430" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=19a340e07acb4cce" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -89,20 +89,42 @@
 <p>Editing depends directly on <strong>both</strong> Core and Validation. Adding Editing brings in all three.
 For Blazor, Editing is a direct dependency. Validation and Core are transitive. The desktop packages are independent of Blazor.</p>
 <h2 id="projects">Where to add references</h2>
-<ol>
-<li><strong>Model</strong>. Reference the package that supplies the attributes on your types. Core suffices for schema generation. Its NuGet package includes the C# source generator that produces <code>StructureSchema</code> and <code>StructureFields</code> at build time. You can also use <a href="../concepts/#sources">explicit definitions or reflection</a>.</li>
-<li><strong>Application</strong>. Reference Validation where you check data. A model project that declares a <code>[StructureRule]</code> also needs Validation.</li>
-<li><strong>Editing</strong>. Make Editing available to the model that declares <code>[GenerateStructureEdits]</code> and the code that calls <code>BeginEdit</code>. The application determines the session lifetime and when to save.</li>
-<li><strong>Presentation</strong>. Add the UI package in the project that builds the screen. Adding a web interface keeps the model independent of the web framework.</li>
-</ol>
-<p>In a single project, start with the smallest reference that includes your features. Keep product versions aligned and rebuild both model and consumer.</p>
+<p><strong>Run the generator in the project that declares the model.</strong> Rebuild that project and its consumers with the same product version.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Required reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model library</td>
+<td>Core for the schema. Its NuGet package includes the generator for <code>StructureSchema</code> and <code>StructureFields</code></td>
+</tr>
+<tr>
+<td>Cross-field rules</td>
+<td>Validation where the model declares <code>[StructureRule]</code> and where you check data</td>
+</tr>
+<tr>
+<td>Drafts</td>
+<td>Editing where you declare <code>[GenerateStructureEdits]</code> and where you call <code>BeginEdit</code></td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>The chosen UI package in the presentation project only</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, add Editing to a model library with rules and drafts, and Blazor to the web project. The library stays independent of the web framework.</p>
+<p>In one project, choose the smallest reference that covers your use case. If you cannot use the generator, consider <a href="../concepts/#sources">explicit definitions or reflection</a>.</p>
 <p><strong>Trying development code?</strong> This graph corresponds to the displayed commit. See <a href="../guide/#packages">Install and run</a> for published Core support, development project references and generator setup.</p>
 <p><a href="../adoption/#manual">Compare with hand-written code</a> · <a href="../performance/">Performance and memory</a> · <a href="../examples/">Examples by task</a></p>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../#demo">← Tutorial</a>
         <a rel="next" href="../guide/">Install and run →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/website/content/overview.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/website/content/overview.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -110,10 +132,10 @@ For Blazor, Editing is a direct dependency. Validation and Core are transitive. 
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa">Build b10b057c</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784">Build 05c8e661</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b10b057c3a6efe51a5dc8b2249952170bc0215f57e15c8a3862c0488d98fcdaa/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/05c8e661c2fbcabe9d0fa96e36adbd486cc26528c9278642f2c7b24fdea1c784/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
