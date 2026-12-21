@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=78a1dcdb4f657afd" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=69ca69af5ceab03b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -129,7 +129,7 @@
 <span class="w">    </span><span class="n">Console</span><wbr/><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="n">failure</span><wbr/><span class="p">.</span><span class="nf">GetMessage</span><span class="p">(</span><span class="n">ja</span><span class="p">));</span>
 <span class="p">}</span></code></pre>
 <p><strong>30, 20</strong> の場合は「End cannot be earlier than start.」「終了時刻を開始時刻以降にしてください。」の順に表示されます。どちらもコードは <code>Order</code>、対象は <code>Start</code> と <code>End</code> です。</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/website/invariants/Text.resx">Text.resx</a> と <a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/website/invariants/Text.ja.resx">Text.ja.resx</a> をプロジェクトの直下に置きます。この例ではルート名前空間とリソース名に合わせて、型の完全名を <code>Factories.Text</code> にしています。<code>ja-JP</code> では親言語の <code>ja</code>、<code>en-US</code> では既定の英語のファイルが使われます。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/invariants/Text.resx">Text.resx</a> と <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/invariants/Text.ja.resx">Text.ja.resx</a> をプロジェクトの直下に置きます。この例ではルート名前空間とリソース名に合わせて、型の完全名を <code>Factories.Text</code> にしています。<code>ja-JP</code> では親言語の <code>ja</code>、<code>en-US</code> では既定の英語のファイルが使われます。</p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/invariants-generateinvariantfactoryattribute/#use-invariant-messages">違反を二つの言語で表示する · GenerateInvariantFactoryAttribute</a></details><h3 id="shared">共通の文言を使い、特定の項目だけ変更する</h3>
 <p><code>Text.ja.resx</code> では、<code>Range</code> に <code>{0}は{1}～{2}の範囲で指定してください。</code> と登録するだけで両方の項目に使えます。項目の表示名は <code>DeliveryWindow_Start</code> と <code>DeliveryWindow_End</code> から取得します。英語のファイルには、型全体の書式と、開始時刻専用の書式も登録しています。</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -186,7 +186,7 @@
 </tbody>
 </table></div>
 <p>表示名と文言のキーは分けてください。例えば <code>Limit.Range</code> の表示名を <code>Limit_Range</code>（範囲）にした場合、そのキーはモデル別の範囲メッセージにも一致します。<code>Limit_Range_Range</code> に項目専用の文言を登録するか、<code>[Display]</code> で表示名に別のリソースを指定します。翻訳ファイルは最初の参照までに配置してください。</p>
-<p><code>Type</code> はモデルの型名、<code>Member</code> はプロパティ名です。項目の表示名には既定で <code>Type_Member</code> を使います。独自規則の <code>Code</code> の既定値はメソッド名です。文言が見つからない場合や、選んだ書式に誤りがある場合は、<code>GetMessage</code> が <code>RangeAttribute</code> などの違反コードを返します。<a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/tests/InvariantsContracts/Program.cs">単独利用のテスト</a>でも確認できます。</p>
+<p><code>Type</code> はモデルの型名、<code>Member</code> はプロパティ名です。項目の表示名には既定で <code>Type_Member</code> を使います。独自規則の <code>Code</code> の既定値はメソッド名です。文言が見つからない場合や、選んだ書式に誤りがある場合は、<code>GetMessage</code> が <code>RangeAttribute</code> などの違反コードを返します。<a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/InvariantsContracts/Program.cs">単独利用のテスト</a>でも確認できます。</p>
 <p>スキーマを使う場合は、<code>ResourceType</code> を省いて、モデルまたはアセンブリの <code>[StructureDisplayResource(typeof(Text))]</code> で同じリソースを指定できます。モデル、アセンブリ、生成属性の順で参照します。生成属性にも指定する場合は同じ型を使い、異なる型なら <a href="../api/generator/#INV002">INV002</a> で検出します。別のアセンブリからスキーマを生成する場合は、生成先からも参照できるリソース型にします。文言の書式は <a href="../validation/#messages">Validation</a> と共通です。許容できる値に注意を促すときは Validation の<a href="../validation/#rules">警告</a>を使います。不変条件に違反した場合は必ずモデルの生成を中止します。</p>
 <p><a href="../editing/#input">Editing</a> で型変換した下書きを検証するときも同じ書式を使うので、保存前から訳文を共有できます。</p>
 <h2 id="dispatch">速達のときだけ出荷日を必須にする</h2>
@@ -214,7 +214,7 @@
 <p>最初の 2 件は成功します。日付のない速達では <code>accepted</code> が false になり、<code>CanShip</code> の違反が配送方法と出荷日を指します。ファクトリは日時を変換せず、<code>DateTime.Kind</code> や <code>DateTimeOffset.Offset</code> も保持します。</p>
 <p>列挙型の未定義値やフラグの組み合わせもそのまま規則に渡ります。この例では <code>_ =&gt; false</code> で未知の配送方法を拒否します。</p>
 <h2 id="run">手元で実行する</h2>
-<p><a href="../../sample.zip?rev=78a1dcdb4f657afd">サンプル一式</a>を展開し、そのフォルダーで実行します。</p>
+<p><a href="../../sample.zip?rev=69ca69af5ceab03b">サンプル一式</a>を展開し、そのフォルダーで実行します。</p>
 <pre><code class="language-sh">dotnet run --project website/invariants
 </code></pre>
 <p>この例は開発版のソースを使います。ライブラリと生成器の参照方法は <code>website/invariants/Factories.csproj</code> で確認できます。公開済みの Core 単体には、このファクトリを生成する機能はありません。</p>
@@ -224,7 +224,7 @@
         <a rel="prev" href="../../ja/display/">← 表示と出力</a>
         <a rel="next" href="../../ja/validation/">Validation →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/website/content/invariants.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/content/invariants.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -232,10 +232,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18">ビルド d33f039d</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1">ビルド b35ee131</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

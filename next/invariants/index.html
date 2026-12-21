@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=78a1dcdb4f657afd" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=69ca69af5ceab03b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -129,7 +129,7 @@
 <span class="w">    </span><span class="n">Console</span><wbr/><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="n">failure</span><wbr/><span class="p">.</span><span class="nf">GetMessage</span><span class="p">(</span><span class="n">ja</span><span class="p">));</span>
 <span class="p">}</span></code></pre>
 <p>For <strong>30, 20</strong> the two lines read “End cannot be earlier than start.” and “終了時刻を開始時刻以降にしてください。” Both refer to <code>Order</code> on <code>Start</code> and <code>End</code>.</p>
-<p>Put <a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/website/invariants/Text.resx">Text.resx</a> and <a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/website/invariants/Text.ja.resx">Text.ja.resx</a> at the project root. Here <code>Factories.Text</code> matches the project's root namespace and the resource name. The lookup for <code>ja-JP</code> finds the parent language <code>ja</code>. The lookup for <code>en-US</code> falls back to the default English file.</p>
+<p>Put <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/invariants/Text.resx">Text.resx</a> and <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/invariants/Text.ja.resx">Text.ja.resx</a> at the project root. Here <code>Factories.Text</code> matches the project's root namespace and the resource name. The lookup for <code>ja-JP</code> finds the parent language <code>ja</code>. The lookup for <code>en-US</code> falls back to the default English file.</p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/invariants-generateinvariantfactoryattribute/#use-invariant-messages">Show a violation in two languages · GenerateInvariantFactoryAttribute</a></details><h3 id="shared">Share a message and override it for one field</h3>
 <p>In <code>Text.ja.resx</code>, one <code>Range</code> entry covers both fields. Its template is <code>{0}は{1}～{2}の範囲で指定してください。</code>. The labels come from <code>DeliveryWindow_Start</code> and <code>DeliveryWindow_End</code>. The English file also defines a template for the whole type and a more specific one for the start.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -186,7 +186,7 @@
 </tbody>
 </table></div>
 <p>Give labels and messages distinct keys. For example, <code>Limit_Range</code> can be both the label for <code>Limit.Range</code> and a model-wide range message. Supply a field message under <code>Limit_Range_Range</code>, or use <code>[Display]</code> to point the label to a different resource. Deploy translations before the first lookup.</p>
-<p>Replace <code>Type</code> and <code>Member</code> with the model and property names. The default label key is <code>Type_Member</code>. For custom rules, <code>Code</code> defaults to the method name. If no message is found or the selected template is malformed, <code>GetMessage</code> returns the violation code, such as <code>RangeAttribute</code>. See the <a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/tests/InvariantsContracts/Program.cs">standalone checks</a>.</p>
+<p>Replace <code>Type</code> and <code>Member</code> with the model and property names. The default label key is <code>Type_Member</code>. For custom rules, <code>Code</code> defaults to the method name. If no message is found or the selected template is malformed, <code>GetMessage</code> returns the violation code, such as <code>RangeAttribute</code>. See the <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/InvariantsContracts/Program.cs">standalone checks</a>.</p>
 <p>For a model with a schema, you can omit <code>ResourceType</code> and use <code>[StructureDisplayResource(typeof(Text))]</code> on the model or assembly. Lookup checks the model, then the assembly, then the factory attribute. If the factory also names a resource, a different type triggers <a href="../api/generator/#INV002">INV002</a>. When generating a schema in another assembly, make the resource type accessible there too. <a href="../validation/#messages">Validation</a> shares the message format. Use a <a href="../validation/#rules">warning</a> there when the value is acceptable but deserves attention. A failed invariant always prevents construction.</p>
 <p><a href="../editing/#input">Editing</a> uses the same templates for typed draft values, so you can reuse the translations before saving.</p>
 <h2 id="dispatch">Require a shipping date only for express delivery</h2>
@@ -214,7 +214,7 @@
 <p>The first two calls succeed. For express delivery without a date, <code>accepted</code> is false and the <code>CanShip</code> violation identifies both the method and the date. The factory stores dates and times as supplied, preserving <code>DateTime.Kind</code> and <code>DateTimeOffset.Offset</code>.</p>
 <p>Rules receive unnamed enum values and flag combinations unchanged. This example rejects unknown services with <code>_ =&gt; false</code>.</p>
 <h2 id="run">Run the example</h2>
-<p>Unzip the <a href="../sample.zip?rev=78a1dcdb4f657afd">sample</a> and run it from the extracted folder.</p>
+<p>Unzip the <a href="../sample.zip?rev=69ca69af5ceab03b">sample</a> and run it from the extracted folder.</p>
 <pre><code class="language-sh">dotnet run --project website/invariants
 </code></pre>
 <p>This example uses the development source. See <code>website/invariants/Factories.csproj</code> for the library and analyzer references. The released Core package alone does not supply these factories.</p>
@@ -224,7 +224,7 @@
         <a rel="prev" href="../display/">← Display and export</a>
         <a rel="next" href="../validation/">Validation →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/website/content/invariants.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/content/invariants.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -232,10 +232,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18">Build d33f039d</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1">Build b35ee131</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/d33f039d79a770a5355090d9ab8575f10258bb9c18ae9fc5e5fe46ba54fe1f18/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
