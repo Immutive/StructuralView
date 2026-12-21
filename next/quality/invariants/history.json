@@ -397,7 +397,7 @@
             "status": "pass"
           }
         ],
-        "commit": "beae06739964a1476789203fb26f5327bca7fdcf44dc30f7500b9cd5edb84306",
+        "commit": "84f3be3814fb08c4920fc485d2a69b3fb6526dbccc3b16169d0a75a86c836fbd",
         "coverage": [
           {
             "branches": [
@@ -439,27 +439,27 @@
           {
             "name": "paired_build_ratio",
             "unit": "x",
-            "value": 1.0251
+            "value": 1.0064
           },
           {
             "name": "paired_build_min",
             "unit": "x",
-            "value": 0.84698
+            "value": 0.95974
           },
           {
             "name": "paired_build_max",
             "unit": "x",
-            "value": 1.13397
+            "value": 1.09412
           },
           {
             "name": "hand_build",
             "unit": "ms",
-            "value": 777.327
+            "value": 1162.812
           },
           {
             "name": "generated_build",
             "unit": "ms",
-            "value": 803.24
+            "value": 1179.107
           },
           {
             "name": "hand_dll",
@@ -494,87 +494,87 @@
           {
             "name": "unchanged_paired_build_ratio",
             "unit": "x",
-            "value": 0.96301
+            "value": 1.00327
           },
           {
             "name": "unchanged_paired_build_min",
             "unit": "x",
-            "value": 0.95284
+            "value": 0.97628
           },
           {
             "name": "unchanged_paired_build_max",
             "unit": "x",
-            "value": 1.03988
+            "value": 1.03519
           },
           {
             "name": "unchanged_hand_build",
             "unit": "ms",
-            "value": 627.573
+            "value": 783.977
           },
           {
             "name": "unchanged_generated_build",
             "unit": "ms",
-            "value": 616.917
+            "value": 787.244
           },
           {
             "name": "model_paired_build_ratio",
             "unit": "x",
-            "value": 1.02692
+            "value": 1.01317
           },
           {
             "name": "model_paired_build_min",
             "unit": "x",
-            "value": 0.89513
+            "value": 0.93506
           },
           {
             "name": "model_paired_build_max",
             "unit": "x",
-            "value": 1.1283
+            "value": 1.04475
           },
           {
             "name": "model_hand_build",
             "unit": "ms",
-            "value": 701.498
+            "value": 883.688
           },
           {
             "name": "model_generated_build",
             "unit": "ms",
-            "value": 714.29
+            "value": 879.532
           },
           {
             "name": "unrelated_paired_build_ratio",
             "unit": "x",
-            "value": 1.03399
+            "value": 0.99609
           },
           {
             "name": "unrelated_paired_build_min",
             "unit": "x",
-            "value": 0.97661
+            "value": 0.94991
           },
           {
             "name": "unrelated_paired_build_max",
             "unit": "x",
-            "value": 1.12197
+            "value": 1.07411
           },
           {
             "name": "unrelated_hand_build",
             "unit": "ms",
-            "value": 689.723
+            "value": 868.599
           },
           {
             "name": "unrelated_generated_build",
             "unit": "ms",
-            "value": 734.599
+            "value": 867.916
           }
         ],
         "package": "Immutive.Invariants",
-        "package_bytes": 49144,
-        "package_sha256": "9b003f39472e2546eab8f745bcd635ff4a3005c44441da0994367239d9f31708",
+        "package_bytes": 49123,
+        "package_sha256": "82fbf548508322dd8a8bc53032c12410b27e21150d3fed298fb68b567216a472",
         "schema": 1,
         "stage": "candidate",
-        "version": "0.4.0-qa.gbeae06739964"
+        "version": "0.4.0-qa.g84f3be3814fb"
       },
-      "run": "https://github.com/Immutive/StructuralView/actions/runs/50914149031/attempts/1"
+      "run": "https://github.com/Immutive/StructuralView/actions/runs/50923364125/attempts/1"
     }
   ],
   "schema": 1
