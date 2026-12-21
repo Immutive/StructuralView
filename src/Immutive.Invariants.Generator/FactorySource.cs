@@ -77,7 +77,7 @@ internal sealed class FactorySource(INamedTypeSymbol type, IPropertySymbol[] pro
                 $"global::Update<{p.Type.ToDisplayString(format)}> @{p.Name} = default"));
             var values = string.Join(", ", properties.Select(p => $"@{p.Name}.Or(this.@{p.Name})"));
             source.AppendLine($"    public {fullName} With({parameters}) =>");
-            source.AppendLine($"        {fullName}.Create({values});");
+            source.AppendLine($"        this.TryWith(out var {result}, out var {violations}, {arguments}) ? {result} : throw new global::Immutive.Invariants.InvariantException({violations});");
             source.AppendLine($"    public bool TryWith([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out {fullName}? {result},");
             source.AppendLine($"        out {Collections}.IReadOnlyList<{Violation}> {violations}, {parameters}) =>");
             source.AppendLine($"        {fullName}.TryCreate({values}, out {result}, out {violations});");
