@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="6c726c4b1bede734">
+<html lang="ja" data-version="next" data-base="../../" data-search="2e5bae6569ba0261">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=733de1caefec324e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=683591734832ccc2" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -118,8 +118,8 @@
 </tbody>
 </table></div>
 <details><summary>名前空間、完全なスキーマ、対応するモデル</summary>
-<p><code>Immutive.StructuralView</code> とモデルの名前空間を使います。部品との連携や検証結果の処理には <code>Immutive.StructuralView.Editing</code> を追加します。<code>Select</code> で絞ったスキーマは依存先が欠け得るため、<code>BeginEdit</code> では拒否されます。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/website/sample/Basic.cs">Basic.Edit の全体</a>。</p>
-<p>入力全体を不変かつ非循環に保ちます。生成対象は単一値、必須グループ、対応する単一値かキー付き行の null でない <code>ImmutableArray&lt;T&gt;</code> と <code>IReadOnlyList&lt;T&gt;</code> です。公開コンストラクターを選ぶには <a href="../api/structureconstructorattribute/">StructureConstructor</a> を使います。非公開の状態を保つには原本を最初に受け取る public static メソッドに <a href="../api/structurefactoryattribute/">StructureFactory</a> を付け、引数名と型をメンバーに合わせます。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/examples/EditingDomain/Shipment.cs">両方の例</a>。</p>
+<p><code>Immutive.StructuralView</code> とモデルの名前空間を使います。部品との連携や検証結果の処理には <code>Immutive.StructuralView.Editing</code> を追加します。<code>Select</code> で絞ったスキーマは依存先が欠け得るため、<code>BeginEdit</code> では拒否されます。<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/sample/Basic.cs">Basic.Edit の全体</a>。</p>
+<p>入力全体を不変かつ非循環に保ちます。生成対象は単一値、必須グループ、対応する単一値かキー付き行の null でない <code>ImmutableArray&lt;T&gt;</code> と <code>IReadOnlyList&lt;T&gt;</code> です。公開コンストラクターを選ぶには <a href="../api/structureconstructorattribute/">StructureConstructor</a> を使います。非公開の状態を保つには原本を最初に受け取る public static メソッドに <a href="../api/structurefactoryattribute/">StructureFactory</a> を付け、引数名と型をメンバーに合わせます。<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/examples/EditingDomain/Shipment.cs">両方の例</a>。</p>
 </details>
 <p><a href="../playground/?tab=edit">Playground で保存拒否を試す</a> · <a href="#permissions">自作の入力部品をつなぐ</a></p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/editing-editsession-2/#use-session">原本と下書きを分ける · EditSession&lt;T, TFields&gt;</a><a href="../api/generatestructureeditsattribute/#use-edit-model">再構築方法を決める · GenerateStructureEditsAttribute</a></details><h2 id="values">同じ値が二つあるときは位置で選ぶ</h2>
@@ -135,7 +135,7 @@
 <p><code>ByIndex</code> には下書きの現在の格納順で 0 から数えた位置を渡します。取得済みの項目は移動後も同じ要素を指します。一覧の操作には <code>Add</code>、<code>RemoveAt</code>、<code>Move</code>、<code>RevertAll</code> を使います。削除や保存成功後は項目を取り直します。</p>
 <p><code>Move(1, 0)</code> で同じ値を入れ替えると、下書きには元に戻せる移動が残り、位置で比較した差分は 0 件です。別のスナップショットでも同じ行を追うには固定キーを使います。一覧全体の規則は候補の構築後に評価します。表だけを置く場合は、アプリで閲覧権限に応じて <code>session.Problems</code> の概要を表示します。</p>
 </details>
-<p><a href="../../sample.zip?rev=733de1caefec324e">サンプル一式</a>を展開し、<code>dotnet run --project website/sample -- --lists</code> で<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/website/sample/Lists.cs">一覧の 2 例</a>を実行できます。</p>
+<p><a href="../../sample.zip?rev=683591734832ccc2">サンプル一式</a>を展開し、<code>dotnet run --project website/sample -- --lists</code> で<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/sample/Lists.cs">一覧の 2 例</a>を実行できます。</p>
 <h2 id="nested">親が違う二つの点 A を区別する</h2>
 <p>レイヤーを選び、次に点を選びます。背面の <strong>back/A.X</strong> は 20 から 25 になります。背面を先頭に移動しても、前面の <strong>front/A.X</strong> は 10 のままです。</p>
 <details><summary>親と子のキーで指定する</summary>
@@ -168,7 +168,7 @@
 <p><a href="../api/editing-editrows-3/">EditRows</a> の <code>PendingRows()</code> で項目の変更や未変換の入力がある行を、<code>Changes()</code> で追加・削除・移動と<a href="../api/editing-rowchange-1/">前後の位置</a>を調べます。例では位置 0 の A を削除し、位置 1 に C が入り、B の相対順は変わりません。<code>Revert("A")</code> で A を、<code>RevertAll()</code> で一覧全体を戻します。キー付き行の移動は <code>Move(key, newIndex)</code> です。</p>
 </details>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/editing-editrows-3/#use-rows">行操作と値の変更を分ける · EditRows&lt;K, T, TFields&gt;</a><a href="../api/editing-rowchange-1/#use-row-result">追加・削除・移動を読み分ける · RowChange&lt;K&gt;</a></details><h2 id="input">入力不正と検証エラーを区別する</h2>
-<p><a href="../validation/#rules">予約の時刻</a>は開始が終了より前で、終了が 20 時を超えると警告が出ます。<a href="../../sample.zip?rev=733de1caefec324e">サンプル</a>を展開し、<code>dotnet run --project website/sample -- --editing</code> で <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/website/sample/EditTour.cs">EditTour.cs</a> を実行できます。</p>
+<p><a href="../validation/#rules">予約の時刻</a>は開始が終了より前で、終了が 20 時を超えると警告が出ます。<a href="../../sample.zip?rev=683591734832ccc2">サンプル</a>を展開し、<code>dotnet run --project website/sample -- --editing</code> で <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/sample/EditTour.cs">EditTour.cs</a> を実行できます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("appointment"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Appointment</span><span class="p">(</span><span class="n">HourRange</span><span class="w"> </span><span class="n">Hours</span><span class="p">);</span></code></pre>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Appointment</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">HourRange</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">));</span>
@@ -197,7 +197,7 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">shown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cell</span><wbr/><span class="p">.</span><span class="n">Text</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">accepted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cell</span><wbr/><span class="p">.</span><span class="nf">Input</span><span class="p">(</span><span class="s">"2.25"</span><span class="p">);</span></code></pre>
 <p>変換を共有するセッションは同じ Schema インスタンスから開始します。派生した Schema では、同じ項目 ID が別の列を指す可能性があります。変換をその Schema で登録し直してください。</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/website/sample/EditTour.cs">EditTour.cs</a> を <code>--editing</code> で実行できます。列は代表する行の項目で指定し、同じスキーマの全行に適用します。保存後は新しい項目に結び直します。逆変換を省略すると読み取り専用です。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/sample/EditTour.cs">EditTour.cs</a> を <code>--editing</code> で実行できます。列は代表する行の項目で指定し、同じスキーマの全行に適用します。保存後は新しい項目に結び直します。逆変換を省略すると読み取り専用です。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -364,7 +364,7 @@
 <p>保存関数はサーバー側の補正も含め、保存先が受け入れたモデルを返します。成功すると履歴が消え、<code>edit.Original</code> が更新されます。項目を取り直してください。最初に渡した <code>original</code> は (9, 17) のままです。</p>
 <details><summary>構築時の例外、競合、再試行の注意点</summary>
 <p>未変換の入力があると <code>TryBuild</code> は false を返し、エラー出力に <code>FormatException</code> が入ります。<a href="../invariants/#create">検証付きファクトリ</a>を使うモデルでは、<code>validation: false</code> でも不変条件を検証します。違反時は <code>TryBuild</code> が false を返し、エラー出力に <code>InvariantException</code> が入ります。保存関数は呼ばれません。<code>expected</code> で指定した構築時の例外も false にできます。ほかの例外は呼び出し側に伝わります。</p>
-<p>保存関数を呼ぶ前に確定が false になることがあります。呼び出しの有無も確認します。<a href="#external">外部更新や必須の検査の未完了</a>ではどちらの確定も止まります。キャンセルや予期しない例外は呼び出し側に伝わる場合があります。失敗しても下書きは残ります。書き込みが完了した可能性があれば再試行前に保存先の版を確認します。認可、サーバーでの再検証、競合検出、永続化はアプリが担当します。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/examples/EditingStorage/ShipmentFile.cs">ファイル保存の例</a>。</p>
+<p>保存関数を呼ぶ前に確定が false になることがあります。呼び出しの有無も確認します。<a href="#external">外部更新や必須の検査の未完了</a>ではどちらの確定も止まります。キャンセルや予期しない例外は呼び出し側に伝わる場合があります。失敗しても下書きは残ります。書き込みが完了した可能性があれば再試行前に保存先の版を確認します。認可、サーバーでの再検証、競合検出、永続化はアプリが担当します。<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/examples/EditingStorage/ShipmentFile.cs">ファイル保存の例</a>。</p>
 </details>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/editing-editsession-2/#use-commit">プレビュー・保存・警告確認を分ける · EditSession&lt;T, TFields&gt;</a></details><h2 id="external">空き状況の確認と外部更新への対応</h2>
 <div class="table-scroll" tabindex="0"><table>
@@ -550,11 +550,11 @@
 <span class="p">}</span></code></pre>
 <p><a href="../api/editing-editsession-2/#member-changed"><code>Changed</code></a> は通知元のスレッドで同期的に呼ばれます。書き込みは直列に実行し、<code>IsSaving</code> の間は待ちます。画面更新は UI スレッドに渡し、破棄時に購読を解除します。権限などの外部条件が変わったら <code>Refresh()</code> を呼びます。検証結果のキャッシュも無効になります。</p>
 <details><summary>汎用エディターと処理コスト</summary>
-<p>型が決まっていれば <code>Fields</code> を使います。汎用の描画処理では <code>IEditFields.Visit</code> に <a href="../api/editing-ieditvisitor/">IEditVisitor</a> を渡し、編集項目、遅延取得する表示値、グループ、表を分けます。<code>EditMember.Id</code> は配置、<code>Address</code> は行を含む位置を識別します。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/EditingContracts/Program.cs">実装例</a>。</p>
-<p>下書きは変更した枝を記録し、未変更のオブジェクトを再利用できます。変更した一覧の再構築時は新しい配列を確保します。履歴は下書きの状態をコピーします。編集中は問題のない未変更の原本行や、入力が変わらない規則の結果を再利用できます。検証が有効な場合、貼り付けと確定では全行を検査します。<a href="../performance/">性能の測定</a> · <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/EditingContracts/DeclaredValidation.cs">検証のテスト</a>。</p>
+<p>型が決まっていれば <code>Fields</code> を使います。汎用の描画処理では <code>IEditFields.Visit</code> に <a href="../api/editing-ieditvisitor/">IEditVisitor</a> を渡し、編集項目、遅延取得する表示値、グループ、表を分けます。<code>EditMember.Id</code> は配置、<code>Address</code> は行を含む位置を識別します。<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/EditingContracts/Program.cs">実装例</a>。</p>
+<p>下書きは変更した枝を記録し、未変更のオブジェクトを再利用できます。変更した一覧の再構築時は新しい配列を確保します。履歴は下書きの状態をコピーします。編集中は問題のない未変更の原本行や、入力が変わらない規則の結果を再利用できます。検証が有効な場合、貼り付けと確定では全行を検査します。<a href="../performance/">性能の測定</a> · <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/EditingContracts/DeclaredValidation.cs">検証のテスト</a>。</p>
 </details>
 <p>セッションの通知に対応する部品を選ぶには、<a href="../ui/">UI パッケージの比較</a>を参照してください。</p>
-<p><a href="../blazor/">Blazor</a> ではセッションを渡すことも、管理を任せることもできます。WebAssembly で言語を変える場合は、必要なサテライトアセンブリを読み込んでください。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/eng/BlazorModes/Host/App.razor">ホストの設定例</a>。
+<p><a href="../blazor/">Blazor</a> ではセッションを渡すことも、管理を任せることもできます。WebAssembly で言語を変える場合は、必要なサテライトアセンブリを読み込んでください。<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/eng/BlazorModes/Host/App.razor">ホストの設定例</a>。
 <a href="../wpf/">WPF</a> では UI スレッドで <code>StructureEditor.Create(session)</code> を使い、終了時にエディターを破棄します。
 <a href="../winforms/">WinForms</a> では UI スレッドで <code>StructureEditor.Create(session)</code> を使い、終了時にエディターを破棄します。</p>
 <details class="related"><summary>関連 API と使い分け (5)</summary><a href="../api/editing-editdefinition-2/#use-definition-factory">型付きのセッション生成処理を渡す · EditDefinition&lt;T, TFields&gt;</a><a href="../api/editing-editmember/#use-member-address">列と個別セルを区別 · EditMember</a><a href="../api/editing-editscope-1/#use-scope-binding">生成処理で項目を結び付ける · EditScope&lt;T&gt;</a><a href="../api/editing-editsession-2/#use-notify">複数のビューを同期 · EditSession&lt;T, TFields&gt;</a><a href="../api/editing-ieditfields/#use-custom-ui">独自のエディターを作る · IEditFields</a></details><h2 id="validate">取り込みと下書きで同じ規則を試す</h2>
@@ -637,7 +637,7 @@
         <a rel="prev" href="../../ja/validation/">← Validation</a>
         <a rel="next" href="../../ja/ui/">UI の選び方 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/website/content/editing.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/content/editing.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -645,10 +645,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c">ビルド ccde39ad</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227">ビルド 4f82868e</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

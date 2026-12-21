@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="6d84f6685904e945">
+<html lang="en" data-version="next" data-base="../" data-search="17b5d1699f9d664e">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=733de1caefec324e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=683591734832ccc2" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -204,7 +204,7 @@
 </tbody>
 </table></div>
 <p><code>ComparisonOrder</code> defaults to <code>After</code>. Choose <code>Before</code> to preserve original display order. <code>ChangedSubtreeDepth</code> defaults to 0, showing the changed branch at its root. Use 1 for direct children or null to expand it fully.</p>
-<p><code>RenderHtml</code> returns a string. <code>WriteHtml</code> takes a <code>TextWriter</code> which you close. Discard partial output if writing fails. JSON and XML contain formatted report blocks, including text cells. Persist <a href="../selection/#restore">typed selections</a> separately. <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/RenderContracts/StructuredReports.cs">Check all report formats</a>.</p>
+<p><code>RenderHtml</code> returns a string. <code>WriteHtml</code> takes a <code>TextWriter</code> which you close. Discard partial output if writing fails. JSON and XML contain formatted report blocks, including text cells. Persist <a href="../selection/#restore">typed selections</a> separately. <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/RenderContracts/StructuredReports.cs">Check all report formats</a>.</p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structurecomparisonorder/#use-table">Pick the shape at output time · StructureComparisonOrder</a></details><h2 id="service">Optional exercise with service settings</h2>
 <p>In the <a href="../examples/#service">payment service</a>, a request has a timeout and a limit on the number of attempts. The <a href="../examples/#compare">proposed settings</a> change both. Try these views of the same inputs.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -256,9 +256,9 @@
 <p>Use <code>change.Path</code> and the route key to select the same field in both views. Display nodes provide formatted text. <code>GetCounterpart</code> finds the corresponding node on the other side when one exists.</p>
 <p>For a tree that includes unchanged branches, start from <code>diff.After</code>. If the comparison was restricted, read the full schema. A change can be partly visible when a new group contains a hidden child. Use the comparison’s count even when the number of visible rows differs.</p>
 <p>A <a href="../api/structuredisplaynode/">display node</a> can use a friendly heading such as a product name. <code>StructureDisplayKey.FromMember</code> uses a direct child for that heading. Use <code>Identity</code> for the original key, <code>SourceIndex</code> for the original position or <code>DisplayIndex</code> for the position after hiding and sorting. These can all differ. Hiding the child leaves its text in the heading.</p>
-<p>Follow <code>GetSourcePath()</code> back to the logical location. <code>DirectChange</code> identifies a change on this node. <code>RelatedChange</code> can point to the addition of an ancestor. Use <code>EnumeratePairs()</code> to align different layouts and handle a missing side. <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/DisplayContracts/CollectionDisplay.cs">See the collection example</a>.</p>
+<p>Follow <code>GetSourcePath()</code> back to the logical location. <code>DirectChange</code> identifies a change on this node. <code>RelatedChange</code> can point to the addition of an ancestor. Use <code>EnumeratePairs()</code> to align different layouts and handle a missing side. <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/DisplayContracts/CollectionDisplay.cs">See the collection example</a>.</p>
 <details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structurecollectiondisplay/#use-display-key">Label a list without rekeying · StructureCollectionDisplay</a><a href="../api/structuredisplaycomparison/#use-mapping">Trace displayed rows to source · StructureDisplayComparison</a></details><h2 id="language">Switch languages and verify hidden changes</h2>
-<p><strong>Keep the same <code>diff</code>.</strong> Set <code>language</code> to <code>CultureInfo.GetCultureInfo("ja")</code> or <code>CultureInfo.GetCultureInfo("en")</code> and call <code>ForDisplay</code> again. The <a href="../sample.zip?rev=733de1caefec324e">sample</a> registers labels with <code>[assembly: StructureDisplayResource(typeof(Labels))]</code>.</p>
+<p><strong>Keep the same <code>diff</code>.</strong> Set <code>language</code> to <code>CultureInfo.GetCultureInfo("ja")</code> or <code>CultureInfo.GetCultureInfo("en")</code> and call <code>ForDisplay</code> again. The <a href="../sample.zip?rev=683591734832ccc2">sample</a> registers labels with <code>[assembly: StructureDisplayResource(typeof(Labels))]</code>.</p>
 <p>Use the <a href="../examples/#compare">two-field comparison</a> and hide the retry limit for this report.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StructureStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">UICulture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">language</span><span class="w"> </span><span class="p">};</span></code></pre>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">compact</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">style</span><wbr/><span class="p">.</span><span class="n">WithMember</span><span class="o">&lt;</span><span class="n">Retry</span><span class="o">&gt;</span><span class="p">(</span>
@@ -289,12 +289,12 @@
 <p><a href="../playground/?compact=1&amp;tab=report">Open the report with attempts hidden</a> and switch languages. In either language, <code>view.ChangeCount</code> is <strong>2</strong> including <strong>1</strong> in <code>view.HiddenChangeCount</code>. Match <code>view.Changes</code> by <code>item.Change.Path</code> to verify both changes, including the hidden limit <strong>2 → 3</strong>. Only the labels change.</p>
 <p>Use <code>GetMissingTranslations</code> on the full schema. Add resource keys for text chosen at runtime.</p>
 <p><a href="../api/structurelabels/"><code>StructureLabels</code></a> controls report headings and notes. Explicit labels win. Otherwise <code>ResourceResolver</code> receives keys like <code>RenderLabels.Added</code> and the UI culture. Returning null uses Japanese for ja and its variants, English otherwise. Include the required <code>{0}</code> in count formats to avoid <code>FormatException</code>.</p>
-<p><a href="../api/structuredisplaycomparison/">Display API</a> · <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/DisplayContracts/DisplayChanges.cs">Visibility and count tests</a></p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structuredisplaynameattribute/#use-resource">Audit translated labels · StructureDisplayNameAttribute</a><a href="../api/structurelabels/#use-labels">Localize report captions · StructureLabels</a></details>
+<p><a href="../api/structuredisplaycomparison/">Display API</a> · <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/DisplayContracts/DisplayChanges.cs">Visibility and count tests</a></p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structuredisplaynameattribute/#use-resource">Audit translated labels · StructureDisplayNameAttribute</a><a href="../api/structurelabels/#use-labels">Localize report captions · StructureLabels</a></details>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../comparison/">← Compare</a>
         <a rel="next" href="../invariants/">Invariants →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/website/content/display.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/content/display.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -302,10 +302,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c">Build ccde39ad</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227">Build 4f82868e</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
