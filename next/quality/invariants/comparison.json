@@ -35,7 +35,7 @@
       "review_percent": 15,
       "status": "no-baseline",
       "unit": "x",
-      "value": 1.05955
+      "value": 1.02617
     },
     {
       "max": null,
@@ -44,7 +44,7 @@
       "review_percent": 15,
       "status": "ok",
       "unit": "x",
-      "value": 1.04099
+      "value": 1.03314
     },
     {
       "max": null,
@@ -53,7 +53,7 @@
       "review_percent": 15,
       "status": "no-baseline",
       "unit": "x",
-      "value": 1.02628
+      "value": 1.01386
     },
     {
       "max": null,
@@ -62,10 +62,10 @@
       "review_percent": 15,
       "status": "no-baseline",
       "unit": "x",
-      "value": 0.99332
+      "value": 1.02569
     }
   ],
   "profile": "invariants-40-v1",
-  "run": "https://github.com/Immutive/StructuralView/actions/runs/50903433743/attempts/1",
+  "run": "https://github.com/Immutive/StructuralView/actions/runs/50905885998/attempts/1",
   "status": "no-baseline"
 }
