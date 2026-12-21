@@ -20,3 +20,15 @@ jobs:
           set -e
           export DOTNET_TieredCompilation=0
           for f in net10.0 net11.0; do dotnet run -c Release -f "$f" --project eng/poc-upd; done
+          python3 - <<'PY'
+          from pathlib import Path
+          for tfm in ('net10.0','net11.0'):
+              root=Path('eng/poc-upd/obj/Release')/tfm
+              for n in (3,10,50,100):
+                  def read(prefix):
+                      path,=root.rglob(f'{prefix}{n}.*Factory.g.cs')
+                      return path.read_bytes()
+                  a,b=read('Base'),read('Plus')
+                  assert b'TryWith(' in b and b'TryWith(' not in a
+                  print('SIZE',tfm,n,len(a),len(b),len(b)-len(a),len(b.splitlines())-len(a.splitlines()))
+          PY

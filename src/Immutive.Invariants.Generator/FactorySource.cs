@@ -70,6 +70,18 @@ internal sealed class FactorySource(INamedTypeSymbol type, IPropertySymbol[] pro
         source.AppendLine($"        {violations} = global::System.Array.Empty<{Violation}>();");
         source.AppendLine("        return true;");
         source.AppendLine("    }");
+        // Opt-in experiment. Reuse all validation and construction logic.
+        if (type.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "GenerateUpdatesAttribute"))
+        {
+            var parameters = string.Join(", ", properties.Select(p =>
+                $"global::Update<{p.Type.ToDisplayString(format)}> @{p.Name} = default"));
+            var values = string.Join(", ", properties.Select(p => $"@{p.Name}.Or(this.@{p.Name})"));
+            source.AppendLine($"    public {fullName} With({parameters}) =>");
+            source.AppendLine($"        {fullName}.Create({values});");
+            source.AppendLine($"    public bool TryWith([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out {fullName}? {result},");
+            source.AppendLine($"        out {Collections}.IReadOnlyList<{Violation}> {violations}, {parameters}) =>");
+            source.AppendLine($"        {fullName}.TryCreate({values}, out {result}, out {violations});");
+        }
         source.AppendLine("}");
         return source.ToString();
     }

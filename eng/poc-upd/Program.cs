@@ -47,7 +47,7 @@ public readonly struct Update<T>(T value)
     public static implicit operator Update<T>(T value) => new(value);
 }
 
-[GenerateInvariantFactory]
+[GenerateInvariantFactory, GenerateUpdates]
 public sealed partial class Window
 {
     public int Start { get; }
@@ -57,10 +57,380 @@ public sealed partial class Window
     [Invariant(nameof(Start),nameof(End))]
     private static bool Ordered(int start,int end) { Calls++; return start < end; }
 
-    // Candidate generated surface. Only the existing factory constructs instances.
-    public Window With(Update<int> Start=default, Update<int> End=default, Update<string?> Note=default) =>
-        Create(Start.Or(this.Start), End.Or(this.End), Note.Or(this.Note));
-    public bool TryWith(out Window? result, out IReadOnlyList<Violation> violations,
-        Update<int> Start=default, Update<int> End=default, Update<string?> Note=default) =>
-        TryCreate(Start.Or(this.Start), End.Or(this.End), Note.Or(this.Note), out result, out violations);
+}
+
+internal sealed class GenerateUpdatesAttribute : Attribute { }
+[GenerateInvariantFactory]
+public sealed partial class Base3
+{
+    public int P0 { get; }
+    public int P1 { get; }
+    public int P2 { get; }
+    [Invariant(nameof(P0))]
+    private static bool Valid(int x) => x >= 0;
+}
+[GenerateInvariantFactory, GenerateUpdates]
+public sealed partial class Plus3
+{
+    public int P0 { get; }
+    public int P1 { get; }
+    public int P2 { get; }
+    [Invariant(nameof(P0))]
+    private static bool Valid(int x) => x >= 0;
+}
+[GenerateInvariantFactory]
+public sealed partial class Base10
+{
+    public int P0 { get; }
+    public int P1 { get; }
+    public int P2 { get; }
+    public int P3 { get; }
+    public int P4 { get; }
+    public int P5 { get; }
+    public int P6 { get; }
+    public int P7 { get; }
+    public int P8 { get; }
+    public int P9 { get; }
+    [Invariant(nameof(P0))]
+    private static bool Valid(int x) => x >= 0;
+}
+[GenerateInvariantFactory, GenerateUpdates]
+public sealed partial class Plus10
+{
+    public int P0 { get; }
+    public int P1 { get; }
+    public int P2 { get; }
+    public int P3 { get; }
+    public int P4 { get; }
+    public int P5 { get; }
+    public int P6 { get; }
+    public int P7 { get; }
+    public int P8 { get; }
+    public int P9 { get; }
+    [Invariant(nameof(P0))]
+    private static bool Valid(int x) => x >= 0;
+}
+[GenerateInvariantFactory]
+public sealed partial class Base50
+{
+    public int P0 { get; }
+    public int P1 { get; }
+    public int P2 { get; }
+    public int P3 { get; }
+    public int P4 { get; }
+    public int P5 { get; }
+    public int P6 { get; }
+    public int P7 { get; }
+    public int P8 { get; }
+    public int P9 { get; }
+    public int P10 { get; }
+    public int P11 { get; }
+    public int P12 { get; }
+    public int P13 { get; }
+    public int P14 { get; }
+    public int P15 { get; }
+    public int P16 { get; }
+    public int P17 { get; }
+    public int P18 { get; }
+    public int P19 { get; }
+    public int P20 { get; }
+    public int P21 { get; }
+    public int P22 { get; }
+    public int P23 { get; }
+    public int P24 { get; }
+    public int P25 { get; }
+    public int P26 { get; }
+    public int P27 { get; }
+    public int P28 { get; }
+    public int P29 { get; }
+    public int P30 { get; }
+    public int P31 { get; }
+    public int P32 { get; }
+    public int P33 { get; }
+    public int P34 { get; }
+    public int P35 { get; }
+    public int P36 { get; }
+    public int P37 { get; }
+    public int P38 { get; }
+    public int P39 { get; }
+    public int P40 { get; }
+    public int P41 { get; }
+    public int P42 { get; }
+    public int P43 { get; }
+    public int P44 { get; }
+    public int P45 { get; }
+    public int P46 { get; }
+    public int P47 { get; }
+    public int P48 { get; }
+    public int P49 { get; }
+    [Invariant(nameof(P0))]
+    private static bool Valid(int x) => x >= 0;
+}
+[GenerateInvariantFactory, GenerateUpdates]
+public sealed partial class Plus50
+{
+    public int P0 { get; }
+    public int P1 { get; }
+    public int P2 { get; }
+    public int P3 { get; }
+    public int P4 { get; }
+    public int P5 { get; }
+    public int P6 { get; }
+    public int P7 { get; }
+    public int P8 { get; }
+    public int P9 { get; }
+    public int P10 { get; }
+    public int P11 { get; }
+    public int P12 { get; }
+    public int P13 { get; }
+    public int P14 { get; }
+    public int P15 { get; }
+    public int P16 { get; }
+    public int P17 { get; }
+    public int P18 { get; }
+    public int P19 { get; }
+    public int P20 { get; }
+    public int P21 { get; }
+    public int P22 { get; }
+    public int P23 { get; }
+    public int P24 { get; }
+    public int P25 { get; }
+    public int P26 { get; }
+    public int P27 { get; }
+    public int P28 { get; }
+    public int P29 { get; }
+    public int P30 { get; }
+    public int P31 { get; }
+    public int P32 { get; }
+    public int P33 { get; }
+    public int P34 { get; }
+    public int P35 { get; }
+    public int P36 { get; }
+    public int P37 { get; }
+    public int P38 { get; }
+    public int P39 { get; }
+    public int P40 { get; }
+    public int P41 { get; }
+    public int P42 { get; }
+    public int P43 { get; }
+    public int P44 { get; }
+    public int P45 { get; }
+    public int P46 { get; }
+    public int P47 { get; }
+    public int P48 { get; }
+    public int P49 { get; }
+    [Invariant(nameof(P0))]
+    private static bool Valid(int x) => x >= 0;
+}
+[GenerateInvariantFactory]
+public sealed partial class Base100
+{
+    public int P0 { get; }
+    public int P1 { get; }
+    public int P2 { get; }
+    public int P3 { get; }
+    public int P4 { get; }
+    public int P5 { get; }
+    public int P6 { get; }
+    public int P7 { get; }
+    public int P8 { get; }
+    public int P9 { get; }
+    public int P10 { get; }
+    public int P11 { get; }
+    public int P12 { get; }
+    public int P13 { get; }
+    public int P14 { get; }
+    public int P15 { get; }
+    public int P16 { get; }
+    public int P17 { get; }
+    public int P18 { get; }
+    public int P19 { get; }
+    public int P20 { get; }
+    public int P21 { get; }
+    public int P22 { get; }
+    public int P23 { get; }
+    public int P24 { get; }
+    public int P25 { get; }
+    public int P26 { get; }
+    public int P27 { get; }
+    public int P28 { get; }
+    public int P29 { get; }
+    public int P30 { get; }
+    public int P31 { get; }
+    public int P32 { get; }
+    public int P33 { get; }
+    public int P34 { get; }
+    public int P35 { get; }
+    public int P36 { get; }
+    public int P37 { get; }
+    public int P38 { get; }
+    public int P39 { get; }
+    public int P40 { get; }
+    public int P41 { get; }
+    public int P42 { get; }
+    public int P43 { get; }
+    public int P44 { get; }
+    public int P45 { get; }
+    public int P46 { get; }
+    public int P47 { get; }
+    public int P48 { get; }
+    public int P49 { get; }
+    public int P50 { get; }
+    public int P51 { get; }
+    public int P52 { get; }
+    public int P53 { get; }
+    public int P54 { get; }
+    public int P55 { get; }
+    public int P56 { get; }
+    public int P57 { get; }
+    public int P58 { get; }
+    public int P59 { get; }
+    public int P60 { get; }
+    public int P61 { get; }
+    public int P62 { get; }
+    public int P63 { get; }
+    public int P64 { get; }
+    public int P65 { get; }
+    public int P66 { get; }
+    public int P67 { get; }
+    public int P68 { get; }
+    public int P69 { get; }
+    public int P70 { get; }
+    public int P71 { get; }
+    public int P72 { get; }
+    public int P73 { get; }
+    public int P74 { get; }
+    public int P75 { get; }
+    public int P76 { get; }
+    public int P77 { get; }
+    public int P78 { get; }
+    public int P79 { get; }
+    public int P80 { get; }
+    public int P81 { get; }
+    public int P82 { get; }
+    public int P83 { get; }
+    public int P84 { get; }
+    public int P85 { get; }
+    public int P86 { get; }
+    public int P87 { get; }
+    public int P88 { get; }
+    public int P89 { get; }
+    public int P90 { get; }
+    public int P91 { get; }
+    public int P92 { get; }
+    public int P93 { get; }
+    public int P94 { get; }
+    public int P95 { get; }
+    public int P96 { get; }
+    public int P97 { get; }
+    public int P98 { get; }
+    public int P99 { get; }
+    [Invariant(nameof(P0))]
+    private static bool Valid(int x) => x >= 0;
+}
+[GenerateInvariantFactory, GenerateUpdates]
+public sealed partial class Plus100
+{
+    public int P0 { get; }
+    public int P1 { get; }
+    public int P2 { get; }
+    public int P3 { get; }
+    public int P4 { get; }
+    public int P5 { get; }
+    public int P6 { get; }
+    public int P7 { get; }
+    public int P8 { get; }
+    public int P9 { get; }
+    public int P10 { get; }
+    public int P11 { get; }
+    public int P12 { get; }
+    public int P13 { get; }
+    public int P14 { get; }
+    public int P15 { get; }
+    public int P16 { get; }
+    public int P17 { get; }
+    public int P18 { get; }
+    public int P19 { get; }
+    public int P20 { get; }
+    public int P21 { get; }
+    public int P22 { get; }
+    public int P23 { get; }
+    public int P24 { get; }
+    public int P25 { get; }
+    public int P26 { get; }
+    public int P27 { get; }
+    public int P28 { get; }
+    public int P29 { get; }
+    public int P30 { get; }
+    public int P31 { get; }
+    public int P32 { get; }
+    public int P33 { get; }
+    public int P34 { get; }
+    public int P35 { get; }
+    public int P36 { get; }
+    public int P37 { get; }
+    public int P38 { get; }
+    public int P39 { get; }
+    public int P40 { get; }
+    public int P41 { get; }
+    public int P42 { get; }
+    public int P43 { get; }
+    public int P44 { get; }
+    public int P45 { get; }
+    public int P46 { get; }
+    public int P47 { get; }
+    public int P48 { get; }
+    public int P49 { get; }
+    public int P50 { get; }
+    public int P51 { get; }
+    public int P52 { get; }
+    public int P53 { get; }
+    public int P54 { get; }
+    public int P55 { get; }
+    public int P56 { get; }
+    public int P57 { get; }
+    public int P58 { get; }
+    public int P59 { get; }
+    public int P60 { get; }
+    public int P61 { get; }
+    public int P62 { get; }
+    public int P63 { get; }
+    public int P64 { get; }
+    public int P65 { get; }
+    public int P66 { get; }
+    public int P67 { get; }
+    public int P68 { get; }
+    public int P69 { get; }
+    public int P70 { get; }
+    public int P71 { get; }
+    public int P72 { get; }
+    public int P73 { get; }
+    public int P74 { get; }
+    public int P75 { get; }
+    public int P76 { get; }
+    public int P77 { get; }
+    public int P78 { get; }
+    public int P79 { get; }
+    public int P80 { get; }
+    public int P81 { get; }
+    public int P82 { get; }
+    public int P83 { get; }
+    public int P84 { get; }
+    public int P85 { get; }
+    public int P86 { get; }
+    public int P87 { get; }
+    public int P88 { get; }
+    public int P89 { get; }
+    public int P90 { get; }
+    public int P91 { get; }
+    public int P92 { get; }
+    public int P93 { get; }
+    public int P94 { get; }
+    public int P95 { get; }
+    public int P96 { get; }
+    public int P97 { get; }
+    public int P98 { get; }
+    public int P99 { get; }
+    [Invariant(nameof(P0))]
+    private static bool Valid(int x) => x >= 0;
 }
