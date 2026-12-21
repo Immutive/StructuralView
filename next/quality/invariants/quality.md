@@ -1,11 +1,11 @@
-# `Immutive.Invariants 0.4.0-qa.g445c1f4871cb`
+# `Immutive.Invariants 0.4.0-qa.gfbe76e7dbbd3`
 
 開発候補の検証記録。公開承認や全機能の保証を示すものではありません。
 
 - OS / SDK / 対象　`Linux x86_64` / `11.0.101` / `net10.0, net11.0`
-- Commit　`445c1f4871cb3c4ec448de3f037baf2e81d8985f4e13dc9ebc47da46ff8ecdd0`
-- nupkg　49,116 B
-- SHA-256　`f4284a0aac8dd43be60104b4a81300a34dd22d6c540e526bca1e838ddc063a93`
+- Commit　`fbe76e7dbbd39caa4a07d294ff4097a9a77ce6e350e19afae04d9152bf108bdd`
+- nupkg　49,105 B
+- SHA-256　`845ef0249393204c1d335ba41301dd54a75f40c1386fc42fee3f7efbe81f0f46`
 
 ## 実施した検査
 
@@ -25,32 +25,32 @@
 
 | 指標 | 値 | 単位 |
 |---|---:|---|
-| `paired_build_ratio` | 1.03314 | `x` |
-| `paired_build_min` | 0.91636 | `x` |
-| `paired_build_max` | 1.13492 | `x` |
-| `hand_build` | 921.921 | `ms` |
-| `generated_build` | 999.345 | `ms` |
+| `paired_build_ratio` | 0.99867 | `x` |
+| `paired_build_min` | 0.9536 | `x` |
+| `paired_build_max` | 1.14565 | `x` |
+| `hand_build` | 882.941 | `ms` |
+| `generated_build` | 923.981 | `ms` |
 | `hand_dll` | 46080 | `B` |
 | `hand_il` | 16327 | `B` |
 | `consumer_dll` | 46592 | `B` |
 | `consumer_il` | 16647 | `B` |
 | `generated_source` | 64640 | `B` |
 | `generated_files` | 40 | `files` |
-| `unchanged_paired_build_ratio` | 1.01386 | `x` |
-| `unchanged_paired_build_min` | 0.93934 | `x` |
-| `unchanged_paired_build_max` | 1.065 | `x` |
-| `unchanged_hand_build` | 703.236 | `ms` |
-| `unchanged_generated_build` | 699.205 | `ms` |
-| `model_paired_build_ratio` | 1.02617 | `x` |
-| `model_paired_build_min` | 0.9269 | `x` |
-| `model_paired_build_max` | 1.08658 | `x` |
-| `model_hand_build` | 771.155 | `ms` |
-| `model_generated_build` | 783.164 | `ms` |
-| `unrelated_paired_build_ratio` | 1.02569 | `x` |
-| `unrelated_paired_build_min` | 0.8532 | `x` |
-| `unrelated_paired_build_max` | 1.08083 | `x` |
-| `unrelated_hand_build` | 745.425 | `ms` |
-| `unrelated_generated_build` | 770.549 | `ms` |
+| `unchanged_paired_build_ratio` | 0.99405 | `x` |
+| `unchanged_paired_build_min` | 0.94247 | `x` |
+| `unchanged_paired_build_max` | 1.00636 | `x` |
+| `unchanged_hand_build` | 732.615 | `ms` |
+| `unchanged_generated_build` | 719.782 | `ms` |
+| `model_paired_build_ratio` | 1.01128 | `x` |
+| `model_paired_build_min` | 0.9048 | `x` |
+| `model_paired_build_max` | 1.11554 | `x` |
+| `model_hand_build` | 798.037 | `ms` |
+| `model_generated_build` | 825.637 | `ms` |
+| `unrelated_paired_build_ratio` | 1.01034 | `x` |
+| `unrelated_paired_build_min` | 0.98132 | `x` |
+| `unrelated_paired_build_max` | 1.04822 | `x` |
+| `unrelated_hand_build` | 802.06 | `ms` |
+| `unrelated_generated_build` | 810.152 | `ms` |
 
 ## 条件・未確認範囲
 

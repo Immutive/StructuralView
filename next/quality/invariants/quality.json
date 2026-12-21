@@ -11,7 +11,7 @@
       "status": "pass"
     }
   ],
-  "commit": "445c1f4871cb3c4ec448de3f037baf2e81d8985f4e13dc9ebc47da46ff8ecdd0",
+  "commit": "fbe76e7dbbd39caa4a07d294ff4097a9a77ce6e350e19afae04d9152bf108bdd",
   "coverage": [
     {
       "branches": [
@@ -53,27 +53,27 @@
     {
       "name": "paired_build_ratio",
       "unit": "x",
-      "value": 1.03314
+      "value": 0.99867
     },
     {
       "name": "paired_build_min",
       "unit": "x",
-      "value": 0.91636
+      "value": 0.9536
     },
     {
       "name": "paired_build_max",
       "unit": "x",
-      "value": 1.13492
+      "value": 1.14565
     },
     {
       "name": "hand_build",
       "unit": "ms",
-      "value": 921.921
+      "value": 882.941
     },
     {
       "name": "generated_build",
       "unit": "ms",
-      "value": 999.345
+      "value": 923.981
     },
     {
       "name": "hand_dll",
@@ -108,83 +108,83 @@
     {
       "name": "unchanged_paired_build_ratio",
       "unit": "x",
-      "value": 1.01386
+      "value": 0.99405
     },
     {
       "name": "unchanged_paired_build_min",
       "unit": "x",
-      "value": 0.93934
+      "value": 0.94247
     },
     {
       "name": "unchanged_paired_build_max",
       "unit": "x",
-      "value": 1.065
+      "value": 1.00636
     },
     {
       "name": "unchanged_hand_build",
       "unit": "ms",
-      "value": 703.236
+      "value": 732.615
     },
     {
       "name": "unchanged_generated_build",
       "unit": "ms",
-      "value": 699.205
+      "value": 719.782
     },
     {
       "name": "model_paired_build_ratio",
       "unit": "x",
-      "value": 1.02617
+      "value": 1.01128
     },
     {
       "name": "model_paired_build_min",
       "unit": "x",
-      "value": 0.9269
+      "value": 0.9048
     },
     {
       "name": "model_paired_build_max",
       "unit": "x",
-      "value": 1.08658
+      "value": 1.11554
     },
     {
       "name": "model_hand_build",
       "unit": "ms",
-      "value": 771.155
+      "value": 798.037
     },
     {
       "name": "model_generated_build",
       "unit": "ms",
-      "value": 783.164
+      "value": 825.637
     },
     {
       "name": "unrelated_paired_build_ratio",
       "unit": "x",
-      "value": 1.02569
+      "value": 1.01034
     },
     {
       "name": "unrelated_paired_build_min",
       "unit": "x",
-      "value": 0.8532
+      "value": 0.98132
     },
     {
       "name": "unrelated_paired_build_max",
       "unit": "x",
-      "value": 1.08083
+      "value": 1.04822
     },
     {
       "name": "unrelated_hand_build",
       "unit": "ms",
-      "value": 745.425
+      "value": 802.06
     },
     {
       "name": "unrelated_generated_build",
       "unit": "ms",
-      "value": 770.549
+      "value": 810.152
     }
   ],
   "package": "Immutive.Invariants",
-  "package_bytes": 49116,
-  "package_sha256": "f4284a0aac8dd43be60104b4a81300a34dd22d6c540e526bca1e838ddc063a93",
+  "package_bytes": 49105,
+  "package_sha256": "845ef0249393204c1d335ba41301dd54a75f40c1386fc42fee3f7efbe81f0f46",
   "schema": 1,
   "stage": "candidate",
-  "version": "0.4.0-qa.g445c1f4871cb"
+  "version": "0.4.0-qa.gfbe76e7dbbd3"
 }

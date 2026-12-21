@@ -1,5 +1,5 @@
 {
-  "baseline": "https://github.com/Immutive/StructuralView/actions/runs/50818103070",
+  "baseline": "https://github.com/Immutive/StructuralView/actions/runs/50900383329/attempts/1",
   "metrics": [
     {
       "max": null,
@@ -31,41 +31,41 @@
     {
       "max": null,
       "name": "model_paired_build_ratio",
-      "previous": null,
+      "previous": 1.0093,
       "review_percent": 15,
-      "status": "no-baseline",
+      "status": "ok",
       "unit": "x",
-      "value": 1.02617
+      "value": 1.01128
     },
     {
       "max": null,
       "name": "paired_build_ratio",
-      "previous": 1.0437,
+      "previous": 0.99184,
       "review_percent": 15,
       "status": "ok",
       "unit": "x",
-      "value": 1.03314
+      "value": 0.99867
     },
     {
       "max": null,
       "name": "unchanged_paired_build_ratio",
-      "previous": null,
+      "previous": 0.99953,
       "review_percent": 15,
-      "status": "no-baseline",
+      "status": "ok",
       "unit": "x",
-      "value": 1.01386
+      "value": 0.99405
     },
     {
       "max": null,
       "name": "unrelated_paired_build_ratio",
-      "previous": null,
+      "previous": 1.03909,
       "review_percent": 15,
-      "status": "no-baseline",
+      "status": "ok",
       "unit": "x",
-      "value": 1.02569
+      "value": 1.01034
     }
   ],
   "profile": "invariants-40-v1",
-  "run": "https://github.com/Immutive/StructuralView/actions/runs/50905885998/attempts/1",
-  "status": "no-baseline"
+  "run": "https://github.com/Immutive/StructuralView/actions/runs/50908525122/attempts/1",
+  "status": "ok"
 }

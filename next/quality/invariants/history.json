@@ -203,7 +203,201 @@
             "status": "pass"
           }
         ],
-        "commit": "445c1f4871cb3c4ec448de3f037baf2e81d8985f4e13dc9ebc47da46ff8ecdd0",
+        "commit": "ae24c3c7e0326014738a046469eb05dbc8fd5a130eb2ddef4602f810d140101f",
+        "coverage": [
+          {
+            "branches": [
+              61,
+              78
+            ],
+            "component": "runtime-net10.0",
+            "lines": [
+              66,
+              80
+            ]
+          },
+          {
+            "branches": [
+              61,
+              78
+            ],
+            "component": "runtime-net11.0",
+            "lines": [
+              66,
+              80
+            ]
+          }
+        ],
+        "environment": {
+          "os": "Linux x86_64",
+          "sdk": "11.0.101",
+          "target": "net10.0, net11.0"
+        },
+        "limitations": [
+          "未公開の開発候補。",
+          "行・分岐は単独契約テストで計測したランタイムだけ。生成器・Analyzer・生成先・実行時性能は未計測。",
+          "増分は同じソース、1型のプロパティ名、無関係なファイルの列挙値の3条件。DLL と実行結果を時間外に確認。",
+          "サイズと時間は net10.0 Release、整数3項目・1制約の 40 型。確認コードを含む利用側 DLL 内に IL を含む。",
+          "復元と生成ファイル書き出しを除外。対ごとの生成版時間 / 手書き版時間の中央値（6 対、交互順）。",
+          "手書き版は同じランタイムでアナライザーを除外。比率は実測であり理論下限や速度保証ではない。"
+        ],
+        "metrics": [
+          {
+            "name": "paired_build_ratio",
+            "unit": "x",
+            "value": 0.99184
+          },
+          {
+            "name": "paired_build_min",
+            "unit": "x",
+            "value": 0.93775
+          },
+          {
+            "name": "paired_build_max",
+            "unit": "x",
+            "value": 1.18132
+          },
+          {
+            "name": "hand_build",
+            "unit": "ms",
+            "value": 921.464
+          },
+          {
+            "name": "generated_build",
+            "unit": "ms",
+            "value": 948.264
+          },
+          {
+            "name": "hand_dll",
+            "unit": "B",
+            "value": 46080
+          },
+          {
+            "name": "hand_il",
+            "unit": "B",
+            "value": 16327
+          },
+          {
+            "name": "consumer_dll",
+            "unit": "B",
+            "value": 46592
+          },
+          {
+            "name": "consumer_il",
+            "unit": "B",
+            "value": 16647
+          },
+          {
+            "name": "generated_source",
+            "unit": "B",
+            "value": 64640
+          },
+          {
+            "name": "generated_files",
+            "unit": "files",
+            "value": 40
+          },
+          {
+            "name": "unchanged_paired_build_ratio",
+            "unit": "x",
+            "value": 0.99953
+          },
+          {
+            "name": "unchanged_paired_build_min",
+            "unit": "x",
+            "value": 0.9513
+          },
+          {
+            "name": "unchanged_paired_build_max",
+            "unit": "x",
+            "value": 1.04378
+          },
+          {
+            "name": "unchanged_hand_build",
+            "unit": "ms",
+            "value": 695.286
+          },
+          {
+            "name": "unchanged_generated_build",
+            "unit": "ms",
+            "value": 704.656
+          },
+          {
+            "name": "model_paired_build_ratio",
+            "unit": "x",
+            "value": 1.0093
+          },
+          {
+            "name": "model_paired_build_min",
+            "unit": "x",
+            "value": 0.91775
+          },
+          {
+            "name": "model_paired_build_max",
+            "unit": "x",
+            "value": 1.10106
+          },
+          {
+            "name": "model_hand_build",
+            "unit": "ms",
+            "value": 788.199
+          },
+          {
+            "name": "model_generated_build",
+            "unit": "ms",
+            "value": 795.404
+          },
+          {
+            "name": "unrelated_paired_build_ratio",
+            "unit": "x",
+            "value": 1.03909
+          },
+          {
+            "name": "unrelated_paired_build_min",
+            "unit": "x",
+            "value": 0.95014
+          },
+          {
+            "name": "unrelated_paired_build_max",
+            "unit": "x",
+            "value": 1.10459
+          },
+          {
+            "name": "unrelated_hand_build",
+            "unit": "ms",
+            "value": 772.794
+          },
+          {
+            "name": "unrelated_generated_build",
+            "unit": "ms",
+            "value": 788.048
+          }
+        ],
+        "package": "Immutive.Invariants",
+        "package_bytes": 49551,
+        "package_sha256": "c665fa106b91e67bc1cecb13a64d309099ed0a3c126b70bce2a44eef0c89a4a1",
+        "schema": 1,
+        "stage": "candidate",
+        "version": "0.4.0-qa.gae24c3c7e032"
+      },
+      "run": "https://github.com/Immutive/StructuralView/actions/runs/50900383329/attempts/1"
+    },
+    {
+      "profile": "invariants-40-v1",
+      "report": {
+        "checks": [
+          {
+            "evidence": "tests/InvariantsContracts + eng/verify_invariants.py 診断の肯定・否定例",
+            "id": "tests",
+            "status": "pass"
+          },
+          {
+            "evidence": "実 nupkg を隔離復元。40 型の作成、境界値と拒否結果を両実装で検査",
+            "id": "consumer",
+            "status": "pass"
+          }
+        ],
+        "commit": "fbe76e7dbbd39caa4a07d294ff4097a9a77ce6e350e19afae04d9152bf108bdd",
         "coverage": [
           {
             "branches": [
@@ -245,27 +439,27 @@
           {
             "name": "paired_build_ratio",
             "unit": "x",
-            "value": 1.03314
+            "value": 0.99867
           },
           {
             "name": "paired_build_min",
             "unit": "x",
-            "value": 0.91636
+            "value": 0.9536
           },
           {
             "name": "paired_build_max",
             "unit": "x",
-            "value": 1.13492
+            "value": 1.14565
           },
           {
             "name": "hand_build",
             "unit": "ms",
-            "value": 921.921
+            "value": 882.941
           },
           {
             "name": "generated_build",
             "unit": "ms",
-            "value": 999.345
+            "value": 923.981
           },
           {
             "name": "hand_dll",
@@ -300,87 +494,87 @@
           {
             "name": "unchanged_paired_build_ratio",
             "unit": "x",
-            "value": 1.01386
+            "value": 0.99405
           },
           {
             "name": "unchanged_paired_build_min",
             "unit": "x",
-            "value": 0.93934
+            "value": 0.94247
           },
           {
             "name": "unchanged_paired_build_max",
             "unit": "x",
-            "value": 1.065
+            "value": 1.00636
           },
           {
             "name": "unchanged_hand_build",
             "unit": "ms",
-            "value": 703.236
+            "value": 732.615
           },
           {
             "name": "unchanged_generated_build",
             "unit": "ms",
-            "value": 699.205
+            "value": 719.782
           },
           {
             "name": "model_paired_build_ratio",
             "unit": "x",
-            "value": 1.02617
+            "value": 1.01128
           },
           {
             "name": "model_paired_build_min",
             "unit": "x",
-            "value": 0.9269
+            "value": 0.9048
           },
           {
             "name": "model_paired_build_max",
             "unit": "x",
-            "value": 1.08658
+            "value": 1.11554
           },
           {
             "name": "model_hand_build",
             "unit": "ms",
-            "value": 771.155
+            "value": 798.037
           },
           {
             "name": "model_generated_build",
             "unit": "ms",
-            "value": 783.164
+            "value": 825.637
           },
           {
             "name": "unrelated_paired_build_ratio",
             "unit": "x",
-            "value": 1.02569
+            "value": 1.01034
           },
           {
             "name": "unrelated_paired_build_min",
             "unit": "x",
-            "value": 0.8532
+            "value": 0.98132
           },
           {
             "name": "unrelated_paired_build_max",
             "unit": "x",
-            "value": 1.08083
+            "value": 1.04822
           },
           {
             "name": "unrelated_hand_build",
             "unit": "ms",
-            "value": 745.425
+            "value": 802.06
           },
           {
             "name": "unrelated_generated_build",
             "unit": "ms",
-            "value": 770.549
+            "value": 810.152
           }
         ],
         "package": "Immutive.Invariants",
-        "package_bytes": 49116,
-        "package_sha256": "f4284a0aac8dd43be60104b4a81300a34dd22d6c540e526bca1e838ddc063a93",
+        "package_bytes": 49105,
+        "package_sha256": "845ef0249393204c1d335ba41301dd54a75f40c1386fc42fee3f7efbe81f0f46",
         "schema": 1,
         "stage": "candidate",
-        "version": "0.4.0-qa.g445c1f4871cb"
+        "version": "0.4.0-qa.gfbe76e7dbbd3"
       },
-      "run": "https://github.com/Immutive/StructuralView/actions/runs/50905885998/attempts/1"
+      "run": "https://github.com/Immutive/StructuralView/actions/runs/50908525122/attempts/1"
     }
   ],
   "schema": 1
