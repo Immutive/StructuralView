@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks><NoWarn>$(NoWarn);RS1036;RS2008</NoWarn><OutputType>Exe</OutputType></PropertyGroup>
-<ItemGroup><PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" /><None Include="../../examples/LegacyOrders/Order.cs" Link="Legacy.txt" CopyToOutputDirectory="Always" />
+<PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks><OutputType>Exe</OutputType></PropertyGroup>
+<ItemGroup><Compile Remove="Analyzer/**/*.cs" /><ProjectReference Include="Analyzer/Analyzer.csproj" /><PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" /><None Include="../../examples/LegacyOrders/Order.cs" Link="Legacy.txt" CopyToOutputDirectory="Always" />
 <None Include="../../tests/OrderExample/Order.cs" Link="Orders.txt" CopyToOutputDirectory="Always" /></ItemGroup>
 </Project>
