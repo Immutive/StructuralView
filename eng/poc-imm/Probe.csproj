@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks><OutputType>Exe</OutputType></PropertyGroup>
 <ItemGroup><Compile Remove="Analyzer/**/*.cs" /><ProjectReference Include="Analyzer/Analyzer.csproj" /><PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" /><None Include="../../examples/LegacyOrders/Order.cs" Link="Legacy.txt" CopyToOutputDirectory="Always" />
-<None Include="../../tests/OrderExample/Order.cs" Link="Orders.txt" CopyToOutputDirectory="Always" /></ItemGroup>
+<None Include="../../tests/OrderExample/Order.cs" Link="Orders.txt" CopyToOutputDirectory="Always" /><None Include="../../examples/EditingDomain/Shipment.cs" Link="Shipment.txt" CopyToOutputDirectory="Always" />
+<None Include="../../examples/OrderReview/Stock.cs" Link="Stock.txt" CopyToOutputDirectory="Always" />
+<None Include="../../examples/OrderReview/ShippingNotice.cs" Link="ShippingNotice.txt" CopyToOutputDirectory="Always" /></ItemGroup>
 </Project>

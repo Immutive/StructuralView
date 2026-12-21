@@ -32,20 +32,35 @@ var compilation=CSharpCompilation.Create("Examples",[CSharpSyntaxTree.ParseText(
     new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 foreach(var error in compilation.GetDiagnostics().Where(d=>d.Severity==DiagnosticSeverity.Error))
     throw new Exception(error.ToString());
-var analyzer = new SnapshotAnalyzer();
+var analyzer = new ImmutabilityAnalyzer();
 var cases = new Dictionary<string,int>{
     ["Good"]=0,["Nested"]=0,["ArrayCase"]=2,["ListCase"]=2,["View"]=1,
     ["Safe"]=0,["Unsafe"]=2,["Setter"]=2,["Cache"]=2,["Unknown"]=1,
     ["External"]=1,["Link"]=0,["Open"]=1,["Child"]=1,["Transit"]=2};
 await Verify(compilation,cases);
-foreach(var file in new[]{"Legacy","Orders"})
+foreach(var file in new[]{"Legacy","Orders","Shipment","Stock","ShippingNotice"})
 {
     var text=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,file+".txt"));
+    if(file=="Stock") text=text.Split("internal static class StockExample")[0];
+    if(file=="Shipment") text=text.Split("[GenerateStructureSchema(\"deliveries\")")[0];
+    if(file is "Shipment" or "Stock" or "ShippingNotice")
+    {
+        text=text.Replace("using Immutive.StructuralView;","").Replace("internal sealed ","public sealed ");
+        var tree=CSharpSyntaxTree.ParseText(text).GetRoot();
+        text=tree.RemoveNodes(tree.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.AttributeListSyntax>(),
+            SyntaxRemoveOptions.KeepExteriorTrivia)!.ToFullString();
+    }
     var real=compilation.RemoveAllSyntaxTrees().AddSyntaxTrees(CSharpSyntaxTree.ParseText(
         "global using System; global using System.Collections.Generic;\n"+text.Replace("public sealed ", "[global::Immutable] public sealed ")),
         CSharpSyntaxTree.ParseText("sealed class ImmutableAttribute : System.Attribute {}"));
     foreach(var d in real.GetDiagnostics().Where(x=>x.Severity==DiagnosticSeverity.Error)) throw new Exception(d.ToString());
-    await Verify(real,file=="Legacy"?new(){["Order"]=0,["Line"]=0}:new(){["Order"]=1,["Line"]=0,["ShippingOptions"]=0});
+    await Verify(real,file switch {
+        "Legacy"=>new(){["Order"]=0,["Line"]=0},
+        "Shipment"=>new(){["Shipment"]=0,["Parcel"]=0,["DeliveryWindow"]=0,["Label"]=0,["Dispatch"]=0,["Depot"]=0,["Product"]=0,["DeliveryOptions"]=0},
+        "Stock"=>new(){["Stock"]=2,["Product"]=0},
+        "ShippingNotice"=>new(){["ShippingNotice"]=0},
+        _=>new(){["Order"]=1,["Line"]=0,["ShippingOptions"]=0}
+    });
 }
 async Task Verify(CSharpCompilation c, Dictionary<string,int> expected)
 {
