@@ -67,14 +67,14 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=69ca69af5ceab03b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=0d64a07a0c8c63de" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
       <h1>目的別の実行例</h1>
-      <p>最小例はどこからでも試せます。<a href="../../sample.zip?rev=69ca69af5ceab03b">サンプル一式</a>を展開し、コマンドを展開先で実行してください。画面の例には各ページから実行プロジェクトを用意しています。</p>
+      <p>最小例はどこからでも試せます。<a href="../../sample.zip?rev=0d64a07a0c8c63de">サンプル一式</a>を展開し、コマンドを展開先で実行してください。画面の例には各ページから実行プロジェクトを用意しています。</p>
 <h2 id="quick">一つの操作を試す</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -184,7 +184,7 @@
 </table></div>
 <p><a href="../playground/?pair=live-b&amp;tab=tree">両方のツリーでルートの順番を確認</a>し、<a href="../playground/?pair=live-b&amp;tab=report">比較結果を Markdown に出力</a>します。言語を切り替えても「API の値」の経路と件数は変わりません。各版の記録と閲覧権限の管理はアプリが担います。</p>
 <h2 id="exercises">手元で検査する</h2>
-<p><a href="../../sample.zip?rev=69ca69af5ceab03b">プロジェクトをダウンロード</a>して<a href="../guide/#app">サービス設定の例を実行</a>します。<code>website/sample/Exercises.cs</code> では、これまでの章で紹介した操作も検査しています。</p>
+<p><a href="../../sample.zip?rev=0d64a07a0c8c63de">プロジェクトをダウンロード</a>して<a href="../guide/#app">サービス設定の例を実行</a>します。<code>website/sample/Exercises.cs</code> では、これまでの章で紹介した操作も検査しています。</p>
 <ul>
 <li><a href="../selection/#read">キーで値を読み取る</a>。戻り値の <a href="../api/structurevalue/"><code>StructureValue</code></a> が持つ点 A の変更前の X 座標は 10 です。</li>
 <li><a href="../selection/#missing">存在しないキーを調べる</a>。一覧にあるのは点 A と点 B だけなので、点 C を指定すると状態は <code>Missing</code> になります。</li>
@@ -193,7 +193,7 @@
 <li><a href="../editing/#validate">取り込んだ設定を検証</a>してから下書きを開きます。</li>
 </ul>
 <h3 id="other">ほかのデータ構造で試す</h3>
-<p>リポジトリには<a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/StructuralView.GeneratorTests/GeneratedShapes.cs">矩形配列と再帰する型の検査</a>や<a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">辞書のキー照合の検査</a>もあります。ページ下部に示した版のリポジトリと<a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/global.json">指定の SDK</a>を用意し、リポジトリのルートから実行します。</p>
+<p>リポジトリには<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/StructuralView.GeneratorTests/GeneratedShapes.cs">矩形配列と再帰する型の検査</a>や<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/StructuralView.ViewKeys/MapAndCoordinate.cs">辞書のキー照合の検査</a>もあります。ページ下部に示した版のリポジトリと<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/global.json">指定の SDK</a>を用意し、リポジトリのルートから実行します。</p>
 <pre><code class="language-sh">dotnet run --project tests/StructuralView.GeneratorTests -c Release -f net10.0
 dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
 </code></pre>
@@ -202,7 +202,7 @@ dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
         <a rel="prev" href="../../ja/winforms/">← WinForms</a>
         <a rel="next" href="../../ja/performance/">性能とメモリ →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/content/examples.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/content/examples.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -210,10 +210,10 @@ dotnet run --project tests/StructuralView.ViewKeys -c Release -f net10.0
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1">ビルド b35ee131</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b">ビルド 02eea484</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

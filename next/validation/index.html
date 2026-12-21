@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=69ca69af5ceab03b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=0d64a07a0c8c63de" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -87,10 +87,10 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><wbr/><span class="p">.</span><span class="n">IsValid</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><wbr/><span class="p">.</span><span class="n">Issues</span><wbr/><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="n">i</span><wbr/><span class="p">.</span><span class="n">Warning</span><span class="p">).</span><span class="nf">ToArray</span><span class="p">();</span></code></pre>
 <p><strong>101 fails</strong> with one error, <code>RangeAttribute</code> on <code>$/Points</code>. Change 101 to <strong>100</strong> and <code>valid</code> becomes true with no issues. The record stays unchanged.</p>
-<p>Unzip the <a href="../sample.zip?rev=69ca69af5ceab03b">sample</a> and run the standalone validation project without Editing.</p>
+<p>Unzip the <a href="../sample.zip?rev=0d64a07a0c8c63de">sample</a> and run the standalone validation project without Editing.</p>
 <pre><code class="language-sh">dotnet run --project website/validation
 </code></pre>
-<p><a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/sample/ValidationTour.cs">ValidationTour.cs</a> uses <code>Immutive.StructuralView</code>, <code>System.ComponentModel.DataAnnotations</code>, LINQ and, for translation, <code>System.Globalization</code>.</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/sample/ValidationTour.cs">ValidationTour.cs</a> uses <code>Immutive.StructuralView</code>, <code>System.ComponentModel.DataAnnotations</code>, LINQ and, for translation, <code>System.Globalization</code>.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -211,7 +211,7 @@
 </tr>
 <tr>
 <td>Match a field in <a href="../selection/"><code>Read</code></a></td>
-<td>Typed <code>Paths</code>. Keep the whole path for rows. <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/ValidationContracts/Program.cs">These checks</a> distinguish <code>$/Period/Start</code> from row 7’s <code>$/Rows/7/Period/Start</code>.</td>
+<td>Typed <code>Paths</code>. Keep the whole path for rows. <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/ValidationContracts/Program.cs">These checks</a> distinguish <code>$/Period/Start</code> from row 7’s <code>$/Rows/7/Period/Start</code>.</td>
 </tr>
 <tr>
 <td>Show a location or <a href="#messages">translate a message</a></td>
@@ -226,7 +226,7 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">english</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><wbr/><span class="p">.</span><span class="nf">GetMessage</span><span class="p">(</span><span class="n">en</span><span class="p">);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">missing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema</span><wbr/><span class="p">.</span><span class="nf">GetMissingTranslations</span><span class="p">(</span><span class="n">ja</span><span class="p">,</span><span class="w"> </span><span class="n">includeValidation</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">);</span></code></pre>
 <p>The same <a href="../api/structureviolation/">violation</a> yields “Start must precede end.” and “開始時刻は終了時刻より前にしてください。” <a href="../api/structureviolation/#member-getmessage"><code>GetMessage</code></a> falls back to <code>Message</code> if no translation resolves.</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/sample/Model.cs">Model.cs</a> declares <code>[assembly: StructureDisplayResource(typeof(Labels))]</code>. The <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/sample/Labels.resx">default</a> and <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/sample/Labels.ja.resx">Japanese</a> resources use these keys.</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/sample/Model.cs">Model.cs</a> declares <code>[assembly: StructureDisplayResource(typeof(Labels))]</code>. The <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/sample/Labels.resx">default</a> and <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/sample/Labels.ja.resx">Japanese</a> resources use these keys.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -287,12 +287,12 @@
 <li><strong>Generation.</strong> For a top-level, non-generic <code>partial class</code> or <code>partial record</code> reached from a generated schema in the same project, the generator checks <code>StructureRule</code> signatures and emits calls. On a rule type in a separate project, specify <a href="../api/generatestructurevalidationattribute/"><code>GenerateStructureValidation</code></a>. Invalid signatures can cause <code>SVGEN005</code> during generation or <code>InvalidOperationException</code> at runtime.</li>
 <li><strong>Deployment.</strong> Validation uses generated calls when available and reflection otherwise. Metadata lookup always uses reflection. Preserve members, attributes and rule methods when trimming. Test representative models in the <a href="../adoption/">published build</a>.</li>
 </ul>
-<p><a href="../api/structurevalidation/">Validation API</a> · <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/ValidationContracts/SchemaIdentity.cs">Keys, maps and computed values</a> · <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/ValidationContracts/TranslationAudit.cs">Translation tests</a></p>
+<p><a href="../api/structurevalidation/">Validation API</a> · <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/ValidationContracts/SchemaIdentity.cs">Keys, maps and computed values</a> · <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/ValidationContracts/TranslationAudit.cs">Translation tests</a></p>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../invariants/">← Invariants</a>
         <a rel="next" href="../editing/">Editing →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/content/validation.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/content/validation.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -300,10 +300,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1">Build b35ee131</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b">Build 02eea484</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

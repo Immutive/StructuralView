@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=69ca69af5ceab03b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=0d64a07a0c8c63de" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -177,7 +177,7 @@
 <li><strong>Reflection</strong> の <code>From&lt;T&gt;(id, configure)</code> では <a href="../api/structurerules/#member-for"><code>For&lt;T&gt;()</code></a> で宣言型ごとの既定を指定します。<code>Member</code> で直下のプロパティやフィールドを選び、さらに <code>Elements&lt;TElement&gt;()</code> で要素を指定できます。<code>AsScalar</code>、<code>AsStructure</code> と <code>Equality</code> で展開と等価性を別々に決めます。項目の規則は型の既定より優先されます。同じ場所の指定が矛盾すると定義時に失敗することがあります。</li>
 <li><strong>派生スキーマ</strong>では <code>Without</code> で項目を除外し、<code>Transform</code> で特定のグループや繰り返しの規則を変更できます。<a href="../comparison/#equality">キーの照合と値の比較</a>も区別します。変更を済ませてから <code>Select</code> します。</li>
 </ul>
-<p>再帰するモデルでは、同じ型の子に <code>RepeatSelf</code>、相互参照には<a href="../api/structuredeclaration-1/">宣言</a>と <code>GroupReference</code> や <code>RepeatReference</code> を使います。定義は <code>GetFields(parent)</code> で 1 段ずつ調べます。孫までなら <code>GetDescendants(parent, maxDepth: 2)</code> です。再帰する枝を上限なしで列挙すると <code>InvalidOperationException</code> が発生します。<a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/ExtensionScopes/Program.cs">再帰のテストを読む</a></p>
+<p>再帰するモデルでは、同じ型の子に <code>RepeatSelf</code>、相互参照には<a href="../api/structuredeclaration-1/">宣言</a>と <code>GroupReference</code> や <code>RepeatReference</code> を使います。定義は <code>GetFields(parent)</code> で 1 段ずつ調べます。孫までなら <code>GetDescendants(parent, maxDepth: 2)</code> です。再帰する枝を上限なしで列挙すると <code>InvalidOperationException</code> が発生します。<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/ExtensionScopes/Program.cs">再帰のテストを読む</a></p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureelementrules-2/#use-reflection">Reflection の規則を上書き · StructureElementRules&lt;T, TElement&gt;</a><a href="../api/structureschemaignoreattribute/#use-declaration">定義に含める範囲 · StructureSchemaIgnoreAttribute</a></details><h2 id="compute">用途別のビューに計算項目を追加する</h2>
 <p>ほかの利用先に元のスキーマを残したまま、特定のビューに計算を追加できます。例えばリクエスト枠の上限と使用数だけを保存し、ダッシュボードに残りの回数も表示します。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">quota</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Limit</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Used</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"quota"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
@@ -190,7 +190,7 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><wbr/><span class="p">.</span><span class="n">GetField</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"remaining"</span><span class="p">);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">balance</span><span class="p">)</span>
 <span class="w">    </span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">)).</span><span class="n">Changes</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<p>元のスキーマは 2 項目のままです。<code>Extend</code> で <code>dashboard</code> に 3 番目の項目を追加しました。使用数が 60 から 85 に増え、選んだ残り回数が <strong>40 から 15</strong> に減ります。<a href="../../sample.zip?rev=69ca69af5ceab03b">サンプルプロジェクト</a>の <code>Exercises.cs</code> で確認できます。</p>
+<p>元のスキーマは 2 項目のままです。<code>Extend</code> で <code>dashboard</code> に 3 番目の項目を追加しました。使用数が 60 から 85 に増え、選んだ残り回数が <strong>40 から 15</strong> に減ります。<a href="../../sample.zip?rev=0d64a07a0c8c63de">サンプルプロジェクト</a>の <code>Exercises.cs</code> で確認できます。</p>
 <p><a href="#inputs">点の一覧</a>では各 <code>Item</code> に計算項目を追加し、A の分を選びます。<a href="../core/#start">Core の例を実行</a>すると <strong>11 → 16</strong> と出ます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">ExtendAll</span><span class="o">&lt;</span><span class="n">Item</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span>
@@ -225,12 +225,12 @@
 </tr>
 </tbody>
 </table></div>
-<p>複数の結果が同じ変換を使うなら、<a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/tests/TypedPricing/Program.cs">計算用のモデル</a>を使って拡張し、<a href="../api/structureviewfields-2/"><code>StructureViewFields</code></a> から項目を取り出せます。入力全体をスキーマに合わせるなら <a href="../api/structureschema-1/#member-mapsource"><code>MapSource</code></a> で受け取ったデータを変換します。評価中は外部の価格表や設定も固定してください。</p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureaddedfield-2/#use-shared">計算項目を共有 · StructureAddedField&lt;T, TValue&gt;</a><a href="../api/structureschema-1/#use-addition">一か所に項目を追加 · StructureSchema&lt;T&gt;</a></details>
+<p>複数の結果が同じ変換を使うなら、<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/TypedPricing/Program.cs">計算用のモデル</a>を使って拡張し、<a href="../api/structureviewfields-2/"><code>StructureViewFields</code></a> から項目を取り出せます。入力全体をスキーマに合わせるなら <a href="../api/structureschema-1/#member-mapsource"><code>MapSource</code></a> で受け取ったデータを変換します。評価中は外部の価格表や設定も固定してください。</p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureaddedfield-2/#use-shared">計算項目を共有 · StructureAddedField&lt;T, TValue&gt;</a><a href="../api/structureschema-1/#use-addition">一か所に項目を追加 · StructureSchema&lt;T&gt;</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/core/">← Core</a>
         <a rel="next" href="../../ja/selection/">選択と読み取り →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/website/content/concepts.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/content/concepts.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -238,10 +238,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1">ビルド b35ee131</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b">ビルド 02eea484</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/b35ee1310980e3906769b5019a8d4f4fa913a4ced893b5323f31bd6b89aa6eb1/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
