@@ -1,10 +1,10 @@
 # 検証の再現 / Reproduction
 
-Immutive.Invariants · `0.4.0-qa.gfbe76e7dbbd3`
+Immutive.Invariants · `0.4.0-qa.gbeae06739964`
 
-Commit　`fbe76e7dbbd39caa4a07d294ff4097a9a77ce6e350e19afae04d9152bf108bdd`
+Commit　`beae06739964a1476789203fb26f5327bca7fdcf44dc30f7500b9cd5edb84306`
 
-CI　https://github.com/Immutive/StructuralView/actions/runs/50908525122/attempts/1
+CI　https://github.com/Immutive/StructuralView/actions/runs/50914149031/attempts/1
 
 python3 eng/dev.py check invariants-quality で再測定。照合は対象コミットを ROOT に展開し、実行記録の VERSION と SHA を設定する。報告書とパッケージを同じ場所に保存し、python3 "$ROOT/eng/quality/report.py" verify source.json "Immutive.Invariants.$VERSION.nupkg" . --id Immutive.Invariants --version "$VERSION" --commit "$SHA" を実行。配布版では GitHub Release のファイルを使う。
 
