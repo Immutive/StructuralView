@@ -284,14 +284,14 @@ def try_guide(package, source, version, sdk, document, *, online=False):
                 try_sources(source, root / app, examples[0], expected, dotnet)
 
 
-def _check_examples(package, source, version, versions, guides):
+def _check_examples(package, source, version, versions, guides, parallel=True):
     def check_sdk(sdk):
         for guide in guides:
             try_guide(package, source, version, sdk, guide)
 
     # Only Verify may overlap the two SDKs. Each try_guide owns its home, cache and feed.
     # 同じ SDK 内の手順は順番を保つ。全件の結果を取得し、片方の失敗も呼び出し元へ戻す。
-    if source == ROOT and os.environ.get("GITHUB_WORKFLOW") == "Verify":
+    if parallel and source == ROOT and os.environ.get("GITHUB_WORKFLOW") == "Verify":
         with ThreadPoolExecutor(max_workers=2) as pool:
             list(pool.map(check_sdk, versions))
     else:
@@ -299,24 +299,40 @@ def _check_examples(package, source, version, versions, guides):
             check_sdk(sdk)
 
 
-def verify_quick_start(package, version, source=ROOT):
+def verify_quick_start(package, version, source=ROOT, parallel=True):
     check_pair(source / QUICK)
     filename = f"{PACKAGE}.{version}.nupkg"
     url = f"https://github.com/Immutive/StructuralView/releases/download/v{version}/{filename}"
     for file in (source / QUICK, (source / QUICK).with_suffix(".ja.md")):
         if f"]({url})" not in file.read_text(encoding="utf-8"):
             raise RuntimeError(f"{file} の配布版へのリンクを確認してください。")
-    _check_examples(package, source, version, sdks(), (QUICK,))
+    _check_examples(package, source, version, sdks(), (QUICK,), parallel)
 
 
 def verify_usage(package, source=ROOT):
+    import hashlib
+    import time
+    if source != ROOT or os.environ.get("GITHUB_WORKFLOW") != "Verify":
+        return _once(package, source, True)
+    digest = hashlib.sha256(package.read_bytes()).hexdigest()
+    order = "ABBA" if os.name == "nt" else "BAAB"
+    for i, mode in enumerate(order, 1):
+        start = time.monotonic()
+        _once(package, source, mode == "B")
+        duration = time.monotonic() - start
+        if hashlib.sha256(package.read_bytes()).hexdigest() != digest:
+            raise RuntimeError("配布候補の不一致")
+        print(f"CYCLE14 {i} {mode} {duration:.3f} {digest}", flush=True)
+
+
+def _once(package, source, parallel):
     version = check_links(package, source)
     versions = list(sdks())
     if tuple("net" + v.rsplit(".", 1)[0] for v in versions) != TARGETS:
         raise RuntimeError(f"導入例をビルドする SDK を確認してください。{versions}")
     if "-" not in version and (source / QUICK).is_file():
-        verify_quick_start(package, version, source)
-    _check_examples(package, source, version, versions, (GUIDE, SKILL))
+        verify_quick_start(package, version, source, parallel)
+    _check_examples(package, source, version, versions, (GUIDE, SKILL), parallel)
 
 
 if __name__ == "__main__":
