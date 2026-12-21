@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFrameworks>net10.0;net11.0</TargetFrameworks><OutputType>Exe</OutputType></PropertyGroup>
+<ItemGroup><ProjectReference Include="../../src/Immutive.Invariants/Immutive.Invariants.csproj" /><ProjectReference Include="../../src/Immutive.Invariants.Generator/Immutive.Invariants.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" /></ItemGroup>
+</Project>
