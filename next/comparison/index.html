@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="ead448d13bdfca99">
+<html lang="en" data-version="next" data-base="../" data-search="6d84f6685904e945">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=6b130794f2ca947e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=733de1caefec324e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -150,7 +150,7 @@
 </table></div>
 <p>For a summary with drill-down, <strong>keep the same <code>diff</code></strong> after <code>HasChanges</code>. Each new <code>Read</code> or <code>Compare</code> starts a separate evaluation. Keep both inputs fixed until the last <a href="../display/#language">display</a>.</p>
 <p>To share a baseline, give <a href="../api/structureschema-1/#member-comparetrees"><code>CompareTrees</code></a> two standalone reads from the <strong>same schema instance</strong>. Repeating <code>Select</code> or <code>RestoreSelection</code> creates another instance. Its tree and a previous comparison’s <code>After</code> both cause <code>ArgumentException</code> here. <a href="#matching">See how a filter changes the comparison trees</a>.</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/ChangeReuse/CommonOrder.cs">Align different input types and units</a> · <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/ChangeReuse/TreeReuse.cs">Tests for reuse and failures</a></p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/ChangeReuse/CommonOrder.cs">Align different input types and units</a> · <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/ChangeReuse/TreeReuse.cs">Tests for reuse and failures</a></p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structurecomparison/#use-compare">Reuse a baseline · StructureComparison</a></details><h2 id="changes">Understand each kind of change</h2>
 <p>Check <a href="../api/structurechange/#member-kind"><code>change.Kind</code></a> before using either node. A whole branch can be one change, even if a <a href="../display/#tables">report expands its children</a>.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -184,7 +184,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Reordering compares the relative order of keys retained on both sides. Inserting C at the front alone leaves A and B in their old relative order. Ordinary maps and sets ignore enumeration order. An <code>OrderedDictionary</code> also compares retained-key order. For collection-level changes, <a href="../api/structurecollectionpolicychange/"><code>PolicyChanges</code></a> distinguishes a change of collection kind, key equality, value equality or ordering. <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/ChangeReuse/CollectionSemantics.cs">Collection tests</a></p>
+<p>Reordering compares the relative order of keys retained on both sides. Inserting C at the front alone leaves A and B in their old relative order. Ordinary maps and sets ignore enumeration order. An <code>OrderedDictionary</code> also compares retained-key order. For collection-level changes, <a href="../api/structurecollectionpolicychange/"><code>PolicyChanges</code></a> distinguishes a change of collection kind, key equality, value equality or ordering. <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/ChangeReuse/CollectionSemantics.cs">Collection tests</a></p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/structurechange/#use-changes">Account for structural differences · StructureChange</a></details><h2 id="matching">Match rows and filter across revisions</h2>
 <p>Choose a <a href="../selection/#keys">key or a slot</a> first. If an existing schema uses positions, <a href="../api/structureschema-1/#member-withkey"><code>WithKey</code></a> can add a key to a top-level, non-recursive object list before composition or selection. Get the repeat again from the new schema. For nested lists, declare the key when defining the list.</p>
 <p>Now keep points where <strong>X is below 15</strong>. A moves from 10 to 15. Should the comparison report a removal?</p>
@@ -234,12 +234,12 @@
 </tbody>
 </table></div>
 <p><code>KeyMember</code> picks a direct key in a reflection schema. Use <code>KeyBy</code> for a calculated key. <a href="../api/structureschema-1/#member-withcomparer"><code>WithComparer</code></a> controls a field after matching. Equal keys must have equal hashes. With case-insensitive matching, A and a in <strong>one input list</strong> are duplicates. Use stable policy IDs when <a href="../selection/#contracts">saving settings</a>.</p>
-<p>For a custom value with a <a href="../selection/#states">status</a>, <a href="../api/structureschema-1/#member-withvariant"><code>WithVariant</code></a> can extract an ordinary amount while retaining the original object. <code>WithVariantComparer</code> and <code>WithVariantFormat</code> accept separate rules for ordinary values and other states. A missing price displayed as zero can still differ from a known zero. <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/TypedPricing/StatefulPrices.cs">Example with a custom price type</a></p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureschema-1/#use-equal">Choose equality separately from formatting · StructureSchema&lt;T&gt;</a><a href="../api/structureschema-1/#use-variant">Keep a custom status type · StructureSchema&lt;T&gt;</a></details>
+<p>For a custom value with a <a href="../selection/#states">status</a>, <a href="../api/structureschema-1/#member-withvariant"><code>WithVariant</code></a> can extract an ordinary amount while retaining the original object. <code>WithVariantComparer</code> and <code>WithVariantFormat</code> accept separate rules for ordinary values and other states. A missing price displayed as zero can still differ from a known zero. <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/tests/TypedPricing/StatefulPrices.cs">Example with a custom price type</a></p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureschema-1/#use-equal">Choose equality separately from formatting · StructureSchema&lt;T&gt;</a><a href="../api/structureschema-1/#use-variant">Keep a custom status type · StructureSchema&lt;T&gt;</a></details>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../selection/">← Select and read</a>
         <a rel="next" href="../display/">Display and export →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/content/comparison.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/website/content/comparison.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -247,10 +247,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178">Build 5c9a26e1</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c">Build ccde39ad</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

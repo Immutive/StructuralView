@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../../" data-search="ead448d13bdfca99">
+<html lang="en" data-version="next" data-base="../../" data-search="6d84f6685904e945">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,24 +67,24 @@
           <a href="../../adoption/" >Evaluate the fit</a>
           <a href="../../migration/" >Upgrade safely</a>
       <a href="../../api/" aria-current="page">API reference</a>
-      <a class="download" href="../../sample.zip?rev=6b130794f2ca947e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=733de1caefec324e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../api/">← API reference</a>      <h1>CommitEdit&lt;T&gt;</h1>
-      <p><a href="../#Blazor">API</a> · <a href="../../blazor/">Blazor</a> · <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Blazor">Source</a></p><p>Persist a candidate and return the accepted snapshot, or null to keep the draft.</p><p>NuGet · <code>Immutive.StructuralView.Blazor</code><br/>namespace · <code>Immutive.StructuralView.Blazor</code></p><pre class="api-signature"><code>delegate Task&lt;T?&gt; CommitEdit&lt;T&gt;(T value, CancellationToken token) where T : class</code></pre><div class="api-use" id="use-blazor-save"><p><strong>Connect the save button</strong></p><p>The component handles draft interaction. The host owns persistence, authorization and concurrency checks. Classify only failures the application can handle as expected.</p><p><strong>Example</strong> · Set OnCommit to a callback that passes the candidate and cancellation token to storage. Return the accepted model for a new baseline or null on rejection. Keep the draft for correction and retry. For a known storage exception use a predicate such as ex =&gt; ex is BookingConflictException for ExpectedError. Unexpected exceptions propagate.</p><p><a href="../../blazor/#save">Guide · Connect the save button</a> · <a href="../../api/blazor-structureeditor-2/#member-oncommit">StructureEditor&lt;T, TFields&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Blazor/EditorLayout.cs#L7">Source · EditorLayout.cs · L7</a>　<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/eng/BlazorModes/Client/Editor.razor#L11">Sample reference · Editor.razor · L11</a></p>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src">View source ↗</a></div>
+      <p><a href="../#Blazor">API</a> · <a href="../../blazor/">Blazor</a> · <a href="https://github.com/Immutive/StructuralView/tree/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/src/StructuralView.Blazor">Source</a></p><p>Persist a candidate and return the accepted snapshot, or null to keep the draft.</p><p>NuGet · <code>Immutive.StructuralView.Blazor</code><br/>namespace · <code>Immutive.StructuralView.Blazor</code></p><pre class="api-signature"><code>delegate Task&lt;T?&gt; CommitEdit&lt;T&gt;(T value, CancellationToken token) where T : class</code></pre><div class="api-use" id="use-blazor-save"><p><strong>Connect the save button</strong></p><p>The component handles draft interaction. The host owns persistence, authorization and concurrency checks. Classify only failures the application can handle as expected.</p><p><strong>Example</strong> · Set OnCommit to a callback that passes the candidate and cancellation token to storage. Return the accepted model for a new baseline or null on rejection. Keep the draft for correction and retry. For a known storage exception use a predicate such as ex =&gt; ex is BookingConflictException for ExpectedError. Unexpected exceptions propagate.</p><p><a href="../../blazor/#save">Guide · Connect the save button</a> · <a href="../../api/blazor-structureeditor-2/#member-oncommit">StructureEditor&lt;T, TFields&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/src/StructuralView.Blazor/EditorLayout.cs#L7">Source · EditorLayout.cs · L7</a>　<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/eng/BlazorModes/Client/Editor.razor#L11">Sample reference · Editor.razor · L11</a></p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/src">View source ↗</a></div>
     </article>
   </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178">Build 5c9a26e1</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c">Build ccde39ad</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

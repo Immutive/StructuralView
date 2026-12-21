@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="c94e51678fcb8d34">
+<html lang="ja" data-version="next" data-base="../../" data-search="6c726c4b1bede734">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=6b130794f2ca947e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=733de1caefec324e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -82,7 +82,7 @@
 <span class="w">                 </span><span class="n">Language</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">Culture</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="o">/&gt;</span></code></pre>
 <p><strong>Parcels</strong> で荷物 <strong>7</strong> の数量を <strong>2</strong> から <strong>0</strong> に変え、Tab を押します。変更したセルが強調され、エラーから入力欄に移動できます。<strong>保存</strong>は無効になり、原本の数量は <strong>2</strong> のままです。</p>
 <p><img alt="荷物 2 件を表示する Blazor の表。行 7 の数量は 0 で範囲エラーが表示され、保存ボタンは無効。" src="../../assets/blazor.ja.png"/></p>
-<p><a href="https://github.com/Immutive/StructuralView/archive/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178.zip">この版のソース</a>を展開し、<code>global.json</code> の SDK と .NET 10 ランタイムを用意します。ローカルの静的ファイルを配信するため、ルートで開発モードを指定して起動します。</p>
+<p><a href="https://github.com/Immutive/StructuralView/archive/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c.zip">この版のソース</a>を展開し、<code>global.json</code> の SDK と .NET 10 ランタイムを用意します。ローカルの静的ファイルを配信するため、ルートで開発モードを指定して起動します。</p>
 <pre><code class="language-sh">dotnet run --project eng/BlazorModes/Host -c Release -- --environment Development --urls http://127.0.0.1:5180
 </code></pre>
 <p><code>http://127.0.0.1:5180/server</code> を開き、<strong>Japanese</strong> をオンにして <strong>Parcels</strong> を選びます。同じアプリで <code>/wasm</code> と <code>/auto</code> も試せます。</p>
@@ -108,7 +108,7 @@
 <p>各エディターが <code>Changed</code> を購読し、<a href="../api/blazor-structureeditor-2/#member-dispose"><code>Dispose</code></a> で解除します。保存を許す画面に <code>OnCommit</code> を指定します。<code>Session</code> と <code>Schema</code>・<code>Value</code> の組のどちらも指定しないと <code>InvalidOperationException</code> になります。</p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-structureeditor-2/#use-component">Blazor で下書きを開始・共有 · StructureEditor&lt;T, TFields&gt;</a></details><h2 id="model">モデルと Razor のプロジェクトをつなぐ</h2>
 <ul>
-<li><strong>モデル</strong>　<code>Immutive.StructuralView.Editing</code> と Core の生成器を使い、不変モデルのルートに属性を付けます。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/examples/EditingDomain/Shipment.cs">Shipment.cs</a> には配送時間帯とリソースの型もあります。キーで荷物を識別し、範囲属性で数量を制限します。計算した金額は読み取り専用です。</li>
+<li><strong>モデル</strong>　<code>Immutive.StructuralView.Editing</code> と Core の生成器を使い、不変モデルのルートに属性を付けます。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/examples/EditingDomain/Shipment.cs">Shipment.cs</a> には配送時間帯とリソースの型もあります。キーで荷物を識別し、範囲属性で数量を制限します。計算した金額は読み取り専用です。</li>
 <li><strong>画面</strong>　<a href="../guide/#packages">同じ版</a>の <code>Immutive.StructuralView.Blazor</code> を参照します。対象は <code>net10.0</code> です。入力と JavaScript 連携には対話型レンダーモードを使います。</li>
 </ul>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("shipment"), GenerateStructureEdits]</span>
@@ -122,7 +122,7 @@
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">MaximumQuantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">999</span><span class="p">;</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Total</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Quantity</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
-<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/eng/BlazorModes/Client/Editor.razor">Editor.razor</a> で <code>EditingDomain</code>、<code>Immutive.StructuralView.Blazor</code>、<code>System.Globalization</code> をインポートします。<a href="#screen">最初の画面</a>で使う次の宣言を <code>@code</code> に置きます。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/eng/BlazorModes/Client/Editor.razor">Editor.razor</a> で <code>EditingDomain</code>、<code>Immutive.StructuralView.Blazor</code>、<code>System.Globalization</code> をインポートします。<a href="#screen">最初の画面</a>で使う次の宣言を <code>@code</code> に置きます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">japanese</span><span class="p">;</span>
 <span class="k">private</span><span class="w"> </span><span class="n">CultureInfo</span><span class="w"> </span><span class="n">Language</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">CultureInfo</span><wbr/><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"ja-JP"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"en-US"</span><span class="p">);</span>
 
@@ -131,7 +131,7 @@
 
 <span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="w"> </span><span class="nf">Accept</span><span class="p">(</span><span class="n">Shipment</span><span class="w"> </span><span class="k">value</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="w">    </span><span class="n">Task</span><wbr/><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="p">(</span><span class="k">value</span><span class="p">);</span></code></pre>
-<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/eng/BlazorModes/Host/App.razor">ホスト</a>で <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code> を読み込みます。この例の <code>Accept</code> はメモリ上で保存します。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/eng/BlazorModes/Host/App.razor">ホスト</a>で <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code> を読み込みます。この例の <code>Accept</code> はメモリ上で保存します。</p>
 <h2 id="save">入力を訂正して保存する</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -222,7 +222,7 @@
     --sv-font: 17px monospace;
 }
 </code></pre>
-<p>親要素か <code>.sv-editor</code> に CSS 変数を指定します。最も近い指定が優先され、未指定なら <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Blazor/wwwroot/editor.css">標準のスタイル</a>を使います。文字色と背景色は組み合わせて選んでください。</p>
+<p>親要素か <code>.sv-editor</code> に CSS 変数を指定します。最も近い指定が優先され、未指定なら <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/src/StructuralView.Blazor/wwwroot/editor.css">標準のスタイル</a>を使います。文字色と背景色は組み合わせて選んでください。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -258,7 +258,7 @@
 </tbody>
 </table></div>
 <p>変更した項目と要約ボタンには <code>[data-sv-changed]</code> が付きます。<code>ChangedClass</code> を差し替えると標準の <code>.sv-changed</code> による塗りが外れます。選択中のセル（<code>td[data-sv-selected]</code>）では選択の背景を優先し、線で変更を示します。フォーカス中の入力欄には入力用の背景とフォーカス枠が付きます。強制カラーでも文言、<code>[aria-invalid=true]</code>、<code>.sv-warning</code>、<code>readonly</code>、<code>disabled</code> の違いを残し、独自部品や外部テーマのコントラストとフォーカスは組み込み先で確認してください。</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/site/Playground/GeneratedEditorDemo.razor">Playground のフォーム</a>で送料を <strong>0</strong> にすると警告が出ます。変更確認を開く前に「外観」を「標準」「ダーク」「コンパクト」に切り替えてください。下書き、検証結果、保存権限は外観に左右されません。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/site/Playground/GeneratedEditorDemo.razor">Playground のフォーム</a>で送料を <strong>0</strong> にすると警告が出ます。変更確認を開く前に「外観」を「標準」「ダーク」「コンパクト」に切り替えてください。下書き、検証結果、保存権限は外観に左右されません。</p>
 <h2 id="input">一つの入力欄だけを差し替える</h2>
 <p>真偽値はチェックボックス、通常の列挙型は選択リスト、対応するフラグは複数のチェックボックス、<code>DateOnly</code> は日付欄です。変換処理がない型は読み取り専用です。</p>
 <ul>
@@ -300,9 +300,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>キーが定義から除外されている場合や、非表示・コピー禁止の場合、エディターは行見出し、子表の名前、エラー、変更確認と出力に <strong>#1</strong> のような格納順の番号を使います。削除済みなら削除前の元の位置です。キーなしの一覧には 0 始まりの添字を使います。行の照合には元のキーを使います。ブラウザーに送るデータはあらかじめ認可し、アプリで用意した集計やボタン、抽出条件の見出しにも権限を適用します。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/site/Playground/GeneratedEditorDemo.razor">注文の例</a>で「注文番号を隠す」を試せます。</p>
+<p>キーが定義から除外されている場合や、非表示・コピー禁止の場合、エディターは行見出し、子表の名前、エラー、変更確認と出力に <strong>#1</strong> のような格納順の番号を使います。削除済みなら削除前の元の位置です。キーなしの一覧には 0 始まりの添字を使います。行の照合には元のキーを使います。ブラウザーに送るデータはあらかじめ認可し、アプリで用意した集計やボタン、抽出条件の見出しにも権限を適用します。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/site/Playground/GeneratedEditorDemo.razor">注文の例</a>で「注文番号を隠す」を試せます。</p>
 <p>入力列は同じグループ内でドラッグするか、列メニューのボタンで移動できます。幅は 96～1,024 ピクセルで調整でき、非表示や最上位の入力列 1 列の固定もできます。列の配置はエディター内で保持し、「表の表示設定をリセット」で初期配置とアプリ指定の抽出条件に戻ります。隠した列にも条件が残ります。変更するときは表の上のボタンで列を再表示します。</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/site/Playground/GeneratedEditorDemo.razor">荷物 1 万件</a>で列見出しの操作を有効にし、単価で並べ替えて <code>&gt;=9901</code> で絞ると、2 ページに 100 件が表示されます。固定行高の<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/site/Playground/VirtualCatalog.razor">商品一覧</a>では、並べ替えた ID を Blazor の <code>Virtualize</code> に渡します。数量を編集し、<strong>ID</strong> で逆順にして「入力欄に戻る」を選びます。フォーカスと選択はアプリ側で ID を使って保持します。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/examples/EditingDomain/CatalogEditor.cs">並べ替えの実装</a><code>StructureEditor</code> 自体はページを切り替えて表示します。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/site/Playground/GeneratedEditorDemo.razor">荷物 1 万件</a>で列見出しの操作を有効にし、単価で並べ替えて <code>&gt;=9901</code> で絞ると、2 ページに 100 件が表示されます。固定行高の<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/site/Playground/VirtualCatalog.razor">商品一覧</a>では、並べ替えた ID を Blazor の <code>Virtualize</code> に渡します。数量を編集し、<strong>ID</strong> で逆順にして「入力欄に戻る」を選びます。フォーカスと選択はアプリ側で ID を使って保持します。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/examples/EditingDomain/CatalogEditor.cs">並べ替えの実装</a><code>StructureEditor</code> 自体はページを切り替えて表示します。</p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-grid">Blazor の表を構成 · EditorLayout&lt;T&gt;</a><a href="../api/blazor-editorlayout-1/#use-blazor-columns">表のレイアウト変更を制御 · EditorLayout&lt;T&gt;</a></details><h3 id="paste">2 セルの貼り付けを試す</h3>
 <p>初期状態で先頭の単価を選び、Shift＋右矢印、Ctrl+C の順に押します。表計算アプリに貼り付けると <strong>5</strong> と <strong>2</strong> が隣り合うセルに入ります。そこで変更した 2 セルをコピーし、先頭の単価で Ctrl+V を押します。</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -331,12 +331,12 @@
 <li><strong>画面遷移</strong>　部品がセッションを作った場合、編集中に別の <code>Value</code> が届くと、取消後の再読込を促します。<code>WarnOnLeave</code> は既定で有効です。もう一方の画面では重複確認を省きます。切断後の下書きの復元はアプリで実装します。</li>
 <li><strong>翻訳</strong>　文言は <code>Language</code>、値の変換は <code>Culture</code>、<code>EditorLabels.Save</code> などのキーの解決は <code>Labels</code>、見出しは <code>EditorLayout.Translate</code> で調整します。<code>ProblemText</code> に <code>p =&gt; p.Warning ? "⚠ " + p.GetMessage(Language) : p.GetMessage(Language)</code> を指定すると警告に印が付きます。</li>
 </ul>
-<p>WebAssembly では起動時にサテライトアセンブリを読み込みます。この例は日本語を指定し、英語は既定のリソースを使います。荷物の項目は翻訳し、表の名前 <strong>Parcels</strong> はモデルの表記を使います。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/eng/verify_blazor.py">ブラウザー検査</a>では .NET 10 と 11 で Server、WebAssembly、Auto を確認し、Auto は WebAssembly 取得後の再訪時にも操作します。</p><details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">表示言語と終了処理 · StructureEditor&lt;T, TFields&gt;</a></details>
+<p>WebAssembly では起動時にサテライトアセンブリを読み込みます。この例は日本語を指定し、英語は既定のリソースを使います。荷物の項目は翻訳し、表の名前 <strong>Parcels</strong> はモデルの表記を使います。<a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/eng/verify_blazor.py">ブラウザー検査</a>では .NET 10 と 11 で Server、WebAssembly、Auto を確認し、Auto は WebAssembly 取得後の再訪時にも操作します。</p><details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">表示言語と終了処理 · StructureEditor&lt;T, TFields&gt;</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/ui/">← UI の選び方</a>
         <a rel="next" href="../../ja/wpf/">WPF →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/content/blazor.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/website/content/blazor.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -344,10 +344,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178">ビルド 5c9a26e1</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c">ビルド ccde39ad</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/ccde39ade439e4b46cd7b351995123e4f400e8755fc8ba21cba5fc6ba193313c/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
