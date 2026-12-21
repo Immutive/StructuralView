@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../../" data-search="02e0e7275b9527ac">
+<html lang="ja" data-version="next" data-base="../../../" data-search="6dd5d10b80863afd">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,15 +67,15 @@
           <a href="../../../ja/adoption/" >採用の判断</a>
           <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=8962016440e5927b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=a245b6fc0516d89f" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>IEditFields</h1>
-      <p><a href="../#Editing">API</a> · <a href="../../editing/">下書きを編集する</a> · <a href="https://github.com/Immutive/StructuralView/tree/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/src/StructuralView.Editing">ソース</a></p><p>エディターや検証処理がたどれる自動生成された項目です。</p><p>NuGet · <code>Immutive.StructuralView.Editing</code><br/>namespace · <code>Immutive.StructuralView.Editing</code></p><pre class="api-signature"><code>interface IEditFields</code></pre><div class="api-use" id="use-custom-ui"><p><strong>独自のエディターを作る</strong></p><p>特定の UI に依存せず、生成項目を訪問して部品を組み立てられます。配置共通の規則には Id、同じセッションで個々の行を区別するには Address を使います。</p><p><strong>操作例</strong> · IEditVisitor を実装して Visit に渡します。Field を入力に結び、Display は閲覧許可後に読み、Group は再帰し、Table ではキーで行の項目に進みます。Label は画面の言語で解決します。</p><p><a href="../../editing/#integrate">ガイド · 独自のエディターを作る</a> · <a href="../../api/editing-ieditvisitor/">IEditVisitor</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/src/StructuralView.Editing/EditVisitor.cs#L10">定義 · EditVisitor.cs · L10</a>　<a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/eng/EditingRender.cs#L280">使用例 · EditingRender.cs · L280</a>　<a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/tests/EditingContracts/Program.cs#L373">関連テスト · Program.cs · L373</a></p><h2 id="member-visit">Visit</h2><section class="api-entry" id="member-visit-48151094fc"><pre class="api-signature"><code>void Visit(<a href="../editing-ieditvisitor/">IEditVisitor</a> visitor)</code></pre><p>この範囲の項目をビジターに渡します。</p><p><a href="#use-custom-ui">使い分けと操作例 · 独自のエディターを作る</a> · <a href="../../editing/#integrate">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/src/StructuralView.Editing/EditVisitor.cs#L13">定義 · EditVisitor.cs · L13</a>　<a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/eng/ManualShipment.cs#L24">使用例 · ManualShipment.cs · L24</a>　<a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/tests/EditingContracts/Program.cs#L373">関連テスト · Program.cs · L373</a></p></section>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/src">原稿・ソース ↗</a></div>
+      <p><a href="../#Editing">API</a> · <a href="../../editing/">下書きを編集する</a> · <a href="https://github.com/Immutive/StructuralView/tree/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/src/StructuralView.Editing">ソース</a></p><p>エディターや検証処理がたどれる自動生成された項目です。</p><p>NuGet · <code>Immutive.StructuralView.Editing</code><br/>namespace · <code>Immutive.StructuralView.Editing</code></p><pre class="api-signature"><code>interface IEditFields</code></pre><div class="api-use" id="use-custom-ui"><p><strong>独自のエディターを作る</strong></p><p>特定の UI に依存せず、生成項目を訪問して部品を組み立てられます。配置共通の規則には Id、同じセッションで個々の行を区別するには Address を使います。</p><p><strong>操作例</strong> · IEditVisitor を実装して Visit に渡します。Field を入力に結び、Display は閲覧許可後に読み、Group は再帰し、Table ではキーで行の項目に進みます。Label は画面の言語で解決します。</p><p><a href="../../editing/#integrate">ガイド · 独自のエディターを作る</a> · <a href="../../api/editing-ieditvisitor/">IEditVisitor</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/src/StructuralView.Editing/EditVisitor.cs#L10">定義 · EditVisitor.cs · L10</a>　<a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/eng/EditingRender.cs#L280">使用例 · EditingRender.cs · L280</a>　<a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/tests/EditingContracts/Program.cs#L373">関連テスト · Program.cs · L373</a></p><h2 id="member-visit">Visit</h2><section class="api-entry" id="member-visit-48151094fc"><pre class="api-signature"><code>void Visit(<a href="../editing-ieditvisitor/">IEditVisitor</a> visitor)</code></pre><p>この範囲の項目をビジターに渡します。</p><p><a href="#use-custom-ui">使い分けと操作例 · 独自のエディターを作る</a> · <a href="../../editing/#integrate">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/src/StructuralView.Editing/EditVisitor.cs#L13">定義 · EditVisitor.cs · L13</a>　<a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/eng/ManualShipment.cs#L24">使用例 · ManualShipment.cs · L24</a>　<a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/tests/EditingContracts/Program.cs#L373">関連テスト · Program.cs · L373</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/src">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -83,10 +83,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e">ビルド a6466741</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de">ビルド f3f8cae9</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

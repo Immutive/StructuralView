@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="3a9f9d47327931fd">
+<html lang="en" data-version="next" data-base="../" data-search="626ceff088ba6079">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=8962016440e5927b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=a245b6fc0516d89f" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -76,9 +76,14 @@
       <h1>Invariants · Check values before creating a model</h1>
       <p>A delivery window can start and end at the same time. <strong>The end must never precede the start.</strong> Use <code>Immutive.Invariants</code> in the model project to enforce this rule at construction. The package works on .NET 10 without a StructuralView schema.</p>
 <h2 id="model">Define the model and the rule</h2>
-<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">Immutive.Invariants</span><span class="p">;</span>
+<pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">System.Globalization</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Immutive.Invariants</span><span class="p">;</span>
 
-<span class="na">[GenerateInvariantFactory]</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">Factories</span><span class="p">;</span>
+
+<span class="k">internal</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">Text</span><span class="p">;</span>
+
+<span class="na">[GenerateInvariantFactory(ResourceType = typeof(Text))]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">partial</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">DeliveryWindow</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Start</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
@@ -88,6 +93,7 @@
 <span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">InOrder</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">end</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
 <p>Declare a top-level, non-generic <code>sealed partial class</code> or a non-positional <code>sealed partial record</code> in one place. The generator adds a private constructor and two public factories.</p>
+<p>The sample uses <code>Text</code> to <a href="#messages">translate violations</a>. If you only need codes and member names, omit the <code>Text</code> class and use <code>[GenerateInvariantFactory]</code>.</p>
 <ul>
 <li>Apply <code>partial</code> to the type only. Use public get-only auto-properties without initializers. <a href="../api/generator/#INV001">INV001</a> rejects custom getters and partial properties because they could return a different value from the one the factory checked.</li>
 <li>Use <code>bool</code>, <code>char</code>, signed and unsigned 8-, 16-, 32- and 64-bit integers, <code>float</code>, <code>double</code>, <code>decimal</code>, <code>DateOnly</code>, <code>TimeOnly</code>, <code>DateTime</code>, <code>DateTimeOffset</code>, <code>TimeSpan</code>, <code>Guid</code>, enums or their nullable forms. For text, choose <code>string</code> or <code>string?</code>. Custom structs, nested models and collections are unsupported.</li>
@@ -110,7 +116,47 @@
 </ul>
 <p>To change just the start time, pass the existing end time back to the factory with <code>DeliveryWindow.TryCreate(30, window.End, out var updated, out var errors)</code>. If the new start is later than the end, <code>updated</code> is null and the original <code>window</code> stays unchanged.</p>
 <p>A null value for a <code>string</code> produces a <code>RequiredAttribute</code> violation. Only the invariants that need that value are deferred. For <code>string?</code>, the rule receives null.</p>
-<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/invariants-invariantexception/#use-invariant-exception">Inspect a failed Create call · InvariantException</a><a href="../api/invariants-violation/#use-invariant-failure">Explain a rejected input · Violation</a></details><h2 id="dispatch">Require a shipping date only for express delivery</h2>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/invariants-invariantexception/#use-invariant-exception">Inspect a failed Create call · InvariantException</a><a href="../api/invariants-violation/#use-invariant-failure">Explain a rejected input · Violation</a></details><h2 id="messages">Show one violation in two languages</h2>
+<p>The factory checks the input once. Call <a href="../api/invariants-violation/#member-getmessage"><code>GetMessage</code></a> on the same violation when the user switches languages. If you used <code>Create</code>, read the violations from <code>InvariantException.Violations</code>.</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">en</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CultureInfo</span><wbr/><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="s">"en-US"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">ja</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CultureInfo</span><wbr/><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="s">"ja-JP"</span><span class="p">);</span>
+<span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">failure</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">failures</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Console</span><wbr/><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="n">failure</span><wbr/><span class="p">.</span><span class="nf">GetMessage</span><span class="p">(</span><span class="n">en</span><span class="p">));</span>
+<span class="w">    </span><span class="n">Console</span><wbr/><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="n">failure</span><wbr/><span class="p">.</span><span class="nf">GetMessage</span><span class="p">(</span><span class="n">ja</span><span class="p">));</span>
+<span class="p">}</span></code></pre>
+<p>For <strong>30, 20</strong> the two lines read “End cannot be earlier than start.” and “終了時刻を開始時刻以降にしてください。” Both refer to <code>Order</code> on <code>Start</code> and <code>End</code>.</p>
+<p>Put <a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/website/invariants/Text.resx">Text.resx</a> and <a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/website/invariants/Text.ja.resx">Text.ja.resx</a> at the project root. Here <code>Factories.Text</code> matches the project's root namespace and the resource name. The lookup for <code>ja-JP</code> finds the parent language <code>ja</code>. The lookup for <code>en-US</code> falls back to the default English file.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Default key</th>
+<th>What to put in the resource</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Type_Code</code></td>
+<td>A complete message. <code>DeliveryWindow_Order</code> uses the rule's code, which defaults to the method name. Braces are literal.</td>
+</tr>
+<tr>
+<td><code>Type_Member</code></td>
+<td>A field label such as “Start time” for <code>DeliveryWindow_Start</code>.</td>
+</tr>
+<tr>
+<td><code>Type_Member_Required</code></td>
+<td>A template for a missing required string. <code>{0}</code> is the field label.</td>
+</tr>
+<tr>
+<td><code>Type_Member_Range</code></td>
+<td>A template such as “{0} must be between {1} and {2}.” The arguments are the label, minimum and maximum.</td>
+</tr>
+</tbody>
+</table></div>
+<p>If a message is missing or its template is invalid, <code>GetMessage</code> returns <code>Code</code>. The <a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/tests/InvariantsContracts/Program.cs">standalone checks</a> cover both cases.</p>
+<p>For a model with a schema, you can omit <code>ResourceType</code> and use <code>[StructureDisplayResource(typeof(Text))]</code> on the model or assembly. Lookup checks the model, then the assembly, then the factory attribute. If the factory also names a resource, a different type triggers <a href="../api/generator/#INV002">INV002</a>. When generating a schema in another assembly, make the resource type accessible there too. <a href="../validation/#messages">Validation</a> shares the message format. Use a <a href="../validation/#rules">warning</a> there when the value is acceptable but deserves attention. A failed invariant always prevents construction.</p>
+<p><a href="../editing/#input">Editing</a> uses the same templates for typed draft values, so you can reuse the translations before saving.</p>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/invariants-generateinvariantfactoryattribute/#use-invariant-messages">Show a violation in two languages · GenerateInvariantFactoryAttribute</a></details><h2 id="dispatch">Require a shipping date only for express delivery</h2>
 <p>Standard delivery lets you pick a date later. Use <code>DateOnly?</code> for both the property and the rule parameter so the rule receives null when the date is missing.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">public</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="n">Service</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Standard</span><span class="p">,</span><span class="w"> </span><span class="n">Express</span><span class="w"> </span><span class="p">}</span>
 
@@ -135,7 +181,7 @@
 <p>The first two calls succeed. For express delivery without a date, <code>accepted</code> is false and the <code>CanShip</code> violation identifies both the method and the date. The factory stores dates and times as supplied, preserving <code>DateTime.Kind</code> and <code>DateTimeOffset.Offset</code>.</p>
 <p>Rules receive unnamed enum values and flag combinations unchanged. This example rejects unknown services with <code>_ =&gt; false</code>.</p>
 <h2 id="run">Run the example</h2>
-<p>Unzip the <a href="../sample.zip?rev=8962016440e5927b">sample</a> and run it from the extracted folder.</p>
+<p>Unzip the <a href="../sample.zip?rev=a245b6fc0516d89f">sample</a> and run it from the extracted folder.</p>
 <pre><code class="language-sh">dotnet run --project website/invariants
 </code></pre>
 <p>This example uses the development source. See <code>website/invariants/Factories.csproj</code> for the library and analyzer references. The released Core package alone does not supply these factories.</p>
@@ -145,18 +191,18 @@
         <a rel="prev" href="../display/">← Display and export</a>
         <a rel="next" href="../validation/">Validation →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/website/content/invariants.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/website/content/invariants.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#model">Define the model and the rule</a><a href="#create">Choose a factory</a><a href="#dispatch">Require a shipping date only for express delivery</a><a href="#run">Run the example</a>    </nav>  </div>
+<a href="#model">Define the model and the rule</a><a href="#create">Choose a factory</a><a href="#messages">Show one violation in two languages</a><a href="#dispatch">Require a shipping date only for express delivery</a><a href="#run">Run the example</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e">Build a6466741</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de">Build f3f8cae9</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/f3f8cae9aef6abca2466ae0915d57a0821e7ed78b14338784b6aee727733b6de/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
