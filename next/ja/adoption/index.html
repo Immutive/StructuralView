@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="837e768234e49cee">
+<html lang="ja" data-version="next" data-base="../../" data-search="c94e51678fcb8d34">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="自分のアプリに向いているか · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<link rel="stylesheet" href="../../styles.css?rev=f27e77c522ec1ec9">
 <script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" aria-current="page">採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=07a2280cbcfd8e80" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=6b130794f2ca947e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -85,7 +85,7 @@
 <span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><wbr/><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">item</span><wbr/><span class="p">.</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">p</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
-<p>この入力で変わるのは <code>X</code> だけです。<a href="../../sample.zip?rev=07a2280cbcfd8e80">サンプルプロジェクト</a>では、このループと<a href="../comparison/#compare">一覧全体の比較</a>の両方で変更が 2 件になることを検査しています。比較範囲を<a href="../?scope=a&amp;file=compare#demo">「A のみ」</a>に絞ると結果は 1 件になりますが、このループは引き続き 2 件とも数えます。</p>
+<p>この入力で変わるのは <code>X</code> だけです。<a href="../../sample.zip?rev=6b130794f2ca947e">サンプルプロジェクト</a>では、このループと<a href="../comparison/#compare">一覧全体の比較</a>の両方で変更が 2 件になることを検査しています。比較範囲を<a href="../?scope=a&amp;file=compare#demo">「A のみ」</a>に絞ると結果は 1 件になりますが、このループは引き続き 2 件とも数えます。</p>
 <p>このループは <code>Y</code> の変更や新しい ID の追加を数えません。照合先の ID が消えたり重複したりすると <code>Single</code> が例外を投げます。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -121,7 +121,7 @@
 <p>組み合わせることもできます。例えばマッパーで不変の設定を作り、レビュー画面で 2 つの版を比較します。<a href="../examples/#service">サービス設定の例</a>では<a href="../playground/?file=manual">自前の比較コード</a>も確認できます。</p>
 <h2 id="cost">導入時の作業を見積もる</h2>
 <ul>
-<li><strong>ビルド</strong>　実際のアプリで<a href="../guide/#packages">対象フレームワーク、生成器、パッケージの要件</a>を確認します。<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/LICENSE">MIT ライセンス</a>の表示を再配布物に含めてください。</li>
+<li><strong>ビルド</strong>　実際のアプリで<a href="../guide/#packages">対象フレームワーク、生成器、パッケージの要件</a>を確認します。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT ライセンス</a>の表示を再配布物に含めてください。</li>
 <li><strong>データ</strong>　安定したキーを選び、不変かつ非循環の入力を各時点で確保します。同じインスタンスを書き換えると以前の状態が失われます。自分のモデルの新旧の型が異なる場合は、共通の構造にそろえます。</li>
 <li><strong>セキュリティ</strong>　クライアントへ送る前に閲覧権限を確認します。非表示の項目、生のキー、元の比較結果にも機密情報が残り得ます。永続化、競合の解決、承認、監査記録、本番反映はアプリの責務です。</li>
 <li><strong>保守</strong>　保存した選択と業務規則の版を管理します。保存先を更新する前に、実際の選択と既知の入力で<a href="../migration/">移行</a>を試します。</li>
@@ -133,7 +133,7 @@
 <li><strong>配布環境</strong>　.NET 10 と 11 で参照先をそろえます。トリミングや Native AOT では、生成したコード、検証属性、表示名の取得を実際の発行設定で試してください。Reflection や独自の規則に必要なメタデータを確認します。</li>
 <li><strong>画面</strong>　Blazor の対話モードや、WinForms・WPF の環境ごとに確認します。Excel、読み上げ、タッチ、異なる DPI の画面間の移動については<a href="https://github.com/Immutive/StructuralView/issues/191">実機での受入結果</a>を参照してください。</li>
 </ul>
-<p><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/tests/StructuralView.AotSmoke/EditLimits.cs">Linux x64 の Native AOT 検査</a>では、生成した編集処理で範囲属性と 2 項目の規則を使います。独自の Reflection、単独の検証呼び出し、Windows UI の発行はこの検査の対象外です。発行後のアプリで自分のモデルを確認してください。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/StructuralView.AotSmoke/EditLimits.cs">Linux x64 の Native AOT 検査</a>では、生成した編集処理で範囲属性と 2 項目の規則を使います。独自の Reflection、単独の検証呼び出し、Windows UI の発行はこの検査の対象外です。発行後のアプリで自分のモデルを確認してください。</p>
 <h2 id="measure">既存の画面で試し、戻せるようにする</h2>
 <ol>
 <li><strong>読み取りから試す</strong>　旧画面を残し、同じ入力を自前の処理と<a href="../examples/">サンプル</a>に渡します。並べ替え、キー欠損、表示外の変更を含め、ID・変更種類・値を照合します。</li>
@@ -141,12 +141,12 @@
 <li><strong>画面を切り替える</strong>　結果と性能が要件を満たしたら、アプリ側の設定で 1 画面だけ切り替えます。既存の保存処理は残し、下書きが必要になった段階で編集を検討します。</li>
 <li><strong>戻す</strong>　新しい選択は<a href="../migration/#rollback">別名で保存</a>します。不一致があれば設定で旧画面に戻し、旧設定と同じ入力で結果を再確認します。画面を戻しても保存済みのデータは戻りません。</li>
 </ol>
-<p><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/benchmarks/Competitors/README.ja.md">計測条件</a> · <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/docs/assurance.ja.md">検証範囲と限界</a></p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/benchmarks/Competitors/README.ja.md">計測条件</a> · <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/docs/assurance.ja.md">検証範囲と限界</a></p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/performance/">← 性能とメモリ</a>
         <a rel="next" href="../../ja/migration/">移行 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/content/adoption.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/content/adoption.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -154,10 +154,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0">ビルド 4f1d7980</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178">ビルド 5c9a26e1</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

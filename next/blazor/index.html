@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="20d2abcfee2c690f">
+<html lang="en" data-version="next" data-base="../" data-search="ead448d13bdfca99">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Blazor · Generate a form and editable tables · Compare immutable .NET models by key. Reuse the same changes in trees, tables and multilingual reports. You can also edit drafts and validate input.">
 <link rel="icon" href="../assets/mark.svg">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?rev=8e1f902db8a29b5b">
+<link rel="stylesheet" href="../styles.css?rev=f27e77c522ec1ec9">
 <script defer src="../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=07a2280cbcfd8e80" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=6b130794f2ca947e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -82,7 +82,7 @@
 <span class="w">                 </span><span class="n">Language</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="n">Culture</span><span class="o">=</span><span class="s">"@Language"</span><span class="w"> </span><span class="o">/&gt;</span></code></pre>
 <p>On <strong>Parcels</strong>, change the quantity for parcel <strong>7</strong> from <strong>2</strong> to <strong>0</strong> and press Tab. The editor highlights the cell, links the error to it and disables <strong>Save</strong>. The original quantity stays <strong>2</strong>.</p>
 <p><img alt="Blazor editor with two parcels. Row 7 has a changed quantity of 0, a range error and a disabled Save button." src="../assets/blazor.png"/></p>
-<p>Unzip <a href="https://github.com/Immutive/StructuralView/archive/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0.zip">this version’s source</a>. Use the SDK in <code>global.json</code> and the .NET 10 runtime. Start the host from the repository root in development mode to serve local assets.</p>
+<p>Unzip <a href="https://github.com/Immutive/StructuralView/archive/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178.zip">this version’s source</a>. Use the SDK in <code>global.json</code> and the .NET 10 runtime. Start the host from the repository root in development mode to serve local assets.</p>
 <pre><code class="language-sh">dotnet run --project eng/BlazorModes/Host -c Release -- --environment Development --urls http://127.0.0.1:5180
 </code></pre>
 <p>Open <code>http://127.0.0.1:5180/server</code> and select <strong>Parcels</strong>. The same app also serves <code>/wasm</code> and <code>/auto</code>.</p>
@@ -108,7 +108,7 @@
 <p>Each editor subscribes to <code>Changed</code> and unsubscribes on <a href="../api/blazor-structureeditor-2/#member-dispose"><code>Dispose</code></a>. Supply <code>OnCommit</code> on each view that may save. Omitting both sources of a draft throws <code>InvalidOperationException</code>.</p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-structureeditor-2/#use-component">Share or create a Blazor draft · StructureEditor&lt;T, TFields&gt;</a></details><h2 id="model">Connect the model and Razor projects</h2>
 <ul>
-<li><strong>Model</strong> — Use <code>Immutive.StructuralView.Editing</code> and the Core generator on the immutable root. <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/examples/EditingDomain/Shipment.cs">Shipment.cs</a> includes the delivery window and resource type. The key identifies each parcel, the range constrains quantity and the total is read-only.</li>
+<li><strong>Model</strong> — Use <code>Immutive.StructuralView.Editing</code> and the Core generator on the immutable root. <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/examples/EditingDomain/Shipment.cs">Shipment.cs</a> includes the delivery window and resource type. The key identifies each parcel, the range constrains quantity and the total is read-only.</li>
 <li><strong>UI</strong> — Reference <code>Immutive.StructuralView.Blazor</code> <a href="../guide/#packages">at the same version</a>. It targets <code>net10.0</code>. Input and JavaScript interop need interactive rendering.</li>
 </ul>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("shipment"), GenerateStructureEdits]</span>
@@ -122,7 +122,7 @@
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">MaximumQuantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">999</span><span class="p">;</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Total</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Quantity</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
-<p>In <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/eng/BlazorModes/Client/Editor.razor">Editor.razor</a>, import <code>EditingDomain</code>, <code>Immutive.StructuralView.Blazor</code> and <code>System.Globalization</code>. Put these members inside <code>@code</code> for the <a href="#screen">first editor</a>.</p>
+<p>In <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/eng/BlazorModes/Client/Editor.razor">Editor.razor</a>, import <code>EditingDomain</code>, <code>Immutive.StructuralView.Blazor</code> and <code>System.Globalization</code>. Put these members inside <code>@code</code> for the <a href="#screen">first editor</a>.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">japanese</span><span class="p">;</span>
 <span class="k">private</span><span class="w"> </span><span class="n">CultureInfo</span><span class="w"> </span><span class="n">Language</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">CultureInfo</span><wbr/><span class="p">.</span><span class="nf">GetCultureInfo</span><span class="p">(</span><span class="n">japanese</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"ja-JP"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"en-US"</span><span class="p">);</span>
 
@@ -131,7 +131,7 @@
 
 <span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="w"> </span><span class="nf">Accept</span><span class="p">(</span><span class="n">Shipment</span><span class="w"> </span><span class="k">value</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
 <span class="w">    </span><span class="n">Task</span><wbr/><span class="p">.</span><span class="n">FromResult</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">?&gt;</span><span class="p">(</span><span class="k">value</span><span class="p">);</span></code></pre>
-<p>The <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/eng/BlazorModes/Host/App.razor">host page</a> loads <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code>. The sample’s <code>Accept</code> keeps changes in memory.</p>
+<p>The <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/eng/BlazorModes/Host/App.razor">host page</a> loads <code>@Assets["_content/Immutive.StructuralView.Blazor/editor.css"]</code>. The sample’s <code>Accept</code> keeps changes in memory.</p>
 <h2 id="save">Correct an error and save</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -170,10 +170,11 @@
 <p>Choose <strong>General</strong> in the first editor. Change the second editor’s note from <strong>Box</strong> to <strong>Bag</strong> and press Tab. Both show <strong>Bag</strong>. <strong>Reset all</strong> in either resets both.</p>
 <p>The <a href="../api/blazor-editorlayout-1/"><code>EditorLayout&lt;T&gt;</code></a> combines a <a href="#grid">row view</a> and a <a href="#input">note template</a>. Import <code>Immutive.StructuralView.Editing</code> for <code>EditMode</code>.</p>
 <details><summary>Show Customize() for this layout</summary>
-<pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="n">EditorLayout</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">Customize</span><span class="p">()</span>
+<pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="n">EditRowView</span><span class="o">?</span><span class="w"> </span><span class="n">rows</span><span class="p">;</span>
+<span class="k">private</span><span class="w"> </span><span class="n">EditorLayout</span><span class="o">&lt;</span><span class="n">Shipment</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">Customize</span><span class="p">()</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Shipment</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><span class="p">;</span>
-<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><wbr/><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><wbr/><span class="p">.</span><span class="n">Parcels</span><span class="p">,</span>
+<span class="w">    </span><span class="n">rows</span><span class="w"> </span><span class="o">??=</span><span class="w"> </span><span class="n">edit</span><wbr/><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><wbr/><span class="p">.</span><span class="n">Parcels</span><span class="p">,</span>
 <span class="w">        </span><span class="n">orderBy</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><wbr/><span class="p">.</span><span class="n">Price</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
 <span class="w">        </span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><wbr/><span class="p">.</span><span class="n">Price</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">5m</span><span class="p">,</span>
 <span class="w">        </span><span class="k">group</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><wbr/><span class="p">.</span><span class="n">Quantity</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"3+"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"≤ 2"</span><span class="p">);</span>
@@ -213,10 +214,55 @@
 </tr>
 </tbody>
 </table></div>
-<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-form">Arrange a form by placement · EditorLayout&lt;T&gt;</a></details><h2 id="input">Replace one input</h2>
+<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-form">Arrange a form by placement · EditorLayout&lt;T&gt;</a></details><h2 id="theme">Match the host’s theme</h2>
+<p>In the <a href="#layout">two-view example</a>, add this rule to the host stylesheet after <a href="#model">loading editor.css</a>. The second view gets a green primary action and pale inputs. The first keeps the defaults. Switch the host class or variables to change the theme while keeping the same session.</p>
+<pre><code class="language-css">section[aria-label="Second view"] {
+    --sv-accent: #00634f;
+    --sv-input-background: #d5f4ec;
+    --sv-font: 17px monospace;
+}
+</code></pre>
+<p>Place these custom properties on a parent or on <code>.sv-editor</code>. The nearest value wins. Missing values use <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Blazor/wwwroot/editor.css">the stylesheet defaults</a>. Choose foreground and background together.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Surface and controls</td>
+<td><code>--sv-background</code>, <code>--sv-color</code>, <code>--sv-font</code> (CSS font shorthand), <code>--sv-border</code> (color). Set <code>--sv-input-background</code>, <code>--sv-input-color</code> for controls and focused table inputs.</td>
+</tr>
+<tr>
+<td>Density</td>
+<td><code>--sv-input-height</code> sets the minimum height. Set <code>--sv-gap</code> (one length), <code>--sv-padding</code> and <code>--sv-radius</code> for spacing and corners.</td>
+</tr>
+<tr>
+<td>Primary action and pressed tabs</td>
+<td><code>--sv-accent</code>, <code>--sv-accent-color</code></td>
+</tr>
+<tr>
+<td>Table and review headers</td>
+<td><code>--sv-header-background</code>, <code>--sv-header-color</code></td>
+</tr>
+<tr>
+<td>Changes and selection</td>
+<td><code>--sv-change-background</code>, <code>--sv-change-color</code>, <code>--sv-change-marker</code>, <code>--sv-selection-background</code>, <code>--sv-selection-color</code></td>
+</tr>
+<tr>
+<td>Feedback</td>
+<td><code>--sv-error-color</code>, <code>--sv-warning-color</code>, <code>--sv-focus</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Changed</strong> fields and summary buttons carry <code>[data-sv-changed]</code>. Replacing <code>ChangedClass</code> replaces the default <code>.sv-changed</code> fill. On a selected cell (<code>td[data-sv-selected]</code>), the selection background takes priority and a line marks the change. A focused input uses its own surface and focus ring. Keep the text, <code>[aria-invalid=true]</code>, <code>.sv-warning</code>, <code>readonly</code> and <code>disabled</code> states visible, including in forced colors. Check contrast and focus in your own templates and third-party themes.</p>
+<p>In the <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/site/Playground/GeneratedEditorDemo.razor">Playground form</a>, set the fee to <strong>0</strong> to see a warning. Switch <strong>Theme</strong> between <strong>Default</strong>, <strong>Dark</strong> and <strong>Compact</strong> before reviewing the change. The stylesheet leaves the draft, validation and save permissions intact.</p>
+<h2 id="input">Replace one input</h2>
 <p>Booleans get checkboxes, regular enums a list, supported flags multiple checkboxes and <code>DateOnly</code> a date input. Fields without a parser are read-only.</p>
 <ul>
-<li><strong>Change conversion for a column</strong> — Pass a representative field and a culture-aware formatter and parser to <a href="../api/blazor-editorlayout-1/#member-convert"><code>Convert</code></a>.</li>
+<li><strong>Change conversion for a column</strong> — Set <code>EditorLayout.Conversions</code> to the <a href="../editing/#units">shared unit conversions</a>. In the host above, choose <strong>Edit seconds</strong> and enter 2.25. Review and storage show 2250 ms.</li>
 <li><strong>Change the markup</strong> — Use <code>FieldStyle.Template</code>. The note template receives <a href="../api/blazor-editorinput/"><code>EditorInput</code></a> when editable.</li>
 </ul>
 <pre tabindex="0"><code class="language-csharp"><span class="k">private</span><span class="w"> </span><span class="n">RenderFragment</span><span class="o">&lt;</span><span class="n">EditorInput</span><span class="o">&gt;</span><span class="w"> </span><span class="n">NoteBox</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=&gt;</span>
@@ -227,6 +273,7 @@
 <p>Keep the ID, label, error association and element reference for navigation from an error. <code>Text</code> includes unconverted input. <code>Input</code> checks access and reports conversion success. Validation can still fail. Templates have no direct setter for the draft.</p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-editorinput/#use-blazor-input">Customize conversion or the control · EditorInput</a></details><h2 id="grid">Filter, navigate and copy rows</h2>
 <p>The second editor’s <a href="../api/editing-editsession-2/#member-rowview"><code>RowView</code></a> keeps prices of at least 5, sorts highest first and groups by quantity. Parcel 8 appears first at 9. Change parcel 7’s price to 4 in the first editor. It disappears from the second table but stays in <strong>Review</strong>.</p>
+<p>Keep the same <a href="../editing/#grid">RowView</a> across renders. Click a column name to cycle through ascending, descending and unsorted. Shift-click a second column to add a priority. Use the column menu to filter or group. Set <code>Flatten</code> to omit parent headings or override a heading with <code>FieldStyle.Group</code>. Set <code>AllowColumnLayout = false</code> to prevent users moving, resizing or hiding input columns. Hiding a column leaves permissions unchanged.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -237,7 +284,7 @@
 <tbody>
 <tr>
 <td>Page through rows</td>
-<td><code>PageSize = 1</code> shows one per page, zero shows all. Storage order stays intact. Supply query controls and context menus in the app.</td>
+<td><code>PageSize = 1</code> shows one per page, zero shows all. Storage order stays intact. Header filters apply across pages.</td>
 </tr>
 <tr>
 <td>Restrict visibility</td>
@@ -253,7 +300,10 @@
 </tr>
 </tbody>
 </table></div>
-<details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-grid">Shape a Blazor table · EditorLayout&lt;T&gt;</a></details><h3 id="paste">Try a two-cell paste</h3>
+<p>If a row key is excluded, hidden or unavailable for copying, the editor uses a storage position such as <strong>#1</strong> in headings, child table names, errors and change reports. After removal this is the original position. Keyless lists use zero-based indices. The underlying key still identifies the row. Apply authorization before sending data to the browser. The host must also restrict its own summaries, buttons and query labels. Try <strong>Hide order IDs</strong> in the <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/site/Playground/GeneratedEditorDemo.razor">orders example</a>.</p>
+<p>Drag an input heading within its group or use the move buttons in its menu. Set a width of 96–1,024 pixels, hide the column or pin one top-level input column. The editor keeps layout choices locally. <strong>Reset table view</strong> restores the initial layout and base query. A hidden column may still filter the result. Restore it from the action bar to edit its condition.</p>
+<p>For large tables, try <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/site/Playground/GeneratedEditorDemo.razor">paging through 10,000 parcels</a>. Enable header operations, sort by price and filter with <code>&gt;=9901</code> to see 100 parcels over two pages. For fixed-height rows, <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/site/Playground/VirtualCatalog.razor">the virtual catalog</a> uses Blazor’s <code>Virtualize</code> with an ordered snapshot of IDs. Edit a quantity, reverse the order with <strong>ID</strong> and choose <strong>Return to cell</strong>. The <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/examples/EditingDomain/CatalogEditor.cs">application</a> keeps focus and selection by ID. <code>StructureEditor</code> itself uses paging.</p>
+<details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/blazor-editorlayout-1/#use-blazor-grid">Shape a Blazor table · EditorLayout&lt;T&gt;</a><a href="../api/blazor-editorlayout-1/#use-blazor-columns">Control table layout changes · EditorLayout&lt;T&gt;</a></details><h3 id="paste">Try a two-cell paste</h3>
 <p>In the initial table, focus the first price and press Shift + Right, then Ctrl+C. A spreadsheet receives <strong>5</strong> and <strong>2</strong> in adjacent cells. Copy the edited pair and press Ctrl+V at the first price.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -281,23 +331,23 @@
 <li><strong>Navigation</strong> — In component-owned mode, a new <code>Value</code> during editing prompts a reset before reload. <code>WarnOnLeave</code> defaults to true. The second view suppresses the duplicate prompt. Recovering a draft after disconnection requires app support.</li>
 <li><strong>Translation</strong> — <code>Language</code> selects messages, <code>Culture</code> controls conversion and <code>Labels</code> resolves keys like <code>EditorLabels.Save</code>. Use <code>EditorLayout.Translate</code> for captions. To flag warnings, set <code>ProblemText</code> to <code>p =&gt; p.Warning ? "⚠ " + p.GetMessage(Language) : p.GetMessage(Language)</code>.</li>
 </ul>
-<p>WebAssembly needs satellite assemblies at startup. The sample loads Japanese and uses English base resources. Parcel fields have translations. <strong>Parcels</strong> retains the model spelling. The <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/eng/verify_blazor.py">browser test</a> covers .NET 10 and 11 on Server, WebAssembly and Auto, including a repeat visit after WebAssembly loads.</p><details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">Localize and close the editor · StructureEditor&lt;T, TFields&gt;</a></details>
+<p>WebAssembly needs satellite assemblies at startup. The sample loads Japanese and uses English base resources. Parcel fields have translations. <strong>Parcels</strong> retains the model spelling. The <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/eng/verify_blazor.py">browser test</a> covers .NET 10 and 11 on Server, WebAssembly and Auto, including a repeat visit after WebAssembly loads.</p><details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/blazor-structureeditor-2/#use-blazor-life">Localize and close the editor · StructureEditor&lt;T, TFields&gt;</a></details>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../ui/">← Compare UI options</a>
         <a rel="next" href="../wpf/">WPF →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/content/blazor.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/content/blazor.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
-<a href="#screen">See an invalid quantity block saving</a><a href="#start">Share a session or let the component manage it</a><a href="#model">Connect the model and Razor projects</a><a href="#save">Correct an error and save</a><a href="#layout">Show the same draft in two layouts</a><a href="#input">Replace one input</a><a href="#grid">Filter, navigate and copy rows</a><a href="#lifecycle">Manage rendering, language and cleanup</a>    </nav>  </div>
+<a href="#screen">See an invalid quantity block saving</a><a href="#start">Share a session or let the component manage it</a><a href="#model">Connect the model and Razor projects</a><a href="#save">Correct an error and save</a><a href="#layout">Show the same draft in two layouts</a><a href="#theme">Match the host’s theme</a><a href="#input">Replace one input</a><a href="#grid">Filter, navigate and copy rows</a><a href="#lifecycle">Manage rendering, language and cleanup</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0">Build 4f1d7980</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178">Build 5c9a26e1</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

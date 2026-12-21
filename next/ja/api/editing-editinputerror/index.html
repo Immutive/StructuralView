@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja" data-version="next" data-base="../../../" data-search="c94e51678fcb8d34">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditInputError · StructuralView</title>
+<meta name="description" content="EditInputError · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="preload" href="../../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../styles.css?rev=f27e77c522ec1ec9">
+<script defer src="../../../site.js?rev=ef774243cb6d5c39"></script>
+<script defer src="../../../versions.js?rev=9659938bf8b4cc4d"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">本文へ移動</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../ja/"><img width="31" height="31" src="../../../assets/mark.svg" alt="">StructuralView</a>
+    <nav id="primary" aria-label="メイン">
+      <a href="../../../ja/#demo" >チュートリアル</a>
+      <a href="../../../ja/overview/" >ガイド</a>
+      <a href="../../../ja/api/" aria-current="page">API</a>
+    </nav>
+    <div class="tools">
+      <button id="search-open" aria-label="検索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><span>検索</span><kbd>/</kbd></button>
+      <select id="version" aria-label="バージョン" disabled><option>開発版</option></select>
+      <a id="locale-switch" href="../../../api/editing-editinputerror/" hreflang="en" lang="en"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+</svg>EN</a>
+      <a class="git" href="https://github.com/Immutive/StructuralView" aria-label="GitHub"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path fill="currentColor" stroke="none" d="M12 .7C5.6.7.4 5.9.4 12.3c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.3 18 5.6 18 5.6c.7 1.6.3 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1.1.8 2.1v3c0 .4.2.7.8.6a11.6 11.6 0 0 0-3.6-22.6Z"/>
+</svg></a>
+      <button id="menu" aria-controls="primary" aria-expanded="false" aria-label="メニュー"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<aside id="version-note" hidden></aside>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="reading">
+    <nav class="sidebar" aria-label="ドキュメント">
+      <details open><summary>ガイド</summary>
+      <a href="../../../ja/#demo">チュートリアル</a>
+        <strong>はじめに</strong>
+          <a href="../../../ja/overview/" >パッケージを選ぶ</a>
+          <a href="../../../ja/guide/" >導入と実行</a>
+        <strong>パッケージ</strong>
+          <a href="../../../ja/core/" >Core</a>
+          <a href="../../../ja/concepts/" class="topic">スキーマとデータ</a>
+          <a href="../../../ja/selection/" class="topic">選択と読み取り</a>
+          <a href="../../../ja/comparison/" class="topic">比較</a>
+          <a href="../../../ja/display/" class="topic">表示と出力</a>
+          <a href="../../../ja/invariants/" >Invariants</a>
+          <a href="../../../ja/validation/" >Validation</a>
+          <a href="../../../ja/editing/" >Editing</a>
+        <strong>画面を作る</strong>
+          <a href="../../../ja/ui/" >UI の選び方</a>
+          <a href="../../../ja/blazor/" >Blazor</a>
+          <a href="../../../ja/wpf/" >WPF</a>
+          <a href="../../../ja/winforms/" >WinForms</a>
+        <strong>活用と評価</strong>
+          <a href="../../../ja/examples/" >目的別の実行例</a>
+          <a href="../../../ja/performance/" >性能とメモリ</a>
+          <a href="../../../ja/adoption/" >採用の判断</a>
+          <a href="../../../ja/migration/" >移行</a>
+      <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
+      <a class="download" href="../../../sample.zip?rev=6b130794f2ca947e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
+</svg> サンプル一式</a>
+      </details>
+    </nav>
+    <article class="prose">
+<a href="../../../ja/api/">← API リファレンス</a>      <h1>EditInputError</h1>
+      <p><a href="../#Editing">API</a> · <a href="../../editing/">下書きを編集する</a> · <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Editing">ソース</a></p><p>入力を保存単位の値に変換できなかった理由です。</p><p>NuGet · <code>Immutive.StructuralView.Editing</code><br/>namespace · <code>Immutive.StructuralView.Editing</code></p><pre class="api-signature"><code>enum EditInputError</code></pre><div class="api-use" id="use-unit-errors"><p><strong>変換できなかった理由を示す</strong></p><p>InputError で変換失敗と業務規則違反を区別します。利用者が入力を訂正または破棄するまで InvalidText と InvalidUnit を組にして扱います。</p><p><strong>操作例</strong> · 秒単位で入力した "0.0005" は整数ミリ秒に戻せません。InputError は Inexact、InvalidUnit は "s" です。負号だけなら Format、整数の範囲を超えれば Overflow です。最後に変換できた保存値は残ります。</p><p><a href="../../editing/#units">ガイド · 変換できなかった理由を示す</a> · <a href="../../api/editing-editfield-1/#member-invalidunit">EditField&lt;T&gt;</a></p><p><a href="#member-format">Format</a> · <a href="#member-inexact">Inexact</a> · <a href="#member-overflow">Overflow</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Editing/EditConversions.cs#L7">定義 · EditConversions.cs · L7</a>　<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/sample/EditTour.cs#L172">実行した例の行 · EditTour.cs · L172</a>　<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/EditingContracts/ReversibleContracts.cs#L80">関連テスト · ReversibleContracts.cs · L80</a></p><h2 id="member-format">Format</h2><section class="api-entry" id="member-format-46b87b75cc"><pre class="api-signature"><code>Format = 0</code></pre><p>入力が未完成か、書式が正しくありません。</p><p><a href="#use-unit-errors">使い分けと操作例 · 変換できなかった理由を示す</a> · <a href="../../editing/#units">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Editing/EditConversions.cs#L10">定義 · EditConversions.cs · L10</a>　<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/EditingContracts/ReversibleContracts.cs#L80">関連テスト · ReversibleContracts.cs · L80</a></p></section><h2 id="member-inexact">Inexact</h2><section class="api-entry" id="member-inexact-5b4b2f696d"><pre class="api-signature"><code>Inexact = 2</code></pre><p>保存単位を経由すると入力から読み取った値に戻りません。</p><p><a href="#use-unit-errors">使い分けと操作例 · 変換できなかった理由を示す</a> · <a href="../../editing/#units">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Editing/EditConversions.cs#L14">定義 · EditConversions.cs · L14</a>　<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/sample/EditTour.cs#L172">実行した例の行 · EditTour.cs · L172</a>　<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/EditingContracts/ReversibleContracts.cs#L81">関連テスト · ReversibleContracts.cs · L81</a></p></section><h2 id="member-overflow">Overflow</h2><section class="api-entry" id="member-overflow-7f6a7c6eee"><pre class="api-signature"><code>Overflow = 1</code></pre><p>値が扱える数値の範囲を超えています。</p><p><a href="#use-unit-errors">使い分けと操作例 · 変換できなかった理由を示す</a> · <a href="../../editing/#units">ガイド</a></p><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src/StructuralView.Editing/EditConversions.cs#L12">定義 · EditConversions.cs · L12</a>　<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/EditingContracts/ReversibleContracts.cs#L83">関連テスト · ReversibleContracts.cs · L83</a></p></section>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/src">原稿・ソース ↗</a></div>
+    </article>
+<nav class="toc" aria-label="このページの内容">
+      <strong>このページの内容</strong>
+<a href="#member-format">Format</a><a href="#member-inexact">Inexact</a><a href="#member-overflow">Overflow</a>    </nav>  </div>
+</main>
+<footer class="wrap">
+  <span>Immutive / StructuralView</span>
+  <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178">ビルド 5c9a26e1</a>
+  <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
+  <a href="https://github.com/Immutive/StructuralView">GitHub</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT</a>
+</footer>
+<dialog id="search" aria-label="この版を検索">
+  <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+</svg><input id="search-input" type="search" autocomplete="off" placeholder="ガイド・API を検索" aria-label="検索語">
+  <button aria-label="閉じる"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M5 19 19 5"/>
+</svg></button></div>
+  <p role="status"></p><ul id="search-results"></ul>
+</dialog>
+</body></html>

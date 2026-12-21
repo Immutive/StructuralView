@@ -210,6 +210,8 @@ table{width:100%;border-collapse:collapse;text-align:left}
 .trees .different{color:#1452c9;font-weight:650}
 #edit-pane h2{font-size:18px}
 #edit-pane p{margin:8px 0 16px}
+#edit-pane label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}
+#edit-pane input{width:9em;max-width:100%}
 #edit-pane .actions{gap:4px;margin-top:12px}
 #edit-status[data-status=invalid],#edit-status[data-status=rejected]{color:#ae303f}
 #edit-status[data-status=saved]{color:#087448}

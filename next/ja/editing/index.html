@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="837e768234e49cee">
+<html lang="ja" data-version="next" data-base="../../" data-search="c94e51678fcb8d34">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Editing · 不変モデルを編集する · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<link rel="stylesheet" href="../../styles.css?rev=f27e77c522ec1ec9">
 <script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=07a2280cbcfd8e80" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=6b130794f2ca947e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -118,8 +118,8 @@
 </tbody>
 </table></div>
 <details><summary>名前空間、完全なスキーマ、対応するモデル</summary>
-<p><code>Immutive.StructuralView</code> とモデルの名前空間を使います。部品との連携や検証結果の処理には <code>Immutive.StructuralView.Editing</code> を追加します。<code>Select</code> で絞ったスキーマは依存先が欠け得るため、<code>BeginEdit</code> では拒否されます。<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/sample/Basic.cs">Basic.Edit の全体</a>。</p>
-<p>入力全体を不変かつ非循環に保ちます。生成対象は単一値、必須グループ、対応する単一値かキー付き行の null でない <code>ImmutableArray&lt;T&gt;</code> と <code>IReadOnlyList&lt;T&gt;</code> です。公開コンストラクターを選ぶには <a href="../api/structureconstructorattribute/">StructureConstructor</a> を使います。非公開の状態を保つには原本を最初に受け取る public static メソッドに <a href="../api/structurefactoryattribute/">StructureFactory</a> を付け、引数名と型をメンバーに合わせます。<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/examples/EditingDomain/Shipment.cs">両方の例</a>。</p>
+<p><code>Immutive.StructuralView</code> とモデルの名前空間を使います。部品との連携や検証結果の処理には <code>Immutive.StructuralView.Editing</code> を追加します。<code>Select</code> で絞ったスキーマは依存先が欠け得るため、<code>BeginEdit</code> では拒否されます。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/sample/Basic.cs">Basic.Edit の全体</a>。</p>
+<p>入力全体を不変かつ非循環に保ちます。生成対象は単一値、必須グループ、対応する単一値かキー付き行の null でない <code>ImmutableArray&lt;T&gt;</code> と <code>IReadOnlyList&lt;T&gt;</code> です。公開コンストラクターを選ぶには <a href="../api/structureconstructorattribute/">StructureConstructor</a> を使います。非公開の状態を保つには原本を最初に受け取る public static メソッドに <a href="../api/structurefactoryattribute/">StructureFactory</a> を付け、引数名と型をメンバーに合わせます。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/examples/EditingDomain/Shipment.cs">両方の例</a>。</p>
 </details>
 <p><a href="../playground/?tab=edit">Playground で保存拒否を試す</a> · <a href="#permissions">自作の入力部品をつなぐ</a></p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/editing-editsession-2/#use-session">原本と下書きを分ける · EditSession&lt;T, TFields&gt;</a><a href="../api/generatestructureeditsattribute/#use-edit-model">再構築方法を決める · GenerateStructureEditsAttribute</a></details><h2 id="values">同じ値が二つあるときは位置で選ぶ</h2>
@@ -135,7 +135,7 @@
 <p><code>ByIndex</code> には下書きの現在の格納順で 0 から数えた位置を渡します。取得済みの項目は移動後も同じ要素を指します。一覧の操作には <code>Add</code>、<code>RemoveAt</code>、<code>Move</code>、<code>RevertAll</code> を使います。削除や保存成功後は項目を取り直します。</p>
 <p><code>Move(1, 0)</code> で同じ値を入れ替えると、下書きには元に戻せる移動が残り、位置で比較した差分は 0 件です。別のスナップショットでも同じ行を追うには固定キーを使います。一覧全体の規則は候補の構築後に評価します。表だけを置く場合は、アプリで閲覧権限に応じて <code>session.Problems</code> の概要を表示します。</p>
 </details>
-<p><a href="../../sample.zip?rev=07a2280cbcfd8e80">サンプル一式</a>を展開し、<code>dotnet run --project website/sample -- --lists</code> で<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/sample/Lists.cs">一覧の 2 例</a>を実行できます。</p>
+<p><a href="../../sample.zip?rev=6b130794f2ca947e">サンプル一式</a>を展開し、<code>dotnet run --project website/sample -- --lists</code> で<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/sample/Lists.cs">一覧の 2 例</a>を実行できます。</p>
 <h2 id="nested">親が違う二つの点 A を区別する</h2>
 <p>レイヤーを選び、次に点を選びます。背面の <strong>back/A.X</strong> は 20 から 25 になります。背面を先頭に移動しても、前面の <strong>front/A.X</strong> は 10 のままです。</p>
 <details><summary>親と子のキーで指定する</summary>
@@ -168,7 +168,7 @@
 <p><a href="../api/editing-editrows-3/">EditRows</a> の <code>PendingRows()</code> で項目の変更や未変換の入力がある行を、<code>Changes()</code> で追加・削除・移動と<a href="../api/editing-rowchange-1/">前後の位置</a>を調べます。例では位置 0 の A を削除し、位置 1 に C が入り、B の相対順は変わりません。<code>Revert("A")</code> で A を、<code>RevertAll()</code> で一覧全体を戻します。キー付き行の移動は <code>Move(key, newIndex)</code> です。</p>
 </details>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/editing-editrows-3/#use-rows">行操作と値の変更を分ける · EditRows&lt;K, T, TFields&gt;</a><a href="../api/editing-rowchange-1/#use-row-result">追加・削除・移動を読み分ける · RowChange&lt;K&gt;</a></details><h2 id="input">入力不正と検証エラーを区別する</h2>
-<p><a href="../validation/#rules">予約の時刻</a>は開始が終了より前で、終了が 20 時を超えると警告が出ます。<a href="../../sample.zip?rev=07a2280cbcfd8e80">サンプル</a>を展開し、<code>dotnet run --project website/sample -- --editing</code> で <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/sample/EditTour.cs">EditTour.cs</a> を実行できます。</p>
+<p><a href="../validation/#rules">予約の時刻</a>は開始が終了より前で、終了が 20 時を超えると警告が出ます。<a href="../../sample.zip?rev=6b130794f2ca947e">サンプル</a>を展開し、<code>dotnet run --project website/sample -- --editing</code> で <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/sample/EditTour.cs">EditTour.cs</a> を実行できます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("appointment"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Appointment</span><span class="p">(</span><span class="n">HourRange</span><span class="w"> </span><span class="n">Hours</span><span class="p">);</span></code></pre>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Appointment</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">HourRange</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">));</span>
@@ -182,7 +182,51 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">violations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><wbr/><span class="p">.</span><span class="n">Validation</span><span class="o">!</span><wbr/><span class="p">.</span><span class="n">Issues</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">targets</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><wbr/><span class="p">.</span><span class="n">Problems</span><span class="p">;</span></code></pre>
 <p><strong>構築に成功します。</strong> <code>Set(18)</code> で未変換の文字列が消え、(18, 17) の <code>TryBuild</code> は true を返します。順序の違反は <code>Validation.Issues</code> に <strong>1 件</strong>、<code>Problems</code> に <strong>2 項目分</strong>出ます。<a href="#commit">どちらの確定方法</a>でも保存は止まります。</p>
-<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/editing-editfield-1/#use-input">不正な文字列を訂正まで保持 · EditField&lt;T&gt;</a></details><h2 id="history">変更の取消とやり直しを使い分ける</h2>
+<details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/editing-editfield-1/#use-input">不正な文字列を訂正まで保持 · EditField&lt;T&gt;</a></details><h2 id="units">整数ミリ秒を秒で入力する</h2>
+<p><strong>1,500 ms を 1.5 s と表示し、2.25 s と入力すると下書きに 2,250 ms が入ります。</strong> 原本は 1,500 ms のままです。表示する値と保存する値の型が違う場合は、<a href="../api/editing-editconversions/">EditConversions</a> に順変換と逆変換を登録します。書式は表示のときだけ適用します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("timer"), GenerateStructureEdits]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">TimerReading</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Milliseconds</span><span class="p">);</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TimerReading</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="nf">BeginEdit</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="nf">TimerReading</span><span class="p">(</span><span class="mi">1500</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edit</span><wbr/><span class="p">.</span><span class="n">Fields</span><wbr/><span class="p">.</span><span class="n">Milliseconds</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">units</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">EditConversions</span><span class="p">().</span><span class="nf">Add</span><span class="p">(</span><span class="n">ms</span><span class="p">,</span><span class="w"> </span><span class="s">"s"</span><span class="p">,</span>
+<span class="w">    </span><span class="k">value</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1000m</span><span class="p">,</span>
+<span class="w">    </span><span class="n">seconds</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">checked</span><span class="p">((</span><span class="kt">int</span><span class="p">)(</span><span class="n">seconds</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000m</span><span class="p">)),</span>
+<span class="w">    </span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span><span class="w"> </span><span class="n">culture</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">seconds</span><wbr/><span class="p">.</span><span class="nf">ToString</span><span class="p">(</span><span class="s">"0.###"</span><span class="p">,</span><span class="w"> </span><span class="n">culture</span><span class="p">));</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">cell</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">units</span><wbr/><span class="p">.</span><span class="nf">Bind</span><span class="p">(</span><span class="n">ms</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><wbr/><span class="p">.</span><span class="n">Editable</span><span class="p">),</span>
+<span class="w">    </span><span class="n">System</span><wbr/><span class="p">.</span><span class="n">Globalization</span><wbr/><span class="p">.</span><span class="n">CultureInfo</span><wbr/><span class="p">.</span><span class="n">InvariantCulture</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">shown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cell</span><wbr/><span class="p">.</span><span class="n">Text</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">accepted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cell</span><wbr/><span class="p">.</span><span class="nf">Input</span><span class="p">(</span><span class="s">"2.25"</span><span class="p">);</span></code></pre>
+<p>変換を共有するセッションは同じ Schema インスタンスから開始します。派生した Schema では、同じ項目 ID が別の列を指す可能性があります。変換をその Schema で登録し直してください。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/sample/EditTour.cs">EditTour.cs</a> を <code>--editing</code> で実行できます。列は代表する行の項目で指定し、同じスキーマの全行に適用します。保存後は新しい項目に結び直します。逆変換を省略すると読み取り専用です。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,501 ms の表示を小数 1 桁にして、別の項目だけ保存</td>
+<td>1,501 ms を保持。比較と変更確認には保存単位の値を使用</td>
+</tr>
+<tr>
+<td><code>0.0005</code> を入力</td>
+<td>逆変換してから順変換すると入力値と一致しないため <code>InputError</code> は <code>Inexact</code>。値は直前の 2,250 ms</td>
+</tr>
+<tr>
+<td><code>-</code> または <code>2147483.648</code> を入力</td>
+<td>未完成は <code>Format</code>、範囲外は <code>Overflow</code>。訂正するまで保存を停止</td>
+</tr>
+<tr>
+<td>入力不正のままミリ秒へ切替</td>
+<td>ミリ秒欄には直前の有効値を表示。<code>InvalidText</code> と <code>InvalidUnit</code> に原文と <code>s</code> が残り、秒に戻して訂正可能</td>
+</tr>
+</tbody>
+</table></div>
+<p>単位ごとに異なる識別子を使います。例では小数点はピリオドです。<code>de-DE</code> なら <code>2,25</code> と入力します。正確な十進数には <code>decimal</code> を選び、変換先の範囲を守る純粋な関数を指定します。独自の解析関数では不正な表記を <code>FormatException</code>、桁あふれを <code>OverflowException</code> で知らせます。その他の例外は呼び出し側へ伝わります。丸める前の入力を解析し、null と空欄の対応は明示します。</p>
+<p>表示値が <code>Half</code>、<code>float</code>、<code>double</code> の場合、標準の解析では往復書式で入力した有効桁が残ることも確認します。たとえば <code>2.2500000000000001</code> は <code>double</code> にすると有効桁が失われます。ゼロ以外の入力がゼロになる場合も <code>Inexact</code> です。二進浮動小数点の演算自体には精度の限界があります。独自に解析する場合は、その関数で入力原文からの精度低下を検出してください。</p>
+<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/editing-editconversions/#use-units">別の単位で編集 · EditConversions</a><a href="../api/editing-editfield-1/#use-unit-errors">変換できなかった理由を示す · EditField&lt;T&gt;</a></details><h2 id="history">変更の取消とやり直しを使い分ける</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -320,7 +364,7 @@
 <p>保存関数はサーバー側の補正も含め、保存先が受け入れたモデルを返します。成功すると履歴が消え、<code>edit.Original</code> が更新されます。項目を取り直してください。最初に渡した <code>original</code> は (9, 17) のままです。</p>
 <details><summary>構築時の例外、競合、再試行の注意点</summary>
 <p>未変換の入力があると <code>TryBuild</code> は false を返し、エラー出力に <code>FormatException</code> が入ります。<a href="../invariants/#create">検証付きファクトリ</a>を使うモデルでは、<code>validation: false</code> でも不変条件を検証します。違反時は <code>TryBuild</code> が false を返し、エラー出力に <code>InvariantException</code> が入ります。保存関数は呼ばれません。<code>expected</code> で指定した構築時の例外も false にできます。ほかの例外は呼び出し側に伝わります。</p>
-<p>保存関数を呼ぶ前に確定が false になることがあります。呼び出しの有無も確認します。<a href="#external">外部更新や必須の検査の未完了</a>ではどちらの確定も止まります。キャンセルや予期しない例外は呼び出し側に伝わる場合があります。失敗しても下書きは残ります。書き込みが完了した可能性があれば再試行前に保存先の版を確認します。認可、サーバーでの再検証、競合検出、永続化はアプリが担当します。<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/examples/EditingStorage/ShipmentFile.cs">ファイル保存の例</a>。</p>
+<p>保存関数を呼ぶ前に確定が false になることがあります。呼び出しの有無も確認します。<a href="#external">外部更新や必須の検査の未完了</a>ではどちらの確定も止まります。キャンセルや予期しない例外は呼び出し側に伝わる場合があります。失敗しても下書きは残ります。書き込みが完了した可能性があれば再試行前に保存先の版を確認します。認可、サーバーでの再検証、競合検出、永続化はアプリが担当します。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/examples/EditingStorage/ShipmentFile.cs">ファイル保存の例</a>。</p>
 </details>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/editing-editsession-2/#use-commit">プレビュー・保存・警告確認を分ける · EditSession&lt;T, TFields&gt;</a></details><h2 id="external">空き状況の確認と外部更新への対応</h2>
 <div class="table-scroll" tabindex="0"><table>
@@ -399,10 +443,41 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><wbr/><span class="p">.</span><span class="n">Fields</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">firstKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><wbr/><span class="p">.</span><span class="nf">Keys</span><span class="p">()[</span><span class="mi">0</span><span class="p">];</span></code></pre>
 <p><strong>画面の先頭は B (20)、格納順の先頭は A (10)</strong> です。<code>Rows()</code> はその時点の対象行と順序を取得し、項目は下書きに連動します。編集後は再度呼びます。添字で取得する前に結果が空か確認してください。</p>
+<p>ヘッダー操作を自作の画面や集計と共有する場合も、同じ <code>view</code> を使います。次の操作では <strong>B だけ</strong>に絞り、<code>Clear()</code> で最初の条件に戻します。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><wbr/><span class="p">.</span><span class="nf">FieldId</span><span class="p">(</span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Items</span><wbr/><span class="p">.</span><span class="nf">All</span><span class="p">().</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">);</span>
+<span class="n">view</span><wbr/><span class="p">.</span><span class="nf">Sort</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">);</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">appliedFilter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><wbr/><span class="p">.</span><span class="nf">Filter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="s">"&gt;=15"</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><wbr/><span class="p">.</span><span class="nf">Rows</span><span class="p">();</span>
+<span class="n">view</span><wbr/><span class="p">.</span><span class="nf">Clear</span><span class="p">();</span></code></pre>
+<p>複数列の条件はすべて満たす行を抽出します。数値や日付は格納型と表示カルチャで解析し、比較演算子、<code>null</code>、<code>!null</code>、文字列の部分一致 <code>~pen</code> が使えます。空欄で解除し、不正な入力では前の条件を保ちます。表示が 2.25 秒でもミリ秒列の条件は <code>&gt;=2250</code> です。並べ替えとグループ化も丸める前の保存値を使います。昇順は null が先頭、同順位は元の抽出順です。<code>GroupBy</code> は指定順に階層を増やします。</p>
+<p><code>Project</code> に閲覧とコピーの権限、行の表示条件、カルチャを渡します。<code>Rows()</code> には折りたたんだ行や画面外の行も含まれます。アクセス制限は集計前にアプリで適用してください。集計は <code>view.Changed</code> と <code>session.Changed</code> の両方で再取得し、終了時に購読を解除します。</p>
+<details><summary>外部グリッドに接続し、ページをまたいで集計する</summary>
+<p>列の選択は下書きと別にアプリで管理します。閲覧とコピーを許可された列で、行の権限を先に適用し、値の候補、件数、合計を求めます。A と B なら 2 件、合計 30、平均 15 です。該当がなければ平均は null です。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">permitted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"B"</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">choices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">candidates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">view</span><wbr/><span class="p">.</span><span class="nf">Rows</span><span class="p">().</span><span class="nf">Where</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">permitted</span><wbr/><span class="p">.</span><span class="nf">Contains</span><span class="p">(</span><span class="n">r</span><wbr/><span class="p">.</span><span class="n">Key</span><span class="p">))</span>
+<span class="w">    </span><wbr/><span class="p">.</span><span class="nf">GroupBy</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><wbr/><span class="p">.</span><span class="n">Fields</span><wbr/><span class="p">.</span><span class="n">Position</span><wbr/><span class="p">.</span><span class="n">X</span><wbr/><span class="p">.</span><span class="n">Value</span><span class="p">)</span>
+<span class="w">    </span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">g</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">X</span><span class="p">:</span><span class="w"> </span><span class="n">g</span><wbr/><span class="p">.</span><span class="n">Key</span><span class="p">,</span><span class="w"> </span><span class="n">Count</span><span class="p">:</span><span class="w"> </span><span class="n">g</span><wbr/><span class="p">.</span><span class="nf">Count</span><span class="p">())).</span><span class="nf">ToArray</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">matches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">candidates</span><wbr/><span class="p">.</span><span class="nf">Where</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">choices</span><wbr/><span class="p">.</span><span class="nf">Contains</span><span class="p">(</span><span class="n">c</span><wbr/><span class="p">.</span><span class="n">X</span><span class="p">)).</span><span class="nf">ToArray</span><span class="p">();</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matches</span><wbr/><span class="p">.</span><span class="nf">Sum</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">c</span><wbr/><span class="p">.</span><span class="n">Count</span><span class="p">);</span>
+<span class="kt">long</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matches</span><wbr/><span class="p">.</span><span class="nf">Sum</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">long</span><span class="p">)</span><span class="n">c</span><wbr/><span class="p">.</span><span class="n">X</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><wbr/><span class="p">.</span><span class="n">Count</span><span class="p">);</span>
+<span class="kt">double?</span><span class="w"> </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">count</span><span class="p">;</span></code></pre>
+<p>アプリには Schema の項目 ID、条件の文字列と解析に使うカルチャを記録します。復元時に列の存在と権限を確認し、条件を適用してから並べ替えます。この例では降順の 1 列だけを復元します。復元できない条件は使わず、以降の表示でも毎回、許可した行だけを対象にします。列の配置や選択には外部グリッドの標準機能を使い、表示位置を保存先のキーに使わないでください。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">session</span><wbr/><span class="p">.</span><span class="nf">RowView</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">);</span>
+<span class="kt">bool</span><span class="w"> </span><span class="nf">Restore</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">columnId</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">condition</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">grid</span><wbr/><span class="p">.</span><span class="nf">Clear</span><span class="p">();</span>
+<span class="w">    </span><span class="n">grid</span><wbr/><span class="p">.</span><span class="nf">Project</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="n">access</span><span class="p">:</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="p">(</span><span class="n">EditMode</span><wbr/><span class="p">.</span><span class="n">ReadOnly</span><span class="p">),</span>
+<span class="w">        </span><span class="n">include</span><span class="p">:</span><span class="w"> </span><span class="n">permitted</span><wbr/><span class="p">.</span><span class="n">Contains</span><span class="p">,</span><span class="w"> </span><span class="n">culture</span><span class="p">:</span><span class="w"> </span><span class="n">System</span><wbr/><span class="p">.</span><span class="n">Globalization</span><wbr/><span class="p">.</span><span class="n">CultureInfo</span><wbr/><span class="p">.</span><span class="n">InvariantCulture</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">grid</span><wbr/><span class="p">.</span><span class="nf">CanQuery</span><span class="p">(</span><span class="n">columnId</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">grid</span><wbr/><span class="p">.</span><span class="nf">Filter</span><span class="p">(</span><span class="n">columnId</span><span class="p">,</span><span class="w"> </span><span class="n">condition</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">false</span><span class="p">;</span>
+<span class="w">    </span><span class="n">grid</span><wbr/><span class="p">.</span><span class="nf">Sort</span><span class="p">(</span><span class="n">columnId</span><span class="p">,</span><span class="w"> </span><span class="k">descending</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+</details>
 <details><summary>セッションの生成、グループ化、抽出結果</summary>
 <p>生成される <a href="../api/editing-editdefinition-2/">Editor()</a> は <code>Schema</code> とセッションの生成処理をまとめます。<code>editor.Begin(before)</code> は <code>BeginEdit(before)</code> と同じ初期状態です。並べ替えキーを取らない場合は格納順のままグループ化します。同順位なら格納順を保ち、グループは最初に現れた順です。グループ名には閲覧可能な情報だけを使います。<code>Project(rows)</code> は別の表なら null、該当行がなければ空の一覧を返します。</p>
 </details>
-<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/editing-editgroupcolumn-1/#use-column">閲覧可能な値だけでグループを要約 · EditGroupColumn&lt;T&gt;</a><a href="../api/editing-editrowview/#use-query">格納順を変えずに行を抽出 · EditRowView</a></details><h2 id="permissions">自作の入力部品で編集とコピーを制限する</h2>
+<details class="related"><summary>関連 API と使い分け (6)</summary><a href="../api/editing-editgroupcolumn-1/#use-column">閲覧可能な値だけでグループを要約 · EditGroupColumn&lt;T&gt;</a><a href="../api/editing-editrowview/#use-query">格納順を変えずに行を抽出 · EditRowView</a><a href="../api/editing-editrowview/#use-sort-fields">複数の項目で並べ替える · EditRowView</a><a href="../api/editing-editrowview/#use-filter-fields">型に応じた条件で絞り込む · EditRowView</a><a href="../api/editing-editrowview/#use-group-fields">行を失わずにグループを折りたたむ · EditRowView</a><a href="../api/editing-editrowview/#use-query-events">別のビューを更新 · EditRowView</a></details><h2 id="permissions">自作の入力部品で編集とコピーを制限する</h2>
 <p><a href="../api/editing-editfield-1/#member-bind"><code>Bind</code></a> で権限、表示書式、必要なら変換関数を指定した <a href="../api/editing-editcell/"><code>EditCell</code></a> を作ります。<a href="../api/editing-editaccess/#member-restrict"><code>Restrict</code></a> は親子で厳しい方の制限を適用します。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -475,11 +550,11 @@
 <span class="p">}</span></code></pre>
 <p><a href="../api/editing-editsession-2/#member-changed"><code>Changed</code></a> は通知元のスレッドで同期的に呼ばれます。書き込みは直列に実行し、<code>IsSaving</code> の間は待ちます。画面更新は UI スレッドに渡し、破棄時に購読を解除します。権限などの外部条件が変わったら <code>Refresh()</code> を呼びます。検証結果のキャッシュも無効になります。</p>
 <details><summary>汎用エディターと処理コスト</summary>
-<p>型が決まっていれば <code>Fields</code> を使います。汎用の描画処理では <code>IEditFields.Visit</code> に <a href="../api/editing-ieditvisitor/">IEditVisitor</a> を渡し、編集項目、遅延取得する表示値、グループ、表を分けます。<code>EditMember.Id</code> は配置、<code>Address</code> は行を含む位置を識別します。<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/tests/EditingContracts/Program.cs">実装例</a>。</p>
-<p>下書きは変更した枝を記録し、未変更のオブジェクトを再利用できます。変更した一覧の再構築時は新しい配列を確保します。履歴は下書きの状態をコピーします。編集中は問題のない未変更の原本行や、入力が変わらない規則の結果を再利用できます。検証が有効な場合、貼り付けと確定では全行を検査します。<a href="../performance/">性能の測定</a> · <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/tests/EditingContracts/DeclaredValidation.cs">検証のテスト</a>。</p>
+<p>型が決まっていれば <code>Fields</code> を使います。汎用の描画処理では <code>IEditFields.Visit</code> に <a href="../api/editing-ieditvisitor/">IEditVisitor</a> を渡し、編集項目、遅延取得する表示値、グループ、表を分けます。<code>EditMember.Id</code> は配置、<code>Address</code> は行を含む位置を識別します。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/EditingContracts/Program.cs">実装例</a>。</p>
+<p>下書きは変更した枝を記録し、未変更のオブジェクトを再利用できます。変更した一覧の再構築時は新しい配列を確保します。履歴は下書きの状態をコピーします。編集中は問題のない未変更の原本行や、入力が変わらない規則の結果を再利用できます。検証が有効な場合、貼り付けと確定では全行を検査します。<a href="../performance/">性能の測定</a> · <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/EditingContracts/DeclaredValidation.cs">検証のテスト</a>。</p>
 </details>
 <p>セッションの通知に対応する部品を選ぶには、<a href="../ui/">UI パッケージの比較</a>を参照してください。</p>
-<p><a href="../blazor/">Blazor</a> ではセッションを渡すことも、管理を任せることもできます。WebAssembly で言語を変える場合は、必要なサテライトアセンブリを読み込んでください。<a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/eng/BlazorModes/Host/App.razor">ホストの設定例</a>。
+<p><a href="../blazor/">Blazor</a> ではセッションを渡すことも、管理を任せることもできます。WebAssembly で言語を変える場合は、必要なサテライトアセンブリを読み込んでください。<a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/eng/BlazorModes/Host/App.razor">ホストの設定例</a>。
 <a href="../wpf/">WPF</a> では UI スレッドで <code>StructureEditor.Create(session)</code> を使い、終了時にエディターを破棄します。
 <a href="../winforms/">WinForms</a> では UI スレッドで <code>StructureEditor.Create(session)</code> を使い、終了時にエディターを破棄します。</p>
 <details class="related"><summary>関連 API と使い分け (5)</summary><a href="../api/editing-editdefinition-2/#use-definition-factory">型付きのセッション生成処理を渡す · EditDefinition&lt;T, TFields&gt;</a><a href="../api/editing-editmember/#use-member-address">列と個別セルを区別 · EditMember</a><a href="../api/editing-editscope-1/#use-scope-binding">生成処理で項目を結び付ける · EditScope&lt;T&gt;</a><a href="../api/editing-editsession-2/#use-notify">複数のビューを同期 · EditSession&lt;T, TFields&gt;</a><a href="../api/editing-ieditfields/#use-custom-ui">独自のエディターを作る · IEditFields</a></details><h2 id="validate">取り込みと下書きで同じ規則を試す</h2>
@@ -556,23 +631,24 @@
 </tbody>
 </table></div>
 <p>範囲違反があると保存関数は呼ばれません。保存を拒否すると下書きが残ります。成功すると未保存の変更がなくなり、訂正版 B がメモリに保存されます。</p>
-<p><a href="../playground/?pair=a-b">申請案 A と B の比較</a>では訂正箇所だけが、<a href="../playground/?pair=live-b">本番 r42 と B の比較</a>では待ち時間の変更だけが分かります。本番は r42 のままです。URL には保存した B の試行回数が残ります。「リセット」で初期データに戻ります。未保存の下書きと操作履歴はページ移動で失われます。</p>
+<p><a href="../playground/?pair=a-b">申請案 A と B の比較</a>では訂正箇所だけが、<a href="../playground/?pair=live-b">本番 r42 と B の比較</a>では待ち時間の変更だけが分かります。本番は r42 のままです。URL には保存した B の試行回数とタイムアウトが残ります。「リセット」で初期データに戻ります。未保存の下書きと操作履歴はページ移動で失われます。</p>
+<p>同じ編集画面でタイムアウトに <code>0.0005</code> 秒を入力すると、整数ミリ秒に戻せないため、入力を残して保存を止めます。<code>2.25</code> 秒に直して B として保存し、変更点で <code>TimeoutMs</code> が <code>2250</code> になることを確認してください。</p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/validation/">← Validation</a>
         <a rel="next" href="../../ja/ui/">UI の選び方 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/content/editing.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/content/editing.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#point">UI を使わずに座標を 1 つ変える</a><a href="#values">同じ値が二つあるときは位置で選ぶ</a><a href="#nested">親が違う二つの点 A を区別する</a><a href="#input">入力不正と検証エラーを区別する</a><a href="#history">変更の取消とやり直しを使い分ける</a><a href="#commit">構築と保存の条件を確認する</a><a href="#external">空き状況の確認と外部更新への対応</a><a href="#grid">格納順を変えずに一覧を絞り込み、並べ替える</a><a href="#permissions">自作の入力部品で編集とコピーを制限する</a><a href="#integrate">複数の画面を連動させる</a><a href="#validate">取り込みと下書きで同じ規則を試す</a>    </nav>  </div>
+<a href="#point">UI を使わずに座標を 1 つ変える</a><a href="#values">同じ値が二つあるときは位置で選ぶ</a><a href="#nested">親が違う二つの点 A を区別する</a><a href="#input">入力不正と検証エラーを区別する</a><a href="#units">整数ミリ秒を秒で入力する</a><a href="#history">変更の取消とやり直しを使い分ける</a><a href="#commit">構築と保存の条件を確認する</a><a href="#external">空き状況の確認と外部更新への対応</a><a href="#grid">格納順を変えずに一覧を絞り込み、並べ替える</a><a href="#permissions">自作の入力部品で編集とコピーを制限する</a><a href="#integrate">複数の画面を連動させる</a><a href="#validate">取り込みと下書きで同じ規則を試す</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0">ビルド 4f1d7980</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178">ビルド 5c9a26e1</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

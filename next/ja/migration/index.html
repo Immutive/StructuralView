@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="837e768234e49cee">
+<html lang="ja" data-version="next" data-base="../../" data-search="c94e51678fcb8d34">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="選択を保存して更新後も使う · 不変の .NET モデルをキーで比較し、同じ差分をツリー、表、多言語レポートで共有できます。原本を変えずに下書きを編集し、入力を検証できます。">
 <link rel="icon" href="../../assets/mark.svg">
 <link rel="preload" href="../../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../styles.css?rev=8e1f902db8a29b5b">
+<link rel="stylesheet" href="../../styles.css?rev=f27e77c522ec1ec9">
 <script defer src="../../site.js?rev=ef774243cb6d5c39"></script>
 <script defer src="../../versions.js?rev=9659938bf8b4cc4d"></script>
 </head>
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" aria-current="page">移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=07a2280cbcfd8e80" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=6b130794f2ca947e" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -99,6 +99,7 @@
 </ol>
 <p><strong>開発版を試す場合</strong>　新しい診断や生成コードを採用する前に、導入済みの版と比較します。<code>Select</code> の直後に完全なスキーマを必要とする操作を続けると、<code>SVGEN006</code> が通知する場合があります。選び直すときは元のスキーマを使います。日時キーの文字列表現は精度が上がることがあるため、行の照合には型付きのキーを使ってください。</p>
 <p>編集処理の移行では、完全なスキーマから <code>BeginEdit</code> と <code>Validate</code> を呼び出します。検証結果と行を照合するときは型付きの <code>Paths</code> を使います。表示用の <code>Targets</code> の文字列は変わることがあります。</p>
+<p>開発版で画面ごとに変換していた場合は、セッションを作るスキーマで<a href="../editing/#units">型付き変換</a>を登録します。別の項目だけを保存しても 1,501 ms が残ること、0.0005 秒では保存できないことを確認します。<a href="../editing/#grid">表の絞り込み</a>は現在の権限を確認してから保存単位で適用します。保存した選択には画面の並び順、下書き、操作履歴は含まれません。</p>
 <h2 id="storage">何を保存するか</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -134,12 +135,14 @@
 <p><code>Where</code> を含む選択は関数を使うため <code>SaveSelection</code> が拒否します。条件の引数を保存し、信頼できるアプリのコードから規則を再構築します。</p>
 <h2 id="compatibility">互換性の範囲を確認する</h2>
 <p>v1.0 以降はサポート対象の公開範囲に <a href="https://semver.org/lang/ja/">SemVer</a> を適用します。対象は公開 API のソース・バイナリ互換性、再ビルド後の生成入口、仕様で定めた比較の意味、同じ契約のもとでのサポート対象の旧選択の読み込みです。生成補助型の名前、例外文面、未規定の列挙順、JSON の空白に依存しないでください。新しい選択は旧版で読めない場合があります。</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/docs/compatibility.ja.md">この版の互換性情報</a> · <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/tests/SelectionContracts/UpdateAudit.cs">移行の検査</a> · <a href="https://github.com/Immutive/StructuralView/tags">v1 以前のタグ</a></p>
+<p>検証、モデルの構築、保存判定のうち仕様に定めた規則も保証対象です。保存先、認可、競合処理はアプリ側で確認してください。</p>
+<p>ホストのテーマを適用するときは、ガイドに明記した設定を使います。内部の HTML 構造、厳密な色やピクセル位置、標準テンプレートの配置は変わることがあります。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/docs/compatibility.ja.md">この版の互換性情報</a> · <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/tests/SelectionContracts/UpdateAudit.cs">移行の検査</a> · <a href="https://github.com/Immutive/StructuralView/tags">v1 以前のタグ</a></p>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/adoption/">← 採用の判断</a>
         <a rel="next" href="../../ja/api/">API リファレンス →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/website/content/migration.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/website/content/migration.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -147,10 +150,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0">ビルド 4f1d7980</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178">ビルド 5c9a26e1</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/4f1d7980c57e903811117d3a38cdf67a877c17a6be2c9e31b03bbaa3ef427bc0/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/5c9a26e12f98891e1fcead2a70a2284c2b77dbedb6c9be33122ead25af031178/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

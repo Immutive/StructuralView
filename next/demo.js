@@ -17,10 +17,11 @@
   let runner, pending = 0, view = defaultView, file = defaultFile, data = initial;
   let initialized = false;
   let lastEdit = 'set';
-  let saved = null;
+  let saved = null, savedMs = null;
   const pair = $('#pair');
   const ms = $('#ms');
   const attempts = $('#attempts');
+  const seconds = $('#seconds');
   const tabs = all('[data-view]');
   const files = all('[data-file]');
   const scope = () => $('input[name=scope]:checked').value;
@@ -28,7 +29,7 @@
   function options() {
     if (home) return {scope:scope(), keepB:$('#keep-b').checked};
     return {
-      lang, saved, scope:scope(), pair:pair?.value || 'live-a', compact:$('#compact').checked,
+      lang, saved, savedMs, scope:scope(), pair:pair?.value || 'live-a', compact:$('#compact').checked,
       reversed:!!$('#reversed')?.checked, ms:ms.dataset.override && ms.validity.valid ? ms.valueAsNumber : null
     };
   }
@@ -39,6 +40,7 @@
     if (state.scope !== 'both') params.set('scope',state.scope);
     if (state.pair && state.pair !== 'live-a') params.set('pair',state.pair);
     if (!home && saved) params.set('saved',saved);
+    if (!home && savedMs) params.set('savedMs',savedMs);
     if (state.ms) params.set('ms',state.ms);
     for (const key of ['compact','reversed','keepB']) if (state[key]) params.set(key,'1');
     if (view !== defaultView) params.set('tab',view);
@@ -94,7 +96,7 @@
           $('#file-note').textContent = t('Revision B will appear after C# runs.', '訂正版 B の値は C# の実行後に表示します。');
           return;
         }
-        source.attemptsValue = element('span', `var attempts = ${pay?.tries ?? saved};`).innerHTML;
+        source.attemptsValue = element('span', `var attempts = ${pay?.tries ?? saved};\nvar savedMs = ${savedMs ?? 2000};`).innerHTML;
         chunks.push('attemptsValue','historyB',state.pair==='live-b' ? 'liveB' : 'proposalB');
       }
       if (representable(state.ms)) {
@@ -108,7 +110,9 @@
       note = t('Plain C# checks just two fields on /pay. Each input needs one pay route. Results come from StructuralView.',
                '自前の例は /pay の 2 項目専用です。各入力に pay が 1 つ必要です。結果欄は StructuralView の比較です。');
     } else if (view === 'edit') {
-      chunks.push('begin','edit');
+      chunks.push('begin');
+      if (lastEdit === 'seconds') chunks.push('timeoutUnits','timeoutEntry');
+      else chunks.push('edit');
       if (['reject','save'].includes(lastEdit)) chunks.push('save');
       else if (['undo','redo'].includes(lastEdit)) chunks.push(lastEdit);
       note = t('Save is an application callback. Edit history lives in this session.', '保存処理はアプリが用意します。編集履歴はこのセッション内だけです。');
@@ -316,12 +320,21 @@
     const edit = data.edit;
     const message = $('#edit-status');
     message.dataset.status = edit.status;
-    message.textContent = edit.message || ({
+    const error = {
+      Inexact:t('Enter whole milliseconds, for example 2.25 seconds.', 'ミリ秒で整数になる秒数を入力してください。例 2.25 秒'),
+      Format:t('Enter seconds using a decimal point.', '秒数は小数点を使って入力してください。'),
+      Overflow:t('The number of seconds is too large.', '秒数が入力可能な範囲を超えています。')
+    }[edit.inputError];
+    message.textContent = error || edit.message || ({
       rejected:t('Save rejected. The draft is intact. Retry with Save as B.', '保存を拒否しました。下書きを保持しています。B として再保存できます。'),
       saved:t('B saved in memory. Select Changes to compare it with production.', 'B をメモリに保存しました。「変更点」で本番と比較できます。'),
-      ready:t('Enter a value from 1 to 5.', '1〜5 の値を入力してください。')
+      ready:t('Try 2.25 seconds, then compare the saved milliseconds.', '2.25 秒を入力し、保存したミリ秒の値と比較できます。')
     })[edit.status];
-    attempts.setAttribute('aria-invalid', !edit.valid);
+    attempts.setAttribute('aria-invalid', edit.draft < 1 || edit.draft > 5);
+    seconds.setAttribute('aria-invalid', !!error || edit.draftMs < 1 || edit.draftMs > 600000);
+    if (document.activeElement !== seconds) seconds.value = edit.seconds;
+    $('#draft-ms').textContent = edit.draftMs;
+    $('#saved-ms').textContent = edit.savedMs;
     if (document.activeElement !== attempts) attempts.value = edit.draft;
     $('#undo').disabled = !edit.canUndo;
     $('#redo').disabled = !edit.canRedo;
@@ -407,6 +420,7 @@
     const token = ++pending;
     const request = {...options(), action};
     syncLinks(replace);
+    if (action === 'seconds') request.seconds = seconds.value;
     if (action === 'set') {
       request.attempts = attempts.valueAsNumber;
       if (!representable(request.attempts)) {
@@ -422,7 +436,7 @@
     if (token === 1 && view === 'diff' && request.pair === 'live-a' && request.scope === 'both' &&
         !request.compact && !request.reversed && request.ms === null && !saved) {
       phase('snapshot', t('Recorded C# result · Loading WebAssembly…', 'C# 実行記録 · WebAssembly を読み込み中…'), initial);
-    } else if (action === 'set') {
+    } else if (action === 'set' || action === 'seconds') {
       phase('editing', t('Validating the draft…', '下書きを検証中…'));
     } else {
       phase('loading', initialized ? t('Running C# locally…','ブラウザーで C# を実行中…') :
@@ -438,7 +452,7 @@
       initialized = true;
       if (token !== pending) return;
       if (action === 'save' && next.edit.status === 'saved') {
-        restore(new URLSearchParams({pair:'live-b', saved:next.edit.saved, tab:view, file}));
+        restore(new URLSearchParams({pair:'live-b', saved:next.edit.saved, savedMs:next.edit.savedMs, tab:view, file}));
         lastEdit = 'save';
         syncLinks(false);
         render();
@@ -503,6 +517,8 @@
     $('#compact').checked = query.get('compact') === '1';
     const value = Number(query.get('saved'));
     saved = attempts && Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+    const timeout = Number(query.get('savedMs'));
+    savedMs = saved && Number.isInteger(timeout) && timeout >= 1 && timeout <= 600000 ? timeout : null;
   }
 
   tabs.forEach(b => b.onclick = () => {
@@ -518,7 +534,7 @@
     showCode();
     syncLinks(false);
   });
-  all('.demo input:not([type=number]), #pair').forEach(control => control.onchange = () => {
+  all('.demo input:not([type=number]):not(#seconds), #pair').forEach(control => control.onchange = () => {
     if (control === pair) setTimeoutInput();
     execute();
   });
@@ -538,6 +554,10 @@
     execute('reset');
   };
   if (attempts) {
+    seconds.oninput = () => {
+      lastEdit = 'seconds';
+      execute('seconds');
+    };
     attempts.oninput = () => {
       lastEdit = 'set';
       attempts.removeAttribute('aria-invalid');
@@ -552,11 +572,11 @@
     }
   }
   window.addEventListener('popstate', () => {
-    const previous = saved;
+    const previous = saved, previousMs = savedMs;
     restore(new URLSearchParams(location.search));
     typing = false;
     // Saved B seeds a new C# session only at startup. Never replay a save callback.
-    if (saved !== previous || $('#reset').disabled) {
+    if (saved !== previous || savedMs !== previousMs || $('#reset').disabled) {
       ++pending;
       phase('loading', t('Restoring the saved revision…','保存した版を復元中…'));
       location.reload();
