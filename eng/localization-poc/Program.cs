@@ -16,6 +16,21 @@ var keys = new (string? First, string? Second, string? Third)[]
     ("Blank", "Missing", "Common"), ("Unknown", null, null),
     (null, "Model", null), ("Explicit", null, null)
 };
+var manager = new System.Resources.ResourceManager(type);
+string? Standard(CultureInfo culture, (string? First,string? Second,string? Third) key)
+{
+    for(var c=culture; ;c=c.Parent)
+    {
+        var set=manager.GetResourceSet(c,true,false);
+        string? Find(string? k)
+        {
+            var value=k==null?null:set?.GetString(k);
+            return string.IsNullOrWhiteSpace(value)?null:value;
+        }
+        var text=Find(key.First)??Find(key.Second)??Find(key.Third);
+        if(text!=null || c.Name.Length==0) return text;
+    }
+}
 var previous = CultureInfo.CurrentUICulture;
 foreach (var culture in cultures)
 foreach (var key in keys)
@@ -53,16 +68,21 @@ foreach (var (name, culture, key) in new[] {
 {
     Func<string?> old = () => Baseline(culture, key, false);
     Func<string?> next = () => ResourceResolver.FindTemplate(type, culture, key.First, key.Second, key.Third);
-    Require(old() == next(), name);
+    Func<string?> standard = () => Standard(culture,key);
+    Require(old() == next() && standard() == next(), name);
     const int iterations = 100000;
-    for (int i = 0; i < iterations; i++) { _ = old(); _ = next(); }
+    for (int i = 0; i < iterations; i++) { _ = standard(); _ = old(); _ = next(); }
+    var direct = new (double Us,long Bytes)[7];
     var a = new (double Us, long Bytes)[7];
     var b = new (double Us, long Bytes)[7];
     for (int i = 0; i < a.Length; i++)
     {
+        if(i%2==0) direct[i]=Measure(standard,iterations);
         if (i % 2 == 0) { a[i] = Measure(old, iterations); b[i] = Measure(next, iterations); }
         else { b[i] = Measure(next, iterations); a[i] = Measure(old, iterations); }
+        if(i%2!=0) direct[i]=Measure(standard,iterations);
     }
+    Console.WriteLine($"BCL {name} {direct.Select(x=>x.Us).Order().ElementAt(3)} {direct.Select(x=>x.Bytes).Order().ElementAt(3)}");
     Console.WriteLine(FormattableString.Invariant($"{name}\t{a.Select(x => x.Us).Order().ElementAt(3):F2}\t{b.Select(x => x.Us).Order().ElementAt(3):F2}\t{a.Select(x => x.Bytes).Order().ElementAt(3)}\t{b.Select(x => x.Bytes).Order().ElementAt(3)}\t{iterations}"));
 }
 string? Baseline(CultureInfo culture, (string? First, string? Second, string? Third) key, bool exact)
