@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="2e5bae6569ba0261">
+<html lang="ja" data-version="next" data-base="../../" data-search="051f8b6ae1756bab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=683591734832ccc2" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=c8c509eeefccf632" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -130,7 +130,7 @@
 <span class="p">}</span></code></pre>
 </details>
 <p>受け手が構造体なら <code>ref</code> を付け、クラスならそのまま渡します。途中で停止したり例外が発生したりしても、それまでの通知は取り消されません。経路を残す場合はコールバック内で <a href="../api/structurevisitpath/"><code>path.ToPath()</code></a> を呼びます。</p>
-<p>1 つの入力なら <a href="../api/istructurevaluevisitor/"><code>VisitValues</code></a> を使います。子の前に <code>Enter</code>、グループの完了後に <code>Leave</code> が呼ばれます。<code>Value&lt;T&gt;</code> には null を含む単一値が渡されます。<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/SelectionContracts/ArrayVisits.cs">途中終了のテスト</a></p>
+<p>1 つの入力なら <a href="../api/istructurevaluevisitor/"><code>VisitValues</code></a> を使います。子の前に <code>Enter</code>、グループの完了後に <code>Leave</code> が呼ばれます。<code>Value&lt;T&gt;</code> には null を含む単一値が渡されます。<a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/tests/SelectionContracts/ArrayVisits.cs">途中終了のテスト</a></p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/istructurechangevisitor/#use-visitor">順に処理して途中で止める · IStructureChangeVisitor</a></details><h2 id="memory">定義を共有するか、評価結果を共有するか</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -154,10 +154,10 @@
 </tr>
 </tbody>
 </table></div>
-<p><code>Select</code> では対象外の計算を省けますが、キーや条件判定の値は取得する場合があります。同一参照の比較では読み取り自体を省けます。<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/benchmarks/price-sharing.ja.md">負荷の大きい中間計算を共有する例</a></p>
-<p>使い終えたら比較、ツリー、表示結果への参照を外します。<code>Where</code> や <code>WhereDisplayValue</code> では<a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/ChangeReuse/SnapshotSharing.cs">片側だけでも両方の入力が残ることがあります</a>。大量出力で <code>WriteHtml</code> を使うと全体を 1 つの文字列にせずに済みます。表示の中間データやバッファにはメモリが必要です。</p>
+<p><code>Select</code> では対象外の計算を省けますが、キーや条件判定の値は取得する場合があります。同一参照の比較では読み取り自体を省けます。<a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/benchmarks/price-sharing.ja.md">負荷の大きい中間計算を共有する例</a></p>
+<p>使い終えたら比較、ツリー、表示結果への参照を外します。<code>Where</code> や <code>WhereDisplayValue</code> では<a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/tests/ChangeReuse/SnapshotSharing.cs">片側だけでも両方の入力が残ることがあります</a>。大量出力で <code>WriteHtml</code> を使うと全体を 1 つの文字列にせずに済みます。表示の中間データやバッファにはメモリが必要です。</p>
 <h2 id="measure">実測値の読み方と手元での検証</h2>
-<p><a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">過去の計測</a>では、同じ順序の別々の入力で<strong>キー付きの明細 1,024 件中 103 件の単価</strong>を変更しました。上の 2 行はどちらも件数の取得で、最後の行は全差分の保持です。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">過去の計測</a>では、同じ順序の別々の入力で<strong>キー付きの明細 1,024 件中 103 件の単価</strong>を変更しました。上の 2 行はどちらも件数の取得で、最後の行は全差分の保持です。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -185,7 +185,7 @@
 </tbody>
 </table></div>
 <p>Linux x64、AMD EPYC 7763、.NET のプロセッサ数 2、Release ビルド、階層型コンパイル無効、コミット <code>52884938f6e1</code>（0.4.0-alpha.1）で測定しました。準備後に 4 プロセスで測った中央値です。割り当ては呼び出しスレッドが対象です。初回起動、保持メモリ、画面の負荷、現在の版の性能は別途測定してください。</p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/benchmarks/README.ja.md">標準の検査</a>は別の 512 件の入力を使います。<code>global.json</code> の SDK と .NET 10 ランタイムを用意し、リポジトリのルートで実行します。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/benchmarks/README.ja.md">標準の検査</a>は別の 512 件の入力を使います。<code>global.json</code> の SDK と .NET 10 ランタイムを用意し、リポジトリのルートで実行します。</p>
 <pre><code class="language-sh">dotnet run --project benchmarks/StructuralView.Benchmarks -c Release -- --verify
 </code></pre>
 <p><code>median_us</code>、<code>B/op</code>、保持バイト数（<code>live_B</code>）を分けて比べます。表示は <code>--display</code>、不規則な ID や逆順の一覧は <code>--keys</code> で試せます。速度を比べる前に ID、変更の種類、件数を照合してください。実際の環境でも変更なし、先頭だけ、末尾だけ、通常の編集を繰り返し測ります。</p>
@@ -194,7 +194,7 @@
         <a rel="prev" href="../../ja/examples/">← 目的別の実行例</a>
         <a rel="next" href="../../ja/adoption/">採用の判断 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/content/performance.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/content/performance.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -202,10 +202,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227">ビルド 4f82868e</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b">ビルド 7322eec7</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

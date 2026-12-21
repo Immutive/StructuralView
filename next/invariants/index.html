@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17b5d1699f9d664e">
+<html lang="en" data-version="next" data-base="../" data-search="98c52e33f697ef87">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=683591734832ccc2" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=c8c509eeefccf632" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -87,8 +87,13 @@
 <span class="w">    </span><span class="na">[Invariant(nameof(Start), nameof(End), Code = "Order")]</span>
 <span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">InOrder</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">end</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
 <span class="p">}</span></code></pre>
-<p>Declare the model in one place. The generator adds a private constructor and two public factories. Keep the state in get-only auto-properties. A public constructor, <code>set</code> or <code>init</code> would allow callers to bypass the rule.</p>
-<p>The static method receives values in the order specified by <a href="../api/invariants-invariantattribute/"><code>Invariant</code></a>. Keep it free of side effects. Both properties are reported together if the check fails.</p>
+<p>Declare a top-level, non-generic <code>sealed partial class</code> or a non-positional <code>sealed partial record</code> in one place. The generator adds a private constructor and two public factories.</p>
+<ul>
+<li>Apply <code>partial</code> to the type only. Use public get-only auto-properties without initializers. <a href="../api/generator/#INV001">INV001</a> rejects custom getters and partial properties because they could return a different value from the one the factory checked.</li>
+<li>Supported values are <code>bool</code>, <code>char</code>, signed and unsigned 8-, 16-, 32- and 64-bit integers, <code>float</code>, <code>double</code>, <code>decimal</code>, <code>string</code> and <code>string?</code>. Dates, enums, nullable value types, nested models and collections are outside this set.</li>
+<li>For DataAnnotations, use inclusive <code>Range(int, int)</code> on an <code>int</code> property. <a href="../api/generator/#INV002">INV002</a> rejects other validation attributes. Use a static method for custom conditions.</li>
+</ul>
+<p>The static method receives values in the order specified by <a href="../api/invariants-invariantattribute/"><code>Invariant</code></a>. Keep it free of side effects and safe to call even when an input falls outside its range. Both properties are reported together if the check fails.</p>
 <details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/invariants-generateinvariantfactoryattribute/#use-invariant-model">Require checked construction · GenerateInvariantFactoryAttribute</a><a href="../api/invariants-invariantattribute/#use-invariant-rule">Check related values · InvariantAttribute</a></details><h2 id="create">Choose a factory</h2>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DeliveryWindow</span><wbr/><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
 <span class="n">Console</span><wbr/><span class="p">.</span><span class="nf">WriteLine</span><span class="p">(</span><span class="s">$"{window.Start}–{window.End}"</span><span class="p">);</span>
@@ -103,8 +108,10 @@
 <li><strong>10, 20</strong> creates a window. <strong>20, 20</strong> also succeeds. On success <code>TryCreate</code> supplies a non-null model and an empty list.</li>
 <li><strong>30, 20</strong> returns <code>false</code>. The model is <code>null</code>. The list contains one violation with code <code>Order</code> and members <code>Start</code> and <code>End</code>. Show that message next to both controls.</li>
 </ul>
+<p>To change just the start time, pass the existing end time back to the factory with <code>DeliveryWindow.TryCreate(30, window.End, out var updated, out var errors)</code>. If the new start is later than the end, <code>updated</code> is null and the original <code>window</code> stays unchanged.</p>
+<p>A null value for a <code>string</code> produces a <code>RequiredAttribute</code> violation. Only the invariants that need that value are deferred. For <code>string?</code>, the rule receives null.</p>
 <details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/invariants-invariantexception/#use-invariant-exception">Inspect a failed Create call · InvariantException</a><a href="../api/invariants-violation/#use-invariant-failure">Explain a rejected input · Violation</a></details><h2 id="run">Run the example</h2>
-<p>Unzip the <a href="../sample.zip?rev=683591734832ccc2">sample</a> and run it from the extracted folder.</p>
+<p>Unzip the <a href="../sample.zip?rev=c8c509eeefccf632">sample</a> and run it from the extracted folder.</p>
 <pre><code class="language-sh">dotnet run --project website/invariants
 </code></pre>
 <p>This example uses the development source. See <code>website/invariants/Factories.csproj</code> for the library and analyzer references. The released Core package alone does not supply these factories.</p>
@@ -114,7 +121,7 @@
         <a rel="prev" href="../display/">← Display and export</a>
         <a rel="next" href="../validation/">Validation →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/content/invariants.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/content/invariants.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -122,10 +129,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227">Build 4f82868e</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b">Build 7322eec7</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="17b5d1699f9d664e">
+<html lang="en" data-version="next" data-base="../" data-search="98c52e33f697ef87">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=683591734832ccc2" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=c8c509eeefccf632" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -130,7 +130,7 @@
 <span class="p">}</span></code></pre>
 </details>
 <p>Pass a struct by <code>ref</code> or a class directly. Stopping or throwing never undoes earlier callbacks. Call <a href="../api/structurevisitpath/"><code>path.ToPath()</code></a> inside a callback to retain the path.</p>
-<p>For one input, use <a href="../api/istructurevaluevisitor/"><code>VisitValues</code></a>. <code>Enter</code> precedes children, <code>Leave</code> follows a completed group and <code>Value&lt;T&gt;</code> receives each scalar, including null. <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/SelectionContracts/ArrayVisits.cs">Early termination tests</a>.</p>
+<p>For one input, use <a href="../api/istructurevaluevisitor/"><code>VisitValues</code></a>. <code>Enter</code> precedes children, <code>Leave</code> follows a completed group and <code>Value&lt;T&gt;</code> receives each scalar, including null. <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/tests/SelectionContracts/ArrayVisits.cs">Early termination tests</a>.</p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/istructurechangevisitor/#use-visitor">Process a stream and stop early · IStructureChangeVisitor</a></details><h2 id="memory">Share definitions or evaluated results?</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -154,10 +154,10 @@
 </tr>
 </tbody>
 </table></div>
-<p><code>Select</code> can skip unrequested calculations. Keys and predicates may still need values. Identical references can bypass reads. <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/benchmarks/price-sharing.md">Share expensive intermediate calculations</a> explicitly.</p>
-<p>Release comparisons, trees and displays after use. With <code>Where</code> or <code>WhereDisplayValue</code>, <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/tests/ChangeReuse/SnapshotSharing.cs">keeping one side can retain both inputs</a>. For large exports, <code>WriteHtml</code> avoids a single output string. Display data and writer buffers still use memory.</p>
+<p><code>Select</code> can skip unrequested calculations. Keys and predicates may still need values. Identical references can bypass reads. <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/benchmarks/price-sharing.md">Share expensive intermediate calculations</a> explicitly.</p>
+<p>Release comparisons, trees and displays after use. With <code>Where</code> or <code>WhereDisplayValue</code>, <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/tests/ChangeReuse/SnapshotSharing.cs">keeping one side can retain both inputs</a>. For large exports, <code>WriteHtml</code> avoids a single output string. Display data and writer buffers still use memory.</p>
 <h2 id="measure">Read the numbers and reproduce the checks</h2>
-<p>A <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">historical benchmark</a> measured <strong>103 changed prices across 1,024 keyed lines</strong>, with distinct snapshots in the same order. The first two rows below both compute a count. The last keeps all changes.</p>
+<p>A <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/benchmarks/Competitors/results/2026-12-17T233433Z-52884938f6e1/README.md">historical benchmark</a> measured <strong>103 changed prices across 1,024 keyed lines</strong>, with distinct snapshots in the same order. The first two rows below both compute a count. The last keeps all changes.</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -185,7 +185,7 @@
 </tbody>
 </table></div>
 <p>Measured on Linux x64, AMD EPYC 7763, two logical processors exposed to .NET, Release, tiered compilation disabled, commit <code>52884938f6e1</code> (0.4.0-alpha.1). These are warmed-up medians across four processes. Allocations cover the calling thread. Startup, retained memory, UI costs and the current build require separate measurements.</p>
-<p>Run the <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/benchmarks/README.md">standard checks</a> from the repository root with the SDK in <code>global.json</code> and the .NET 10 runtime. They use a separate 512-line workload.</p>
+<p>Run the <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/benchmarks/README.md">standard checks</a> from the repository root with the SDK in <code>global.json</code> and the .NET 10 runtime. They use a separate 512-line workload.</p>
 <pre><code class="language-sh">dotnet run --project benchmarks/StructuralView.Benchmarks -c Release -- --verify
 </code></pre>
 <p>Compare <code>median_us</code>, <code>B/op</code> and retained bytes (<code>live_B</code>) separately. Try <code>--display</code> for rendering or <code>--keys</code> for irregular and reversed IDs. Verify IDs, change kinds and counts before comparing speed. Repeat on your target runtime with no changes, the first or last item changed and a typical edit.</p>
@@ -194,7 +194,7 @@
         <a rel="prev" href="../examples/">← Examples</a>
         <a rel="next" href="../adoption/">Evaluate the fit →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/website/content/performance.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/content/performance.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -202,10 +202,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227">Build 4f82868e</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b">Build 7322eec7</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/4f82868edb84923a9aeeae8ca4ff48bbb7593756f82759099c30f603d81ff227/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
