@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Member" xml:space="preserve"><value>member</value></data>
+  <data name="Model" xml:space="preserve"><value>model</value></data>
+  <data name="Common" xml:space="preserve"><value>common</value></data>
+  <data name="Label" xml:space="preserve"><value>Area</value></data>
+  <data name="Explicit" xml:space="preserve"><value>explicit</value></data>
+</root>

@@ -33,6 +33,27 @@ internal sealed class ResourceText
         catch (InvalidOperationException) { return null; } // Non-string resource
     }
 
+    // Resolve all keys in one language before moving to the parent. Whitespace
+    // is missing for templates, but is a valid literal label in Read.
+    internal static string? FindTemplate(Type resourceType, CultureInfo language,
+        string? firstKey, string? secondKey, string? thirdKey, bool exactLanguage = false)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        var source = For(resourceType);
+        for (var current = language; ; current = current.Parent)
+        {
+            var resources = source.Exact(current);
+            var text = Find(resources, firstKey) ?? Find(resources, secondKey) ?? Find(resources, thirdKey);
+            if (text != null || exactLanguage || current.Name.Length == 0) return text;
+        }
+    }
+
+    private static string? Find(ResourceSet? resources, string? key)
+    {
+        var text = key == null ? null : GetString(resources, key);
+        return string.IsNullOrWhiteSpace(text) ? null : text;
+    }
+
     internal static string? Read(Type resourceType, string key, CultureInfo language)
     {
         ArgumentNullException.ThrowIfNull(language);
