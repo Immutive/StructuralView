@@ -1,0 +1,71 @@
+{
+  "baseline": "https://github.com/Immutive/StructuralView/actions/runs/50818103070",
+  "metrics": [
+    {
+      "max": null,
+      "name": "consumer_dll",
+      "previous": 46592,
+      "review_percent": 0,
+      "status": "ok",
+      "unit": "B",
+      "value": 46592
+    },
+    {
+      "max": null,
+      "name": "consumer_il",
+      "previous": 16647,
+      "review_percent": 0,
+      "status": "ok",
+      "unit": "B",
+      "value": 16647
+    },
+    {
+      "max": null,
+      "name": "generated_source",
+      "previous": 64640,
+      "review_percent": 0,
+      "status": "ok",
+      "unit": "B",
+      "value": 64640
+    },
+    {
+      "max": null,
+      "name": "model_paired_build_ratio",
+      "previous": null,
+      "review_percent": 15,
+      "status": "no-baseline",
+      "unit": "x",
+      "value": 1.05955
+    },
+    {
+      "max": null,
+      "name": "paired_build_ratio",
+      "previous": 1.0437,
+      "review_percent": 15,
+      "status": "ok",
+      "unit": "x",
+      "value": 1.04099
+    },
+    {
+      "max": null,
+      "name": "unchanged_paired_build_ratio",
+      "previous": null,
+      "review_percent": 15,
+      "status": "no-baseline",
+      "unit": "x",
+      "value": 1.02628
+    },
+    {
+      "max": null,
+      "name": "unrelated_paired_build_ratio",
+      "previous": null,
+      "review_percent": 15,
+      "status": "no-baseline",
+      "unit": "x",
+      "value": 0.99332
+    }
+  ],
+  "profile": "invariants-40-v1",
+  "run": "https://github.com/Immutive/StructuralView/actions/runs/50903433743/attempts/1",
+  "status": "no-baseline"
+}

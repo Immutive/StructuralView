@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="b4ae39bc6fe00655">
+<html lang="en" data-version="next" data-base="../" data-search="18f6486f10936336">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=0d64a07a0c8c63de" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=38cfeca2409b8943" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -177,7 +177,7 @@
 <li><strong>Reflection.</strong> In <code>From&lt;T&gt;(id, configure)</code>, <a href="../api/structurerules/#member-for"><code>For&lt;T&gt;()</code></a> sets defaults by declared type. Use <code>Member</code> for a direct property or field, then <code>Elements&lt;TElement&gt;()</code> to target its elements. <code>AsScalar</code>, <code>AsStructure</code> and <code>Equality</code> let you control expansion and comparison independently. Member rules take precedence over type defaults. Conflicting choices at the same location can fail during definition.</li>
 <li><strong>Derived schemas.</strong> <code>Without</code> removes a field. <code>Transform</code> changes rules on a particular group or repetition. <a href="../comparison/#equality">Match keys and compare values separately</a>. Complete these changes before <code>Select</code>.</li>
 </ul>
-<p>For recursive models, use <code>RepeatSelf</code> for children of the same type, or <a href="../api/structuredeclaration-1/">declarations</a> and <code>GroupReference</code> or <code>RepeatReference</code> for mutual references. Inspect one level at a time with <code>GetFields(parent)</code>. To list two levels use <code>GetDescendants(parent, maxDepth: 2)</code>. Unbounded traversal through recursion throws <code>InvalidOperationException</code>. <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/ExtensionScopes/Program.cs">See the recursive tests</a>.</p>
+<p>For recursive models, use <code>RepeatSelf</code> for children of the same type, or <a href="../api/structuredeclaration-1/">declarations</a> and <code>GroupReference</code> or <code>RepeatReference</code> for mutual references. Inspect one level at a time with <code>GetFields(parent)</code>. To list two levels use <code>GetDescendants(parent, maxDepth: 2)</code>. Unbounded traversal through recursion throws <code>InvalidOperationException</code>. <a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/tests/ExtensionScopes/Program.cs">See the recursive tests</a>.</p>
 <details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureelementrules-2/#use-reflection">Override reflected members · StructureElementRules&lt;T, TElement&gt;</a><a href="../api/structureschemaignoreattribute/#use-declaration">Decide what belongs to the model · StructureSchemaIgnoreAttribute</a></details><h2 id="compute">Add a field for one view</h2>
 <p>A view can add a calculation while keeping the original schema available to other consumers. For example, a dashboard needs a remaining quota. The input stores only the limit and usage.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">quota</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">Define</span><span class="o">&lt;</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Limit</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Used</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"quota"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span>
@@ -190,7 +190,7 @@
 <span class="kt">var</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><wbr/><span class="p">.</span><span class="n">GetField</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"remaining"</span><span class="p">);</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dashboard</span><wbr/><span class="p">.</span><span class="nf">Select</span><span class="p">(</span><span class="n">balance</span><span class="p">)</span>
 <span class="w">    </span><wbr/><span class="p">.</span><span class="nf">Compare</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="p">)).</span><span class="n">Changes</span><wbr/><span class="p">.</span><span class="nf">Single</span><span class="p">();</span></code></pre>
-<p>The original schema still has two fields. <code>Extend</code> adds a third to <code>dashboard</code>. Usage rises from 60 to 85 and the selected balance falls from <strong>40 to 15</strong>. See <code>Exercises.cs</code> in the <a href="../sample.zip?rev=0d64a07a0c8c63de">download</a>.</p>
+<p>The original schema still has two fields. <code>Extend</code> adds a third to <code>dashboard</code>. Usage rises from 60 to 85 and the selected balance falls from <strong>40 to 15</strong>. See <code>Exercises.cs</code> in the <a href="../sample.zip?rev=38cfeca2409b8943">download</a>.</p>
 <p>For the <a href="#inputs">point list</a>, add a derived value to each <code>Item</code> and request it for A. <a href="../core/#start">Run the Core examples</a> to see <strong>11 → 16</strong>.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureFields</span><wbr/><span class="p">.</span><span class="n">Items</span><span class="p">;</span>
 <span class="kt">var</span><span class="w"> </span><span class="n">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Data</span><wbr/><span class="p">.</span><span class="n">StructureSchema</span><wbr/><span class="p">.</span><span class="n">ExtendAll</span><span class="o">&lt;</span><span class="n">Item</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span>
@@ -225,12 +225,12 @@
 </tr>
 </tbody>
 </table></div>
-<p>When several results depend on the same conversion, extend with a separate <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/tests/TypedPricing/Program.cs">calculation model</a> and get its fields via <a href="../api/structureviewfields-2/"><code>StructureViewFields</code></a>. To adapt the entire input instead, <a href="../api/structureschema-1/#member-mapsource"><code>MapSource</code></a> converts each new input to the type the schema expects. Keep external prices or configuration fixed during evaluation.</p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureaddedfield-2/#use-shared">Share calculated fields · StructureAddedField&lt;T, TValue&gt;</a><a href="../api/structureschema-1/#use-addition">Add fields at one location · StructureSchema&lt;T&gt;</a></details>
+<p>When several results depend on the same conversion, extend with a separate <a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/tests/TypedPricing/Program.cs">calculation model</a> and get its fields via <a href="../api/structureviewfields-2/"><code>StructureViewFields</code></a>. To adapt the entire input instead, <a href="../api/structureschema-1/#member-mapsource"><code>MapSource</code></a> converts each new input to the type the schema expects. Keep external prices or configuration fixed during evaluation.</p><details class="related"><summary>Related APIs and decisions (2)</summary><a href="../api/structureaddedfield-2/#use-shared">Share calculated fields · StructureAddedField&lt;T, TValue&gt;</a><a href="../api/structureschema-1/#use-addition">Add fields at one location · StructureSchema&lt;T&gt;</a></details>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../core/">← Core</a>
         <a rel="next" href="../selection/">Select and read →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/content/concepts.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/website/content/concepts.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -238,10 +238,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b">Build 02eea484</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a">Build dcf82a07</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

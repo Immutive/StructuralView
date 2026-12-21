@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="bba4214881329edb">
+<html lang="ja" data-version="next" data-base="../../" data-search="498309caec625883">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=0d64a07a0c8c63de" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=38cfeca2409b8943" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -85,7 +85,7 @@
 <p>フォームで Pen の数量を <strong>3 → 9</strong>、Paper を <strong>5 → 0</strong> に変えます。どちらの部品にも新しい数量と Paper の範囲エラーが表示されます。原本の数量は 3 と 5 のままです。</p>
 <p><img alt="WPF のフォームと表。Pen は変更後の 9、Paper は 0 に感嘆符が付き、1 から 99 の入力を促すメッセージが出ている。" src="../../assets/wpf.png"/></p>
 <p>Paper の <strong>Restore（保存値に戻す）</strong> を押すと、両方で 5 に戻り、エラーが消えます。Pen は 9 のままです。</p>
-<p>Windows で<a href="https://github.com/Immutive/StructuralView/archive/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b.zip">この版のソース</a>を展開し、<code>global.json</code> の SDK と .NET 10 デスクトップ ランタイムを用意します。ルートで実行してください。</p>
+<p>Windows で<a href="https://github.com/Immutive/StructuralView/archive/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a.zip">この版のソース</a>を展開し、<code>global.json</code> の SDK と .NET 10 デスクトップ ランタイムを用意します。ルートで実行してください。</p>
 <pre><code class="language-sh">dotnet run --project website/ui/Desktop -- --wpf
 </code></pre>
 <p>修正前に <code>session.Problems</code> の 1 件を <a href="../api/wpf-structuregrid/#member-tryreveal"><code>grid.TryReveal(issue)</code></a> に渡すと該当箇所が開きます。抽出対象外ならフォームで <a href="../api/wpf-structureeditor/#member-tryreveal"><code>editor.TryReveal(issue)</code></a> を試します。修正済み、無効、非表示の項目では <code>false</code> になることがあります。全体のエラーや移動先のない診断は権限に応じて要約します。</p>
@@ -102,7 +102,7 @@
 <span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
 <span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span>
 <span class="w">    </span><span class="na">[property: Range(1, 99, ErrorMessage = "Enter 1 to 99.")]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Quantity</span><span class="p">);</span></code></pre>
-<p><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/ui/Desktop/WpfDemo.cs">WpfDemo.cs</a> と同様に <code>Immutive.StructuralView.Wpf</code> をインポートします。<code>using W = System.Windows.Controls;</code> も宣言します。<a href="#screen">部品の生成</a>に続けて、表を下端に固定し、残りの領域にフォームを置きます。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/website/ui/Desktop/WpfDemo.cs">WpfDemo.cs</a> と同様に <code>Immutive.StructuralView.Wpf</code> をインポートします。<code>using W = System.Windows.Controls;</code> も宣言します。<a href="#screen">部品の生成</a>に続けて、表を下端に固定し、残りの領域にフォームを置きます。</p>
 <pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">panel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">W</span><wbr/><span class="p">.</span><span class="n">DockPanel</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Background</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">System</span><wbr/><span class="p">.</span><span class="n">Windows</span><wbr/><span class="p">.</span><span class="n">Media</span><wbr/><span class="p">.</span><span class="n">Brushes</span><wbr/><span class="p">.</span><span class="n">White</span><span class="w"> </span><span class="p">};</span>
 <span class="n">grid</span><wbr/><span class="p">.</span><span class="n">Height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
 <span class="n">W</span><wbr/><span class="p">.</span><span class="n">DockPanel</span><wbr/><span class="p">.</span><span class="nf">SetDock</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span><span class="w"> </span><span class="n">W</span><wbr/><span class="p">.</span><span class="n">Dock</span><wbr/><span class="p">.</span><span class="n">Bottom</span><span class="p">);</span>
@@ -144,7 +144,7 @@
 <li><strong>状態の優先順</strong>　未選択セルと項目ラベルにはエラー、警告、変更の順に一つの背景を適用します。指定がなければ MistyRose、PeachPuff、LemonChiffon です。元値や診断はツールチップと自動化用ヘルプにも残ります。ハイコントラストでの生成時は強調色を適用しません。項目名と診断の文字色は、個別のスタイルで指定しなければエディターの <code>Foreground</code> を引き継ぎます。</li>
 <li><strong>適用範囲</strong>　親パネルの辞書は同じツリー内のフォーム、表、子表に届きます。別ウィンドウの詳細や標準メニューにも使う辞書は <code>grid.Resources.MergedDictionaries</code> に加えます。アプリ全体には <code>Application.Resources</code> を使えます。<code>Style</code> やリソースの変更に <code>session.Refresh()</code> は不要です。</li>
 </ul>
-<p><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/examples/DesktopPlayground/Appearance.cs">Windows Playground</a> のタイトルで DPI と Windows のコントラスト設定を確認します。Price に <code>1e-</code> を入力し、System、Dark、Custom と <strong>Text 150%</strong> を切り替えます。Tab で入力欄に戻り、フォーカスが見え、ナレーターで項目名と入力エラーを確認できるか試してください。Windows の表示倍率やコントラストテーマを変えた場合は、アプリを再起動して同じ操作を試します。独自のテンプレートや第三者テーマは実際の背景と文字色の組み合わせ、フォーカス、読み上げを確認してください。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/examples/DesktopPlayground/Appearance.cs">Windows Playground</a> のタイトルで DPI と Windows のコントラスト設定を確認します。Price に <code>1e-</code> を入力し、System、Dark、Custom と <strong>Text 150%</strong> を切り替えます。Tab で入力欄に戻り、フォーカスが見え、ナレーターで項目名と入力エラーを確認できるか試してください。Windows の表示倍率やコントラストテーマを変えた場合は、アプリを再起動して同じ操作を試します。独自のテンプレートや第三者テーマは実際の背景と文字色の組み合わせ、フォーカス、読み上げを確認してください。</p>
 <h2 id="views">行を絞り込む、グループ列を作る</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -195,11 +195,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>格納順は変わりません。大量の行を扱う場合は <code>RowView</code> で表示対象を絞り、関連する書き込みを <a href="../editing/#history"><code>session.Batch</code></a> でまとめて、各表の更新を 1 回にします。1 セルの変更でも全行を再評価することがあります。ページ分割はありません。<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/examples/DesktopPlayground/MeasureDesktop.cs">Windows の計測例</a>は 50 行と 1 万行で、1 セルの変更、50 セルの一括変更、テーマ切り替えを比較します。表示するのは両 UI 合計の経過時間と UI スレッドの割り当てです。</p>
+<p>格納順は変わりません。大量の行を扱う場合は <code>RowView</code> で表示対象を絞り、関連する書き込みを <a href="../editing/#history"><code>session.Batch</code></a> でまとめて、各表の更新を 1 回にします。1 セルの変更でも全行を再評価することがあります。ページ分割はありません。<a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/examples/DesktopPlayground/MeasureDesktop.cs">Windows の計測例</a>は 50 行と 1 万行で、1 セルの変更、50 セルの一括変更、テーマ切り替えを比較します。表示するのは両 UI 合計の経過時間と UI スレッドの割り当てです。</p>
 <p><code>CreateView</code> に渡す <a href="../editing/#grid">RowView</a> は集計にも使えます。並べ替え可能な列の見出しをクリック、タップ、または UI Automation の <code>Invoke</code> で操作すると、昇順、降順、解除の順に切り替わります。Shift を押しながらクリックすると条件を追加できます。右クリックまたは Alt＋↓ で列メニューを開きます。条件を指定して絞り込み、列をグループに追加すると行見出しから折りたためます。グループを要約する列は次節で指定します。</p>
-<p>同じデータを別単位で入力するには、フォームと表の生成時に <a href="../editing/#units"><code>conversions: units</code></a> を渡します。<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/examples/DesktopPlayground/UnitViews.cs">Windows 実行例</a>で 2.25 秒を 2,250 ミリ秒に戻し、貼り付けの失敗と取消も確認できます。</p>
+<p>同じデータを別単位で入力するには、フォームと表の生成時に <a href="../editing/#units"><code>conversions: units</code></a> を渡します。<a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/examples/DesktopPlayground/UnitViews.cs">Windows 実行例</a>で 2.25 秒を 2,250 ミリ秒に戻し、貼り付けの失敗と取消も確認できます。</p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/wpf-structuregrid/#use-wpf-grid">WPF の表の作成方法 · StructureGrid</a></details><h3 id="groups">行の絞り込みと住所の要約列を組み合わせる</h3>
-<p><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/ui/Desktop/Addresses.cs">住所の例</a>では、住所を要約する列を <code>session.GroupColumn</code> で作ります。格納順なら <code>CreateWithGroups</code>、<code>Orders.Rows</code> を絞るなら同じ列と <code>RowView</code> を <code>CreateView</code> に渡します。</p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/website/ui/Desktop/Addresses.cs">住所の例</a>では、住所を要約する列を <code>session.GroupColumn</code> で作ります。格納順なら <code>CreateWithGroups</code>、<code>Orders.Rows</code> を絞るなら同じ列と <code>RowView</code> を <code>CreateView</code> に渡します。</p>
 <details><summary>注文のモデル、要約列、コピー制限の定義を見る</summary>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("orders"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Orders</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Rows</span><span class="p">);</span>
@@ -226,7 +226,7 @@
 <span class="w">    </span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">rows</span><wbr/><span class="p">.</span><span class="n">Source</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">column</span><span class="p">],</span><span class="w"> </span><span class="n">view</span><span class="p">,</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span></code></pre>
 <p><code>Policy</code> には <code>Immutive.StructuralView.Editing</code> をインポートします。詳細で拠点を読めますが、コピーは禁止です。渡された <code>text</code> 関数は HQ と Branch に <code>null</code> を返すので、要約には市区だけが出ます。</p>
 <p>入力列は列メニューで非表示にし、隣の列のメニューから再表示できます。列の移動と表示切り替えを禁止するには <code>CanUserReorderColumns</code> を <code>false</code> にします。幅と並び順は画面ごとに保持され、転記には表示中の列の順序を使います。絞り込みで 0 件になったら Alt＋↓ で条件を解除できます。</p>
-<p>市区で並べ替えるには <code>CreateView</code> に <code>RowView</code> と空の列指定 <code>[]</code> を渡します。各列の上段に住所、下段に市区や拠点を表示します。標準コントロールは列ごとに見出しを持つため、親の見出しも各列に表示します。<code>Header</code> に文字列を設定すれば、見出しを 1 行にしたり、任意の名前に替えたりできます。<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/examples/DesktopPlayground/GridHeaders.cs">列の操作例</a>では市区で並べ替え、先頭の注文だけを修正します。<code>RowView</code> を使わずに住所の要約列を省くと <code>NotSupportedException</code> が発生します。</p>
+<p>市区で並べ替えるには <code>CreateView</code> に <code>RowView</code> と空の列指定 <code>[]</code> を渡します。各列の上段に住所、下段に市区や拠点を表示します。標準コントロールは列ごとに見出しを持つため、親の見出しも各列に表示します。<code>Header</code> に文字列を設定すれば、見出しを 1 行にしたり、任意の名前に替えたりできます。<a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/examples/DesktopPlayground/GridHeaders.cs">列の操作例</a>では市区で並べ替え、先頭の注文だけを修正します。<code>RowView</code> を使わずに住所の要約列を省くと <code>NotSupportedException</code> が発生します。</p>
 <p>セルのクリック、Enter、または <a href="../api/wpf-structuregrid/#member-opencurrentgroup"><code>wpf.OpenCurrentGroup()</code></a> で別ウィンドウの詳細を開きます。返されたエディターは表が管理します。開いてからの変更件数が表示され、閉じても下書きは残ります。通常のセルでは <code>null</code> が返ります。</p>
 <p>入れ子の一覧では外側の表を作り、Enter で<strong>親セルの中</strong>に子表を開きます。選択範囲は独立し、親の制限を引き継ぎます。入力を終えて Esc で戻ります。</p>
 <p>抽出と住所の検査を実行するには、<a href="#screen">起動コマンド</a>の <code>--wpf</code> を <code>--capture artifacts/screens</code> に変えます。</p>
@@ -261,12 +261,12 @@
 <li><strong>モーダル</strong>　<code>ShowDialog()</code> から戻るまで <code>using</code> の範囲を保ちます。</li>
 <li><strong>モードレス</strong>　<code>Closed</code> で自分のイベント購読を解除し、<a href="../api/wpf-structureeditor/#member-dispose"><code>editor.Dispose()</code></a> と <a href="../api/wpf-structuregrid/#member-dispose"><code>grid.Dispose()</code></a> を呼びます。<code>Show()</code> 直後に範囲を抜けると、表示中に購読が外れます。</li>
 </ul>
-<p>入力を終え、権限を確認して<a href="../editing/#commit">候補を保存する</a>のはアプリ側です。<a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/examples/DesktopPlayground/Program.cs">2 つの Windows UI での編集例</a>はメモリ上で下書きを共有します。</p><details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/wpf-structureeditor/#use-wpf-dispose">WPF の画面を解放 · StructureEditor</a></details>
+<p>入力を終え、権限を確認して<a href="../editing/#commit">候補を保存する</a>のはアプリ側です。<a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/examples/DesktopPlayground/Program.cs">2 つの Windows UI での編集例</a>はメモリ上で下書きを共有します。</p><details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/wpf-structureeditor/#use-wpf-dispose">WPF の画面を解放 · StructureEditor</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/blazor/">← Blazor</a>
         <a rel="next" href="../../ja/winforms/">WinForms →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/website/content/wpf.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/website/content/wpf.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -274,10 +274,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b">ビルド 02eea484</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a">ビルド dcf82a07</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/02eea4840fb998c28f1a3e91d4d4e8be55fb728271974de2edf6204bebdf0f9b/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/dcf82a0757924fbbe45770bd74dd5102597194898466747029941fa32d34b06a/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
