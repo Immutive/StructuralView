@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Immutive.Localization;
 
@@ -16,6 +17,7 @@ public static class ResourceResolver
     /// <summary>Looks up up to three ordered template keys in each culture before trying its parent.
     /// Null keys and missing or whitespace-only templates are ignored. No formatting is performed.
     /// Set exactLanguage to true to require a translation in the requested resource set.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string? FindTemplate(Type resourceType, CultureInfo language,
         string? firstKey, string? secondKey = null, string? thirdKey = null, bool exactLanguage = false)
     {

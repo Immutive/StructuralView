@@ -43,12 +43,14 @@ internal sealed class ResourceText
         for (var current = language; ; current = current.Parent)
         {
             var resources = source.Exact(current);
-            var text = Find(resources, firstKey) ?? Find(resources, secondKey) ?? Find(resources, thirdKey);
+            var text = resources == null ? null :
+                Find(resources, firstKey) ?? Find(resources, secondKey) ?? Find(resources, thirdKey);
             if (text != null || exactLanguage || current.Name.Length == 0) return text;
         }
     }
 
-    private static string? Find(ResourceSet? resources, string? key)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static string? Find(ResourceSet resources, string? key)
     {
         var text = key == null ? null : GetString(resources, key);
         return string.IsNullOrWhiteSpace(text) ? null : text;

@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as temporary:
         root = ET.fromstring(archive.read(manifest))
         if root.findall(".//{*}dependency"):
             raise RuntimeError("Localization must have no package dependencies")
-    env = dict(os.environ, NUGET_PACKAGES=str(folder / "packages"))
+    env = dict(os.environ, NUGET_PACKAGES=str(folder / "packages"), DOTNET_TieredCompilation="0")
     shutil.copy(ROOT / "global.json", folder)
     for tfm in ("net10.0", "net11.0"):
         consumer = folder / tfm

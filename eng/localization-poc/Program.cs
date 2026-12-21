@@ -43,7 +43,7 @@ Parallel.For(0, 60000, index =>
 });
 Require(Equals(previous, CultureInfo.CurrentUICulture), "caller culture");
 Console.WriteLine("LOC-02: 60 paired cases, 60000 parallel lookups and explicit expectations passed.");
-Console.WriteLine($"{RuntimeInformation.FrameworkDescription}; {RuntimeInformation.OSDescription}; CPU={Environment.ProcessorCount}; commit={Environment.GetEnvironmentVariable("GITHUB_SHA")}");
+Console.WriteLine($"{RuntimeInformation.FrameworkDescription}; {RuntimeInformation.OSDescription}; CPU={Environment.ProcessorCount}; tiering={Environment.GetEnvironmentVariable("DOTNET_TieredCompilation")}; commit={Environment.GetEnvironmentVariable("GITHUB_SHA")}");
 Console.WriteLine("case\tbaseline_us\tcandidate_us\tbaseline_bytes\tcandidate_bytes\titerations");
 foreach (var (name, culture, key) in new[] {
     ("exact-hit", ja, (First: (string?)"Common", Second: (string?)null, Third: (string?)null)),
