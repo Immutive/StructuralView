@@ -7,6 +7,7 @@
   <Project Path="examples/ViewComposition/ViewComposition.csproj" />
   <Project Path="examples/Workflows/Workflows.csproj" />
   <Project Path="src/Immutive.Invariants/Immutive.Invariants.csproj" />
+  <Project Path="src/Immutive.Localization/Immutive.Localization.csproj" />
   <Project Path="src/Immutive.Invariants.Generator/Immutive.Invariants.Generator.csproj" />
   <Project Path="src/StructuralView/StructuralView.csproj" />
   <Project Path="src/StructuralView.Generator/StructuralView.Generator.csproj" />
