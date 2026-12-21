@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="next" data-base="../" data-search="98c52e33f697ef87">
+<html lang="en" data-version="next" data-base="../" data-search="3a9f9d47327931fd">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../adoption/" >Evaluate the fit</a>
           <a href="../migration/" >Upgrade safely</a>
       <a href="../api/" >API reference</a>
-      <a class="download" href="../sample.zip?rev=c8c509eeefccf632" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../sample.zip?rev=8962016440e5927b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> Sample project</a>
       </details>
@@ -85,7 +85,7 @@
 <p>Change Pen’s quantity <strong>3 → 9</strong> and Paper’s <strong>5 → 0</strong> in the form. Both controls show the new quantities and flag Paper’s range error. The original cart still holds 3 and 5.</p>
 <p><img alt="Native Windows Forms editor above a DataGridView. Pen shows 9, Paper shows 0 with a red error icon and both have Restore buttons." src="../assets/winforms.png"/></p>
 <p><strong>Restore</strong> beside Paper resets it to 5 and clears the error in both views. Pen stays at 9.</p>
-<p>On Windows, unzip <a href="https://github.com/Immutive/StructuralView/archive/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b.zip">this version’s source</a>. From the root, use the SDK in <code>global.json</code> and the .NET 10 Desktop Runtime.</p>
+<p>On Windows, unzip <a href="https://github.com/Immutive/StructuralView/archive/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e.zip">this version’s source</a>. From the root, use the SDK in <code>global.json</code> and the .NET 10 Desktop Runtime.</p>
 <pre><code class="language-sh">dotnet run --project website/ui/Desktop -- --winforms
 </code></pre>
 <p>Before restoring, pass the issue from <code>session.Problems</code> to <a href="../api/winforms-structuregrid/#member-tryreveal"><code>grid.TryReveal(issue)</code></a>. If the grid cannot reveal a filtered-out row, try <a href="../api/winforms-structureeditor/#member-tryreveal"><code>editor.TryReveal(issue)</code></a> on the form. A corrected, disabled or hidden target can return <code>false</code>. Summarize unreachable or global issues within the user’s permissions.</p>
@@ -102,7 +102,7 @@
 <span class="w">    </span><span class="na">[property: StructureSchemaKey]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span>
 <span class="w">    </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span>
 <span class="w">    </span><span class="na">[property: Range(1, 99, ErrorMessage = "Enter 1 to 99.")]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Quantity</span><span class="p">);</span></code></pre>
-<p>Import <code>Immutive.StructuralView.WinForms</code> as in <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/ui/Desktop/WinFormsDemo.cs">WinFormsDemo.cs</a>. After <a href="#screen">creating the controls</a>, dock the grid below the form.</p>
+<p>Import <code>Immutive.StructuralView.WinForms</code> as in <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/website/ui/Desktop/WinFormsDemo.cs">WinFormsDemo.cs</a>. After <a href="#screen">creating the controls</a>, dock the grid below the form.</p>
 <pre tabindex="0"><code class="language-csharp"><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Form</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Cart"</span><span class="p">,</span><span class="w"> </span><span class="n">ClientSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">Size</span><span class="p">(</span><span class="mi">640</span><span class="p">,</span><span class="w"> </span><span class="mi">440</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
 <span class="n">editor</span><wbr/><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><wbr/><span class="p">.</span><span class="n">Fill</span><span class="p">;</span>
 <span class="n">grid</span><wbr/><span class="p">.</span><span class="n">Dock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DockStyle</span><wbr/><span class="p">.</span><span class="n">Bottom</span><span class="p">;</span>
@@ -146,7 +146,7 @@
 <li><strong>State priority.</strong> <a href="../api/winforms-editorcolors/"><code>EditorColors</code></a> accepts changed, warning and error backgrounds in that order. The defaults are LemonChiffon, PeachPuff and MistyRose. When states overlap, error takes priority over warning, then change. Use <code>Color.Empty</code> to retain the inherited background. High contrast skips state colors. Labels and tooltips retain original values and diagnostics.</li>
 <li><strong>Scope.</strong> <code>grid.StateColors</code> also applies to inline grids and separate detail forms. The grid keeps each cell's <code>InheritedStyle</code> and adds state color during formatting. To adjust it further, change <code>e.CellStyle</code> in <code>CellFormatting</code>. The built-in menu follows the grid's base colors and font.</li>
 </ul>
-<p>In the <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/examples/DesktopPlayground/Appearance.cs">Windows Playground</a>, check the title for the current DPI and Windows contrast setting. Type <code>1e-</code> in Price. Switch between System, Dark and Custom and toggle <strong>Text 150%</strong>. Tab back to the field and check visible focus and whether Narrator announces the name and input error. After changing Windows display scaling or contrast themes, restart the app and repeat. Check contrast, selection, focus and screen reader output with custom menus, third-party themes or owner-drawn cells.</p>
+<p>In the <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/examples/DesktopPlayground/Appearance.cs">Windows Playground</a>, check the title for the current DPI and Windows contrast setting. Type <code>1e-</code> in Price. Switch between System, Dark and Custom and toggle <strong>Text 150%</strong>. Tab back to the field and check visible focus and whether Narrator announces the name and input error. After changing Windows display scaling or contrast themes, restart the app and repeat. Check contrast, selection, focus and screen reader output with custom menus, third-party themes or owner-drawn cells.</p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-editorcolors/#use-winforms-colors">Customize state colors in WinForms · EditorColors</a></details><h2 id="views">Filter rows or show group columns</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -197,11 +197,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>Edits refresh the query without reordering the draft. For large lists, limit the rows shown with <code>RowView</code> and combine related writes with <a href="../editing/#history"><code>session.Batch</code></a> so each grid refreshes once. Even a single edit can reevaluate every row. The grid has no built-in paging. The <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/examples/DesktopPlayground/MeasureDesktop.cs">Windows example</a> measures a single edit, 50 edits in one batch and a theme switch for 50 and 10,000 rows. It reports elapsed time and UI thread allocations for both controls together.</p>
+<p>Edits refresh the query without reordering the draft. For large lists, limit the rows shown with <code>RowView</code> and combine related writes with <a href="../editing/#history"><code>session.Batch</code></a> so each grid refreshes once. Even a single edit can reevaluate every row. The grid has no built-in paging. The <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/examples/DesktopPlayground/MeasureDesktop.cs">Windows example</a> measures a single edit, 50 edits in one batch and a theme switch for 50 and 10,000 rows. It reports elapsed time and UI thread allocations for both controls together.</p>
 <p>Reuse the <a href="../editing/#grid">RowView</a> passed to <code>CreateView</code> for summaries. Click or tap a sortable column header to cycle through ascending, descending and unsorted. UI Automation clients can use <code>Invoke</code> on the same header. Hold Shift to add a sort key. Right-click or press Alt+Down to open the column menu. Filter rows or add a grouping level, then collapse a group from the row header. The next section covers a separate use of groups as summary cells.</p>
-<p>To edit in other units, pass <a href="../editing/#units"><code>conversions: units</code></a> when creating the form and grid. The <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/examples/DesktopPlayground/UnitViews.cs">Windows example</a> stores 2.25 seconds as 2,250 milliseconds and checks paste rejection and undo.</p>
+<p>To edit in other units, pass <a href="../editing/#units"><code>conversions: units</code></a> when creating the form and grid. The <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/examples/DesktopPlayground/UnitViews.cs">Windows example</a> stores 2.25 seconds as 2,250 milliseconds and checks paste rejection and undo.</p>
 <details class="related"><summary>Related APIs and decisions (1)</summary><a href="../api/winforms-structuregrid/#use-winforms-grid">Choose a WinForms grid factory · StructureGrid</a></details><h3 id="groups">Combine a row filter with an address column</h3>
-<p>In <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/ui/Desktop/Addresses.cs">Addresses.cs</a>, use <code>session.GroupColumn</code> to summarize the address. Pass the column to <code>CreateWithGroups</code> for draft order or to <code>CreateView</code> with a <code>RowView</code> to filter <code>Orders.Rows</code>.</p>
+<p>In <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/website/ui/Desktop/Addresses.cs">Addresses.cs</a>, use <code>session.GroupColumn</code> to summarize the address. Pass the column to <code>CreateWithGroups</code> for draft order or to <code>CreateView</code> with a <code>RowView</code> to filter <code>Orders.Rows</code>.</p>
 <details><summary>Show the order model, summary column and copy policy</summary>
 <pre tabindex="0"><code class="language-csharp"><span class="na">[GenerateStructureSchema("orders"), GenerateStructureEdits]</span>
 <span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">Orders</span><span class="p">(</span><span class="n">ImmutableArray</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Rows</span><span class="p">);</span>
@@ -228,7 +228,7 @@
 <span class="w">    </span><span class="n">session</span><span class="p">,</span><span class="w"> </span><span class="n">rows</span><wbr/><span class="p">.</span><span class="n">Source</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">column</span><span class="p">],</span><span class="w"> </span><span class="n">view</span><span class="p">,</span><span class="w"> </span><span class="n">Policy</span><span class="p">);</span></code></pre>
 <p>Import <code>Immutive.StructuralView.Editing</code> for <code>Policy</code>. The site is visible in details. Copying it is blocked, so the supplied <code>text</code> function returns <code>null</code> for HQ and Branch. Only cities appear in the summaries.</p>
 <p>Hide an input column from its header menu and show it again from another column. Set <code>AllowUserToOrderColumns</code> to <code>false</code> to prevent reordering and hiding. Each grid retains its own widths and order. Clipboard operations follow the visible columns in display order. If no rows match, use Alt+Down to clear the filter.</p>
-<p>To sort by city, use <code>CreateView</code> with a <code>RowView</code> and an empty column list <code>[]</code>. The native control gives each column its own header, so the address label appears above both City and Site. Set <code>HeaderText</code> to a string to rename a column or flatten its header. The <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/examples/DesktopPlayground/GridHeaders.cs">header example</a> sorts by city and edits only the first matching order. Without a <code>RowView</code>, omitting the address summary raises <code>NotSupportedException</code>.</p>
+<p>To sort by city, use <code>CreateView</code> with a <code>RowView</code> and an empty column list <code>[]</code>. The native control gives each column its own header, so the address label appears above both City and Site. Set <code>HeaderText</code> to a string to rename a column or flatten its header. The <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/examples/DesktopPlayground/GridHeaders.cs">header example</a> sorts by city and edits only the first matching order. Without a <code>RowView</code>, omitting the address summary raises <code>NotSupportedException</code>.</p>
 <p>Click the group cell, press Enter or call <a href="../api/winforms-structuregrid/#member-opencurrentgroup"><code>forms.OpenCurrentGroup()</code></a>. The grid owns the detail editor in a separate form. It counts changes since opening. Closing it keeps the draft. A regular cell returns <code>null</code>.</p>
 <p>For nested lists, create the grid for the outer list. Enter opens a child grid <strong>in its parent cell</strong>, with its own selection and inherited restrictions. Finish editing and press Esc to return.</p>
 <p>To run the filter and address checks, replace <code>--winforms</code> in the <a href="#screen">sample command</a> with <code>--capture artifacts/screens</code>.</p>
@@ -262,12 +262,12 @@
 <li><strong>Replacing a control</strong> requires calling <code>Dispose()</code> on the removed control.</li>
 <li><strong>In either case</strong>, unsubscribe handlers the app added.</li>
 </ul>
-<p>The app must finish input, authorize and <a href="../editing/#commit">save the candidate</a>. The <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/examples/DesktopPlayground/Program.cs">two-UI sample</a> demonstrates shared editing in memory.</p>
+<p>The app must finish input, authorize and <a href="../editing/#commit">save the candidate</a>. The <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/examples/DesktopPlayground/Program.cs">two-UI sample</a> demonstrates shared editing in memory.</p>
       <nav class="article-end" aria-label="Guide chapters">
         <a rel="prev" href="../wpf/">← WPF</a>
         <a rel="next" href="../examples/">Examples →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/content/winforms.md">View source ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/website/content/winforms.md">View source ↗</a></div>
     </article>
 <nav class="toc" aria-label="On this page">
       <strong>On this page</strong>
@@ -275,10 +275,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b">Build 7322eec7</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e">Build a6466741</a>
   <a href="https://github.com/Immutive/StructuralView/tags">Releases &amp; tags</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="Search this version">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

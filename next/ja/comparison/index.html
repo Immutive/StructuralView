@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="051f8b6ae1756bab">
+<html lang="ja" data-version="next" data-base="../../" data-search="02e0e7275b9527ac">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=c8c509eeefccf632" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=8962016440e5927b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -150,7 +150,7 @@
 </table></div>
 <p>有無を確認してから詳細を開くなら、<code>HasChanges</code> を調べた後も<strong>同じ <code>diff</code> を保持</strong>します。<code>Read</code> や <code>Compare</code> を呼び直すと新しい評価になります。<a href="../display/#language">表示</a>を終えるまで両側の入力を固定してください。</p>
 <p>基準を共有するには、<strong>同じスキーマインスタンス</strong>で単独に読んだ 2 つのツリーを <a href="../api/structureschema-1/#member-comparetrees"><code>CompareTrees</code></a> に渡します。<code>Select</code> や <code>RestoreSelection</code> をやり直した別のインスタンスのツリーや、前の比較の <code>After</code> を渡すと <code>ArgumentException</code> が発生します。<a href="#matching">絞り込みで対象が変わる例</a></p>
-<p><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/tests/ChangeReuse/CommonOrder.cs">入力の単位と型をそろえる例</a> · <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/tests/ChangeReuse/TreeReuse.cs">再利用と例外のテスト</a></p>
+<p><a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/tests/ChangeReuse/CommonOrder.cs">入力の単位と型をそろえる例</a> · <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/tests/ChangeReuse/TreeReuse.cs">再利用と例外のテスト</a></p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structurecomparison/#use-compare">比較元を再利用 · StructureComparison</a></details><h2 id="changes">変更の種類ごとに結果を読む</h2>
 <p>前後のノードを参照する前に <a href="../api/structurechange/#member-kind"><code>change.Kind</code></a> を確認します。枝全体が 1 件の変更なら、<a href="../display/#tables">帳票で子を展開</a>しても件数は変わりません。</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -184,7 +184,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>並べ替えは両側に残るキーの相対順で判定します。先頭に C を挿入しただけなら A と B の相対順は変わりません。通常の辞書や集合は列挙順を無視し、<code>OrderedDictionary</code> では残ったキーの順も比較します。コレクション全体の変更では <a href="../api/structurecollectionpolicychange/"><code>PolicyChanges</code></a> で種類、キーの等価性、値の等価性、順序の規則の変化を区別できます。<a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/tests/ChangeReuse/CollectionSemantics.cs">コレクションのテスト</a></p>
+<p>並べ替えは両側に残るキーの相対順で判定します。先頭に C を挿入しただけなら A と B の相対順は変わりません。通常の辞書や集合は列挙順を無視し、<code>OrderedDictionary</code> では残ったキーの順も比較します。コレクション全体の変更では <a href="../api/structurecollectionpolicychange/"><code>PolicyChanges</code></a> で種類、キーの等価性、値の等価性、順序の規則の変化を区別できます。<a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/tests/ChangeReuse/CollectionSemantics.cs">コレクションのテスト</a></p>
 <details class="related"><summary>関連 API と使い分け (1)</summary><a href="../api/structurechange/#use-changes">差分の内訳を追う · StructureChange</a></details><h2 id="matching">行を照合し、前後の値で絞り込む</h2>
 <p>先に<a href="../selection/#keys">キーと位置</a>のどちらで照合するかを決めます。既存のスキーマが位置照合の場合、最上位にある非再帰のオブジェクト一覧には、合成や選択の前に <a href="../api/structureschema-1/#member-withkey"><code>WithKey</code></a> でキーを追加できます。変更後のスキーマから一覧を取得し直してください。入れ子の一覧は定義時にキーを指定します。</p>
 <p>次に <strong>X が 15 未満</strong>の点に絞ります。A は 10 から 15 に移動して条件から外れます。削除と判定されるでしょうか。</p>
@@ -234,12 +234,12 @@
 </tbody>
 </table></div>
 <p>Reflection で直下の項目をキーにするなら <code>KeyMember</code>、計算したキーなら <code>KeyBy</code> を使います。<a href="../api/structureschema-1/#member-withcomparer"><code>WithComparer</code></a> は照合後の値の判定に使います。等価なキーには同じハッシュ値が必要です。大文字と小文字を区別しないと、<strong>同じ一覧にある</strong> A と a は重複になります。<a href="../selection/#contracts">設定の保存</a>には安定した規則 ID を使います。</p>
-<p><a href="../selection/#states">状態を持つ値</a>が独自の型なら <a href="../api/structureschema-1/#member-withvariant"><code>WithVariant</code></a> で元のオブジェクトを保持したまま通常の金額を抽出できます。<code>WithVariantComparer</code> と <code>WithVariantFormat</code> には通常値とそれ以外の規則を別々に指定します。価格未着を 0 と表示しても確定した 0 と区別できます。<a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/tests/TypedPricing/StatefulPrices.cs">独自の価格型を使った例</a></p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureschema-1/#use-equal">等価性と書式を分ける · StructureSchema&lt;T&gt;</a><a href="../api/structureschema-1/#use-variant">独自の状態型を保つ · StructureSchema&lt;T&gt;</a></details>
+<p><a href="../selection/#states">状態を持つ値</a>が独自の型なら <a href="../api/structureschema-1/#member-withvariant"><code>WithVariant</code></a> で元のオブジェクトを保持したまま通常の金額を抽出できます。<code>WithVariantComparer</code> と <code>WithVariantFormat</code> には通常値とそれ以外の規則を別々に指定します。価格未着を 0 と表示しても確定した 0 と区別できます。<a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/tests/TypedPricing/StatefulPrices.cs">独自の価格型を使った例</a></p><details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/structureschema-1/#use-equal">等価性と書式を分ける · StructureSchema&lt;T&gt;</a><a href="../api/structureschema-1/#use-variant">独自の状態型を保つ · StructureSchema&lt;T&gt;</a></details>
       <nav class="article-end" aria-label="前後の章">
         <a rel="prev" href="../../ja/selection/">← 選択と読み取り</a>
         <a rel="next" href="../../ja/display/">表示と出力 →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/content/comparison.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/website/content/comparison.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -247,10 +247,10 @@
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b">ビルド 7322eec7</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e">ビルド a6466741</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

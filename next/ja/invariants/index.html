@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="051f8b6ae1756bab">
+<html lang="ja" data-version="next" data-base="../../" data-search="02e0e7275b9527ac">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=c8c509eeefccf632" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=8962016440e5927b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -90,8 +90,8 @@
 <p>最上位に非ジェネリックな <code>sealed partial class</code> または位置パラメーターのない <code>sealed partial record</code> を 1 か所で宣言します。生成器が非公開のコンストラクターと 2 つの公開ファクトリを追加します。</p>
 <ul>
 <li><code>partial</code> は型にだけ付けます。状態は初期値のない公開の get 専用自動プロパティにします。検証した値を getter で変更できないように、手書きの getter や <code>partial</code> プロパティは <a href="../api/generator/#INV001">INV001</a> で拒否されます。</li>
-<li>値には <code>bool</code>、<code>char</code>、8・16・32・64 ビットの符号付き・符号なし整数、<code>float</code>、<code>double</code>、<code>decimal</code>、<code>string</code>、<code>string?</code> を使えます。日付、列挙型、null 許容の値型、子モデル、コレクションは対象外です。</li>
-<li>DataAnnotations では <code>int</code> に対する両端を含む <code>Range(int, int)</code> を使えます。ほかの属性による検証は <a href="../api/generator/#INV002">INV002</a> で拒否されます。独自の条件は静的メソッドで定義します。</li>
+<li><code>bool</code>、<code>char</code>、8・16・32・64 ビットの符号付き・符号なし整数、<code>float</code>、<code>double</code>、<code>decimal</code>、<code>DateOnly</code>、<code>TimeOnly</code>、<code>DateTime</code>、<code>DateTimeOffset</code>、<code>TimeSpan</code>、<code>Guid</code>、列挙型と、これらの null 許容型を使えます。文字列は <code>string</code> と <code>string?</code> を選べます。独自の構造体、子モデル、コレクションは対象外です。</li>
+<li>DataAnnotations では <code>int</code> と <code>int?</code> に両端を含む <code>Range(int, int)</code> を指定できます。<code>int?</code> の null は範囲検査を通ります。必須条件は静的メソッドで定義します。ほかの検証属性は <a href="../api/generator/#INV002">INV002</a> で拒否されます。</li>
 </ul>
 <p>静的メソッドには <a href="../api/invariants-invariantattribute/"><code>Invariant</code></a> で指定した順に値が渡ります。範囲外の値でも例外を投げずに判定できる、副作用のない規則を定義します。違反した場合は両方のプロパティが報告されます。</p>
 <details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/invariants-generateinvariantfactoryattribute/#use-invariant-model">生成前の検証を必須にする · GenerateInvariantFactoryAttribute</a><a href="../api/invariants-invariantattribute/#use-invariant-rule">複数の値を一緒に検証する · InvariantAttribute</a></details><h2 id="create">ファクトリを選ぶ</h2>
@@ -110,8 +110,32 @@
 </ul>
 <p>一部だけを変更するときも、変更しない項目と一緒にファクトリへ渡します。例えば終了時刻を維持するには <code>DeliveryWindow.TryCreate(30, window.End, out var updated, out var errors)</code> を使います。開始が終了を超えると <code>updated</code> は null になり、元の <code>window</code> は変わりません。</p>
 <p><code>string</code> に null が渡ると <code>RequiredAttribute</code> 違反が返ります。その値を必要とする不変条件は保留し、ほかの条件は引き続き評価します。<code>string?</code> は null も規則に渡します。</p>
-<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/invariants-invariantexception/#use-invariant-exception">Create の失敗を調べる · InvariantException</a><a href="../api/invariants-violation/#use-invariant-failure">入力を受け付けられない理由を示す · Violation</a></details><h2 id="run">手元で実行する</h2>
-<p><a href="../../sample.zip?rev=c8c509eeefccf632">サンプル一式</a>を展開し、そのフォルダーで実行します。</p>
+<details class="related"><summary>関連 API と使い分け (2)</summary><a href="../api/invariants-invariantexception/#use-invariant-exception">Create の失敗を調べる · InvariantException</a><a href="../api/invariants-violation/#use-invariant-failure">入力を受け付けられない理由を示す · Violation</a></details><h2 id="dispatch">速達のときだけ出荷日を必須にする</h2>
+<p>通常便では日付を後から決められます。出荷日と規則の引数をどちらも <code>DateOnly?</code> にすると、未入力の null も規則に渡ります。</p>
+<pre tabindex="0"><code class="language-csharp"><span class="k">public</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="n">Service</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Standard</span><span class="p">,</span><span class="w"> </span><span class="n">Express</span><span class="w"> </span><span class="p">}</span>
+
+<span class="na">[GenerateInvariantFactory]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">partial</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="n">Dispatch</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">Service</span><span class="w"> </span><span class="n">Method</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">DateOnly</span><span class="o">?</span><span class="w"> </span><span class="n">ShipDate</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="na">[Invariant(nameof(Method), nameof(ShipDate))]</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">CanShip</span><span class="p">(</span><span class="n">Service</span><span class="w"> </span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="n">DateOnly</span><span class="o">?</span><span class="w"> </span><span class="n">date</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">        </span><span class="n">method</span><span class="w"> </span><span class="k">switch</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Service</span><wbr/><span class="p">.</span><span class="n">Standard</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Service</span><wbr/><span class="p">.</span><span class="n">Express</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">date</span><wbr/><span class="p">.</span><span class="n">HasValue</span><span class="p">,</span>
+<span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">false</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="p">}</span></code></pre>
+<pre tabindex="0"><code class="language-csharp"><span class="kt">var</span><span class="w"> </span><span class="n">standard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dispatch</span><wbr/><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">Service</span><wbr/><span class="p">.</span><span class="n">Standard</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">express</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dispatch</span><wbr/><span class="p">.</span><span class="nf">Create</span><span class="p">(</span><span class="n">Service</span><wbr/><span class="p">.</span><span class="n">Express</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">DateOnly</span><span class="p">(</span><span class="mi">2028</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">29</span><span class="p">));</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">accepted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dispatch</span><wbr/><span class="p">.</span><span class="nf">TryCreate</span><span class="p">(</span><span class="n">Service</span><wbr/><span class="p">.</span><span class="n">Express</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="kt">var</span><span class="w"> </span><span class="n">issues</span><span class="p">);</span></code></pre>
+<p>最初の 2 件は成功します。日付のない速達では <code>accepted</code> が false になり、<code>CanShip</code> の違反が配送方法と出荷日を指します。ファクトリは日時を変換せず、<code>DateTime.Kind</code> や <code>DateTimeOffset.Offset</code> も保持します。</p>
+<p>列挙型の未定義値やフラグの組み合わせもそのまま規則に渡ります。この例では <code>_ =&gt; false</code> で未知の配送方法を拒否します。</p>
+<h2 id="run">手元で実行する</h2>
+<p><a href="../../sample.zip?rev=8962016440e5927b">サンプル一式</a>を展開し、そのフォルダーで実行します。</p>
 <pre><code class="language-sh">dotnet run --project website/invariants
 </code></pre>
 <p>この例は開発版のソースを使います。ライブラリと生成器の参照方法は <code>website/invariants/Factories.csproj</code> で確認できます。公開済みの Core 単体には、このファクトリを生成する機能はありません。</p>
@@ -121,18 +145,18 @@
         <a rel="prev" href="../../ja/display/">← 表示と出力</a>
         <a rel="next" href="../../ja/validation/">Validation →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/content/invariants.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/website/content/invariants.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
-<a href="#model">モデルと規則を定義する</a><a href="#create">ファクトリを選ぶ</a><a href="#run">手元で実行する</a>    </nav>  </div>
+<a href="#model">モデルと規則を定義する</a><a href="#create">ファクトリを選ぶ</a><a href="#dispatch">速達のときだけ出荷日を必須にする</a><a href="#run">手元で実行する</a>    </nav>  </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b">ビルド 7322eec7</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e">ビルド a6466741</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

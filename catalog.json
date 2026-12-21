@@ -1,7 +1,7 @@
 {
   "next": {
-    "bytes": 17577900,
-    "hash": "2231b14354e8cd8bf35e1c27e22add0c54015b34a4ec15f28cf4b36a501295fe",
+    "bytes": 17615752,
+    "hash": "e0c87b7268214ac54b6dc2d548185bb933a41dd113e7c65be2136c5311d15aba",
     "packages": [
       "Immutive.StructuralView",
       "Immutive.Invariants",
@@ -11,7 +11,7 @@
       "Immutive.StructuralView.WinForms",
       "Immutive.StructuralView.Wpf"
     ],
-    "revision": "7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b",
-    "sha": "7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b"
+    "revision": "a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e",
+    "sha": "a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e"
   }
 }

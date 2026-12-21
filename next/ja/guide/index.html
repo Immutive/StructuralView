@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-version="next" data-base="../../" data-search="051f8b6ae1756bab">
+<html lang="ja" data-version="next" data-base="../../" data-search="02e0e7275b9527ac">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,7 +67,7 @@
           <a href="../../ja/adoption/" >採用の判断</a>
           <a href="../../ja/migration/" >移行</a>
       <a href="../../ja/api/" >API リファレンス</a>
-      <a class="download" href="../../sample.zip?rev=c8c509eeefccf632" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../sample.zip?rev=8962016440e5927b" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
@@ -76,7 +76,7 @@
       <h1>導入と実行</h1>
       <p>点の比較には <strong>Core だけ</strong>を使います。サンプルの対象は <code>net10.0</code>、C# 14 以降です。.NET 8 のままのアプリには直接組み込めません。</p>
 <h2 id="run">手元で実行する</h2>
-<p>.NET 10 SDK、または .NET 11 SDK と .NET 10 ランタイムを用意します。<a href="../../sample.zip?rev=c8c509eeefccf632">サンプル一式</a>を展開し、そのフォルダーで実行してください。</p>
+<p>.NET 10 SDK、または .NET 11 SDK と .NET 10 ランタイムを用意します。<a href="../../sample.zip?rev=8962016440e5927b">サンプル一式</a>を展開し、そのフォルダーで実行してください。</p>
 <pre><code class="language-sh">dotnet run --project website/quickstart
 </code></pre>
 <p><strong>出力は 2 行</strong>。点 A と B の X 座標が変わります。</p>
@@ -141,7 +141,7 @@ B: 20 -&gt; 25
 <p>開発版では、展開した <code>website/quickstart/Sample.props</code> の <code>ProjectReference</code> を参考に、モデルのプロジェクトからの相対パスに直します。生成器には <code>OutputItemType="Analyzer"</code> と <code>ReferenceOutputAssembly="false"</code> を指定します。</p>
 <p><a href="../overview/#projects">プロジェクト別の参照</a>を選びます。スキーマを生成する場合、Core の NuGet パッケージには生成器が付属します。モデル側で生成し、利用側で <code>Immutive.StructuralView</code> とモデルの名前空間をインポートして再ビルドします。</p>
 <p><a href="../invariants/#run">生成時の検証</a>だけなら <code>Immutive.Invariants</code> とその生成器を使います。サンプルの設定は <code>website/invariants/Factories.csproj</code> で確認できます。</p>
-<p><a href="https://github.com/Immutive/StructuralView/archive/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b.zip">この版のソース一式</a>で、必要なプロジェクトの場所を確認します。</p>
+<p><a href="https://github.com/Immutive/StructuralView/archive/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e.zip">この版のソース一式</a>で、必要なプロジェクトの場所を確認します。</p>
 <pre tabindex="0"><code class="language-text">src/StructuralView/StructuralView.csproj
 src/Immutive.Invariants/Immutive.Invariants.csproj
 src/StructuralView.Validation/StructuralView.Validation.csproj
@@ -165,7 +165,7 @@ src/StructuralView.Wpf/StructuralView.Wpf.csproj</code></pre>
         <a rel="prev" href="../../ja/overview/">← パッケージを選ぶ</a>
         <a rel="next" href="../../ja/core/">Core →</a>
       </nav>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/website/content/guide.ja.md">原稿・ソース ↗</a></div>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/website/content/guide.ja.md">原稿・ソース ↗</a></div>
     </article>
 <nav class="toc" aria-label="このページの内容">
       <strong>このページの内容</strong>
@@ -173,10 +173,10 @@ src/StructuralView.Wpf/StructuralView.Wpf.csproj</code></pre>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b">ビルド 7322eec7</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e">ビルド a6466741</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/7322eec77c2b615b6ba9f7f55b68fa7fb7127021b21152ea0332c6c6de79a12b/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/a64667415da6066c32a50205560d52428ad9ea9c3c35b1aedbbc0bd3bdffec4e/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
