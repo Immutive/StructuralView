@@ -7,8 +7,8 @@ using System;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SnapshotAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Mutable=new("IMM001","Mutable state","{0}","Immutability",DiagnosticSeverity.Warning,true);
-    private static readonly DiagnosticDescriptor Unknown=new("IMM002","Unverified state","{0}","Immutability",DiagnosticSeverity.Warning,true);
+    private static readonly DiagnosticDescriptor Mutable=new("IMM001","Mutable state","{0} contains mutable state","Immutability",DiagnosticSeverity.Warning,true);
+    private static readonly DiagnosticDescriptor Unknown=new("IMM002","Unverified state","{0} contains state whose immutability is unknown","Immutability",DiagnosticSeverity.Warning,true);
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics=>[Mutable,Unknown];
     public override void Initialize(AnalysisContext context)
     {
@@ -19,8 +19,7 @@ public sealed class SnapshotAnalyzer : DiagnosticAnalyzer
             var marker=compilation.GetTypeByMetadataName("ImmutableAttribute");
             var list=compilation.GetTypeByMetadataName("System.Collections.Generic.List`1");
             var array=compilation.GetTypeByMetadataName("System.Collections.Immutable.ImmutableArray`1");
-            bool Marked(INamedTypeSymbol t)=> t.GetAttributes().Any(a=>marker!=null && SymbolEqualityComparer.Default.Equals(a.AttributeClass,marker)) ||
-                (t.ContainingNamespace.ToDisplayString() is "LegacyOrders" or "OrderExample" && !t.IsStatic);
+            bool Marked(INamedTypeSymbol t)=> t.GetAttributes().Any(a=>marker!=null && SymbolEqualityComparer.Default.Equals(a.AttributeClass,marker));
             start.RegisterSymbolAction(ctx=>{
                 var t=(INamedTypeSymbol)ctx.Symbol;
                 if(!Marked(t)) return;

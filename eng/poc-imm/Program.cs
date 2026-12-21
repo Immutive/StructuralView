@@ -42,7 +42,8 @@ foreach(var file in new[]{"Legacy","Orders"})
 {
     var text=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,file+".txt"));
     var real=compilation.RemoveAllSyntaxTrees().AddSyntaxTrees(CSharpSyntaxTree.ParseText(
-        "global using System; global using System.Collections.Generic;\n"+text));
+        "global using System; global using System.Collections.Generic;\n"+text.Replace("public sealed ", "[global::Immutable] public sealed ")),
+        CSharpSyntaxTree.ParseText("sealed class ImmutableAttribute : System.Attribute {}"));
     foreach(var d in real.GetDiagnostics().Where(x=>x.Severity==DiagnosticSeverity.Error)) throw new Exception(d.ToString());
     await Verify(real,file=="Legacy"?new(){["Order"]=0,["Line"]=0}:new(){["Order"]=1,["Line"]=0,["ShippingOptions"]=0});
 }
@@ -55,12 +56,12 @@ async Task Verify(CSharpCompilation c, Dictionary<string,int> expected)
         Console.WriteLine(d);
         if(d.Id is not ("IMM001" or "IMM002") || !d.Location.IsInSource) throw new Exception(d.ToString());
     }
-    var names=c.SyntaxTrees.Single().GetRoot().DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.TypeDeclarationSyntax>()
+    var names=c.SyntaxTrees.First().GetRoot().DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.TypeDeclarationSyntax>()
         .Select(t=>t.Identifier.ValueText).ToHashSet();
     foreach(var (name,state) in expected)
     {
         if(!names.Contains(name)) throw new Exception(name);
-        var actual=diagnostics.SingleOrDefault(d=>d.GetMessage()==name);
+        var actual=diagnostics.SingleOrDefault(d=>d.GetMessage().StartsWith(name+" ", StringComparison.Ordinal));
         if((actual==null?0:actual.Id=="IMM001"?2:1)!=state) throw new Exception(name);
     }
     if(diagnostics.Length!=expected.Values.Count(x=>x!=0)) throw new Exception();
