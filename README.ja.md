@@ -2,6 +2,8 @@
 
 **Define once. View anywhere.**
 
+**開発先を移行しました。** StructuralView / Invariants の[コード](https://github.com/Immutive/Immutive/tree/main/products/StructuralView)・[新規 Issue と PR](https://github.com/Immutive/Immutive/issues)・[今後の計画](https://github.com/Immutive/Immutive/issues/8)は Immutive/Immutive で管理しています。このリポジトリには移行前の記録と公開済みの配布物を残します。
+
 [English](README.md) ・ [チュートリアル](https://immutive.github.io/StructuralView/ja/) ・ [ガイド](https://immutive.github.io/StructuralView/ja/concepts/) ・ [API](https://immutive.github.io/StructuralView/ja/api/)
 
 StructuralView は、不変の C# モデルの構造を一度定義し、値の読み取り、比較、ツリーや表の表示、[多言語レポートの作成](https://immutive.github.io/StructuralView/ja/display/#language)に同じスキーマを使えるライブラリです。開発版では、元の値を残したまま[下書きを編集](https://immutive.github.io/StructuralView/next/ja/editing/)し、[入力を検証](https://immutive.github.io/StructuralView/next/ja/editing/#validate)できます。

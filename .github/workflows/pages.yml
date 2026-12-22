@@ -10,14 +10,17 @@ permissions: {}
 
 jobs:
   prepare:
+    # Keep Verify active when the reviewed handover notice is merged without a site refresh.
     if: >-
       vars.SV_VERSIONED_PAGES == 'false' &&
       github.repository == 'Immutive/StructuralView' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
+       ((github.event.workflow_run.head_commit.message || '') != '' &&
+        !contains(github.event.workflow_run.head_commit.message, '[no pages]') &&
        (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
         github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_sha == github.sha &&
-        github.event.workflow_run.path == '.github/workflows/verify.yml'))
+        github.event.workflow_run.path == '.github/workflows/verify.yml')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
