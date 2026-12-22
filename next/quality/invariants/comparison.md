@@ -9,9 +9,9 @@
 | consumer_dll | B | 46592 | 46592 | 0% | — | ok |
 | consumer_il | B | 16647 | 16647 | 0% | — | ok |
 | generated_source | B | 64640 | 64640 | 0% | — | ok |
-| model_paired_build_ratio | x | 1.0093 | 1.01317 | 15% | — | ok |
-| paired_build_ratio | x | 0.99184 | 1.0064 | 15% | — | ok |
-| unchanged_paired_build_ratio | x | 0.99953 | 1.00327 | 15% | — | ok |
-| unrelated_paired_build_ratio | x | 1.03909 | 0.99609 | 15% | — | ok |
+| model_paired_build_ratio | x | 1.0093 | 1.00146 | 15% | — | ok |
+| paired_build_ratio | x | 0.99184 | 0.99246 | 15% | — | ok |
+| unchanged_paired_build_ratio | x | 0.99953 | 0.99384 | 15% | — | ok |
+| unrelated_paired_build_ratio | x | 1.03909 | 0.97928 | 15% | — | ok |
 
 review は再測定、no-baseline は比較不能。fail は上限超過。

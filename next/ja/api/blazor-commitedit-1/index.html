@@ -67,24 +67,24 @@
           <a href="../../../ja/adoption/" >採用の判断</a>
           <a href="../../../ja/migration/" >移行</a>
       <a href="../../../ja/api/" aria-current="page">API リファレンス</a>
-      <a class="download" href="../../../sample.zip?rev=aec7f512e18e2c17" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <a class="download" href="../../../sample.zip?rev=95daca3d9d97d0d6" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/>
 </svg> サンプル一式</a>
       </details>
     </nav>
     <article class="prose">
 <a href="../../../ja/api/">← API リファレンス</a>      <h1>CommitEdit&lt;T&gt;</h1>
-      <p><a href="../#Blazor">API</a> · <a href="../../blazor/">Blazor</a> · <a href="https://github.com/Immutive/StructuralView/tree/84f3be3814fb08c4920fc485d2a69b3fb6526dbccc3b16169d0a75a86c836fbd/src/StructuralView.Blazor">ソース</a></p><p>保存候補を永続化して受け入れたスナップショットを返します。下書きを保持する場合は null を返します。</p><p>NuGet · <code>Immutive.StructuralView.Blazor</code><br/>namespace · <code>Immutive.StructuralView.Blazor</code></p><pre class="api-signature"><code>delegate Task&lt;T?&gt; CommitEdit&lt;T&gt;(T value, CancellationToken token) where T : class</code></pre><div class="api-use" id="use-blazor-save"><p><strong>保存処理を接続</strong></p><p>部品は下書きの操作を扱います。永続化、認可、競合検査はホストが担います。アプリで処理できる失敗だけを想定内に分類します。</p><p><strong>操作例</strong> · OnCommit に候補とキャンセルトークンを保存先へ渡す処理を指定します。受理されたモデルを返せば新しい原本になり、拒否時に null を返せば訂正と再試行のため下書きが残ります。ExpectedError は ex =&gt; ex is BookingConflictException のように既知の例外に絞ります。想定外の例外は呼び出し元に伝わります。</p><p><a href="../../blazor/#save">ガイド · 保存処理を接続</a> · <a href="../../api/blazor-structureeditor-2/#member-oncommit">StructureEditor&lt;T, TFields&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/84f3be3814fb08c4920fc485d2a69b3fb6526dbccc3b16169d0a75a86c836fbd/src/StructuralView.Blazor/EditorLayout.cs#L7">定義 · EditorLayout.cs · L7</a>　<a href="https://github.com/Immutive/StructuralView/blob/84f3be3814fb08c4920fc485d2a69b3fb6526dbccc3b16169d0a75a86c836fbd/eng/BlazorModes/Client/Editor.razor#L11">使用例 · Editor.razor · L11</a></p>
-      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/84f3be3814fb08c4920fc485d2a69b3fb6526dbccc3b16169d0a75a86c836fbd/src">原稿・ソース ↗</a></div>
+      <p><a href="../#Blazor">API</a> · <a href="../../blazor/">Blazor</a> · <a href="https://github.com/Immutive/StructuralView/tree/5a9c80ac747e6074eaf8fb73b40663b8b6047cd623a248820c3e9eb9a1fb6384/src/StructuralView.Blazor">ソース</a></p><p>保存候補を永続化して受け入れたスナップショットを返します。下書きを保持する場合は null を返します。</p><p>NuGet · <code>Immutive.StructuralView.Blazor</code><br/>namespace · <code>Immutive.StructuralView.Blazor</code></p><pre class="api-signature"><code>delegate Task&lt;T?&gt; CommitEdit&lt;T&gt;(T value, CancellationToken token) where T : class</code></pre><div class="api-use" id="use-blazor-save"><p><strong>保存処理を接続</strong></p><p>部品は下書きの操作を扱います。永続化、認可、競合検査はホストが担います。アプリで処理できる失敗だけを想定内に分類します。</p><p><strong>操作例</strong> · OnCommit に候補とキャンセルトークンを保存先へ渡す処理を指定します。受理されたモデルを返せば新しい原本になり、拒否時に null を返せば訂正と再試行のため下書きが残ります。ExpectedError は ex =&gt; ex is BookingConflictException のように既知の例外に絞ります。想定外の例外は呼び出し元に伝わります。</p><p><a href="../../blazor/#save">ガイド · 保存処理を接続</a> · <a href="../../api/blazor-structureeditor-2/#member-oncommit">StructureEditor&lt;T, TFields&gt;</a></p></div><p class="api-evidence"><a href="https://github.com/Immutive/StructuralView/blob/5a9c80ac747e6074eaf8fb73b40663b8b6047cd623a248820c3e9eb9a1fb6384/src/StructuralView.Blazor/EditorLayout.cs#L7">定義 · EditorLayout.cs · L7</a>　<a href="https://github.com/Immutive/StructuralView/blob/5a9c80ac747e6074eaf8fb73b40663b8b6047cd623a248820c3e9eb9a1fb6384/eng/BlazorModes/Client/Editor.razor#L11">使用例 · Editor.razor · L11</a></p>
+      <div class="article-source"><a href="https://github.com/Immutive/StructuralView/tree/5a9c80ac747e6074eaf8fb73b40663b8b6047cd623a248820c3e9eb9a1fb6384/src">原稿・ソース ↗</a></div>
     </article>
   </div>
 </main>
 <footer class="wrap">
   <span>Immutive / StructuralView</span>
-  <a href="https://github.com/Immutive/StructuralView/tree/84f3be3814fb08c4920fc485d2a69b3fb6526dbccc3b16169d0a75a86c836fbd">ビルド 84f3be38</a>
+  <a href="https://github.com/Immutive/StructuralView/tree/5a9c80ac747e6074eaf8fb73b40663b8b6047cd623a248820c3e9eb9a1fb6384">ビルド 5a9c80ac</a>
   <a href="https://github.com/Immutive/StructuralView/tags">リリースとタグ</a>
   <a href="https://github.com/Immutive/StructuralView">GitHub</a>
-  <a href="https://github.com/Immutive/StructuralView/blob/84f3be3814fb08c4920fc485d2a69b3fb6526dbccc3b16169d0a75a86c836fbd/LICENSE">MIT</a>
+  <a href="https://github.com/Immutive/StructuralView/blob/5a9c80ac747e6074eaf8fb73b40663b8b6047cd623a248820c3e9eb9a1fb6384/LICENSE">MIT</a>
 </footer>
 <dialog id="search" aria-label="この版を検索">
   <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
