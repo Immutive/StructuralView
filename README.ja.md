@@ -1,5 +1,7 @@
 # StructuralView
 
+> **開発先を移行しました。** StructuralView / Invariants の[コード](https://github.com/Immutive/Immutive/tree/main/products/StructuralView)・[新規 Issue と PR](https://github.com/Immutive/Immutive/issues)・[今後の計画](https://github.com/Immutive/Immutive/issues/8)は Immutive/Immutive で管理しています。このリポジトリには移行前の記録と公開済みの配布物を残します。
+
 **Define once. View anywhere.**
 
 [English](README.md) ・ [チュートリアル](https://immutive.github.io/StructuralView/ja/) ・ [ガイド](https://immutive.github.io/StructuralView/ja/concepts/) ・ [API](https://immutive.github.io/StructuralView/ja/api/)
